@@ -26,6 +26,13 @@ def sign_in(request):
     if form.is_valid():
         login(request, form.get_user())
         return redirect(f"portal:{form.role}")
+    if form.is_bound:
+        # Both inputs share one error so the message never identifies a valid ID.
+        for field in form.fields.values():
+            field.widget.attrs.update({
+                "aria-invalid": "true",
+                "aria-describedby": "sign-in-error",
+            })
     return render(request, "portal/sign_in.html", {"form": form})
 
 

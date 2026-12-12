@@ -6,7 +6,7 @@
     <form method="post" novalidate>
         {% csrf_token %}
         {% if form.errors %}
-            <p class="error" role="alert">Invalid user ID or password.</p>
+            <p id="sign-in-error" class="error" role="alert">Invalid user ID or password.</p>
         {% endif %}
         {{ form.username.label_tag }}
         {{ form.username }}
