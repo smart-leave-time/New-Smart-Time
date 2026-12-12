@@ -1,0 +1,28 @@
+{% extends "portal/base.html" %}
+{% block body_class %}workspace{% endblock %}
+{% block layout %}
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+    <div class="wrap top-row">
+        <div class="brand">{% include "portal/brand.html" %}</div>
+        <nav aria-label="Main">
+            <a href="{% url 'portal:sign_in' %}" {% if role %}aria-current="page"{% endif %}>
+                {% include "portal/icon.html" with icon="grid" %} Dashboard
+            </a>
+        </nav>
+        {% if role %}
+            <div class="identity">
+                <span class="avatar" aria-hidden="true">{{ name|first|upper }}</span>
+                <div><strong>{{ name }}</strong><small>{{ role|capfirst }} &middot; {{ code }}</small></div>
+            </div>
+            <form method="post" action="{% url 'portal:sign_out' %}">
+                {% csrf_token %}
+                <button type="submit">{% include "portal/icon.html" with icon="exit" %} Sign out</button>
+            </form>
+        {% endif %}
+    </div>
+</header>
+<main class="wrap role" id="main" tabindex="-1">
+    {% block page %}{% endblock %}
+</main>
+{% endblock %}
