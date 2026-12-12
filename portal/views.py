@@ -1,11 +1,15 @@
+from datetime import timedelta
+from decimal import Decimal
+
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from .forms import SignInForm, portal_role
+from .permissions import visible_timesheets
 
 
 @never_cache
@@ -26,6 +30,7 @@ def sign_in(request):
 
 @never_cache
 @login_required(login_url="portal:sign_in", redirect_field_name=None)
+@require_safe
 def dashboard(request, role):
     # Recheck on every visit, including direct links and role changes.
     if portal_role(request.user) != role:
@@ -35,10 +40,35 @@ def dashboard(request, role):
         code = request.user.employeeprofile.employee_id
     else:
         code = request.user.managerprofile.manager_id
+
+    # Use the same rows for the list and both totals.
+    sheets = visible_timesheets(request.user).select_related("employee").order_by(
+        "-week_start", "timesheet_id"
+    )
     return render(request, "portal/dashboard.html", {
+        "timesheets": sheets,
+        "record_count": len(sheets),
+        "total_hours": sum((sheet.total_hours for sheet in sheets), Decimal("0.00")),
         "role": role,
         "code": code,
         "name": request.user.get_full_name() or request.user.get_username(),
+    })
+
+
+@never_cache
+@login_required(login_url="portal:sign_in", redirect_field_name=None)
+@require_safe
+def timesheet_detail(request, timesheet_id):
+    # A missing reference and a forbidden reference get the same response.
+    sheet = visible_timesheets(request.user).select_related("employee__user").filter(
+        timesheet_id=timesheet_id
+    ).first()
+    if sheet is None:
+        return render(request, "portal/access_denied.html", status=403)
+
+    return render(request, "portal/timesheet_detail.html", {
+        "sheet": sheet,
+        "week_end": sheet.week_start + timedelta(days=6),
     })
 
 

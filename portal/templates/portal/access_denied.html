@@ -1,0 +1,8 @@
+{% extends "portal/base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+    <p class="role">403</p>
+    <h1>Access denied.</h1>
+    <p>This timesheet is unavailable to your account.</p>
+    <a class="back" href="{% url 'portal:sign_in' %}">Return to dashboard</a>
+{% endblock %}

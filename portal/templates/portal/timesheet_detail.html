@@ -1,0 +1,16 @@
+{% extends "portal/base.html" %}
+{% block title %}Timesheet details{% endblock %}
+{% block content %}
+    <p class="role">Timesheet details</p>
+    <h1>{{ sheet.timesheet_id }}</h1>
+    <dl>
+        <dt>Employee ID</dt><dd>{{ sheet.employee.employee_id }}</dd>
+        <dt>Employee name</dt>
+        <dd>{{ sheet.employee.user.get_full_name|default:"Name unavailable" }}</dd>
+        <dt>Working period</dt>
+        <dd>{{ sheet.week_start|date:"j M Y" }} &ndash; {{ week_end|date:"j M Y" }}</dd>
+        <dt>Total working hours</dt><dd>{{ sheet.total_hours|floatformat:2 }}</dd>
+        <dt>Current status</dt><dd>{{ sheet.get_status_display }}</dd>
+    </dl>
+    <a class="back" href="{% url 'portal:sign_in' %}">Return to dashboard</a>
+{% endblock %}

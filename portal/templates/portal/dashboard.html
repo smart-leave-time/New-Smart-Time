@@ -7,6 +7,40 @@
         <dt>{{ role|capfirst }} ID</dt><dd>{{ code }}</dd>
         <dt>{{ role|capfirst }} name</dt><dd>{{ name }}</dd>
     </dl>
+    <section aria-labelledby="sheets-heading">
+        <h2 id="sheets-heading">
+            {% if role == "manager" %}Pending review{% else %}My timesheets{% endif %}
+        </h2>
+        <p class="summary">
+            {{ record_count }} timesheet{{ record_count|pluralize }} &middot;
+            {{ total_hours|floatformat:2 }} hours
+        </p>
+        <ul class="sheets">
+            {% for sheet in timesheets %}
+                <li>
+                    <div class="sheet-heading">
+                        <strong>{{ sheet.timesheet_id }}</strong>
+                        <span>{{ sheet.get_status_display }}</span>
+                    </div>
+                    {% if role == "manager" %}
+                        <div>Employee {{ sheet.employee.employee_id }}</div>
+                    {% endif %}
+                    <div>Week of {{ sheet.week_start|date:"j M Y" }} &middot;
+                        {{ sheet.total_hours|floatformat:2 }} hours</div>
+                    <a href="{% url 'portal:timesheet_detail' sheet.timesheet_id %}"
+                       aria-label="View details for {{ sheet.timesheet_id }}">View details</a>
+                </li>
+            {% empty %}
+                <li>
+                    {% if role == "manager" %}
+                        No timesheets from your team are pending review.
+                    {% else %}
+                        You have no timesheets yet.
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
     <form method="post" action="{% url 'portal:sign_out' %}">
         {% csrf_token %}
         <button class="primary" type="submit">Sign out</button>
