@@ -1,0 +1,14 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ role|capfirst }} dashboard{% endblock %}
+{% block content %}
+    <p class="role">{{ role|capfirst }} dashboard</p>
+    <h1>Welcome, {{ name }}</h1>
+    <dl>
+        <dt>{{ role|capfirst }} ID</dt><dd>{{ code }}</dd>
+        <dt>{{ role|capfirst }} name</dt><dd>{{ name }}</dd>
+    </dl>
+    <form method="post" action="{% url 'portal:sign_out' %}">
+        {% csrf_token %}
+        <button class="primary" type="submit">Sign out</button>
+    </form>
+{% endblock %}
