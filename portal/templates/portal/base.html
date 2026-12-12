@@ -8,16 +8,12 @@
     <link rel="stylesheet" href="{% static 'portal/portal.css' %}">
     <script src="{% static 'portal/portal.js' %}" defer></script>
 </head>
-<body>
+<body class="{% block body_class %}signin{% endblock %}">
+    {% block layout %}
     <main>
-        <header>
-            <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
-                <circle cx="24" cy="24" r="19" stroke="currentColor" stroke-width="3.5" fill="none"/>
-                <path d="M24 12v13l9 5" stroke="#9edaff" stroke-width="4" stroke-linecap="round" fill="none"/>
-            </svg>
-            <div>Smart Time<span>and Leave Assistance</span></div>
-        </header>
+        <header>{% include "portal/brand.html" %}</header>
         <div class="content">{% block content %}{% endblock %}</div>
     </main>
+    {% endblock %}
 </body>
 </html>

@@ -1,48 +1,71 @@
-{% extends "portal/base.html" %}
+{% extends "portal/workspace.html" %}
 {% block title %}{{ role|capfirst }} dashboard{% endblock %}
-{% block content %}
-    <p class="role">{{ role|capfirst }} dashboard</p>
-    <h1>Welcome, {{ name }}</h1>
-    <dl>
-        <dt>{{ role|capfirst }} ID</dt><dd>{{ code }}</dd>
-        <dt>{{ role|capfirst }} name</dt><dd>{{ name }}</dd>
-    </dl>
-    <section aria-labelledby="sheets-heading">
-        <h2 id="sheets-heading">
-            {% if role == "manager" %}Pending review{% else %}My timesheets{% endif %}
-        </h2>
-        <p class="summary">
-            {{ record_count }} timesheet{{ record_count|pluralize }} &middot;
-            {{ total_hours|floatformat:2 }} hours
-        </p>
-        <ul class="sheets">
+{% block page %}
+<div class="intro">
+    <div>
+        <h1>Welcome, {{ name }}</h1>
+        {% if role == "manager" %}
+            <p>Timesheets awaiting review from your direct reports.</p>
+        {% else %}
+            <p>Track your recorded hours and timesheet status.</p>
+        {% endif %}
+    </div>
+    <span class="period">{% include "portal/icon.html" with icon="calendar" %} All displayed weeks</span>
+</div>
+<dl class="metrics {{ role }}" aria-label="Timesheet summary">
+    {% if role == "manager" %}
+        {% include "portal/metric.html" with label="Pending timesheets" value=record_count icon="pending" %}
+        {% include "portal/metric.html" with label="Hours awaiting review" value=total_hours|floatformat:2 icon="clock" %}
+        {% include "portal/metric.html" with label="Employees awaiting review" value=summary.employee_count icon="people" %}
+    {% else %}
+        {% include "portal/metric.html" with label="Total recorded hours" value=total_hours|floatformat:2 icon="clock" %}
+        {% include "portal/metric.html" with label="Total timesheets" value=record_count icon="file" %}
+        {% include "portal/metric.html" with label="Pending review" value=summary.pending_count icon="pending" %}
+        {% include "portal/metric.html" with label="Drafts" value=summary.draft_count icon="draft" %}
+    {% endif %}
+</dl>
+<section class="panel" aria-labelledby="list-title">
+    <h2 id="list-title">
+        {% if role == "manager" %}Pending timesheets{% else %}My timesheets{% endif %}
+    </h2>
+    {% if timesheets %}
+    <table aria-labelledby="list-title">
+        <thead>
+            <tr>
+                <th scope="col">Reference</th>
+                {% if role == "manager" %}<th scope="col">Employee</th>{% endif %}
+                <th scope="col">Working period</th>
+                <th scope="col">Hours</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+            </tr>
+        </thead>
+        <tbody>
             {% for sheet in timesheets %}
-                <li>
-                    <div class="sheet-heading">
-                        <strong>{{ sheet.timesheet_id }}</strong>
-                        <span>{{ sheet.get_status_display }}</span>
-                    </div>
-                    {% if role == "manager" %}
-                        <div>Employee {{ sheet.employee.employee_id }}</div>
-                    {% endif %}
-                    <div>Week of {{ sheet.week_start|date:"j M Y" }} &middot;
-                        {{ sheet.total_hours|floatformat:2 }} hours</div>
-                    <a href="{% url 'portal:timesheet_detail' sheet.timesheet_id %}"
-                       aria-label="View details for {{ sheet.timesheet_id }}">View details</a>
-                </li>
-            {% empty %}
-                <li>
-                    {% if role == "manager" %}
-                        No timesheets from your team are pending review.
-                    {% else %}
-                        You have no timesheets yet.
-                    {% endif %}
-                </li>
+            <tr>
+                <th scope="row">{{ sheet.timesheet_id }}</th>
+                {% if role == "manager" %}
+                    <td data-label="Employee"><div>{{ sheet.employee.user.get_full_name|default:"Name unavailable" }}
+                        <small>{{ sheet.employee.employee_id }}</small></div></td>
+                {% endif %}
+                <td data-label="Working period">{{ sheet.week_start|date:"j M Y" }} &ndash; {{ sheet.week_end|date:"j M Y" }}</td>
+                <td data-label="Hours">{{ sheet.total_hours|floatformat:2 }}</td>
+                <td data-label="Status">{% include "portal/status.html" %}</td>
+                <td><a href="{% url 'portal:timesheet_detail' sheet.timesheet_id %}"
+                       aria-label="View details for {{ sheet.timesheet_id }}">View details {% include "portal/icon.html" with icon="next" %}</a></td>
+            </tr>
             {% endfor %}
-        </ul>
-    </section>
-    <form method="post" action="{% url 'portal:sign_out' %}">
-        {% csrf_token %}
-        <button class="primary" type="submit">Sign out</button>
-    </form>
+        </tbody>
+    </table>
+    {% else %}
+        <div class="empty">
+            {% include "portal/icon.html" with icon="file" %}
+            {% if role == "manager" %}
+                <p>No timesheets are currently awaiting review.</p>
+            {% else %}
+                <p>You have no timesheets yet.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
 {% endblock %}

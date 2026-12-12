@@ -9,6 +9,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from .forms import SignInForm, portal_role
+from .models import TimesheetStatus
 from .permissions import visible_timesheets
 
 
@@ -41,11 +42,22 @@ def dashboard(request, role):
     else:
         code = request.user.managerprofile.manager_id
 
-    # Use the same rows for the list and both totals.
-    sheets = visible_timesheets(request.user).select_related("employee").order_by(
+    # The table needs all visible rows. Reuse that one query for every summary.
+    sheets = visible_timesheets(request.user).select_related("employee__user").order_by(
         "-week_start", "timesheet_id"
     )
+    for sheet in sheets:
+        sheet.week_end = sheet.week_start + timedelta(days=6)
+
+    summary = {}
+    if role == "employee":
+        summary["pending_count"] = sum(s.status == TimesheetStatus.PENDING for s in sheets)
+        summary["draft_count"] = sum(s.status == TimesheetStatus.DRAFT for s in sheets)
+    else:
+        summary["employee_count"] = len({s.employee_id for s in sheets})
+
     return render(request, "portal/dashboard.html", {
+        "summary": summary,
         "timesheets": sheets,
         "record_count": len(sheets),
         "total_hours": sum((sheet.total_hours for sheet in sheets), Decimal("0.00")),
