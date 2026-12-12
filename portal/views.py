@@ -1,14 +1,21 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
+from time import sleep
+from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.db import OperationalError
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
-from .forms import SignInForm, portal_role
+from .forms import SignInForm, WeekSelectionForm, portal_role
 from .models import TimesheetStatus
 from .permissions import visible_timesheets
 
@@ -89,6 +96,75 @@ def timesheet_detail(request, timesheet_id):
         "sheet": sheet,
         "week_end": sheet.week_start + timedelta(days=6),
     })
+
+
+def load_employee_week(user, monday):
+    sheets = visible_timesheets(user)
+    for attempt in range(4):
+        try:
+            # get_or_create wraps the insert in a transaction. The existing
+            # employee/week constraint decides which concurrent insert wins.
+            sheet, _ = sheets.get_or_create(
+                employee=user.employeeprofile,
+                week_start=monday,
+                defaults={
+                    "timesheet_id": "TS" + uuid4().hex[:16].upper(),
+                    "total_hours": Decimal("0.00"),
+                    "status": TimesheetStatus.DRAFT,
+                },
+            )
+            return sheet
+        except ValidationError:
+            # PB-01's full_clean can see a concurrent insert before SQLite does.
+            existing = sheets.filter(week_start=monday).first()
+            if existing is None:
+                raise
+            return existing
+        except OperationalError as error:
+            # SQLite can briefly lock the table when two requests read then write.
+            if "locked" not in str(error).lower():
+                raise
+            if attempt == 3:
+                return None
+            sleep(0.05 * (attempt + 1))
+
+
+@never_cache
+@login_required(login_url="portal:sign_in", redirect_field_name=None)
+@require_http_methods(["GET", "POST"])
+def my_timesheet(request):
+    user = request.user
+    if portal_role(user) != "employee":
+        return HttpResponseForbidden("Access denied.", content_type="text/plain")
+
+    today = timezone.localdate(timezone=ZoneInfo("Asia/Colombo"))
+    data = request.POST if request.method == "POST" else request.GET
+    if request.method == "GET" and "date" not in data:
+        data = {"date": today.isoformat()}
+    form = WeekSelectionForm(data)
+    context = {
+        "role": "employee",
+        "code": user.employeeprofile.employee_id,
+        "name": user.get_full_name() or user.get_username(),
+        "form": form,
+    }
+    if form.is_valid():
+        selected = form.cleaned_data["date"]
+        monday = selected - timedelta(days=selected.weekday())
+        sunday = monday + timedelta(days=6)
+        if request.method == "POST":
+            if load_employee_week(user, monday) is not None:
+                return redirect(reverse("portal:my_timesheet", query={"date": monday.isoformat()}))
+            form.add_error(None, "The database is busy. Please try Load Week again.")
+        else:
+            context["sheet"] = visible_timesheets(user).filter(week_start=monday).first()
+
+        context.update(week_start=monday, week_end=sunday)
+        if (monday - date.min).days >= 7:
+            context["previous_week"] = monday - timedelta(days=7)
+        if (date.max - sunday).days >= 7:
+            context["next_week"] = monday + timedelta(days=7)
+    return render(request, "portal/my_timesheet.html", context)
 
 
 @never_cache

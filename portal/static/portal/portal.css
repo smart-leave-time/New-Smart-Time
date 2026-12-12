@@ -156,6 +156,31 @@ nav { align-self: stretch; display: flex; margin-right: auto; }
 .intro, .detail-title { justify-content: space-between; }
 .period { color: var(--muted); font-size: .9rem; flex: none; }
 
+/* Weekly timesheet */
+.week-picker, .week-summary { margin: 24px 0; padding: 22px 26px; }
+.week-picker form, .week-range { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; }
+.week-picker form > div { flex: 1; min-width: 180px; }
+.week-picker input { margin-bottom: 0; }
+.week-picker .primary { width: auto; padding-inline: 28px; margin: 0; }
+.week-picker .error { margin: 16px 0 0; }
+.week-picker ul { margin: 0; padding-left: 18px; }
+.week-range {
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    margin-top: 20px;
+}
+.week-range a, .week-summary a { color: var(--action); font-weight: 600; }
+.week-summary a { display: inline-block; margin-top: 14px; }
+.panel.week-summary h2 { padding: 0; }
+@media (max-width: 680px) {
+    .topbar nav:has(a + a) { width: 100%; order: 3; justify-content: space-around; }
+    .week-picker, .week-summary { padding: 18px; }
+    .week-range strong { order: -1; width: 100%; }
+    .week-range { gap: 12px; font-size: .9rem; }
+    .week-picker .primary { width: 100%; }
+}
+
 /* Summary cards */
 .metrics, .fields { display: grid; gap: 18px; margin: 28px 0 32px; }
 .employee { grid-template-columns: repeat(4, minmax(0, 1fr)); }

@@ -1,0 +1,50 @@
+{% extends "portal/workspace.html" %}
+{% block title %}My Timesheet{% endblock %}
+{% block page %}
+<h1>My Timesheet</h1>
+<p>Choose any date to find its Monday to Sunday week.</p>
+<section class="panel week-picker" aria-label="Week selection">
+    <form method="post" action="{% url 'portal:my_timesheet' %}">
+        {% csrf_token %}
+        <div>{{ form.date.label_tag }}{{ form.date }}</div>
+        <button class="primary" type="submit">Load Week</button>
+    </form>
+    {% if form.errors %}
+        <div class="error" role="alert">{{ form.date.errors }}{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% if week_start %}
+        <div class="week-range">
+            {% if previous_week %}<a href="?date={{ previous_week.isoformat }}">&larr; Previous Week</a>{% endif %}
+            <strong>{{ week_start|date:"j M Y" }} &ndash; {{ week_end|date:"j M Y" }}</strong>
+            {% if next_week %}<a href="?date={{ next_week.isoformat }}">Next Week &rarr;</a>{% endif %}
+        </div>
+    {% endif %}
+</section>
+{% if sheet %}
+    <section class="panel week-summary" aria-label="Weekly timesheet">
+        <div class="detail-title">
+            <h2>{{ sheet.timesheet_id }}</h2>
+            {% include "portal/status.html" %}
+        </div>
+        <p>Total recorded hours <strong>{{ sheet.total_hours|floatformat:2 }}</strong></p>
+        {% if sheet.status != "draft" %}
+            <p>This timesheet is read-only.</p>
+        {% endif %}
+        <a href="{% url 'portal:timesheet_detail' sheet.timesheet_id %}">View saved sheet</a>
+    </section>
+    {% if sheet.status == "draft" %}
+        <section class="panel">
+            <h2>Suggestions</h2>
+            <div class="empty">
+                {% include "portal/icon.html" with icon="calendar" %}
+                <p>Suggestions are not available yet.</p>
+            </div>
+        </section>
+    {% endif %}
+{% elif not form.errors %}
+    <div class="panel empty">
+        {% include "portal/icon.html" with icon="file" %}
+        <p>No timesheet for this week. Select Load Week to create a draft.</p>
+    </div>
+{% endif %}
+{% endblock %}
