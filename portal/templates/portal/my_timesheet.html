@@ -33,13 +33,47 @@
         <a href="{% url 'portal:timesheet_detail' sheet.timesheet_id %}">View saved sheet</a>
     </section>
     {% if sheet.status == "draft" %}
-        <section class="panel">
+        <section class="panel week-summary">
             <h2>Suggestions</h2>
-            <div class="empty">
-                {% include "portal/icon.html" with icon="calendar" %}
-                <p>Suggestions are not available yet.</p>
-            </div>
+            <p>Known suggested hours <strong>{{ suggested_total|floatformat:2 }}</strong>
+                &middot; Unconfirmed {{ unconfirmed_count }} &middot; Hours required {{ required_count }}</p>
+            {% if not unconfirmed_count %}
+                <p>No suggestions for this week. Select Load Week to check for new activity.</p>
+            {% endif %}
         </section>
+        {% for day in days %}
+            {% if day.rows %}
+                <section class="panel week-summary">
+                    <h2>{{ day.date|date:"l, j M Y" }}</h2>
+                    <p>{{ day.total|floatformat:2 }} suggested hours
+                        {% if day.capacity != None %} / {{ day.capacity|floatformat:2 }} scheduled
+                        {% else %}&middot; Schedule unavailable{% endif %}
+                    </p>
+                    {% if day.excess %}
+                        <p class="error">Over capacity by {{ day.excess|floatformat:2 }} h</p>
+                    {% endif %}
+                    <table>
+                        <thead><tr>
+                            <th>Activity / Project</th><th>Source / Reference</th>
+                            <th>Suggested hours</th><th>Label / Warning</th><th>Status</th>
+                        </tr></thead>
+                        <tbody>
+                        {% for row in day.rows %}
+                            <tr>
+                                <th scope="row"><div>{{ row.activity_name }}<br>{{ row.project_name }}</div></th>
+                                <td data-label="Source">{{ row.get_source_type_display }} / {{ row.source_reference_id }}</td>
+                                <td data-label="Suggested hours">{% if row.suggested_hours != None %}{{ row.suggested_hours|floatformat:2 }}{% endif %}</td>
+                                <td data-label="Label"><div>{{ row.get_suggestion_label_display }}
+                                    {% if row.warning_message %}<small>{{ row.warning_message }}</small>{% endif %}
+                                </div></td>
+                                <td data-label="Status">{{ row.get_confirmation_status_display }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </section>
+            {% endif %}
+        {% endfor %}
     {% endif %}
 {% elif not form.errors %}
     <div class="panel empty">

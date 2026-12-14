@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, time
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -113,6 +113,13 @@ class CalendarMeeting(ValidatedRecord):
     activity_name = models.CharField(max_length=200)
     project_name = models.CharField(max_length=100)
     response_status = models.CharField(max_length=12, choices=MeetingResponse)
+
+    def clean(self):
+        super().clean()
+        # Report the problem at data entry, before the database rejects the interval.
+        if isinstance(self.start_time, time) and isinstance(self.end_time, time):
+            if self.end_time <= self.start_time:
+                raise ValidationError({"end_time": "Meeting end time must be later than start time."})
 
     class Meta:
         constraints = [

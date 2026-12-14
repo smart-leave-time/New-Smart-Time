@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 from decimal import Decimal
+from random import uniform
 from time import sleep
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -18,6 +19,7 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 from .forms import SignInForm, WeekSelectionForm, portal_role
 from .models import TimesheetStatus
 from .permissions import visible_timesheets
+from .suggestions import refresh_suggestions, week_summary
 
 
 @never_cache
@@ -100,33 +102,37 @@ def timesheet_detail(request, timesheet_id):
 
 def load_employee_week(user, monday):
     sheets = visible_timesheets(user)
-    for attempt in range(4):
+    max_attempts = 6
+    for attempt in range(max_attempts):
         try:
-            # get_or_create wraps the insert in a transaction. The existing
-            # employee/week constraint decides which concurrent insert wins.
-            sheet, _ = sheets.get_or_create(
-                employee=user.employeeprofile,
-                week_start=monday,
-                defaults={
-                    "timesheet_id": "TS" + uuid4().hex[:16].upper(),
-                    "total_hours": Decimal("0.00"),
-                    "status": TimesheetStatus.DRAFT,
-                },
-            )
+            try:
+                # get_or_create wraps the insert in a transaction. The existing
+                # employee/week constraint decides which concurrent insert wins.
+                sheet, _ = sheets.get_or_create(
+                    employee=user.employeeprofile,
+                    week_start=monday,
+                    defaults={
+                        "timesheet_id": "TS" + uuid4().hex[:16].upper(),
+                        "total_hours": Decimal("0.00"),
+                        "status": TimesheetStatus.DRAFT,
+                    },
+                )
+            except ValidationError:
+                # PB-01's full_clean can see a concurrent insert before SQLite does.
+                sheet = sheets.filter(week_start=monday).first()
+                if sheet is None:
+                    raise
+            if sheet.status == TimesheetStatus.DRAFT:
+                refresh_suggestions(sheet)
             return sheet
-        except ValidationError:
-            # PB-01's full_clean can see a concurrent insert before SQLite does.
-            existing = sheets.filter(week_start=monday).first()
-            if existing is None:
-                raise
-            return existing
         except OperationalError as error:
             # SQLite can briefly lock the table when two requests read then write.
             if "locked" not in str(error).lower():
                 raise
-            if attempt == 3:
+            if attempt == max_attempts - 1:
                 return None
-            sleep(0.05 * (attempt + 1))
+            # Stagger retries so concurrent requests do not repeatedly collide.
+            sleep(uniform(0.025, 0.075) * (attempt + 1))
 
 
 @never_cache
@@ -158,6 +164,8 @@ def my_timesheet(request):
             form.add_error(None, "The database is busy. Please try Load Week again.")
         else:
             context["sheet"] = visible_timesheets(user).filter(week_start=monday).first()
+            if context["sheet"] and context["sheet"].status == TimesheetStatus.DRAFT:
+                context.update(week_summary(context["sheet"]))
 
         context.update(week_start=monday, week_end=sunday)
         if (monday - date.min).days >= 7:
