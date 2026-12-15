@@ -1,5 +1,7 @@
 # PB-03 · Timesheet preparation guide
 
+> **Reading this guide after integration** · The original lessons describe the stage at the time it was developed. The [15 December implementation update](#supplement-1) at the end covers later behaviour, including the final tests.
+
 **Smart Time and Leave Assistance · Stage 01 · 15 December 2026**
 
 ## Why can 16.00 suggested hours mean 0.00 recorded?
@@ -170,3 +172,222 @@ The existing tests cover PB-01 and PB-02. PB-03 acceptance tests and independent
 All ten original PB-03 planning files were available locally and untracked. The PB-02 Stage 07 guide and handover folders were missing from the checkout. They were found in `stash@{0}`, which was left untouched. The editable PB-02 UML file was also missing. The UML PDF is available.
 
 In `docs/PB03/`, read [Requirements.md](Requirements.md) for the employee rules, [Stage-01-Technical-Analysis.md](Stage-01-Technical-Analysis.md) for the database and code, and [Stage-01-Implementation-Plan.md](Stage-01-Implementation-Plan.md) for the proposed stages. The [BA example](BA/02-Sample-Data.md) and [QA cases](QA/01-Test-Cases.md) let you check the arithmetic yourself.
+
+# Stage 01 · Implementation update
+
+**Smart Time and Leave Assistance · 15 December 2026 · Django 6.0.11 · SQLite 3.50.4**
+
+Read the original plan alongside today’s employee flow. Source ranges refer to the local implementation on top of `30a95b3`. These are excerpts to read in context. Blank lines separate statements. The line notes group parts of one expression, including closing brackets.
+
+[Open the printable guide](Stage-01-Preparation-Guide.pdf) · [Development progress](Development-Progress.md)
+
+## Lesson map
+
+1. [Reading the original plan today](#supplement-1)
+2. [Follow an access rule line by line](#supplement-2)
+3. [Turn a requirement into a test](#supplement-3)
+4. [Commands, results and completion checklist](#supplement-4)
+5. [Viva practice · 1 to 5](#supplement-5)
+6. [Viva practice · 6 to 10](#supplement-6)
+7. [Viva practice · 11 to 15](#supplement-7)
+
+<a id="supplement-1"></a>
+
+## 01 · Reading the original plan today
+
+The first seven PDF pages and their Markdown lessons describe the PB-02 starting point. This supplement follows the implementation now in the working tree. Read earlier future-tense statements as plans made before the database work.
+
+### Objectives and requirements
+
+Use R01–R10 to separate the employee's request from a technical solution. Confirm a suggestion, explicitly confirm a correction, reject a mistake or add missing work. Preserve history and count each accepted duration once. A manager cannot perform those actions.
+
+### Files and decisions
+
+Stage 01 supplied Requirements.md, Stage-01-Technical-Analysis.md, Stage-01-Implementation-Plan.md and this guide. The requirements now distinguish the user’s demo instructions from BA questions. The plan and analysis remain historical. Read Development-Progress.md for later outcomes.
+
+```text
+Use case diagram
+Employee -> My Timesheet -> Load Week
+                         -> Confirm a known suggestion
+                         -> Edit -> Save and confirm or Cancel
+                         -> Reject an incorrect suggestion
+                         -> Add work -> Save entry or Cancel
+Manager  -> Dashboard    -> Pending direct reports only
+```
+
+> The team still needs a production project list and a policy for daily limits. For this demo the employee's own Calendar and Jira names provide choices. There is no reopening.
+
+<a id="supplement-2"></a>
+
+## 02 · Follow an access rule line by line
+
+The most important preparation step is finding reusable code. A profile connects a signed-in account to the employee who owns the sheet. The existing function below supplies the starting query for PB-03.
+
+**[portal/permissions.py](../../portal/permissions.py#L5-L18) · Lines 5–18**
+
+```python
+def visible_timesheets(user):
+    """Start every portal timesheet query with the current user's access rules."""
+    if not user.is_authenticated or not user.is_active:
+        return Timesheet.objects.none()
+
+    role = portal_role(user)
+    if role == "employee":
+        return Timesheet.objects.filter(employee=user.employeeprofile)
+    if role == "manager":
+        return Timesheet.objects.filter(
+            employee__manager=user.managerprofile,
+            status=TimesheetStatus.PENDING,
+        )
+    return Timesheet.objects.none()
+```
+
+| Lines | How to read the code |
+| --- | --- |
+| 5–6 | A Python function receives the user. The text in triple quotes explains the shared access rule. |
+| 7–8 | If login or active status is missing, return an empty queryset. A queryset describes a database lookup. |
+| 10–12 | Determine the role. For an employee, filter Timesheet objects to the linked EmployeeProfile only. |
+| 13–17 | Follow the employee’s manager link and limit managers to Pending review. Double underscores follow a relationship. |
+| 18 | An account with no valid role gets no sheets. |
+
+> Removing the filter could expose a colleague’s week. The write code adds an employee check, Draft status and a matching suggestion before it will save.
+
+<a id="supplement-3"></a>
+
+## 03 · Turn a requirement into a test
+
+A test is a repeatable experiment. An HTML form sends a date to the view. WeekSelectionForm converts text to a Python date. TestCase lets Django check the response against an isolated database.
+
+**[portal/test_pb03_decisions.py](../../portal/test_pb03_decisions.py#L51-L58) · Lines 51–58**
+
+```python
+    def test_direct_confirmation_uses_the_stored_values_once(self):
+        for _ in range(2):
+            self.act(self.task, hours="22", project_name="Mobile")
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.confirmation_status, "confirmed")
+        self.assertEqual((self.task.final_hours, self.task.final_project_name), (3, "Portal"))
+        self.assertEqual(self.sheet.suggestions.count(), 9)
+        self.total("3")
+```
+
+| Lines | How to read the code |
+| --- | --- |
+| 51–53 | Submit the same confirmation twice. The extra project and hours try to replace the source in an ordinary confirmation. |
+| 54–56 | Reload from storage. Confirmed must use the original three hours of Portal work. |
+| 57–58 | There are still nine rows at the controlled cutoff and only 3.00 recorded. One duplicate would fail this test. |
+
+> Without a count and a total, a success page could hide duplicate work. This later test is evidence for the earlier requirement. The preparation stage itself added no portal behaviour.
+
+<a id="supplement-4"></a>
+
+## 04 · Commands, results and completion checklist
+
+Run from the folder containing manage.py with the project virtual environment active. The targeted command selects one relevant test module. The full-suite results below are separate from that example command.
+
+```powershell
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py migrate --check
+python manage.py test portal.test_pb03_decisions
+python manage.py test
+git status --short --branch --untracked-files=all
+git diff --check
+git log -1 --oneline
+```
+
+The first command checks Django configuration. The dry run compares models with migrations without writing a file. The next checks for unapplied migrations. The test runner creates a separate database. Git shows changed and new files, checks tracked edits for whitespace problems and identifies the last commit.
+
+The original preparation ran 124 tests in 14.881 seconds. The pre-feature verification with storage present later passed 141 tests in 14.364 seconds.
+
+**Integrated verification** · Stage 06 returned zero system issues, no model changes and no pending migrations. All 178 tests passed in 20.104 seconds. The 141-test baseline already included the 17 Stage 02 cases.
+
+### Troubleshooting
+
+If the workbook and portal counts differ, check the sample clock. A missing PB-02 handover is a documentation gap. The stash was inspected and left untouched.
+
+### Stage checklist
+
+- [x] Map requirements to existing records and identify open rules.
+
+- [x] Check the implementation against the sample and the existing PB-01 and PB-02 behaviour.
+
+- [ ] Independent QA execution, formal acceptance and GitHub merge remain pending.
+
+<a id="supplement-5"></a>
+
+## 05 · Viva practice · 1 to 5
+
+**01. What problem does PB-03 solve?**
+
+An employee can choose which suggestions count and add missing work.
+
+**02. Who can change a draft?**
+
+Its active employee owner.
+
+**03. What is a suggestion?**
+
+A possible activity supplied by Calendar or Jira.
+
+**04. Why keep PB-01 totals?**
+
+Some earlier weeks have recorded hours with no detailed entries.
+
+**05. What does PB-02 supply?**
+
+It prepares one employee’s eligible sources for a local week.
+
+> Practise without reading the answers first. Then give one example using E01’s own draft.
+
+<a id="supplement-6"></a>
+
+## 06 · Viva practice · 6 to 10
+
+**06. Why Monday?**
+
+The existing sheet key uses an employee and a Monday.
+
+**07. Why show unknown hours?**
+
+The employee still needs to decide the activity’s duration.
+
+**08. Why can a test see nine rows?**
+
+Its clock stops before two weekend activities qualify.
+
+**09. What is a model?**
+
+A Python class representing stored data and its rules.
+
+**10. What is a foreign key?**
+
+A link from one record to a record in another table.
+
+> Point to a file or a field in this guide that supports each answer.
+
+<a id="supplement-7"></a>
+
+## 07 · Viva practice · 11 to 15
+
+**11. Why separate GET and POST?**
+
+A preview should leave data alone. A deliberate submission can write.
+
+**12. Why use an acceptance criterion?**
+
+It states an outcome that a reviewer can observe.
+
+**13. What does E01 demonstrate?**
+
+The sample has a saved draft, a pending sheet and multiple project names.
+
+**14. What remains open?**
+
+A formal assignment list, additional hour limits and submission policy.
+
+**15. Who approves QA?**
+
+An independent reviewer records a decision after running the checks.
+
+> Try explaining the last five in one minute. Use your own words and separate developer evidence from a business decision.

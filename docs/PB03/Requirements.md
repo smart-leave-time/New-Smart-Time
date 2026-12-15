@@ -2,7 +2,16 @@
 
 **Smart Time and Leave Assistance · Sprint 1 · Stage 01 · 15 December 2026**
 
-**Draft for review.** The ten requested capabilities are listed below. The acceptance criteria and business rules in the [BA draft](BA/01-Requirements-and-Rules.md) still need review. No approval, implementation or QA result is implied.
+**Stage 01 baseline for review.** The original proposal and questions below preserve the preparation record. Read the implementation instructions here first. Formal BA review and independent QA are still pending.
+
+### MVP instructions received on 15 December 2026
+
+- D1 and D3 · Editing alone does nothing. Require explicit confirmation of changes. Leave reopening out, including Q17.
+- R03 · Use the signed-in employee’s own Calendar and Jira project names for the demo. E01 can choose Portal or Internal in Q06. This is not a production assignment register.
+- D2 · Require positive hours on the employee forms. Keep the existing two-place decimal storage and weekly limit. No new 24-hour entry or daily cap has been approved. Test Q08 against this distinction.
+- D4 · Protect retries of one save and allow intentional new manual entries. D5 remains open. No submission, approval, deletion or reopening workflow is requested here.
+
+These are user instructions for the MVP. The [BA draft](BA/01-Requirements-and-Rules.md) remains a proposal. See [development progress](Development-Progress.md) for results.
 
 ## Employee goal
 

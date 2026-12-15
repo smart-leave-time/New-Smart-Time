@@ -11,7 +11,7 @@ from django.db.models import F, Q
 from django.utils import timezone
 
 from .models import (
-    CalendarMeeting, EmployeeWorkingHours, JiraTaskActivity, MeetingResponse,
+    CalendarMeeting, ConfirmationStatus, EmployeeWorkingHours, JiraTaskActivity, MeetingResponse,
     SourceType, SuggestionLabel, Timesheet, TimesheetStatus,
 )
 
@@ -132,28 +132,43 @@ def week_summary(sheet):
         days[day] = {
             "date": day, "rows": [], "total": Decimal("0.00"),
             "capacity": schedule.get(weekday), "excess": None,
+            "reviewed": [], "manual": [], "recorded": Decimal("0.00"),
         }
 
-    rows = sheet.suggestions.filter(confirmation_status="unconfirmed").order_by(
+    rows = sheet.suggestions.order_by(
         "activity_date", "source_type", "source_reference_id",
     )
-    required = 0
+    required = unconfirmed = 0
     for row in rows:
         day = days[row.activity_date]
+        if row.confirmation_status != ConfirmationStatus.UNCONFIRMED:
+            day["reviewed"].append(row)
+            if row.confirmation_status == ConfirmationStatus.CONFIRMED:
+                day["recorded"] += row.final_hours
+            continue
+        unconfirmed += 1
         day["rows"].append(row)
         if row.suggested_hours is None:
             required += 1
         else:
             day["total"] += row.suggested_hours
 
+    for entry in sheet.manual_entries.order_by("activity_date", "pk"):
+        day = days[entry.activity_date]
+        day["manual"].append(entry)
+        day["recorded"] += entry.hours
+
     for day in days.values():
         # A missing schedule is different from a scheduled day off.
         if day["capacity"] is not None:
             day["excess"] = max(Decimal("0.00"), day["total"] - day["capacity"])
+            day["recorded_excess"] = max(Decimal("0.00"), day["recorded"] - day["capacity"])
 
     return {
         "days": list(days.values()),
         "suggested_total": sum(day["total"] for day in days.values()),
-        "unconfirmed_count": len(rows),
+        "unconfirmed_count": unconfirmed,
+        "has_entries": any(day["reviewed"] or day["manual"] for day in days.values()),
+        "calculated_total": sheet.opening_hours + sum(day["recorded"] for day in days.values()),
         "required_count": required,
     }

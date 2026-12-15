@@ -1,0 +1,50 @@
+<section class="panel recorded-work" id="recorded" aria-labelledby="work-title">
+    <div class="work-header">
+        <h2 id="work-title">Recorded by day</h2>
+        <a class="back" href="{{ week_url }}?date={{ week_start.isoformat }}&amp;add=1#entry-editor">+ Add work</a>
+    </div>
+    <dl class="day-totals">
+        {% for day in days %}
+            <div>
+                <dt>{{ day.date|date:"D j" }}</dt>
+                <dd>{{ day.recorded|floatformat:2 }} h</dd>
+            </div>
+        {% endfor %}
+    </dl>
+    {% if sheet.opening_hours %}
+        <p>The weekly total also includes {{ sheet.opening_hours|floatformat:2 }} h of earlier work without daily dates.</p>
+    {% endif %}
+    {% if calculated_total != sheet.total_hours %}
+        <p class="feedback error" role="alert">The stored total differs from the entries. Please ask for a review before saving.</p>
+    {% endif %}
+    {% for day in days %}
+        {% if day.recorded_excess %}
+            <p class="capacity-warning">{{ day.date|date:"l" }} &middot; Recorded work exceeds the schedule by {{ day.recorded_excess|floatformat:2 }} h.</p>
+        {% elif day.recorded and day.capacity == None and not day.rows %}
+            <p class="capacity-warning">{{ day.date|date:"l" }} &middot; Schedule unavailable.</p>
+        {% endif %}
+        {% for row in day.reviewed %}
+            <div class="saved-line">
+                <span class="badge {{ row.confirmation_status }}">{{ row.get_confirmation_status_display }}</span>
+                <div>
+                    <strong>{{ row.activity_date|date:"D j M" }} &middot; {{ row.activity_name }}</strong>
+                    <small>{{ row.get_source_type_display }} / {{ row.source_reference_id }} &middot; Original {{ row.project_name }} &middot; {% if row.suggested_hours == None %}Hours unknown{% else %}{{ row.suggested_hours|floatformat:2 }} h{% endif %}{% if row.warning_message %} &middot; {{ row.warning_message }}{% endif %}</small>
+                </div>
+                {% if row.confirmation_status == "confirmed" %}
+                    <span>{% if row.final_hours != row.suggested_hours or row.final_project_name != row.project_name %}Edited &middot; {% endif %}{{ row.final_project_name }}</span>
+                    <strong>{{ row.final_hours|floatformat:2 }} h</strong>
+                {% else %}
+                    <span>Excluded</span><strong>0.00 h</strong>
+                {% endif %}
+            </div>
+        {% endfor %}
+        {% for entry in day.manual %}
+            <div class="saved-line">
+                <span class="badge manual">Manual</span>
+                <strong>{{ entry.activity_date|date:"D j M" }}</strong>
+                <span>{{ entry.project_name }}</span>
+                <strong>{{ entry.hours|floatformat:2 }} h</strong>
+            </div>
+        {% endfor %}
+    {% endfor %}
+</section>

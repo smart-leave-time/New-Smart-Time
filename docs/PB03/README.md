@@ -1,8 +1,10 @@
 # PB-03  /  Employee timesheet decisions
 
-**Smart Time and Leave Assistance · Sprint 1 · Planning draft**
+**Smart Time and Leave Assistance · Sprint 1 · Local developer build**
 
-PB-02 suggests work. PB-03 lets the employee decide what counts as recorded time. No implementation, test result or approval is claimed here.
+PB-02 suggests work. PB-03 lets employees decide what counts on their own draft. Read [development progress](Development-Progress.md), [the developer report](Stage-06-Developer-Test-Report.md) and [the final study guide](Stage-07-Final-Study-Guide.md) for current behaviour. The original plan below describes team responsibilities. The early analysis and stage guides record their own points in time.
+
+Open the [developer overview](Developer-Documents/Technical-Overview.md) or [QA instructions](QA-Handover/QA-README.md). Independent testing, formal acceptance and release are pending. Existing BA, Developer, QA and Scrum-Master planning files have been kept as inputs.
 
 ## Seven stages
 

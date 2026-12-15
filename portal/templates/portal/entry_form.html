@@ -1,0 +1,36 @@
+<section id="entry-editor" class="panel entry-editor" tabindex="-1" aria-labelledby="editor-title">
+    {% if editing %}
+        {% url 'portal:decision' sheet.timesheet_id editing.pk as save_url %}
+        <h2 id="editor-title">Edit suggestion</h2>
+        <p>{{ editing.activity_name }} &middot; {{ editing.get_source_type_display }} / {{ editing.source_reference_id }} &middot; {{ editing.activity_date|date:"D j M" }}</p>
+        <p>Original &middot; {{ editing.project_name }} &middot; {% if editing.suggested_hours == None %}Hours required{% else %}{{ editing.suggested_hours|floatformat:2 }} h{% endif %}</p>
+    {% else %}
+        {% url 'portal:manual_entry' sheet.timesheet_id as save_url %}
+        <h2 id="editor-title">Add manual entry</h2>
+        <p>Enter work missing from this week. Each save adds a separate entry.</p>
+    {% endif %}
+    <form method="post" class="work-save" action="{{ save_url }}#entry-editor" novalidate>
+        {% csrf_token %}
+        {% if editing %}
+            <input type="hidden" name="version" value="{{ editing.version }}">
+            <input type="hidden" name="action" value="edit_confirm">
+        {% else %}
+            {{ entry_form.save_id }}
+        {% endif %}
+        {% if entry_form.errors %}
+            <div class="error" role="alert">
+                {% if entry_form.save_id.errors %}Invalid submission. Open Add work again.{% else %}Check this entry before saving.{% endif %}
+                {{ entry_form.non_field_errors }}
+            </div>
+        {% endif %}
+        <div class="entry-fields">
+            {% for field in entry_form.visible_fields %}
+                <div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+            {% endfor %}
+        </div>
+        <div class="entry-buttons">
+            <button type="submit" class="back">{% if editing %}Save and confirm{% else %}Save entry{% endif %}</button>
+            <a href="{{ week_url }}?date={{ week_start.isoformat }}#recorded">Cancel</a>
+        </div>
+    </form>
+</section>

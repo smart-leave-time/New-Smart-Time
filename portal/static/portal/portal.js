@@ -42,6 +42,18 @@ if (weekForm) {
     window.addEventListener("pageshow", resetWeekButton);
 }
 
+// Keep the clicked button's action in the POST. Ignore a second submit.
+for (const form of document.querySelectorAll(".work-save")) {
+    form.addEventListener("submit", (event) => {
+        if (form.hasAttribute("aria-busy")) {
+            event.preventDefault();
+            return;
+        }
+        form.setAttribute("aria-busy", "true");
+        setTimeout(() => form.removeAttribute("aria-busy"), 5000);
+    });
+}
+
 // Hide private content before a history snapshot. Recheck the session on restore.
 window.addEventListener("pagehide", () => {
     if (document.querySelector(".role")) document.body.hidden = true;
