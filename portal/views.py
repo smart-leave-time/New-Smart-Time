@@ -45,6 +45,22 @@ def sign_in(request):
     return render(request, "portal/sign_in.html", {"form": form})
 
 
+def workspace_identity(user):
+    """Show the signed-in viewer in the header, even on a direct report's sheet."""
+    role = portal_role(user)
+    if role == "employee":
+        code = user.employeeprofile.employee_id
+    elif role == "manager":
+        code = user.managerprofile.manager_id
+    else:
+        return {}
+    return {
+        "role": role,
+        "code": code,
+        "name": user.get_full_name() or user.get_username(),
+    }
+
+
 @never_cache
 @login_required(login_url="portal:sign_in", redirect_field_name=None)
 @require_safe
@@ -52,11 +68,6 @@ def dashboard(request, role):
     # Recheck on every visit, including direct links and role changes.
     if portal_role(request.user) != role:
         return HttpResponseForbidden("Access denied.", content_type="text/plain")
-
-    if role == "employee":
-        code = request.user.employeeprofile.employee_id
-    else:
-        code = request.user.managerprofile.manager_id
 
     # The table needs all visible rows. Reuse that one query for every summary.
     sheets = visible_timesheets(request.user).select_related("employee__user").order_by(
@@ -77,9 +88,7 @@ def dashboard(request, role):
         "timesheets": sheets,
         "record_count": len(sheets),
         "total_hours": sum((sheet.total_hours for sheet in sheets), Decimal("0.00")),
-        "role": role,
-        "code": code,
-        "name": request.user.get_full_name() or request.user.get_username(),
+        **workspace_identity(request.user),
     })
 
 
@@ -95,6 +104,7 @@ def timesheet_detail(request, timesheet_id):
         return render(request, "portal/access_denied.html", status=403)
 
     return render(request, "portal/timesheet_detail.html", {
+        **workspace_identity(request.user),
         "sheet": sheet,
         "week_end": sheet.week_start + timedelta(days=6),
     })
@@ -148,12 +158,7 @@ def my_timesheet(request):
     if request.method == "GET" and "date" not in data:
         data = {"date": today.isoformat()}
     form = WeekSelectionForm(data)
-    context = {
-        "role": "employee",
-        "code": user.employeeprofile.employee_id,
-        "name": user.get_full_name() or user.get_username(),
-        "form": form,
-    }
+    context = {**workspace_identity(user), "form": form}
     if form.is_valid():
         selected = form.cleaned_data["date"]
         monday = selected - timedelta(days=selected.weekday())

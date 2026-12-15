@@ -1,0 +1,77 @@
+{% for day in days %}
+    {% if day.excess or day.rows and day.capacity == None %}
+        <aside class="capacity-warning" aria-label="Daily capacity warning">
+            {% include "portal/icon.html" with icon="warning" %}
+            <strong>{{ day.date|date:"l, j F Y" }}</strong>
+            {% if day.excess %}
+                <span>{{ day.total|floatformat:2 }} suggested hours</span>
+                <span>Daily capacity {{ day.capacity|floatformat:2 }} h</span>
+                <strong>Over capacity by {{ day.excess|floatformat:2 }} h</strong>
+            {% else %}
+                <span>Schedule unavailable. Daily capacity has not been set.</span>
+            {% endif %}
+        </aside>
+    {% endif %}
+{% endfor %}
+
+<section class="suggestions" aria-labelledby="suggestions-title">
+    <div class="suggestions-title">
+        <h2 id="suggestions-title">Suggestions</h2>
+        <p>A dash means the hours are unknown. Suggestions leave recorded hours unchanged.</p>
+    </div>
+    <table aria-labelledby="suggestions-title">
+        <thead>
+            <tr>
+                <th scope="col" class="source">Source / ID</th>
+                <th scope="col">Activity</th>
+                <th scope="col" class="project">Project</th>
+                <th scope="col" class="duration"><span class="visually-hidden">Suggested </span>Hours</th>
+                <th scope="col" class="label">Label</th>
+                <th scope="col" class="warning">Warning</th>
+                <th scope="col" class="confirmation">Status</th>
+            </tr>
+        </thead>
+        {% for day in days %}
+            {% if day.rows %}
+                <tbody>
+                    <tr class="day-heading">
+                        <th scope="rowgroup" colspan="7">
+                            <div>
+                                <time datetime="{{ day.date.isoformat }}">{{ day.date|date:"l, j F Y" }}</time>
+                                <span>{{ day.total|floatformat:2 }} known hours{% if day.capacity != None %} &middot; {{ day.capacity|floatformat:2 }} scheduled{% endif %}</span>
+                            </div>
+                        </th>
+                    </tr>
+                    {% for row in day.rows %}
+                        <tr class="suggestion">
+                            <td class="source">
+                                <span class="{{ row.source_type }}">
+                                    {% include "portal/icon.html" with icon=row.source_type %}
+                                    <span>{{ row.get_source_type_display }} / {{ row.source_reference_id }}</span>
+                                </span>
+                            </td>
+                            <th scope="row">{{ row.activity_name }}</th>
+                            <td class="project">{{ row.project_name }}</td>
+                            <td class="duration">
+                                {% if row.suggested_hours == None %}
+                                    <span aria-hidden="true">&mdash;</span><span class="visually-hidden">Hours unknown</span>
+                                {% else %}
+                                    {{ row.suggested_hours|floatformat:2 }}<span class="mobile-unit"> h</span>
+                                {% endif %}
+                            </td>
+                            <td class="label"><span class="tag {{ row.suggestion_label }}">{{ row.get_suggestion_label_display }}</span></td>
+                            <td class="warning">
+                                {% if row.warning_message %}
+                                    {% if row.warning_message == "Overlap" %}Overlapping meetings{% else %}{{ row.warning_message }}{% endif %}
+                                {% else %}
+                                    <span class="visually-hidden">No warning</span>
+                                {% endif %}
+                            </td>
+                            <td class="confirmation"><span class="badge {{ row.confirmation_status }}">{{ row.get_confirmation_status_display }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            {% endif %}
+        {% endfor %}
+    </table>
+</section>

@@ -126,7 +126,12 @@ class TimesheetAccessTests(TestCase):
                 self.assertContains(page, value)
             self.assertNotContains(page, "TS02")
             self.assertNotContains(page, "Maya")
-            self.assertNotContains(page, "<form")
+            # The shared header can end the session. The saved sheet remains read-only.
+            header, details = page.content.decode().split("</header>", 1)
+            self.assertEqual(header.count("<form"), 1)
+            self.assertIn(f'<form method="post" action="{reverse("portal:sign_out")}">', header)
+            self.assertIn('name="csrfmiddlewaretoken"', header)
+            self.assertNotIn("<form", details)
             self.assertIn("private", page.headers["Cache-Control"])
             self.assertIn("no-store", page.headers["Cache-Control"])
 

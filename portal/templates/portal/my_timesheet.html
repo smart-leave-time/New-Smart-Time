@@ -1,84 +1,77 @@
 {% extends "portal/workspace.html" %}
 {% block title %}My Timesheet{% endblock %}
 {% block page %}
-<h1>My Timesheet</h1>
-<p>Choose any date to find its Monday to Sunday week.</p>
+<div class="week-title">
+    <h1>My Timesheet</h1>
+    {% if sheet %}{% include "portal/status.html" %}{% endif %}
+    {% if sheet.status == "draft" %}
+        <div class="week-reference">
+            <span><span class="visually-hidden">Reference </span>{{ sheet.timesheet_id }}</span>
+            <a href="{% url 'portal:timesheet_detail' sheet.timesheet_id %}">View saved sheet {% include "portal/icon.html" with icon="next" %}</a>
+        </div>
+    {% endif %}
+</div>
+
 <section class="panel week-picker" aria-label="Week selection">
-    <form method="post" action="{% url 'portal:my_timesheet' %}">
+    {% if week_start %}
+        <div class="week-range">
+            {% if previous_week %}<a href="?date={{ previous_week.isoformat }}"><span aria-hidden="true">&larr;</span> Previous Week</a>{% endif %}
+            <strong>{{ week_start|date:"j M Y" }} &ndash; {{ week_end|date:"j M Y" }}</strong>
+            {% if next_week %}<a href="?date={{ next_week.isoformat }}">Next Week <span aria-hidden="true">&rarr;</span></a>{% endif %}
+        </div>
+    {% endif %}
+    <form id="week-form" method="post" action="{% url 'portal:my_timesheet' %}">
         {% csrf_token %}
-        <div>{{ form.date.label_tag }}{{ form.date }}</div>
+        {{ form.date.label_tag }}
+        {{ form.date }}
         <button class="primary" type="submit">Load Week</button>
     </form>
+    <span class="visually-hidden" id="week-progress" role="status"></span>
     {% if form.errors %}
         <div class="error" role="alert">{{ form.date.errors }}{{ form.non_field_errors }}</div>
     {% endif %}
-    {% if week_start %}
-        <div class="week-range">
-            {% if previous_week %}<a href="?date={{ previous_week.isoformat }}">&larr; Previous Week</a>{% endif %}
-            <strong>{{ week_start|date:"j M Y" }} &ndash; {{ week_end|date:"j M Y" }}</strong>
-            {% if next_week %}<a href="?date={{ next_week.isoformat }}">Next Week &rarr;</a>{% endif %}
-        </div>
-    {% endif %}
 </section>
-{% if sheet %}
-    <section class="panel week-summary" aria-label="Weekly timesheet">
-        <div class="detail-title">
-            <h2>{{ sheet.timesheet_id }}</h2>
-            {% include "portal/status.html" %}
-        </div>
-        <p>Total recorded hours <strong>{{ sheet.total_hours|floatformat:2 }}</strong></p>
-        {% if sheet.status != "draft" %}
-            <p>This timesheet is read-only.</p>
-        {% endif %}
-        <a href="{% url 'portal:timesheet_detail' sheet.timesheet_id %}">View saved sheet</a>
-    </section>
-    {% if sheet.status == "draft" %}
-        <section class="panel week-summary">
-            <h2>Suggestions</h2>
-            <p>Known suggested hours <strong>{{ suggested_total|floatformat:2 }}</strong>
-                &middot; Unconfirmed {{ unconfirmed_count }} &middot; Hours required {{ required_count }}</p>
-            {% if not unconfirmed_count %}
-                <p>No suggestions for this week. Select Load Week to check for new activity.</p>
-            {% endif %}
+
+{% if sheet.status == "draft" %}
+    <dl class="metrics employee week-metrics" aria-label="Weekly timesheet summary">
+        {% include "portal/metric.html" with label="Unconfirmed suggestions" value=unconfirmed_count icon="file" %}
+        {% include "portal/metric.html" with label="Suggested hours" value=suggested_total|floatformat:2 icon="clock" %}
+        {% include "portal/metric.html" with label="Hours required" value=required_count unit=required_count|pluralize:"entry,entries" icon="warning" %}
+        {% include "portal/metric.html" with label="Recorded hours" value=sheet.total_hours|floatformat:2 unit="hours" icon="recorded" %}
+    </dl>
+    {% if unconfirmed_count %}
+        {% include "portal/suggestions.html" %}
+    {% else %}
+        <section class="panel week-notice">
+            <span class="symbol">{% include "portal/icon.html" with icon="calendar" %}</span>
+            <div>
+                <h2>Suggestions</h2>
+                <p>No suggestions for this week.{% if not sheet.total_hours %} This draft has no recorded time.{% endif %}</p>
+                <p>Select Load Week to check for new meetings or Jira activity, or choose another week.</p>
+            </div>
         </section>
-        {% for day in days %}
-            {% if day.rows %}
-                <section class="panel week-summary">
-                    <h2>{{ day.date|date:"l, j M Y" }}</h2>
-                    <p>{{ day.total|floatformat:2 }} suggested hours
-                        {% if day.capacity != None %} / {{ day.capacity|floatformat:2 }} scheduled
-                        {% else %}&middot; Schedule unavailable{% endif %}
-                    </p>
-                    {% if day.excess %}
-                        <p class="error">Over capacity by {{ day.excess|floatformat:2 }} h</p>
-                    {% endif %}
-                    <table>
-                        <thead><tr>
-                            <th>Activity / Project</th><th>Source / Reference</th>
-                            <th>Suggested hours</th><th>Label / Warning</th><th>Status</th>
-                        </tr></thead>
-                        <tbody>
-                        {% for row in day.rows %}
-                            <tr>
-                                <th scope="row"><div>{{ row.activity_name }}<br>{{ row.project_name }}</div></th>
-                                <td data-label="Source">{{ row.get_source_type_display }} / {{ row.source_reference_id }}</td>
-                                <td data-label="Suggested hours">{% if row.suggested_hours != None %}{{ row.suggested_hours|floatformat:2 }}{% endif %}</td>
-                                <td data-label="Label"><div>{{ row.get_suggestion_label_display }}
-                                    {% if row.warning_message %}<small>{{ row.warning_message }}</small>{% endif %}
-                                </div></td>
-                                <td data-label="Status">{{ row.get_confirmation_status_display }}</td>
-                            </tr>
-                        {% endfor %}
-                        </tbody>
-                    </table>
-                </section>
-            {% endif %}
-        {% endfor %}
     {% endif %}
+{% elif sheet %}
+    <section class="panel week-notice">
+        <span class="symbol">{% include "portal/icon.html" with icon="lock" %}</span>
+        <div>
+            <h2>
+                {% if sheet.status == "pending_review" %}{{ sheet.timesheet_id }} is waiting for manager review.
+                {% elif sheet.status == "approved" %}{{ sheet.timesheet_id }} has been approved.
+                {% else %}{{ sheet.timesheet_id }} was rejected.{% endif %}
+            </h2>
+            <p>This timesheet is read-only. Suggestions are available only for drafts.</p>
+            <p><strong>{{ sheet.total_hours|floatformat:2 }} recorded hours</strong></p>
+        </div>
+        <a class="back" href="{% url 'portal:timesheet_detail' sheet.timesheet_id %}">View saved sheet {% include "portal/icon.html" with icon="next" %}</a>
+    </section>
 {% elif not form.errors %}
-    <div class="panel empty">
-        {% include "portal/icon.html" with icon="file" %}
-        <p>No timesheet for this week. Select Load Week to create a draft.</p>
-    </div>
+    <section class="panel week-notice">
+        <span class="symbol">{% include "portal/icon.html" with icon="file" %}</span>
+        <div>
+            <h2>No timesheet for this week</h2>
+            <p>Select Load Week to create a draft and check for meetings and Jira activity.</p>
+        </div>
+    </section>
 {% endif %}
 {% endblock %}
