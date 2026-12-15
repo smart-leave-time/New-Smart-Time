@@ -1,0 +1,254 @@
+{
+  "meetings": [
+    [
+      "MT01",
+      "E01",
+      "2026-12-07",
+      "09:00:00",
+      "09:30:00",
+      "Daily stand-up",
+      "Portal",
+      "Accepted"
+    ],
+    [
+      "MT02",
+      "E01",
+      "2026-12-08",
+      "09:00:00",
+      "10:00:00",
+      "Client review",
+      "Portal",
+      "Accepted"
+    ],
+    [
+      "MT03",
+      "E01",
+      "2026-12-08",
+      "09:30:00",
+      "11:00:00",
+      "Sprint planning",
+      "Internal",
+      "Accepted"
+    ],
+    [
+      "MT04",
+      "E01",
+      "2026-12-09",
+      "10:00:00",
+      "11:00:00",
+      "Design review",
+      "Portal",
+      "Accepted"
+    ],
+    [
+      "MT05",
+      "E01",
+      "2026-12-10",
+      "10:00:00",
+      "11:00:00",
+      "Team catch-up",
+      "Portal",
+      "Cancelled"
+    ],
+    [
+      "MT06",
+      "E01",
+      "2026-12-10",
+      "13:00:00",
+      "14:00:00",
+      "Training",
+      "Portal",
+      "Declined"
+    ],
+    [
+      "MT07",
+      "E01",
+      "2026-12-12",
+      "15:00:00",
+      "16:00:00",
+      "Future workshop",
+      "Portal",
+      "Accepted"
+    ],
+    [
+      "MT08",
+      "E01",
+      "2026-12-11",
+      "09:00:00",
+      "10:00:00",
+      "Optional sync",
+      "Portal",
+      "Pending"
+    ],
+    [
+      "MT09",
+      "E02",
+      "2026-12-11",
+      "09:00:00",
+      "10:00:00",
+      "Client update",
+      "Mobile",
+      "Accepted"
+    ],
+    [
+      "MT10",
+      "E03",
+      "2026-12-07",
+      "08:00:00",
+      "09:00:00",
+      "Data review",
+      "Analytics",
+      "Accepted"
+    ],
+    [
+      "MT11",
+      "E03",
+      "2026-12-07",
+      "09:00:00",
+      "10:00:00",
+      "Data planning",
+      "Analytics",
+      "Accepted"
+    ],
+    [
+      "MT12",
+      "E01",
+      "2026-11-20",
+      "09:00:00",
+      "10:00:00",
+      "Prior week review",
+      "Portal",
+      "Accepted"
+    ]
+  ],
+  "tasks": [
+    [
+      "JT01",
+      "E01",
+      "2026-12-07",
+      "Build sign-in form",
+      "Portal",
+      true,
+      3
+    ],
+    [
+      "JT02",
+      "E01",
+      "2026-12-07",
+      "Style dashboard",
+      "Portal",
+      true,
+      null
+    ],
+    [
+      "JT03",
+      "E01",
+      "2026-12-08",
+      "Test navigation",
+      "Portal",
+      true,
+      2
+    ],
+    [
+      "JT04",
+      "E01",
+      "2026-12-09",
+      "Fix validation",
+      "Portal",
+      false,
+      8
+    ],
+    [
+      "JT05",
+      "E01",
+      "2026-12-10",
+      "Export report",
+      "Portal",
+      false,
+      0
+    ],
+    [
+      "JT01",
+      "E01",
+      "2026-12-11",
+      "Build sign-in form",
+      "Portal",
+      true,
+      1.5
+    ],
+    [
+      "JT06",
+      "E02",
+      "2026-12-11",
+      "Test mobile layout",
+      "Mobile",
+      true,
+      4
+    ],
+    [
+      "JT07",
+      "E03",
+      "2026-12-07",
+      "Check dataset",
+      "Analytics",
+      true,
+      5
+    ],
+    [
+      "JT08",
+      "E01",
+      "2026-11-20",
+      "Review styles",
+      "Portal",
+      true,
+      1
+    ],
+    [
+      "JT09",
+      "E02",
+      "2026-12-07",
+      "Update navigation",
+      "Mobile",
+      true,
+      0
+    ],
+    [
+      "JT10",
+      "E01",
+      "2026-12-13",
+      "Future activity",
+      "Portal",
+      true,
+      null
+    ]
+  ],
+  "schedules": {
+    "E01": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      0,
+      0
+    ],
+    "E02": [
+      6,
+      6,
+      6,
+      6,
+      4,
+      0,
+      0
+    ],
+    "E03": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      0,
+      0
+    ]
+  }
+}

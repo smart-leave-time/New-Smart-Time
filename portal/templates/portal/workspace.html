@@ -6,9 +6,14 @@
     <div class="wrap top-row">
         <div class="brand">{% include "portal/brand.html" %}</div>
         <nav aria-label="Main">
-            <a href="{% url 'portal:sign_in' %}" {% if role %}aria-current="page"{% endif %}>
+            <a href="{% url 'portal:sign_in' %}" {% if request.resolver_match.url_name == "employee" or request.resolver_match.url_name == "manager" %}aria-current="page"{% endif %}>
                 {% include "portal/icon.html" with icon="grid" %} Dashboard
             </a>
+            {% if role == "employee" %}
+                <a href="{% url 'portal:my_timesheet' %}" {% if request.resolver_match.url_name == "my_timesheet" %}aria-current="page"{% endif %}>
+                    {% include "portal/icon.html" with icon="calendar" %} My Timesheet
+                </a>
+            {% endif %}
         </nav>
         {% if role %}
             <div class="identity">

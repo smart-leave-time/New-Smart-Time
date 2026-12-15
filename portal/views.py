@@ -1,16 +1,25 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
+from random import uniform
+from time import sleep
+from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.db import OperationalError
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
-from .forms import SignInForm, portal_role
+from .forms import SignInForm, WeekSelectionForm, portal_role
 from .models import TimesheetStatus
 from .permissions import visible_timesheets
+from .suggestions import refresh_suggestions, week_summary
 
 
 @never_cache
@@ -36,6 +45,22 @@ def sign_in(request):
     return render(request, "portal/sign_in.html", {"form": form})
 
 
+def workspace_identity(user):
+    """Show the signed-in viewer in the header, even on a direct report's sheet."""
+    role = portal_role(user)
+    if role == "employee":
+        code = user.employeeprofile.employee_id
+    elif role == "manager":
+        code = user.managerprofile.manager_id
+    else:
+        return {}
+    return {
+        "role": role,
+        "code": code,
+        "name": user.get_full_name() or user.get_username(),
+    }
+
+
 @never_cache
 @login_required(login_url="portal:sign_in", redirect_field_name=None)
 @require_safe
@@ -43,11 +68,6 @@ def dashboard(request, role):
     # Recheck on every visit, including direct links and role changes.
     if portal_role(request.user) != role:
         return HttpResponseForbidden("Access denied.", content_type="text/plain")
-
-    if role == "employee":
-        code = request.user.employeeprofile.employee_id
-    else:
-        code = request.user.managerprofile.manager_id
 
     # The table needs all visible rows. Reuse that one query for every summary.
     sheets = visible_timesheets(request.user).select_related("employee__user").order_by(
@@ -68,9 +88,7 @@ def dashboard(request, role):
         "timesheets": sheets,
         "record_count": len(sheets),
         "total_hours": sum((sheet.total_hours for sheet in sheets), Decimal("0.00")),
-        "role": role,
-        "code": code,
-        "name": request.user.get_full_name() or request.user.get_username(),
+        **workspace_identity(request.user),
     })
 
 
@@ -86,9 +104,80 @@ def timesheet_detail(request, timesheet_id):
         return render(request, "portal/access_denied.html", status=403)
 
     return render(request, "portal/timesheet_detail.html", {
+        **workspace_identity(request.user),
         "sheet": sheet,
         "week_end": sheet.week_start + timedelta(days=6),
     })
+
+
+def load_employee_week(user, monday):
+    sheets = visible_timesheets(user)
+    max_attempts = 6
+    for attempt in range(max_attempts):
+        try:
+            try:
+                # get_or_create wraps the insert in a transaction. The existing
+                # employee/week constraint decides which concurrent insert wins.
+                sheet, _ = sheets.get_or_create(
+                    employee=user.employeeprofile,
+                    week_start=monday,
+                    defaults={
+                        "timesheet_id": "TS" + uuid4().hex[:16].upper(),
+                        "total_hours": Decimal("0.00"),
+                        "status": TimesheetStatus.DRAFT,
+                    },
+                )
+            except ValidationError:
+                # PB-01's full_clean can see a concurrent insert before SQLite does.
+                sheet = sheets.filter(week_start=monday).first()
+                if sheet is None:
+                    raise
+            if sheet.status == TimesheetStatus.DRAFT:
+                refresh_suggestions(sheet)
+            return sheet
+        except OperationalError as error:
+            # SQLite can briefly lock the table when two requests read then write.
+            if "locked" not in str(error).lower():
+                raise
+            if attempt == max_attempts - 1:
+                return None
+            # Stagger retries so concurrent requests do not repeatedly collide.
+            sleep(uniform(0.025, 0.075) * (attempt + 1))
+
+
+@never_cache
+@login_required(login_url="portal:sign_in", redirect_field_name=None)
+@require_http_methods(["GET", "POST"])
+def my_timesheet(request):
+    user = request.user
+    if portal_role(user) != "employee":
+        return HttpResponseForbidden("Access denied.", content_type="text/plain")
+
+    today = timezone.localdate(timezone=ZoneInfo("Asia/Colombo"))
+    data = request.POST if request.method == "POST" else request.GET
+    if request.method == "GET" and "date" not in data:
+        data = {"date": today.isoformat()}
+    form = WeekSelectionForm(data)
+    context = {**workspace_identity(user), "form": form}
+    if form.is_valid():
+        selected = form.cleaned_data["date"]
+        monday = selected - timedelta(days=selected.weekday())
+        sunday = monday + timedelta(days=6)
+        if request.method == "POST":
+            if load_employee_week(user, monday) is not None:
+                return redirect(reverse("portal:my_timesheet", query={"date": monday.isoformat()}))
+            form.add_error(None, "The database is busy. Please try Load Week again.")
+        else:
+            context["sheet"] = visible_timesheets(user).filter(week_start=monday).first()
+            if context["sheet"] and context["sheet"].status == TimesheetStatus.DRAFT:
+                context.update(week_summary(context["sheet"]))
+
+        context.update(week_start=monday, week_end=sunday)
+        if (monday - date.min).days >= 7:
+            context["previous_week"] = monday - timedelta(days=7)
+        if (date.max - sunday).days >= 7:
+            context["next_week"] = monday + timedelta(days=7)
+    return render(request, "portal/my_timesheet.html", context)
 
 
 @never_cache
