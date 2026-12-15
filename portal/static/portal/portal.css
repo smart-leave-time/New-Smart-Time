@@ -337,12 +337,13 @@ td a:hover { text-decoration: underline; }
 .suggestions table { table-layout: fixed; background: white; border-collapse: separate; border-spacing: 0; border-radius: 12px; }
 .suggestions thead { background: var(--blue); color: white; }
 .suggestions thead th { border: 0; padding-block: 12px; }
-.suggestions thead th:first-child { border-radius: 12px 0 0; width: 18%; }
-.suggestions thead th:last-child { border-radius: 0 12px 0 0; width: 10.5rem; }
-.suggestions .project { width: 13%; }
-.suggestions .duration { width: 5.5rem; text-align: right; font-weight: 700; }
-.suggestions .label { width: 9.5rem; }
-.suggestions .warning { width: 15.5%; }
+.suggestions thead th:first-child { border-radius: 12px 0 0; width: 15%; }
+.suggestions thead th:last-child { border-radius: 0 12px 0 0; width: 13.5rem; }
+.suggestions .project { width: 10%; }
+.suggestions .duration { width: 4.6rem; text-align: right; font-weight: 700; }
+.suggestions .label { width: 8.5rem; }
+.suggestions .warning { width: 11%; }
+.suggestions .confirmation { width: 9rem; }
 .day-heading th { padding-block: 10px; background: #eaf1fb; color: var(--navy); }
 .day-heading div { justify-content: space-between; gap: 4px; }
 .day-heading span { font-size: .88rem; color: var(--muted); font-weight: 500; }
@@ -371,11 +372,9 @@ td a:hover { text-decoration: underline; }
     .week-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .suggestions tr > :first-child { padding-left: 16px; }
     .suggestions tr > :last-child { padding-right: 16px; }
-    .suggestions thead th:last-child { width: 9.25rem; }
-    .suggestions .project { width: 11%; }
-    .suggestions .duration { width: 4rem; }
-    .suggestions .label { width: 8.25rem; }
-    .suggestions .warning { width: 13%; }
+    .suggestions thead th:last-child { width: 11.5rem; }
+    .suggestions .label { width: 7rem; }
+    .suggestions .confirmation { width: 8.5rem; }
 }
 @media (max-width: 1100px) {
     .week-metrics { gap: 12px; }
@@ -394,7 +393,7 @@ td a:hover { text-decoration: underline; }
     .suggestion {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        grid-template-areas: "activity hours" "source project" "label status" "warning warning";
+        grid-template-areas: "activity hours" "source project" "label status" "warning warning" "actions actions";
         gap: 8px 12px;
         margin-bottom: 12px;
         padding: 16px;
@@ -433,6 +432,84 @@ td a:hover { text-decoration: underline; }
     .topbar nav svg { display: none; }
     #week-form button, #week-form input { flex-basis: 100%; }
     .week-metrics { grid-template-columns: 1fr; }
-    .suggestion { grid-template-columns: 1fr; grid-template-areas: "activity" "hours" "source" "project" "label" "warning" "status"; }
+    .suggestion { grid-template-columns: 1fr; grid-template-areas: "activity" "hours" "source" "project" "label" "warning" "status" "actions"; }
     .suggestion > * { justify-self: start; }
+}
+
+/* Owned drafts only. Keep the existing weekly cards and table. */
+.recorded-work, .entry-editor { padding: 16px 20px; margin-bottom: 18px; }
+.work-header, .entry-buttons, .actions form { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.work-header { justify-content: space-between; }
+.work-header h2, .entry-editor h2 { padding: 0; font-size: 1.1rem; }
+.work-header .back, .entry-buttons .back { min-height: 44px; padding: 9px 16px; font-size: .94rem; }
+.day-totals { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 12px 0 0; }
+.day-totals div { padding: 9px; border-radius: 8px; background: #f5f8fc; text-align: center; }
+.day-totals dt, .saved-line small { display: block; color: var(--muted); font-size: .84rem; }
+.day-totals dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.saved-line {
+    display: grid;
+    grid-template-columns: 8rem 2fr 1fr 5rem;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: .94rem;
+}
+.saved-line .badge { justify-self: start; }
+.saved-line strong:last-child { text-align: right; }
+.confirmed, .feedback.success { color: #086457; background: #def5ef; }
+.manual { color: #5445bb; background: #efedff; }
+.feedback { padding: 12px 16px; border-radius: 9px; }
+.workspace .feedback.error, .entry-editor .errorlist { color: #922236; }
+.recorded-work .capacity-warning { color: var(--amber); }
+.entry-editor { scroll-margin-top: 15px; border-color: #92bcec; }
+.entry-editor form { margin-top: 16px; }
+.entry-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.entry-fields input, .entry-fields select {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    margin: 6px 0 0;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: white;
+    color: var(--ink);
+    font: inherit;
+}
+.entry-editor .errorlist { padding-left: 18px; margin: 6px 0; }
+.entry-buttons { margin-top: 16px; gap: 20px; }
+.entry-buttons a, .actions a, .actions button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--action);
+    font-weight: 600;
+    text-decoration: none;
+}
+.actions { grid-area: actions; }
+.actions form { justify-content: flex-end; gap: 4px; font-size: .88rem; }
+.actions a, .actions button { padding: 3px 6px; background: transparent; }
+.actions button[value="confirm"] { color: #086457; }
+.actions button[value="reject"] { color: #a02538; }
+.entry-buttons a:hover, .actions button:hover { text-decoration: underline; }
+.work-save[aria-busy="true"] { opacity: .7; cursor: progress; }
+@media (min-width: 921px) {
+    .suggestions .suggestion > *, .suggestions thead th { padding-inline: 8px; }
+    .suggestions .suggestion > :first-child, .suggestions thead th:first-child { padding-left: 15px; }
+    .suggestions .suggestion > :last-child, .suggestions thead th:last-child { padding-right: 15px; }
+}
+@media (max-width: 920px) {
+    .actions form { justify-content: space-between; border-top: 1px solid var(--border); padding-top: 5px; }
+    .actions a, .actions button { margin: 0; padding-inline: 10px; font-size: .94rem; }
+    .saved-line { grid-template-columns: 1fr 1fr; }
+    .saved-line div { grid-column: 1 / -1; }
+    .saved-line strong:last-child { grid-area: 1 / 2; }
+}
+@media (max-width: 680px) {
+    .day-totals { grid-template-columns: repeat(4, 1fr); }
+    .day-totals div { padding: 6px 2px; font-size: .88rem; }
+    .recorded-work, .entry-editor { padding: 14px; }
+    .work-header h2 { font-size: 1rem; }
 }

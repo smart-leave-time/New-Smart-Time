@@ -17,7 +17,7 @@
 <section class="suggestions" aria-labelledby="suggestions-title">
     <div class="suggestions-title">
         <h2 id="suggestions-title">Suggestions</h2>
-        <p>A dash means the hours are unknown. Suggestions leave recorded hours unchanged.</p>
+        <p>Use Edit to fill missing hours. Confirm and Reject are final.</p>
     </div>
     <table aria-labelledby="suggestions-title">
         <thead>
@@ -29,13 +29,14 @@
                 <th scope="col" class="label">Label</th>
                 <th scope="col" class="warning">Warning</th>
                 <th scope="col" class="confirmation">Status</th>
+                <th scope="col">Actions</th>
             </tr>
         </thead>
         {% for day in days %}
             {% if day.rows %}
                 <tbody>
                     <tr class="day-heading">
-                        <th scope="rowgroup" colspan="7">
+                        <th scope="rowgroup" colspan="8">
                             <div>
                                 <time datetime="{{ day.date.isoformat }}">{{ day.date|date:"l, j F Y" }}</time>
                                 <span>{{ day.total|floatformat:2 }} known hours{% if day.capacity != None %} &middot; {{ day.capacity|floatformat:2 }} scheduled{% endif %}</span>
@@ -68,6 +69,18 @@
                                 {% endif %}
                             </td>
                             <td class="confirmation"><span class="badge {{ row.confirmation_status }}">{{ row.get_confirmation_status_display }}</span></td>
+                            <td class="actions">
+                                <form class="work-save" method="post" action="{% url 'portal:decision' sheet.timesheet_id row.pk %}"
+                                      aria-label="{{ row.activity_name }} on {{ row.activity_date|date:'j M' }}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="version" value="{{ row.version }}">
+                                    {% if row.suggested_hours != None %}
+                                        <button type="submit" name="action" value="confirm">Confirm</button>
+                                    {% endif %}
+                                    <a href="{{ week_url }}?date={{ week_start.isoformat }}&amp;edit={{ row.pk }}#entry-editor">Edit</a>
+                                    <button type="submit" name="action" value="reject">Reject</button>
+                                </form>
+                            </td>
                         </tr>
                     {% endfor %}
                 </tbody>

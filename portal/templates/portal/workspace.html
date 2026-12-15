@@ -10,7 +10,7 @@
                 {% include "portal/icon.html" with icon="grid" %} Dashboard
             </a>
             {% if role == "employee" %}
-                <a href="{% url 'portal:my_timesheet' %}" {% if request.resolver_match.url_name == "my_timesheet" %}aria-current="page"{% endif %}>
+                <a href="{% url 'portal:my_timesheet' %}" {% if request.resolver_match.url_name == "my_timesheet" or entry_form %}aria-current="page"{% endif %}>
                     {% include "portal/icon.html" with icon="calendar" %} My Timesheet
                 </a>
             {% endif %}

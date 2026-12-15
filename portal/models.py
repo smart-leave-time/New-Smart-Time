@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models.functions import Round
 
 
 class Profile(models.Model):
@@ -58,6 +59,10 @@ class Timesheet(models.Model):
         decimal_places=2,
         validators=[MinValueValidator(0), MaxValueValidator(168)],
     )
+    opening_hours = models.DecimalField(
+        max_digits=5, decimal_places=2, default=0, editable=False,
+        help_text="Recorded hours that predate individual entries.",
+    )
     status = models.CharField(
         max_length=16, choices=TimesheetStatus, default=TimesheetStatus.DRAFT
     )
@@ -73,6 +78,12 @@ class Timesheet(models.Model):
                 condition=models.Q(total_hours__range=(0, 168)), name="valid_week_hours"
             ),
             models.CheckConstraint(
+                condition=models.Q(
+                    opening_hours__range=(0, 168), opening_hours=Round("opening_hours", 2),
+                ),
+                name="valid_opening_hours",
+            ),
+            models.CheckConstraint(
                 condition=models.Q(status__in=TimesheetStatus.values), name="valid_status"
             ),
             models.CheckConstraint(
@@ -81,6 +92,9 @@ class Timesheet(models.Model):
         ]
 
     def save(self, **kwargs):
+        # Fresh PB-01 imports can already have hours. Never copy a later total.
+        if self._state.adding:
+            self.opening_hours = self.total_hours
         self.full_clean()
         super().save(**kwargs)
 
@@ -185,6 +199,24 @@ class SuggestionLabel(models.TextChoices):
     HOURS_REQUIRED = "hours_required", "Hours required"
 
 
+class ConfirmationStatus(models.TextChoices):
+    UNCONFIRMED = "unconfirmed", "Unconfirmed"
+    CONFIRMED = "confirmed", "Confirmed"
+    REJECTED = "rejected", "Rejected"
+
+
+def validate_draft_day(timesheet_id, activity_date):
+    # Read the current status even when the caller cached an old draft.
+    sheet = Timesheet.objects.filter(pk=timesheet_id).first()
+    if not sheet or not isinstance(activity_date, date):
+        return None  # Field validation reports missing or invalid values.
+    if sheet.status != TimesheetStatus.DRAFT:
+        raise ValidationError({"timesheet": "Entries require a draft timesheet."})
+    if not 0 <= (activity_date - sheet.week_start).days < 7:
+        raise ValidationError({"activity_date": "Date is outside the timesheet week."})
+    return sheet
+
+
 class TimesheetSuggestion(ValidatedRecord):
     timesheet = models.ForeignKey(Timesheet, on_delete=models.CASCADE, related_name="suggestions")
     activity_date = models.DateField()
@@ -196,8 +228,12 @@ class TimesheetSuggestion(ValidatedRecord):
     suggestion_label = models.CharField(max_length=16, choices=SuggestionLabel)
     warning_message = models.TextField(blank=True)
     confirmation_status = models.CharField(
-        max_length=16, choices=[("unconfirmed", "Unconfirmed")], default="unconfirmed"
+        max_length=16, choices=ConfirmationStatus, default=ConfirmationStatus.UNCONFIRMED
     )
+    final_hours = models.DecimalField(
+        max_digits=5, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)]
+    )
+    final_project_name = models.CharField(max_length=100, blank=True)
 
     class Meta:
         constraints = [
@@ -213,7 +249,28 @@ class TimesheetSuggestion(ValidatedRecord):
                 name="valid_suggestion_label",
             ),
             models.CheckConstraint(
-                condition=models.Q(confirmation_status="unconfirmed"), name="suggestion_unconfirmed"
+                condition=(
+                    models.Q(
+                        confirmation_status=ConfirmationStatus.CONFIRMED,
+                        final_hours__isnull=False,
+                        final_project_name__regex=r"\S",
+                    )
+                    | models.Q(
+                        confirmation_status__in=[
+                            ConfirmationStatus.UNCONFIRMED, ConfirmationStatus.REJECTED,
+                        ],
+                        final_hours__isnull=True,
+                        final_project_name="",
+                    )
+                ),
+                name="valid_suggestion_decision",
+                violation_error_message="Only confirmed suggestions require final hours and a project.",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(final_hours__isnull=True) | models.Q(
+                    final_hours__gte=0, final_hours__lt=1000, final_hours=Round("final_hours", 2),
+                ),
+                name="valid_final_hours",
             ),
             models.CheckConstraint(
                 condition=models.Q(suggested_hours__range=(0, 24)), name="valid_suggested_hours"
@@ -222,14 +279,28 @@ class TimesheetSuggestion(ValidatedRecord):
 
     def clean(self):
         super().clean()
-        # Check the current status even when the caller cached an old draft.
-        sheet = Timesheet.objects.filter(pk=self.timesheet_id).first()
-        if not sheet or not isinstance(self.activity_date, date):
-            return  # Field validation reports missing or invalid values.
-        if sheet.status != TimesheetStatus.DRAFT:
-            raise ValidationError({"timesheet": "Suggestions require a draft timesheet."})
-        if not 0 <= (self.activity_date - sheet.week_start).days < 7:
-            raise ValidationError({"activity_date": "Date is outside the timesheet week."})
+        sheet = validate_draft_day(self.timesheet_id, self.activity_date)
+        if not sheet:
+            return
+        unconfirmed = self.confirmation_status == ConfirmationStatus.UNCONFIRMED
+        if self._state.adding or self.pk is None:
+            if not unconfirmed:
+                raise ValidationError({"confirmation_status": "New suggestions must start unconfirmed."})
+        else:
+            original = TimesheetSuggestion.objects.filter(pk=self.pk).first()
+            if original is None:
+                raise ValidationError("This suggestion is no longer available.")
+            if unconfirmed and original.confirmation_status != ConfirmationStatus.UNCONFIRMED:
+                raise ValidationError("This suggestion has already been reviewed.")
+            fixed = ["timesheet_id", "activity_date", "source_type", "source_reference_id"]
+            # PB-02 can refresh source details only while the row is untouched.
+            if not unconfirmed:
+                fixed.extend([
+                    "activity_name", "project_name", "suggested_hours",
+                    "suggestion_label", "warning_message",
+                ])
+            if any(getattr(self, field) != getattr(original, field) for field in fixed):
+                raise ValidationError("Keep the original suggestion and edit the final values.")
 
         # A reference alone cannot identify the employee or the day of a Jira log.
         if self.source_type == SourceType.CALENDAR:
@@ -246,3 +317,36 @@ class TimesheetSuggestion(ValidatedRecord):
             raise ValidationError({
                 "source_reference_id": "No matching source for this employee and date."
             })
+
+
+class ManualTimesheetEntry(ValidatedRecord):
+    # The sheet supplies the employee. A manual row has no Calendar or Jira source.
+    timesheet = models.ForeignKey(Timesheet, on_delete=models.PROTECT, related_name="manual_entries")
+    activity_date = models.DateField()
+    project_name = models.CharField(max_length=100)
+    hours = models.DecimalField(max_digits=5, decimal_places=2, validators=[MinValueValidator(0)])
+    save_id = models.UUIDField(help_text="Reuse this identifier when retrying the same save.")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["timesheet", "save_id"], name="unique_manual_save"),
+            models.CheckConstraint(
+                condition=models.Q(hours__gte=0, hours__lt=1000, hours=Round("hours", 2)),
+                name="valid_manual_hours",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(project_name__regex=r"\S"),
+                name="manual_project_required",
+                violation_error_message="Enter a project for the manual entry.",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        validate_draft_day(self.timesheet_id, self.activity_date)
+        if not self._state.adding and self.pk is not None:
+            original = ManualTimesheetEntry.objects.filter(pk=self.pk).first()
+            if original is None:
+                raise ValidationError("This manual entry is no longer available.")
+            if (self.timesheet_id, self.save_id) != (original.timesheet_id, original.save_id):
+                raise ValidationError("A manual entry must keep its original sheet and save identifier.")

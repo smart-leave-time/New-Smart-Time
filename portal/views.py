@@ -5,18 +5,20 @@ from time import sleep
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
+from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ValidationError
-from django.db import OperationalError
-from django.http import HttpResponseForbidden
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import IntegrityError, OperationalError
+from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
-from .forms import SignInForm, WeekSelectionForm, portal_role
+from .entries import save_entry, source_version
+from .forms import EntryForm, ManualEntryForm, SignInForm, WeekSelectionForm, portal_role
 from .models import TimesheetStatus
 from .permissions import visible_timesheets
 from .suggestions import refresh_suggestions, week_summary
@@ -158,19 +160,43 @@ def my_timesheet(request):
     if request.method == "GET" and "date" not in data:
         data = {"date": today.isoformat()}
     form = WeekSelectionForm(data)
+    return week_page(request, form, load=request.method == "POST")
+
+
+def draft_context(sheet, query, entry_form, edit_id):
+    context = week_summary(sheet)
+    selected_row = str(edit_id or query.get("edit", ""))
+    if isinstance(entry_form, ManualEntryForm) or (entry_form is None and "add" in query):
+        context["entry_form"] = entry_form or ManualEntryForm(sheet)
+        selected_row = ""
+    for day in context["days"]:
+        for row in day["rows"]:
+            row.version = source_version(row)
+            if str(row.pk) == selected_row:
+                context["editing"] = row
+                context["entry_form"] = entry_form or EntryForm(sheet, initial={
+                    "hours": row.suggested_hours, "project_name": row.project_name,
+                })
+    return context
+
+
+def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
+    user = request.user
     context = {**workspace_identity(user), "form": form}
     if form.is_valid():
         selected = form.cleaned_data["date"]
         monday = selected - timedelta(days=selected.weekday())
         sunday = monday + timedelta(days=6)
-        if request.method == "POST":
+        if load:
             if load_employee_week(user, monday) is not None:
                 return redirect(reverse("portal:my_timesheet", query={"date": monday.isoformat()}))
             form.add_error(None, "The database is busy. Please try Load Week again.")
         else:
             context["sheet"] = visible_timesheets(user).filter(week_start=monday).first()
             if context["sheet"] and context["sheet"].status == TimesheetStatus.DRAFT:
-                context.update(week_summary(context["sheet"]))
+                context.update(draft_context(context["sheet"], request.GET, entry_form, edit_id))
+                if entry_form is not None:
+                    context["week_path"] = reverse("portal:my_timesheet")
 
         context.update(week_start=monday, week_end=sunday)
         if (monday - date.min).days >= 7:
@@ -178,6 +204,45 @@ def my_timesheet(request):
         if (date.max - sunday).days >= 7:
             context["next_week"] = monday + timedelta(days=7)
     return render(request, "portal/my_timesheet.html", context)
+
+
+@never_cache
+@login_required(login_url="portal:sign_in", redirect_field_name=None)
+@require_POST
+def record_work(request, reference, row_id=None):
+    user = request.user
+    if portal_role(user) != "employee" or (row_id is not None and row_id > 2**63 - 1):
+        raise PermissionDenied
+    # SQLite has no row locks. Retry the entire transaction with fresh reads.
+    for attempt in range(6):
+        try:
+            sheet, result = save_entry(user, reference, row_id, request.POST)
+        except OperationalError as error:
+            if "locked" not in str(error).lower():
+                raise
+            if attempt == 5:
+                return HttpResponse(
+                    "Could not save. The database is busy. Go back and retry the same form.",
+                    status=503, content_type="text/plain",
+                )
+            sleep(uniform(0.025, 0.075) * (attempt + 1))
+            continue
+        except (ValidationError, IntegrityError) as error:
+            # The transaction has rolled back. Never expose database details.
+            sheet = visible_timesheets(user).filter(timesheet_id=reference).first()
+            if not sheet:
+                raise PermissionDenied
+            message = "Could not save. Reload the week and try again."
+            if isinstance(error, ValidationError):
+                message = " ".join(error.messages)
+            messages.error(request, message)
+        else:
+            if isinstance(result, EntryForm):
+                week = WeekSelectionForm({"date": sheet.week_start})
+                return week_page(request, week, entry_form=result, edit_id=row_id)
+            messages.success(request, result)
+        break
+    return redirect(reverse("portal:my_timesheet", query={"date": sheet.week_start.isoformat()}))
 
 
 @never_cache

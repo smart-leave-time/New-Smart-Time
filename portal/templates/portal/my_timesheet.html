@@ -15,9 +15,9 @@
 <section class="panel week-picker" aria-label="Week selection">
     {% if week_start %}
         <div class="week-range">
-            {% if previous_week %}<a href="?date={{ previous_week.isoformat }}"><span aria-hidden="true">&larr;</span> Previous Week</a>{% endif %}
+            {% if previous_week %}<a href="{{ week_path }}?date={{ previous_week.isoformat }}"><span aria-hidden="true">&larr;</span> Previous Week</a>{% endif %}
             <strong>{{ week_start|date:"j M Y" }} &ndash; {{ week_end|date:"j M Y" }}</strong>
-            {% if next_week %}<a href="?date={{ next_week.isoformat }}">Next Week <span aria-hidden="true">&rarr;</span></a>{% endif %}
+            {% if next_week %}<a href="{{ week_path }}?date={{ next_week.isoformat }}">Next Week <span aria-hidden="true">&rarr;</span></a>{% endif %}
         </div>
     {% endif %}
     <form id="week-form" method="post" action="{% url 'portal:my_timesheet' %}">
@@ -32,6 +32,9 @@
     {% endif %}
 </section>
 
+{% for message in messages %}
+    <p class="feedback {{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</p>
+{% endfor %}
 {% if sheet.status == "draft" %}
     <dl class="metrics employee week-metrics" aria-label="Weekly timesheet summary">
         {% include "portal/metric.html" with label="Unconfirmed suggestions" value=unconfirmed_count icon="file" %}
@@ -39,6 +42,9 @@
         {% include "portal/metric.html" with label="Hours required" value=required_count unit=required_count|pluralize:"entry,entries" icon="warning" %}
         {% include "portal/metric.html" with label="Recorded hours" value=sheet.total_hours|floatformat:2 unit="hours" icon="recorded" %}
     </dl>
+    {% url 'portal:my_timesheet' as week_url %}
+    {% include "portal/recorded_work.html" %}
+    {% if entry_form %}{% include "portal/entry_form.html" %}{% endif %}
     {% if unconfirmed_count %}
         {% include "portal/suggestions.html" %}
     {% else %}
@@ -46,7 +52,7 @@
             <span class="symbol">{% include "portal/icon.html" with icon="calendar" %}</span>
             <div>
                 <h2>Suggestions</h2>
-                <p>No suggestions for this week.{% if not sheet.total_hours %} This draft has no recorded time.{% endif %}</p>
+                <p>{% if has_entries %}No suggestions left to review.{% else %}No suggestions for this week.{% endif %}{% if not sheet.total_hours %} This draft has no recorded time.{% endif %}</p>
                 <p>Select Load Week to check for new meetings or Jira activity, or choose another week.</p>
             </div>
         </section>
