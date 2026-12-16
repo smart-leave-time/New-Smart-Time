@@ -13,8 +13,8 @@ PB-01 lets employees read their own timesheets and managers read only pending sh
 | Use-Case.pdf | Replaced the submitted-team label with pending team records and corrected its QA references. The activity and sequence diagrams agree with the read-only flow. No submission action is implemented. |
 | Sample-Data.xlsx | Accounts, Timesheets and Expected access agree with the five demo profiles, four records and visibility matrix. Team and employee type are descriptive workbook columns. Manager links implement team membership. The loader copies fixed examples in code. |
 | Earlier ER sketch and logical dictionary | Cardinalities match. Added exclusivity, nullable distinctions, actual SQLite columns, six triggers and deletion behaviour in the [physical dictionary](Data-Dictionary.md). An admin user can have zero profiles. |
-| Historical PDFs | Stage-02-Guide.pdf and Stage-022Guide.pdf are byte-identical by SHA-256. Keep the first as the preferred copy. Both were retained. The short and complete Stage 03 guides differ. Stages 02 through 06A are learning snapshots. Earlier test totals, branch states and setup examples describe their stage. Use the current README for setup. |
-| Review packet | The Word report now separates local evidence from published state. [Implementation notes](Implementation-Notes.md) provide the source appendix requested by Local-review-prompt.txt. [Viva](Viva.md) contains the 20 practice questions. |
+| Historical PDFs | The [Stage 02 guide](../Study-Materials/Stage-02-Guide.pdf) is the retained copy. Its duplicate matched by SHA-256. The [short Stage 03 guide](../Archive/Stage-03-Guide.pdf) and the [complete guide](../Study-Materials/Stage-03-Complete-Guide.pdf) differ. Stages 02 through 06A are learning snapshots. Earlier test totals, branch states and setup examples describe their stage. Use the current README for setup. |
+| Review packet | The Word report now separates local evidence from published state. [Implementation notes](Implementation-Notes.md) provide the source appendix requested by the [review prompt](../Archive/Local-review-prompt.txt). [Viva](Viva.md) contains the 20 practice questions. |
 
 ## Git and file inventory on 12 December 2026
 
@@ -31,7 +31,7 @@ At intake there were no tracked modifications. The eleven supplied files in this
 
 ## Team checklist and Jira draft
 
-- [ ] Sanjay reviews the documentation changes and completes the personal decisions in AI-Use-Log.csv. Confirm lecturer disclosure expectations. Review the duplicate guide separately.
+- [ ] Sanjay reviews the documentation changes and completes the personal decisions in AI-Use-Log.csv. Confirm lecturer disclosure expectations.
 - [ ] Agree on one revision, publish it through the team process and record the full SHA and pull request link. Check for an existing request before opening another.
 - [ ] Nusaiba installs the published revision in a fresh checkout and records the actual outcomes in [QA-Checks.csv](QA-Checks.csv). Attach screenshots using fictional data only. Record open defects and retests.
 - [ ] Warun confirms the seven acceptance criteria. Miyashi records the decision, build and evidence in Jira and coordinates the demonstration.

@@ -1,5 +1,7 @@
 # PB-01 · Centralized System
 
+[Start studying](Study-Materials/README.md) · [Quick revision PDF](Study-Materials/00-Start-Here.pdf) · [Download the study pack](PB01-Study-Materials.zip)
+
 **Smart Time and Leave Assistance | Sprint 1 | Sign-in and timesheet access**
 
 As an employee or manager, I want to sign in with my own account so that I can see only the timesheets I’m allowed to open.
@@ -35,7 +37,7 @@ Sign in as E01 and verify TS01 (6 hours) and TS04 (2 hours). Sign out and switch
 
 ## Supporting documents
 
-- [Access rules](Access-Rules.pdf)
-- [Use case diagram](Use-Case.pdf)
-- [Activity diagram](Activity-Diagram.pdf)
-- [Sequence diagram](Sequence-Diagram.pdf)
+- [Access rules](Planning/Access-Rules.pdf)
+- [Use case diagram](Planning/Use-Case.pdf)
+- [Activity diagram](Planning/Activity-Diagram.pdf)
+- [Sequence diagram](Planning/Sequence-Diagram.pdf)

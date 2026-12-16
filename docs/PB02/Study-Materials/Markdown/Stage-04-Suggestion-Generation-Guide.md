@@ -2213,6 +2213,6 @@ This PowerShell example starts a counter, reads each line, increments the counte
 
 ### Project reading list
 
-Read docs/PB02/Requirements.md, PB02-Business-Rules.pdf, PB02-UML.pdf and PB02-UI-Wireframe.pdf beside PB02-Sample-Data.xlsx in the same directory. Stage-02-Database-Guide.md explains the constraints and Stage-03-Week-Selection-Guide.md explains the form and draft lookup.
+Read the [requirements](../../Requirements.md), [business rules](../../Planning/PB02-Business-Rules.pdf), [UML diagrams](../../Planning/PB02-UML.pdf), [wireframe](../../Planning/PB02-UI-Wireframe.pdf) and [sample workbook](../../PB02-Sample-Data.xlsx). [Stage 02](Stage-02-Database-Guide.md) explains the constraints and [Stage 03](Stage-03-Week-Selection-Guide.md) explains the form and draft lookup.
 
 > The learning goal is to explain every saved row and every blank. Stage 04 stops when the employee can read those suggestions. No submission or approval occurs.

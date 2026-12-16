@@ -6,7 +6,7 @@
 
 Follow Ravi’s week from a possible activity to a stored decision. See why a calculated 4.25 can coexist with a saved 0.00. The examples use the local implementation on top of `30a95b3`.
 
-The [printable guide](Stage-02-Database-Guide.pdf) contains the same lessons with numbered source lines, bookmarks and a drawn ER diagram.
+The [printable guide](../Stage-02-Database-Guide.pdf) contains the same lessons with numbered source lines, bookmarks and a drawn ER diagram.
 
 ## Contents
 
@@ -81,7 +81,7 @@ A **migration** records a change to the database’s structure or data. A **test
 
 ## 02 · Business requirements
 
-Ravi Perera, employee E01, wants his weekly sheet to reflect the work he actually did. The [requirements](Requirements.md) and [BA draft](BA/01-Requirements-and-Rules.md) describe the intended employee experience. Here is the part the database can already support.
+Ravi Perera, employee E01, wants his weekly sheet to reflect the work he actually did. The [requirements](../../Requirements.md) and [BA draft](../../Planning/BA/01-Requirements-and-Rules.md) describe the intended employee experience. Here is the part the database can already support.
 
 | Requirement | Evidence and remaining work |
 | --- | --- |
@@ -108,15 +108,15 @@ The study snapshot is the working tree on `feature/pb03-timesheet-confirmation`.
 
 | Project path | Role in Stage 02 |
 | --- | --- |
-| [portal/models.py](../../portal/models.py) | Modified. Two existing models gained storage and validation. One new model holds manual work. |
-| [portal/migrations/0005_pb03_storage.py](../../portal/migrations/0005_pb03_storage.py) | Created. Upgrades SQLite, copies opening hours and installs or restores triggers. |
-| [portal/test_pb03_data.py](../../portal/test_pb03_data.py) | Created. Sixteen tests exercise storage. One test exercises the upgrade. |
-| [Stage-02-Database-Report.md](Stage-02-Database-Report.md) | Created under docs/PB03 during implementation. Records the earlier upgrade and its verification. |
+| [portal/models.py](../../../../portal/models.py) | Modified. Two existing models gained storage and validation. One new model holds manual work. |
+| [portal/migrations/0005_pb03_storage.py](../../../../portal/migrations/0005_pb03_storage.py) | Created. Upgrades SQLite, copies opening hours and installs or restores triggers. |
+| [portal/test_pb03_data.py](../../../../portal/test_pb03_data.py) | Created. Sixteen tests exercise storage. One test exercises the upgrade. |
+| [Stage-02-Database-Report.md](../../Archive/Stage-02-Database-Report.md) | Created under docs/PB03 during implementation. Records the earlier upgrade and its verification. |
 | `db.sqlite3` | The ignored local database was upgraded during implementation. It was only read for this guide. |
 
 ### What remained in place
 
-[PB-02 generation](../../portal/suggestions.py), [permissions](../../portal/permissions.py), both sample loaders, the earlier migrations, views, forms, HTML, CSS and existing tests kept their previous implementation. No dependency installation is needed to read the code excerpts.
+[PB-02 generation](../../../../portal/suggestions.py), [permissions](../../../../portal/permissions.py), both sample loaders, the earlier migrations, views, forms, HTML, CSS and existing tests kept their previous implementation. No dependency installation is needed to read the code excerpts.
 
 ### How to check the source
 
@@ -149,7 +149,7 @@ In this sample E01 sees 8.00 across the two original weeks. Manager M01 sees TS0
 
 ### PB-02 · Where did the suggestions come from?
 
-The [demo loader](../../portal/management/commands/load_demo_data.py) creates missing profiles and original sheets. The [PB-02 loader](../../portal/management/commands/load_pb02_data.py) reads [sample data](../../portal/pb02_data.json). Load Week can create a missing draft and refresh suggestions for the employee.
+The [demo loader](../../../../portal/management/commands/load_demo_data.py) creates missing profiles and original sheets. The [PB-02 loader](../../../../portal/management/commands/load_pb02_data.py) reads [sample data](../../../../portal/pb02_data.json). Load Week can create a missing draft and refresh suggestions for the employee.
 
 - A completed accepted Calendar meeting can supply an estimate. Two overlapping meetings can leave both durations unknown.
 
@@ -217,7 +217,7 @@ The following dictionary covers all 56 columns belonging to the portal. The acco
 
 ### Read a field declaration
 
-**[portal/models.py](../../portal/models.py#L34-L38) · Lines 34–38**
+**[portal/models.py](../../../../portal/models.py#L34-L38) · Lines 34–38**
 
 ```python
 class EmployeeProfile(Profile):
@@ -251,7 +251,7 @@ class EmployeeProfile(Profile):
 
 TS04 had 2.00 saved hours before PB-03. Both amounts start at 2.00. A later edit of `total_hours` to 3.25 in a test leaves `opening_hours` at 2.00. The first value can change as work is recorded. The starting amount stays fixed.
 
-**[portal/models.py](../../portal/models.py#L44-L48) · Lines 44–48**
+**[portal/models.py](../../../../portal/models.py#L44-L48) · Lines 44–48**
 
 ```python
 class TimesheetStatus(models.TextChoices):
@@ -465,7 +465,7 @@ The diagram shows the key links. Section 06 lists all columns. A source match us
 
 This excerpt is from a **test**. The code demonstrates how the model stores a correction. Run the test suite to reproduce it safely. Do not paste a write example into the project database.
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L71-L83) · Lines 71–83**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L71-L83) · Lines 71–83**
 
 ```python
     def test_corrected_values_keep_the_source_and_only_count_one_row(self):
@@ -487,7 +487,7 @@ This excerpt is from a **test**. The code demonstrates how the model stores a co
 
 ### What runs inside save?
 
-**[portal/models.py](../../portal/models.py#L105-L111) · Lines 105–111**
+**[portal/models.py](../../../../portal/models.py#L105-L111) · Lines 105–111**
 
 ```python
 class ValidatedRecord(models.Model):
@@ -511,15 +511,15 @@ Without line 110, a regular model save would miss this project’s explicit vali
 
 ## 10 · Line by line through the model changes
 
-The source numbers in this section refer to [portal/models.py](../../portal/models.py). Lines that only close an expression are included with that expression. Empty lines separate blocks. Sections 11 and 13 continue through migration 0005. Section 20 covers the test code.
+The source numbers in this section refer to [portal/models.py](../../../../portal/models.py). Lines that only close an expression are included with that expression. Empty lines separate blocks. Sections 11 and 13 continue through migration 0005. Section 20 covers the test code.
 
-**[portal/models.py](../../portal/models.py#L7) · Line 7**
+**[portal/models.py](../../../../portal/models.py#L7) · Line 7**
 
 ```python
 from django.db.models.functions import Round
 ```
 
-**[portal/models.py](../../portal/models.py#L62-L65) · Lines 62–65**
+**[portal/models.py](../../../../portal/models.py#L62-L65) · Lines 62–65**
 
 ```python
     opening_hours = models.DecimalField(
@@ -528,7 +528,7 @@ from django.db.models.functions import Round
     )
 ```
 
-**[portal/models.py](../../portal/models.py#L80-L85) · Lines 80–85**
+**[portal/models.py](../../../../portal/models.py#L80-L85) · Lines 80–85**
 
 ```python
             models.CheckConstraint(
@@ -539,7 +539,7 @@ from django.db.models.functions import Round
             ),
 ```
 
-**[portal/models.py](../../portal/models.py#L94-L99) · Lines 94–99**
+**[portal/models.py](../../../../portal/models.py#L94-L99) · Lines 94–99**
 
 ```python
     def save(self, **kwargs):
@@ -569,7 +569,7 @@ from django.db.models.functions import Round
 
 ### Decision labels and a shared week check
 
-**[portal/models.py](../../portal/models.py#L202-L217) · Lines 202–217**
+**[portal/models.py](../../../../portal/models.py#L202-L217) · Lines 202–217**
 
 ```python
 class ConfirmationStatus(models.TextChoices):
@@ -610,7 +610,7 @@ def validate_draft_day(timesheet_id, activity_date):
 
 ### Keep the original beside the final choice
 
-**[portal/models.py](../../portal/models.py#L220-L236) · Lines 220–236**
+**[portal/models.py](../../../../portal/models.py#L220-L236) · Lines 220–236**
 
 ```python
 class TimesheetSuggestion(ValidatedRecord):
@@ -653,7 +653,7 @@ In test 03 the source says Portal and 3.00. The saved choice says Test project a
 
 ### Two valid shapes for a decision
 
-**[portal/models.py](../../portal/models.py#L251-L274) · Lines 251–274**
+**[portal/models.py](../../../../portal/models.py#L251-L274) · Lines 251–274**
 
 ```python
             models.CheckConstraint(
@@ -702,7 +702,7 @@ In test 03 the source says Portal and 3.00. The saved choice says Test project a
 
 ### Validate a new or existing suggestion
 
-**[portal/models.py](../../portal/models.py#L280-L295) · Lines 280–295**
+**[portal/models.py](../../../../portal/models.py#L280-L295) · Lines 280–295**
 
 ```python
     def clean(self):
@@ -742,7 +742,7 @@ In test 03 the source says Portal and 3.00. The saved choice says Test project a
 
 ### Freeze the evidence and verify the source
 
-**[portal/models.py](../../portal/models.py#L296-L319) · Lines 296–319**
+**[portal/models.py](../../../../portal/models.py#L296-L319) · Lines 296–319**
 
 ```python
             # PB-02 can refresh source details only while the row is untouched.
@@ -789,7 +789,7 @@ In test 03 the source says Portal and 3.00. The saved choice says Test project a
 
 ### Declare the manual work table
 
-**[portal/models.py](../../portal/models.py#L322-L342) · Lines 322–342**
+**[portal/models.py](../../../../portal/models.py#L322-L342) · Lines 322–342**
 
 ```python
 class ManualTimesheetEntry(ValidatedRecord):
@@ -834,7 +834,7 @@ class ManualTimesheetEntry(ValidatedRecord):
 
 ### Keep the same sheet and save identifier
 
-**[portal/models.py](../../portal/models.py#L344-L352) · Lines 344–352**
+**[portal/models.py](../../../../portal/models.py#L344-L352) · Lines 344–352**
 
 ```python
     def clean(self):
@@ -882,11 +882,11 @@ A model describes the structure Django expects today. A migration provides steps
 
 | Portal migration | What it contributes |
 | --- | --- |
-| [0001_initial](../../portal/migrations/0001_initial.py) | PB-01 employee and manager profiles and weekly sheets. |
-| [0002_sqlite_integrity](../../portal/migrations/0002_sqlite_integrity.py) | SQLite checks for conflicting roles and excessive precision in recorded totals. |
-| [0003_pb02_data](../../portal/migrations/0003_pb02_data.py) | Calendar, Jira, schedule and suggestion tables. |
-| [0004_pb02_integrity](../../portal/migrations/0004_pb02_integrity.py) | Checks for matching sources, draft weeks and protected links. |
-| [0005_pb03_storage](../../portal/migrations/0005_pb03_storage.py) | The new fields, decision states, manual table, starting amounts and trigger changes. |
+| [0001_initial](../../../../portal/migrations/0001_initial.py) | PB-01 employee and manager profiles and weekly sheets. |
+| [0002_sqlite_integrity](../../../../portal/migrations/0002_sqlite_integrity.py) | SQLite checks for conflicting roles and excessive precision in recorded totals. |
+| [0003_pb02_data](../../../../portal/migrations/0003_pb02_data.py) | Calendar, Jira, schedule and suggestion tables. |
+| [0004_pb02_integrity](../../../../portal/migrations/0004_pb02_integrity.py) | Checks for matching sources, draft weeks and protected links. |
+| [0005_pb03_storage](../../../../portal/migrations/0005_pb03_storage.py) | The new fields, decision states, manual table, starting amounts and trigger changes. |
 
 ### How the earlier implementation reached 0005
 
@@ -904,7 +904,7 @@ A model describes the structure Django expects today. A migration provides steps
 
 ### Find the older trigger definitions
 
-**[portal/migrations/0005_pb03_storage.py](../../portal/migrations/0005_pb03_storage.py#L1-L21) · Lines 1–21**
+**[portal/migrations/0005_pb03_storage.py](../../../../portal/migrations/0005_pb03_storage.py#L1-L21) · Lines 1–21**
 
 ```python
 # Generated by Django 6.0.11 on 2026-12-15 10:55
@@ -949,7 +949,7 @@ previous_guards = [
 
 ### Copy earlier hours and protect a downgrade
 
-**[portal/migrations/0005_pb03_storage.py](../../portal/migrations/0005_pb03_storage.py#L24-L40) · Lines 24–40**
+**[portal/migrations/0005_pb03_storage.py](../../../../portal/migrations/0005_pb03_storage.py#L24-L40) · Lines 24–40**
 
 ```python
 def copy_opening_hours(apps, schema_editor):
@@ -993,7 +993,7 @@ A later developer may rename a field in the live model. An old migration still n
 
 ### Start the schema change
 
-**[portal/migrations/0005_pb03_storage.py](../../portal/migrations/0005_pb03_storage.py#L62-L88) · Lines 62–88**
+**[portal/migrations/0005_pb03_storage.py](../../../../portal/migrations/0005_pb03_storage.py#L62-L88) · Lines 62–88**
 
 ```python
 class Migration(migrations.Migration):
@@ -1044,7 +1044,7 @@ class Migration(migrations.Migration):
 
 ### Change fields and build the new checks
 
-**[portal/migrations/0005_pb03_storage.py](../../portal/migrations/0005_pb03_storage.py#L89-L109) · Lines 89–109**
+**[portal/migrations/0005_pb03_storage.py](../../../../portal/migrations/0005_pb03_storage.py#L89-L109) · Lines 89–109**
 
 ```python
         migrations.AddField(
@@ -1088,7 +1088,7 @@ class Migration(migrations.Migration):
 
 ### Finish the constraints and restore old guards
 
-**[portal/migrations/0005_pb03_storage.py](../../portal/migrations/0005_pb03_storage.py#L110-L134) · Lines 110–134**
+**[portal/migrations/0005_pb03_storage.py](../../../../portal/migrations/0005_pb03_storage.py#L110-L134) · Lines 110–134**
 
 ```python
             constraint=models.CheckConstraint(condition=models.Q(models.Q(('confirmation_status', 'confirmed'), ('final_hours__isnull', False), ('final_project_name__regex', '\\S')), models.Q(('confirmation_status__in', ['unconfirmed', 'rejected']), ('final_hours__isnull', True), ('final_project_name', '')), _connector='OR'), name='valid_suggestion_decision', violation_error_message='Only confirmed suggestions require final hours and a project.'),
@@ -1194,7 +1194,7 @@ The 999.99 ceiling comes from field width. It does not describe a possible worki
 
 A **trigger** runs automatically when a specified SQL operation reaches a table. A **constraint** checks which values a table may contain. Triggers can also consult a previous row or another table.
 
-**[portal/migrations/0004_pb02_integrity.py](../../portal/migrations/0004_pb02_integrity.py#L40-L50) · Lines 40–50**
+**[portal/migrations/0004_pb02_integrity.py](../../../../portal/migrations/0004_pb02_integrity.py#L40-L50) · Lines 40–50**
 
 ```python
 def guard(name, event, table, condition, message):
@@ -1233,7 +1233,7 @@ All 13 definitions matched the backup. Migration 0005 adds nine more, giving **2
 
 ### Three reusable SQL conditions in 0005
 
-**[portal/migrations/0005_pb03_storage.py](../../portal/migrations/0005_pb03_storage.py#L43-L59) · Lines 43–59**
+**[portal/migrations/0005_pb03_storage.py](../../../../portal/migrations/0005_pb03_storage.py#L43-L59) · Lines 43–59**
 
 ```python
 MANUAL_DRAFT = """
@@ -1274,7 +1274,7 @@ These three strings are definitions. The calls on the following pages place them
 
 ### Protect the parent sheet and initial state
 
-**[portal/migrations/0005_pb03_storage.py](../../portal/migrations/0005_pb03_storage.py#L135-L155) · Lines 135–155**
+**[portal/migrations/0005_pb03_storage.py](../../../../portal/migrations/0005_pb03_storage.py#L135-L155) · Lines 135–155**
 
 ```python
         pb02.guard(
@@ -1317,7 +1317,7 @@ These three strings are definitions. The calls on the following pages place them
 
 ### Stop a reviewed suggestion losing its source
 
-**[portal/migrations/0005_pb03_storage.py](../../portal/migrations/0005_pb03_storage.py#L156-L169) · Lines 156–169**
+**[portal/migrations/0005_pb03_storage.py](../../../../portal/migrations/0005_pb03_storage.py#L156-L169) · Lines 156–169**
 
 ```python
         pb02.guard(
@@ -1357,7 +1357,7 @@ The trigger protects the source evidence and prevents a reset to Unconfirmed. It
 
 ### Protect manual work and stop unsafe reversal
 
-**[portal/migrations/0005_pb03_storage.py](../../portal/migrations/0005_pb03_storage.py#L170-L186) · Lines 170–186**
+**[portal/migrations/0005_pb03_storage.py](../../../../portal/migrations/0005_pb03_storage.py#L170-L186) · Lines 170–186**
 
 ```python
         pb02.guard(
@@ -1413,7 +1413,7 @@ These are the states in the isolated worked example. The shared database still h
 
 ### A different test changes the project too
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L72-L80) · Lines 72–80**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L72-L80) · Lines 72–80**
 
 ```python
         self.task.confirmation_status = ConfirmationStatus.CONFIRMED
@@ -1443,7 +1443,7 @@ A confirmed duration can fill a missing suggestion. The original blank duration 
 
 Imagine Ravi did 1.25 hours of Portal work on Tuesday 8 December. There is no corresponding meeting or Jira worklog. A manual row records that activity without inventing a source.
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L42-L48) · Lines 42–48**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L42-L48) · Lines 42–48**
 
 ```python
     def manual(self, **changes):
@@ -1455,7 +1455,7 @@ Imagine Ravi did 1.25 hours of Portal work on Tuesday 8 December. There is no co
         return ManualTimesheetEntry(**values)
 ```
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L139-L149) · Lines 139–149**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L139-L149) · Lines 139–149**
 
 ```python
     def test_manual_work_uses_the_sheet_owner_and_no_suggestion(self):
@@ -1501,7 +1501,7 @@ The project answers three separate questions. Is this the same week, the same so
 | `unique_sheet_source_day` | Sheet, source type, reference and activity date | Monday JT01 and Friday JT01 are different rows. |
 | `unique_manual_save` | Sheet and save UUID | The same UUID on the same week cannot insert a second manual row. |
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L180-L189) · Lines 180–189**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L180-L189) · Lines 180–189**
 
 ```python
     def test_repeated_manual_identifier_is_unique_per_sheet(self):
@@ -1532,7 +1532,7 @@ A UUID is a long identifier. In a later request flow, generating a fresh UUID fo
 
 PB-02 already checks the saved status when it refreshes a draft. These excerpts show where the PB-03 storage choices fit the existing generator.
 
-**[portal/suggestions.py](../../portal/suggestions.py#L102-L116) · Lines 102–116**
+**[portal/suggestions.py](../../../../portal/suggestions.py#L102-L116) · Lines 102–116**
 
 ```python
     for source, reference, day, details in source_rows(draft, now):
@@ -1552,7 +1552,7 @@ PB-02 already checks the saved status when it refreshes a draft. These excerpts 
             row.save(update_fields=changed)
 ```
 
-**[portal/suggestions.py](../../portal/suggestions.py#L118-L122) · Lines 118–122**
+**[portal/suggestions.py](../../../../portal/suggestions.py#L118-L122) · Lines 118–122**
 
 ```python
     # Remove only obsolete draft suggestions, never their source records.
@@ -1584,7 +1584,7 @@ Test 04 makes JT02 inactive and changes JT01 in Jira. After two refreshes, the r
 
 The actual test below answers the opening question. It uses separate sets of confirmed suggestions and manual entries. It calculates an answer in a local Python variable.
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L258-L272) · Lines 258–272**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L258-L272) · Lines 258–272**
 
 ```python
     def test_worked_example_can_be_summed_without_changing_the_cached_total(self):
@@ -1615,7 +1615,7 @@ The actual test below answers the opening question. It uses separate sets of con
 
 **Line 271 expects 4.25. Line 272 expects 0.** The test computed 4.25 hours, equivalent to 4 hours 15 minutes. It never assigned the result to `sheet.total_hours`. The existing page continues to read the stored zero.
 
-The existing [Django admin](../../portal/admin.py) still lets authorised staff change `total_hours`. A future calculation could overwrite a staff correction. The team needs to decide how to keep those adjustments.
+The existing [Django admin](../../../../portal/admin.py) still lets authorised staff change `total_hours`. A future calculation could overwrite a staff correction. The team needs to decide how to keep those adjustments.
 
 > **TS04 exercise** · On a copy of the old draft, 2.00 opening + 1.25 genuinely new work would give 3.25. Reusing the previous calculated total as the next opening balance would count work twice. A later stage must update the entries and total together.
 
@@ -1625,7 +1625,7 @@ The existing [Django admin](../../portal/admin.py) still lets authorised staff c
 
 ## 19 · Database backup and recovery
 
-The [implementation report](Stage-02-Database-Report.md) records a backup made through SQLite’s backup facility before migration 0005. Its location is outside the Git repository. The backup and current database represent different stages.
+The [implementation report](../../Archive/Stage-02-Database-Report.md) records a backup made through SQLite’s backup facility before migration 0005. Its location is outside the Git repository. The backup and current database represent different stages.
 
 ```text
 %LOCALAPPDATA%\SmartTime\Backups\PB03-Stage02-20261215-162342\before-0005.sqlite3
@@ -1679,7 +1679,7 @@ The read-only comparison checked the original columns of every existing portal r
 
 #### Why one test shows nine suggestions
 
-**[portal/test_pb02_suggestions.py](../../portal/test_pb02_suggestions.py#L24) · Line 24**
+**[portal/test_pb02_suggestions.py](../../../../portal/test_pb02_suggestions.py#L24) · Line 24**
 
 ```python
 CUTOFF = datetime(2026, 12, 12, 12, tzinfo=ZoneInfo("Asia/Colombo"))
@@ -1697,9 +1697,9 @@ The 22.00 known suggested hours across both employees are separate from the earl
 
 ## 20 · All 17 new automated tests
 
-Read [portal/test_pb03_data.py](../../portal/test_pb03_data.py) as small experiments. Django creates a separate test database. The first class has 16 tests. The second class has one migration test. A test can deliberately attempt an invalid write and pass because the expected exception protected the data.
+Read [portal/test_pb03_data.py](../../../../portal/test_pb03_data.py) as small experiments. Django creates a separate test database. The first class has 16 tests. The second class has one migration test. A test can deliberately attempt an invalid write and pass because the expected exception protected the data.
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L1-L21) · Lines 1–21**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L1-L21) · Lines 1–21**
 
 ```python
 """PB-03 storage tests. No employee actions or automatic total updates here."""
@@ -1741,7 +1741,7 @@ from .test_pb02_suggestions import CUTOFF
 
 ### Build the shared test week
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L24-L48) · Lines 24–48**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L24-L48) · Lines 24–48**
 
 ```python
 class EntryStorageTests(TestCase):
@@ -1790,7 +1790,7 @@ class EntryStorageTests(TestCase):
 
 ### Tests 01–02 · New and stale suggestions
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L50-L69) · Lines 50–69**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L50-L69) · Lines 50–69**
 
 ```python
     def test_new_suggestions_start_unconfirmed_even_with_final_values(self):
@@ -1837,7 +1837,7 @@ PB-02 must begin with undecided activities, and an old copy must not silently tu
 
 ### Test 03 · One correction, one contribution
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L71-L83) · Lines 71–83**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L71-L83) · Lines 71–83**
 
 ```python
     def test_corrected_values_keep_the_source_and_only_count_one_row(self):
@@ -1879,7 +1879,7 @@ The same task reference occurs on two days. An update based on the reference alo
 
 ### Test 04 · Refresh after the source changes
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L85-L105) · Lines 85–105**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L85-L105) · Lines 85–105**
 
 ```python
     def test_rejection_and_confirmation_survive_source_changes_and_refresh(self):
@@ -1924,7 +1924,7 @@ The same task reference occurs on two days. An update based on the reference alo
 
 ### Test 05 · Invalid decision combinations
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L107-L122) · Lines 107–122**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L107-L122) · Lines 107–122**
 
 ```python
     def test_invalid_decisions_fail_validation_and_database_checks(self):
@@ -1966,7 +1966,7 @@ The state and its final values must agree. An employee cannot have a confirmed p
 
 ### Test 06 · Protect the original evidence
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L124-L137) · Lines 124–137**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L124-L137) · Lines 124–137**
 
 ```python
     def test_source_cannot_be_overwritten_during_or_after_review(self):
@@ -2006,7 +2006,7 @@ An unreviewed suggestion can have its details refreshed by PB-02. Once the row i
 
 ### Test 07 · Store a manual activity
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L139-L149) · Lines 139–149**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L139-L149) · Lines 139–149**
 
 ```python
     def test_manual_work_uses_the_sheet_owner_and_no_suggestion(self):
@@ -2044,7 +2044,7 @@ If asked where manual work appears in the ER diagram, start at EmployeeProfile. 
 
 ### Test 08 · Missing fields and invalid hours
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L151-L164) · Lines 151–164**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L151-L164) · Lines 151–164**
 
 ```python
     def test_missing_manual_fields_and_invalid_hours(self):
@@ -2084,7 +2084,7 @@ Blank or missing hours supply no amount. A numeric zero is an amount and passes 
 
 ### Tests 09–10 · Pending policy and retry keys
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L166-L189) · Lines 166–189**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L166-L189) · Lines 166–189**
 
 ```python
     def test_storage_does_not_decide_the_pending_hours_policy(self):
@@ -2130,7 +2130,7 @@ Blank or missing hours supply no amount. A numeric zero is an amount and passes 
 
 ### Test 11 · Check the Monday–Sunday boundary
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L191-L201) · Lines 191–201**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L191-L201) · Lines 191–201**
 
 ```python
     def test_manual_date_must_be_within_its_week(self):
@@ -2168,7 +2168,7 @@ Blank or missing hours supply no amount. A numeric zero is an amount and passes 
 
 ### Test 12 · Keep the original employee
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L203-L217) · Lines 203–217**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L203-L217) · Lines 203–217**
 
 ```python
     def test_entries_cannot_move_even_if_the_other_employee_has_the_same_source(self):
@@ -2207,7 +2207,7 @@ Without the new fixture, E02 might lack a matching source. Then the older PB-02 
 
 ### Test 13 · Protect a manual-only week
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L219-L225) · Lines 219–225**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L219-L225) · Lines 219–225**
 
 ```python
     def test_manual_only_sheet_keeps_its_owner_and_week(self):
@@ -2243,7 +2243,7 @@ The old PB-02 sheet trigger checks for linked suggestions. A week can now contai
 
 ### Test 14 · Recheck locked sheets
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L227-L244) · Lines 227–244**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L227-L244) · Lines 227–244**
 
 ```python
     def test_locked_sheets_reject_writes_even_with_cached_drafts(self):
@@ -2283,7 +2283,7 @@ The old PB-02 sheet trigger checks for linked suggestions. A week can now contai
 
 ### Test 15 · Import old hours only once
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L246-L256) · Lines 246–256**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L246-L256) · Lines 246–256**
 
 ```python
     def test_opening_amount_is_copied_once_on_fresh_import(self):
@@ -2318,7 +2318,7 @@ A sheet that already exists before 0005 receives its opening amount through the 
 
 ### Test 16 · Prove the arithmetic and its limit
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L258-L272) · Lines 258–272**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L258-L272) · Lines 258–272**
 
 ```python
     def test_worked_example_can_be_summed_without_changing_the_cached_total(self):
@@ -2356,7 +2356,7 @@ A sheet that already exists before 0005 receives its opening amount through the 
 
 ### Test 17 · Recreate a PB-02 database
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L275-L297) · Lines 275–297**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L275-L297) · Lines 275–297**
 
 ```python
 class StorageMigrationTests(TransactionTestCase):
@@ -2401,7 +2401,7 @@ class StorageMigrationTests(TransactionTestCase):
 
 ### Test 17 continued · Verify the upgrade
 
-**[portal/test_pb03_data.py](../../portal/test_pb03_data.py#L298-L321) · Lines 298–321**
+**[portal/test_pb03_data.py](../../../../portal/test_pb03_data.py#L298-L321) · Lines 298–321**
 
 ```python
             row = old.get_model("portal", "TimesheetSuggestion").objects.create(
@@ -2502,7 +2502,7 @@ The first lists migration names and marks applied migrations with an X. The seco
 
 #### What was run earlier during implementation?
 
-The [database report](Stage-02-Database-Report.md) records generating migration 0005, reviewing the plan, applying it and confirming that a dry run found no model changes. Those steps produced today’s database. They were not repeated to create this guide.
+The [database report](../../Archive/Stage-02-Database-Report.md) records generating migration 0005, reviewing the plan, applying it and confirming that a dry run found no model changes. Those steps produced today’s database. They were not repeated to create this guide.
 
 > **Common mix-up** · `migrate --check` asks whether migrations are pending. `makemigrations --check --dry-run` asks whether model changes still need a migration file. The ordinary `migrate` command can change the database.
 
@@ -2749,7 +2749,7 @@ Check the signed-in owner and Draft state, follow agreed business rules, handle 
 
 ### Continue reading
 
-Use the [requirements](Requirements.md), [worked example](BA/02-Sample-Data.md), [QA cases](QA/01-Test-Cases.md), [technical analysis](Stage-01-Technical-Analysis.md) and [database report](Stage-02-Database-Report.md) together. The Stage 01 files describe proposals. The source excerpts and verification in this guide describe what is present now.
+Use the [requirements](../../Requirements.md), [worked example](../../Planning/BA/02-Sample-Data.md), [QA cases](../../Archive/QA/01-Test-Cases.md), [technical analysis](../../Archive/Stage-01-Technical-Analysis.md) and [database report](../../Archive/Stage-02-Database-Report.md) together. The Stage 01 files describe proposals. The source excerpts and verification in this guide describe what is present now.
 
 > **Final self-check** · Explain why the same suggestion can keep its original 3.00 hours, store a final 2.50 and still leave the weekly total unchanged in the existing portal. If you can explain all three, you understand the purpose of this stage.
 
@@ -2759,7 +2759,7 @@ Use the [requirements](Requirements.md), [worked example](BA/02-Sample-Data.md),
 
 See how the same database supports the employee actions. Source ranges refer to the local implementation on top of `30a95b3`. These are excerpts to read in context. Blank lines separate statements. The line notes group parts of one expression, including closing brackets.
 
-[Open the printable guide](Stage-02-Database-Guide.pdf) · [Development progress](Development-Progress.md)
+[Open the printable guide](../Stage-02-Database-Guide.pdf) · [Development progress](../../Reports/Development-Progress.md)
 
 ## Lesson map
 
@@ -2794,7 +2794,7 @@ Employee -> POST -> record_work -> save_entry -> SQLite
 
 An employee has many weekly sheets. Two child collections refer to each week. The Django ORM loads a list of decimal values for each one.
 
-**[portal/entries.py](../../portal/entries.py#L22-L27) · Lines 22–27**
+**[portal/entries.py](../../../../portal/entries.py#L22-L27) · Lines 22–27**
 
 ```python
 def recorded_hours(sheet):
@@ -2805,7 +2805,7 @@ def recorded_hours(sheet):
             + sum(sheet.manual_entries.values_list("hours", flat=True)))
 ```
 
-**[portal/entries.py](../../portal/entries.py#L103-L107) · Lines 103–107**
+**[portal/entries.py](../../../../portal/entries.py#L103-L107) · Lines 103–107**
 
 ```python
     total = recorded_hours(sheet)

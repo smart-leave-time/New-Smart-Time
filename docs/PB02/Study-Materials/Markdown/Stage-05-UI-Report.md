@@ -6,17 +6,17 @@ Employees can choose a week, see where each suggestion came from and compare sug
 
 ## Reading the screen
 
-[Desktop](Stage-05-Screenshots/timesheet-1366.png) · [Tablet](Stage-05-Screenshots/timesheet-768.png) · [Mobile](Stage-05-Screenshots/timesheet-375.png)
+[Desktop](../../Reports/Stage-05-Screenshots/timesheet-1366.png) · [Tablet](../../Reports/Stage-05-Screenshots/timesheet-768.png) · [Mobile](../../Reports/Stage-05-Screenshots/timesheet-375.png)
 
 ### Review fixes
 
 - **Interrupted loads.** If the browser stops loading the week, changing the date restores the button immediately. A five-second fallback lets the employee retry the original date. The browser sends no automatic retry.
-- **Saved timesheets.** The [employee view](Stage-05-Screenshots/saved-mobile.png) keeps My Timesheet and Sign out. In the [manager view](Stage-05-Screenshots/manager-saved.png), the header identifies the manager while the record identifies the employee. Managers still have no My Timesheet link.
+- **Saved timesheets.** The [employee view](../../Reports/Stage-05-Screenshots/saved-mobile.png) keeps My Timesheet and Sign out. In the [manager view](../../Reports/Stage-05-Screenshots/manager-saved.png), the header identifies the manager while the record identifies the employee. Managers still have no My Timesheet link.
 - **Keyboard navigation.** On small screens, the employee header places Dashboard, My Timesheet and Sign out on one line in Tab order.
 
 ### Workbook example
 
-For the [workbook](PB02-Sample-Data.xlsx) example, the test clock was set to **12 December 2026 at noon in Colombo**. E01 loaded the week of 7–13 December in an isolated test database.
+For the [workbook](../../PB02-Sample-Data.xlsx) example, the test clock was set to **12 December 2026 at noon in Colombo**. E01 loaded the week of 7–13 December in an isolated test database.
 
 | Card | Result | Meaning |
 | --- | ---: | --- |
@@ -42,7 +42,7 @@ The date shown above each group applies to all its rows. A dash means the durati
 | `portal/views.py` | Reused the signed-in viewer's identity on dashboards, My Timesheet and permitted saved sheets. |
 | `portal/test_access.py` | Updated the read-only page test to allow exactly one CSRF-protected sign-out form in the header and no forms in the record. |
 | `portal/test_pb02_ui.py` | Added ten Django integration tests, including employee and manager detail headers. |
-| `docs/PB02/Stage-05-UI-Report.md` and `Stage-05-Screenshots/` | Added this report and twelve browser screenshots. |
+| `docs/PB02/Study-Materials/Markdown/Stage-05-UI-Report.md` and [screenshots](../../Reports/Stage-05-Screenshots/) | Added this report and twelve browser screenshots. |
 
 **HTML and Django.** The page extends `workspace.html` and reuses the existing status, icon and metric templates. Previous Week and Next Week are ordinary GET links. Load Week sends the existing date form and CSRF token by POST. Django still chooses the Monday, checks access and redirects after a successful load. Only drafts receive the Stage 04 summary.
 
@@ -74,17 +74,17 @@ A temporary Playwright test ran against Django’s local test server with an in-
 
 | Viewport | Observed result |
 | --- | --- |
-| [375 × 812](Stage-05-Screenshots/timesheet-375.png) | Wrapped header, two summary columns and individual activity cards. |
-| [768 × 1024](Stage-05-Screenshots/timesheet-768.png) | Two summary columns and full-width cards with visible references and warnings. |
-| [1024 × 768](Stage-05-Screenshots/timesheet-1024.png) | Four summaries in a row and a seven-column table. |
-| [1366 × 820](Stage-05-Screenshots/timesheet-1366.png) | Week controls on one line and aligned daily totals. |
-| [1440 × 900](Stage-05-Screenshots/timesheet-1440.png) | The dashboard’s maximum content width keeps the table centred. |
+| [375 × 812](../../Reports/Stage-05-Screenshots/timesheet-375.png) | Wrapped header, two summary columns and individual activity cards. |
+| [768 × 1024](../../Reports/Stage-05-Screenshots/timesheet-768.png) | Two summary columns and full-width cards with visible references and warnings. |
+| [1024 × 768](../../Reports/Stage-05-Screenshots/timesheet-1024.png) | Four summaries in a row and a seven-column table. |
+| [1366 × 820](../../Reports/Stage-05-Screenshots/timesheet-1366.png) | Week controls on one line and aligned daily totals. |
+| [1440 × 900](../../Reports/Stage-05-Screenshots/timesheet-1440.png) | The dashboard’s maximum content width keeps the table centred. |
 
 No horizontal page overflow was detected at these widths or at 320 pixels. A separate layout check used long names and a 64-character source reference. The content wrapped and stayed within the page.
 
 The browser checks covered the skip link, keyboard focus, week navigation, opening a saved sheet, sign-out and manager denial. Tab order matched the visible header controls at all five widths and at 320 pixels. Rapid repeated submissions produced one POST. After an interrupted POST, the button recovered after five seconds. On a second interruption a date edit immediately restored the button. A manual retry kept the same sheet reference and nine rows. A second employee loaded a week, navigated and signed out with JavaScript disabled.
 
-Other screenshots show an [unloaded week](Stage-05-Screenshots/unloaded.png), an [empty draft](Stage-05-Screenshots/empty-desktop.png), a [pending sheet](Stage-05-Screenshots/pending-desktop.png), an [invalid date](Stage-05-Screenshots/invalid.png) and [E02 without JavaScript](Stage-05-Screenshots/no-js.png).
+Other screenshots show an [unloaded week](../../Reports/Stage-05-Screenshots/unloaded.png), an [empty draft](../../Reports/Stage-05-Screenshots/empty-desktop.png), a [pending sheet](../../Reports/Stage-05-Screenshots/pending-desktop.png), an [invalid date](../../Reports/Stage-05-Screenshots/invalid.png) and [E02 without JavaScript](../../Reports/Stage-05-Screenshots/no-js.png).
 
 ## How to check manually
 

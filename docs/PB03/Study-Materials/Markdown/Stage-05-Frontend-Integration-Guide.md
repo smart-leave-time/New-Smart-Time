@@ -4,7 +4,7 @@
 
 Follow a click from the weekly table to a saved decision. Source ranges refer to the local implementation on top of `30a95b3`. These are excerpts to read in context. Blank lines separate statements. The line notes group parts of one expression, including closing brackets.
 
-[Open the printable guide](Stage-05-Frontend-Integration-Guide.pdf) · [Development progress](Development-Progress.md)
+[Open the printable guide](../Stage-05-Frontend-Integration-Guide.pdf) · [Development progress](../../Reports/Development-Progress.md)
 
 ## Lesson map
 
@@ -59,7 +59,7 @@ A sheet owns both reviewed suggestions and manual rows. The view groups them by 
 
 ## 02 · Select an editor without saving
 
-**[portal/views.py](../../portal/views.py#L150-L163) · Lines 150–163**
+**[portal/views.py](../../../../portal/views.py#L150-L163) · Lines 150–163**
 
 ```python
 @never_cache
@@ -91,7 +91,7 @@ def my_timesheet(request):
 
 ## 03 · Give the template a bound form
 
-**[portal/views.py](../../portal/views.py#L166-L180) · Lines 166–180**
+**[portal/views.py](../../../../portal/views.py#L166-L180) · Lines 166–180**
 
 ```python
 def draft_context(sheet, query, entry_form, edit_id):
@@ -126,7 +126,7 @@ def draft_context(sheet, query, entry_form, edit_id):
 
 ## 04 · Load or display the selected week
 
-**[portal/views.py](../../portal/views.py#L183-L206) · Lines 183–206**
+**[portal/views.py](../../../../portal/views.py#L183-L206) · Lines 183–206**
 
 ```python
 def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
@@ -171,7 +171,7 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
 
 ## 05 · Keep navigation and feedback clear
 
-**[portal/templates/portal/workspace.html](../../portal/templates/portal/workspace.html#L13-L13) · Lines 13–13**
+**[portal/templates/portal/workspace.html](../../../../portal/templates/portal/workspace.html#L13-L13) · Lines 13–13**
 
 ```html
                 <a href="{% url 'portal:my_timesheet' %}" {% if request.resolver_match.url_name == "my_timesheet" or entry_form %}aria-current="page"{% endif %}>
@@ -181,7 +181,7 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
 | --- | --- |
 | 13 | aria-current marks My Timesheet as the current page even when a failed entry POST is displaying a form. |
 
-**[portal/templates/portal/my_timesheet.html](../../portal/templates/portal/my_timesheet.html#L18-L20) · Lines 18–20**
+**[portal/templates/portal/my_timesheet.html](../../../../portal/templates/portal/my_timesheet.html#L18-L20) · Lines 18–20**
 
 ```html
             {% if previous_week %}<a href="{{ week_path }}?date={{ previous_week.isoformat }}"><span aria-hidden="true">&larr;</span> Previous Week</a>{% endif %}
@@ -189,7 +189,7 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
             {% if next_week %}<a href="{{ week_path }}?date={{ next_week.isoformat }}">Next Week <span aria-hidden="true">&rarr;</span></a>{% endif %}
 ```
 
-**[portal/templates/portal/my_timesheet.html](../../portal/templates/portal/my_timesheet.html#L35-L38) · Lines 35–38**
+**[portal/templates/portal/my_timesheet.html](../../../../portal/templates/portal/my_timesheet.html#L35-L38) · Lines 35–38**
 
 ```html
 {% for message in messages %}
@@ -210,7 +210,7 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
 
 ## 06 · Include the right sections
 
-**[portal/templates/portal/my_timesheet.html](../../portal/templates/portal/my_timesheet.html#L39-L49) · Lines 39–49**
+**[portal/templates/portal/my_timesheet.html](../../../../portal/templates/portal/my_timesheet.html#L39-L49) · Lines 39–49**
 
 ```html
     <dl class="metrics employee week-metrics" aria-label="Weekly timesheet summary">
@@ -226,7 +226,7 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
         {% include "portal/suggestions.html" %}
 ```
 
-**[portal/templates/portal/my_timesheet.html](../../portal/templates/portal/my_timesheet.html#L55-L55) · Lines 55–55**
+**[portal/templates/portal/my_timesheet.html](../../../../portal/templates/portal/my_timesheet.html#L55-L55) · Lines 55–55**
 
 ```html
                 <p>{% if has_entries %}No suggestions left to review.{% else %}No suggestions for this week.{% endif %}{% if not sheet.total_hours %} This draft has no recorded time.{% endif %}</p>
@@ -247,26 +247,26 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
 
 ## 07 · The row action form
 
-**[portal/templates/portal/suggestions.html](../../portal/templates/portal/suggestions.html#L20-L20) · Lines 20–20**
+**[portal/templates/portal/suggestions.html](../../../../portal/templates/portal/suggestions.html#L20-L20) · Lines 20–20**
 
 ```html
         <p>Use Edit to fill missing hours. Confirm and Reject are final.</p>
 ```
 
-**[portal/templates/portal/suggestions.html](../../portal/templates/portal/suggestions.html#L31-L32) · Lines 31–32**
+**[portal/templates/portal/suggestions.html](../../../../portal/templates/portal/suggestions.html#L31-L32) · Lines 31–32**
 
 ```html
                 <th scope="col" class="confirmation">Status</th>
                 <th scope="col">Actions</th>
 ```
 
-**[portal/templates/portal/suggestions.html](../../portal/templates/portal/suggestions.html#L39-L39) · Lines 39–39**
+**[portal/templates/portal/suggestions.html](../../../../portal/templates/portal/suggestions.html#L39-L39) · Lines 39–39**
 
 ```html
                         <th scope="rowgroup" colspan="8">
 ```
 
-**[portal/templates/portal/suggestions.html](../../portal/templates/portal/suggestions.html#L72-L83) · Lines 72–83**
+**[portal/templates/portal/suggestions.html](../../../../portal/templates/portal/suggestions.html#L72-L83) · Lines 72–83**
 
 ```html
                             <td class="actions">
@@ -300,7 +300,7 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
 
 ## 08 · One template for two forms
 
-**[portal/templates/portal/entry_form.html](../../portal/templates/portal/entry_form.html#L1-L19) · Lines 1–19**
+**[portal/templates/portal/entry_form.html](../../../../portal/templates/portal/entry_form.html#L1-L19) · Lines 1–19**
 
 ```html
 <section id="entry-editor" class="panel entry-editor" tabindex="-1" aria-labelledby="editor-title">
@@ -339,7 +339,7 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
 
 ## 09 · Show errors next to the inputs
 
-**[portal/templates/portal/entry_form.html](../../portal/templates/portal/entry_form.html#L20-L36) · Lines 20–36**
+**[portal/templates/portal/entry_form.html](../../../../portal/templates/portal/entry_form.html#L20-L36) · Lines 20–36**
 
 ```html
         {% if entry_form.errors %}
@@ -374,7 +374,7 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
 
 ## 10 · Seven recorded amounts
 
-**[portal/templates/portal/recorded_work.html](../../portal/templates/portal/recorded_work.html#L1-L19) · Lines 1–19**
+**[portal/templates/portal/recorded_work.html](../../../../portal/templates/portal/recorded_work.html#L1-L19) · Lines 1–19**
 
 ```html
 <section class="panel recorded-work" id="recorded" aria-labelledby="work-title">
@@ -411,7 +411,7 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
 
 ## 11 · Saved decisions keep their evidence
 
-**[portal/templates/portal/recorded_work.html](../../portal/templates/portal/recorded_work.html#L20-L40) · Lines 20–40**
+**[portal/templates/portal/recorded_work.html](../../../../portal/templates/portal/recorded_work.html#L20-L40) · Lines 20–40**
 
 ```html
     {% for day in days %}
@@ -451,7 +451,7 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
 
 ## 12 · Manual lines and the optional script
 
-**[portal/templates/portal/recorded_work.html](../../portal/templates/portal/recorded_work.html#L41-L50) · Lines 41–50**
+**[portal/templates/portal/recorded_work.html](../../../../portal/templates/portal/recorded_work.html#L41-L50) · Lines 41–50**
 
 ```html
         {% for entry in day.manual %}
@@ -471,7 +471,7 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
 | 41–46 | Read the day’s manual rows. Print the Manual badge, date, project and decimal amount without inventing a Calendar or Jira ID. |
 | 47–50 | Close the manual entry and day loops, then close the panel. |
 
-**[portal/static/portal/portal.js](../../portal/static/portal/portal.js#L45-L55) · Lines 45–55**
+**[portal/static/portal/portal.js](../../../../portal/static/portal/portal.js#L45-L55) · Lines 45–55**
 
 ```javascript
 // Keep the clicked button's action in the POST. Ignore a second submit.
@@ -499,7 +499,7 @@ for (const form of document.querySelectorAll(".work-save")) {
 
 ## 13 · Fit the extra column
 
-**[portal/static/portal/portal.css](../../portal/static/portal/portal.css#L340-L346) · Lines 340–346**
+**[portal/static/portal/portal.css](../../../../portal/static/portal/portal.css#L340-L346) · Lines 340–346**
 
 ```css
 .suggestions thead th:first-child { border-radius: 12px 0 0; width: 15%; }
@@ -511,7 +511,7 @@ for (const form of document.querySelectorAll(".work-save")) {
 .suggestions .confirmation { width: 9rem; }
 ```
 
-**[portal/static/portal/portal.css](../../portal/static/portal/portal.css#L375-L377) · Lines 375–377**
+**[portal/static/portal/portal.css](../../../../portal/static/portal/portal.css#L375-L377) · Lines 375–377**
 
 ```css
     .suggestions thead th:last-child { width: 11.5rem; }
@@ -519,13 +519,13 @@ for (const form of document.querySelectorAll(".work-save")) {
     .suggestions .confirmation { width: 8.5rem; }
 ```
 
-**[portal/static/portal/portal.css](../../portal/static/portal/portal.css#L396-L396) · Lines 396–396**
+**[portal/static/portal/portal.css](../../../../portal/static/portal/portal.css#L396-L396) · Lines 396–396**
 
 ```css
         grid-template-areas: "activity hours" "source project" "label status" "warning warning" "actions actions";
 ```
 
-**[portal/static/portal/portal.css](../../portal/static/portal/portal.css#L435-L435) · Lines 435–435**
+**[portal/static/portal/portal.css](../../../../portal/static/portal/portal.css#L435-L435) · Lines 435–435**
 
 ```css
     .suggestion { grid-template-columns: 1fr; grid-template-areas: "activity" "hours" "source" "project" "label" "warning" "status" "actions"; }
@@ -545,7 +545,7 @@ for (const form of document.querySelectorAll(".work-save")) {
 
 ## 14 · Style the recorded panel
 
-**[portal/static/portal/portal.css](../../portal/static/portal/portal.css#L439-L465) · Lines 439–465**
+**[portal/static/portal/portal.css](../../../../portal/static/portal/portal.css#L439-L465) · Lines 439–465**
 
 ```css
 /* Owned drafts only. Keep the existing weekly cards and table. */
@@ -592,7 +592,7 @@ for (const form of document.querySelectorAll(".work-save")) {
 
 ## 15 · Controls, focus and responsive layouts
 
-**[portal/static/portal/portal.css](../../portal/static/portal/portal.css#L466-L490) · Lines 466–490**
+**[portal/static/portal/portal.css](../../../../portal/static/portal/portal.css#L466-L490) · Lines 466–490**
 
 ```css
 .entry-editor { scroll-margin-top: 15px; border-color: #92bcec; }
@@ -637,7 +637,7 @@ for (const form of document.querySelectorAll(".work-save")) {
 
 ## 16 · Adapt actions to the screen
 
-**[portal/static/portal/portal.css](../../portal/static/portal/portal.css#L491-L515) · Lines 491–515**
+**[portal/static/portal/portal.css](../../../../portal/static/portal/portal.css#L491-L515) · Lines 491–515**
 
 ```css
 .actions { grid-area: actions; }

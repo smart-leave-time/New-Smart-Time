@@ -10,10 +10,10 @@ The starting branch was `feature/pb03-timesheet-confirmation` at `30a95b3`, whic
 
 | File | Change |
 | --- | --- |
-| [portal/models.py](../../portal/models.py) | Modified two existing models, added one model and a set of status choices, and shared date and draft validation. |
-| [portal/migrations/0005_pb03_storage.py](../../portal/migrations/0005_pb03_storage.py) | New Django migration. Changes the schema, copies earlier hours, restores existing triggers and adds new ones. |
-| [portal/test_pb03_data.py](../../portal/test_pb03_data.py) | New file with 17 automated database tests. |
-| `docs/PB03/Stage-02-Database-Report.md` | New record of the design, verification and open questions. |
+| [portal/models.py](../../../portal/models.py) | Modified two existing models, added one model and a set of status choices, and shared date and draft validation. |
+| [portal/migrations/0005_pb03_storage.py](../../../portal/migrations/0005_pb03_storage.py) | New Django migration. Changes the schema, copies earlier hours, restores existing triggers and adds new ones. |
+| [portal/test_pb03_data.py](../../../portal/test_pb03_data.py) | New file with 17 automated database tests. |
+| `docs/PB03/Archive/Stage-02-Database-Report.md` | New record of the design, verification and open questions. |
 | `db.sqlite3` | Local ignored database upgraded from portal migration 0004 to 0005. |
 
 Migrations 0001–0004 and all existing tests remain unchanged. The sample loaders, source files, week generator, permissions, admin, views, templates, CSS and JavaScript were left alone.
@@ -119,6 +119,6 @@ All ten opening amounts equal their original recorded amounts. TS01, TS02 and TS
 
 ## 6. Open decisions
 
-The [business questions](Requirements.md) remain open. D1 covers whether saving a correction confirms it. The current fields hold final choices only for confirmed work. An independently saved edit would need a protected state. D2 covers entry limits, daily totals and warnings. D3 covers reopening and any history requirement. The current row keeps the latest decision, without a change history. D4 covers intentional similar manual entries. D5 covers submission.
+The [business questions](../Requirements.md) remain open. D1 covers whether saving a correction confirms it. The current fields hold final choices only for confirmed work. An independently saved edit would need a protected state. D2 covers entry limits, daily totals and warnings. D3 covers reopening and any history requirement. The current row keeps the latest decision, without a change history. D4 covers intentional similar manual entries. D5 covers submission.
 
 Project permissions, manual corrections, future dates and daily allocation of older weekly hours still need clarification. There is no project assignment list in the current database. No BA approval, independent QA sign-off or Stage 03 implementation is claimed.

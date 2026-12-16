@@ -61,7 +61,7 @@ Paths below are relative to `portal/`. The files form the implementation reviewe
 
 PB-01's `permissions.py`, `load_demo_data.py`, original migrations and existing tests remain in use. The local database changes when migrations and imports run. It is separate from the source files.
 
-**References in docs/PB02/** The stage plan is in `Requirements.md`. Read `PB02-Business-Rules.pdf` alongside `PB02-Sample-Data.xlsx`. The UML and wireframe describe the wider feature. Proposed decisions in the rules still need business approval.
+**References** · Read the [stage plan](../../Requirements.md), [business rules](../../Planning/PB02-Business-Rules.pdf) and [sample workbook](../../PB02-Sample-Data.xlsx). The [UML diagrams](../../Planning/PB02-UML.pdf) and [wireframe](../../Planning/PB02-UI-Wireframe.pdf) describe the wider feature. Proposed decisions in the rules still need business approval.
 
 ---
 
@@ -820,8 +820,8 @@ git add portal/management/commands/load_pb02_data.py
 git add portal/migrations/0003_pb02_data.py
 git add portal/migrations/0004_pb02_integrity.py
 git add portal/test_pb02_data.py
-git add docs/PB02/Stage-02-Database-Guide.md
-git add docs/PB02/Stage-02-Database-Guide.pdf
+git add docs/PB02/Study-Materials/Markdown/Stage-02-Database-Guide.md
+git add docs/PB02/Study-Materials/Stage-02-Database-Guide.pdf
 git diff --cached --stat
 git diff --cached --check
 git diff --cached

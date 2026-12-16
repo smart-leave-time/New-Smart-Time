@@ -4,7 +4,7 @@
 
 Trace the difference between an original source and a final choice. Source ranges refer to the local implementation on top of `30a95b3`. These are excerpts to read in context. Blank lines separate statements. The line notes group parts of one expression, including closing brackets.
 
-[Open the printable guide](Stage-03-Suggestion-Decisions-Guide.pdf) · [Development progress](Development-Progress.md)
+[Open the printable guide](../Stage-03-Suggestion-Decisions-Guide.pdf) · [Development progress](../../Reports/Development-Progress.md)
 
 ## Lesson map
 
@@ -56,7 +56,7 @@ On E01’s draft for 7 December 2026, confirm MT01 at 0.50. Change JT01 from 3.0
 
 A URL pattern maps a browser address to a Python function. Django fills the angle-bracket parts using the submitted address.
 
-**[portal/urls.py](../../portal/urls.py#L7-L18) · Lines 7–18**
+**[portal/urls.py](../../../../portal/urls.py#L7-L18) · Lines 7–18**
 
 ```python
 urlpatterns = [
@@ -88,7 +88,7 @@ urlpatterns = [
 
 Follow the imports before reading the decorators. Existing names and new names appear together because the same file still serves the dashboard.
 
-**[portal/views.py](../../portal/views.py#L8-L24) · Lines 8–24**
+**[portal/views.py](../../../../portal/views.py#L8-L24) · Lines 8–24**
 
 ```python
 from django.contrib import messages
@@ -127,7 +127,7 @@ from .suggestions import refresh_suggestions, week_summary
 
 The shared form has required fields. A class collects their declarations. Each request creates a fresh instance.
 
-**[portal/forms.py](../../portal/forms.py#L1-L8) · Lines 1–8**
+**[portal/forms.py](../../../../portal/forms.py#L1-L8) · Lines 1–8**
 
 ```python
 from datetime import date, timedelta
@@ -140,7 +140,7 @@ from django.contrib.auth.forms import AuthenticationForm, UsernameField
 from .models import CalendarMeeting, JiraTaskActivity
 ```
 
-**[portal/forms.py](../../portal/forms.py#L35-L44) · Lines 35–44**
+**[portal/forms.py](../../../../portal/forms.py#L35-L44) · Lines 35–44**
 
 ```python
 class EntryForm(forms.Form):
@@ -169,7 +169,7 @@ class EntryForm(forms.Form):
 
 ## 05 · Build the selector from the right employee
 
-**[portal/forms.py](../../portal/forms.py#L45-L54) · Lines 45–54**
+**[portal/forms.py](../../../../portal/forms.py#L45-L54) · Lines 45–54**
 
 ```python
         # Demo choices come only from this employee's two activity feeds.
@@ -200,7 +200,7 @@ Ravi can choose Internal and Portal. Maya sees Mobile. The form rebuilds its cho
 
 ## 06 · Detect a changed source
 
-**[portal/entries.py](../../portal/entries.py#L1-L19) · Lines 1–19**
+**[portal/entries.py](../../../../portal/entries.py#L1-L19) · Lines 1–19**
 
 ```python
 """Save an employee's decision and the matching weekly amount together."""
@@ -241,7 +241,7 @@ Imagine a 3.00-hour JT01 tab. Another tab loads the week after Jira changes to 4
 
 ## 07 · Find the suggestion or refuse
 
-**[portal/entries.py](../../portal/entries.py#L54-L65) · Lines 54–65**
+**[portal/entries.py](../../../../portal/entries.py#L54-L65) · Lines 54–65**
 
 ```python
 def decide(sheet, row_id, data):
@@ -273,7 +273,7 @@ def decide(sheet, row_id, data):
 
 ## 08 · Direct or edited confirmation
 
-**[portal/entries.py](../../portal/entries.py#L66-L83) · Lines 66–83**
+**[portal/entries.py](../../../../portal/entries.py#L66-L83) · Lines 66–83**
 
 ```python
     else:
@@ -312,7 +312,7 @@ The original reference, date, project and suggested amount remain available. The
 
 ## 09 · The all-or-nothing transaction
 
-**[portal/entries.py](../../portal/entries.py#L86-L107) · Lines 86–107**
+**[portal/entries.py](../../../../portal/entries.py#L86-L107) · Lines 86–107**
 
 ```python
 @transaction.atomic
@@ -355,7 +355,7 @@ def save_entry(user, reference, row_id, data):
 
 ## 10 · POST and temporary database locks
 
-**[portal/views.py](../../portal/views.py#L209-L229) · Lines 209–229**
+**[portal/views.py](../../../../portal/views.py#L209-L229) · Lines 209–229**
 
 ```python
 @never_cache
@@ -396,7 +396,7 @@ def record_work(request, reference, row_id=None):
 
 ## 11 · Return an error or a new week
 
-**[portal/views.py](../../portal/views.py#L230-L245) · Lines 230–245**
+**[portal/views.py](../../../../portal/views.py#L230-L245) · Lines 230–245**
 
 ```python
         except (ValidationError, IntegrityError) as error:

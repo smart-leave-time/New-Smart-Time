@@ -12,9 +12,9 @@
 
 ### Material reviewed
 
-I compared the code with [Requirements](Requirements.md), the [business rules](PB02-Business-Rules.pdf), all 12 sheets of the [sample workbook](PB02-Sample-Data.xlsx), the [wireframe](PB02-UI-Wireframe.pdf) and the [UML diagrams](PB02-UML.pdf). I also reviewed the Markdown and PDF versions of the [Stage 02 database guide](Stage-02-Database-Guide.md), [Stage 03 week selection guide](Stage-03-Week-Selection-Guide.md), [Stage 04 suggestion guide](Stage-04-Suggestion-Generation-Guide.md) and [Stage 05 UI report](Stage-05-UI-Report.md), including the Stage 05 screenshots.
+I compared the code with [Requirements](../Requirements.md), the [business rules](../Planning/PB02-Business-Rules.pdf), all 12 sheets of the [sample workbook](../PB02-Sample-Data.xlsx), the [wireframe](../Planning/PB02-UI-Wireframe.pdf) and the [UML diagrams](../Planning/PB02-UML.pdf). I also reviewed the Markdown and PDF versions of the [Stage 02 database guide](../Study-Materials/Markdown/Stage-02-Database-Guide.md), [Stage 03 week selection guide](../Study-Materials/Markdown/Stage-03-Week-Selection-Guide.md), [Stage 04 suggestion guide](../Study-Materials/Markdown/Stage-04-Suggestion-Generation-Guide.md) and [Stage 05 UI report](../Study-Materials/Markdown/Stage-05-UI-Report.md), including the Stage 05 screenshots.
 
-The implementation review covered settings, routes, authentication, permissions, models, migrations, sample loaders, views, [suggestion calculations](../../portal/suggestions.py), templates, CSS, JavaScript and existing tests. The workbook’s QA cases are reference scenarios. Its independent test results and approval fields were left untouched.
+The implementation review covered settings, routes, authentication, permissions, models, migrations, sample loaders, views, [suggestion calculations](../../../portal/suggestions.py), templates, CSS, JavaScript and existing tests. The workbook’s QA cases are reference scenarios. Its independent test results and approval fields were left untouched.
 
 ## Testing environment
 
@@ -66,7 +66,7 @@ The counts describe one complete Django run. Repeated runs and the extra checks 
 | Stage 03 weeks and drafts | `test_pb02_week` | 14 | 0 |
 | Stage 04 generation and calculations | `test_pb02_suggestions` | 16 | 0 |
 | Stage 05 user interface | `test_pb02_ui` | 10 | 0 |
-| Stage 06 regression checks | [test_pb02_regression.py](../../portal/test_pb02_regression.py) | 8 | 0 |
+| Stage 06 regression checks | [test_pb02_regression.py](../../../portal/test_pb02_regression.py) | 8 | 0 |
 | **Total** | | **124** | **0** |
 
 ### New regression tests
@@ -182,7 +182,7 @@ The browser loaded E01's nine rows at each width. It measured horizontal scrolli
 
 The first request redirected normally with HTTP 302. The second returned **HTTP 500** with a `timesheet_id` validation error. All five existing test sheets and nine suggestions matched their previous values. The second week was unavailable.
 
-In [load_employee_week](../../portal/views.py), the recovery step looks for an existing sheet for the requested week. A matching ID on a different week leaves that lookup empty, so the error is raised again. A future fix could retry with a fresh reference and show a clear message if creation still fails. Application behaviour was left unchanged.
+In [load_employee_week](../../../portal/views.py), the recovery step looks for an existing sheet for the requested week. A matching ID on a different week leaves that lookup empty, so the error is raised again. A future fix could retry with a fresh reference and show a clear message if creation still fails. Application behaviour was left unchanged.
 
 ### Missing test coverage and pending decisions
 

@@ -4,7 +4,7 @@
 
 Read the 37 new tests and understand the SQLite retry fix. Source ranges refer to the local implementation on top of `30a95b3`. These are excerpts to read in context. Blank lines separate statements. The line notes group parts of one expression, including closing brackets.
 
-[Open the printable guide](Stage-06-Testing-Guide.pdf) · [Development progress](Development-Progress.md)
+[Open the printable guide](../Stage-06-Testing-Guide.pdf) · [Development progress](../../Reports/Development-Progress.md)
 
 ## Lesson map
 
@@ -65,7 +65,7 @@ assertEqual compares two values. assertContains searches a rendered response and
 
 ## 02 · Prepare a controlled week
 
-**[portal/test_pb03_decisions.py](../../portal/test_pb03_decisions.py#L1-L26) · Lines 1–26**
+**[portal/test_pb03_decisions.py](../../../../portal/test_pb03_decisions.py#L1-L26) · Lines 1–26**
 
 ```python
 """Employee actions against the same sample week as PB-02."""
@@ -110,7 +110,7 @@ class WeekCase(TestCase):
 
 ## 03 · Learn the shared helper functions
 
-**[portal/test_pb03_decisions.py](../../portal/test_pb03_decisions.py#L28-L47) · Lines 28–47**
+**[portal/test_pb03_decisions.py](../../../../portal/test_pb03_decisions.py#L28-L47) · Lines 28–47**
 
 ```python
     def setUp(self):
@@ -150,7 +150,7 @@ class WeekCase(TestCase):
 
 ## 04 · Confirm once and edit deliberately
 
-**[portal/test_pb03_decisions.py](../../portal/test_pb03_decisions.py#L50-L68) · Lines 50–68**
+**[portal/test_pb03_decisions.py](../../../../portal/test_pb03_decisions.py#L50-L68) · Lines 50–68**
 
 ```python
 class DecisionTests(WeekCase):
@@ -188,7 +188,7 @@ class DecisionTests(WeekCase):
 
 ## 05 · Missing hours and closed decisions
 
-**[portal/test_pb03_decisions.py](../../portal/test_pb03_decisions.py#L70-L83) · Lines 70–83**
+**[portal/test_pb03_decisions.py](../../../../portal/test_pb03_decisions.py#L70-L83) · Lines 70–83**
 
 ```python
     def test_unknown_duration_requires_input(self):
@@ -220,7 +220,7 @@ class DecisionTests(WeekCase):
 
 ## 06 · Return to a changed week
 
-**[portal/test_pb03_decisions.py](../../portal/test_pb03_decisions.py#L85-L104) · Lines 85–104**
+**[portal/test_pb03_decisions.py](../../../../portal/test_pb03_decisions.py#L85-L104) · Lines 85–104**
 
 ```python
     def test_reject_and_refresh_survive_new_session(self):
@@ -259,7 +259,7 @@ class DecisionTests(WeekCase):
 
 ## 07 · Reject invalid edits and wrong roles
 
-**[portal/test_pb03_decisions.py](../../portal/test_pb03_decisions.py#L106-L126) · Lines 106–126**
+**[portal/test_pb03_decisions.py](../../../../portal/test_pb03_decisions.py#L106-L126) · Lines 106–126**
 
 ```python
     def test_invalid_edit_leaves_draft_alone(self):
@@ -299,7 +299,7 @@ class DecisionTests(WeekCase):
 
 ## 08 · Wrong parent and historical adjustments
 
-**[portal/test_pb03_decisions.py](../../portal/test_pb03_decisions.py#L128-L141) · Lines 128–141**
+**[portal/test_pb03_decisions.py](../../../../portal/test_pb03_decisions.py#L128-L141) · Lines 128–141**
 
 ```python
     def test_wrong_sheet_and_locked_sheets(self):
@@ -331,7 +331,7 @@ class DecisionTests(WeekCase):
 
 ## 09 · Failed writes must leave no partial result
 
-**[portal/test_pb03_decisions.py](../../portal/test_pb03_decisions.py#L143-L152) · Lines 143–152**
+**[portal/test_pb03_decisions.py](../../../../portal/test_pb03_decisions.py#L143-L152) · Lines 143–152**
 
 ```python
     def test_weekly_overflow_rolls_back_confirmation(self):
@@ -358,7 +358,7 @@ class DecisionTests(WeekCase):
 
 ## 10 · Manual test data and a complete calculation
 
-**[portal/test_pb03_manual.py](../../portal/test_pb03_manual.py#L1-L23) · Lines 1–23**
+**[portal/test_pb03_manual.py](../../../../portal/test_pb03_manual.py#L1-L23) · Lines 1–23**
 
 ```python
 from decimal import Decimal
@@ -400,7 +400,7 @@ class ManualTests(WeekCase):
 
 ## 11 · Check all three displays
 
-**[portal/test_pb03_manual.py](../../portal/test_pb03_manual.py#L25-L39) · Lines 25–39**
+**[portal/test_pb03_manual.py](../../../../portal/test_pb03_manual.py#L25-L39) · Lines 25–39**
 
 ```python
     def test_worked_example_and_dashboard(self):
@@ -434,7 +434,7 @@ class ManualTests(WeekCase):
 
 ## 12 · Compare one UUID with two
 
-**[portal/test_pb03_manual.py](../../portal/test_pb03_manual.py#L41-L55) · Lines 41–55**
+**[portal/test_pb03_manual.py](../../../../portal/test_pb03_manual.py#L41-L55) · Lines 41–55**
 
 ```python
     def test_retry_and_changed_payload(self):
@@ -467,7 +467,7 @@ class ManualTests(WeekCase):
 
 ## 13 · Challenge every input
 
-**[portal/test_pb03_manual.py](../../portal/test_pb03_manual.py#L57-L77) · Lines 57–77**
+**[portal/test_pb03_manual.py](../../../../portal/test_pb03_manual.py#L57-L77) · Lines 57–77**
 
 ```python
     def test_every_field_required(self):
@@ -506,7 +506,7 @@ class ManualTests(WeekCase):
 
 ## 14 · Week edges and limits
 
-**[portal/test_pb03_manual.py](../../portal/test_pb03_manual.py#L79-L93) · Lines 79–93**
+**[portal/test_pb03_manual.py](../../../../portal/test_pb03_manual.py#L79-L93) · Lines 79–93**
 
 ```python
     def test_week_edges_capacity_and_no_unapproved_daily_limit(self):
@@ -539,7 +539,7 @@ class ManualTests(WeekCase):
 
 ## 15 · PB-01 compatibility and manual permissions
 
-**[portal/test_pb03_manual.py](../../portal/test_pb03_manual.py#L95-L115) · Lines 95–115**
+**[portal/test_pb03_manual.py](../../../../portal/test_pb03_manual.py#L95-L115) · Lines 95–115**
 
 ```python
     def test_old_draft_with_no_suggestions(self):
@@ -579,7 +579,7 @@ class ManualTests(WeekCase):
 
 ## 16 · Locked or failed manual changes
 
-**[portal/test_pb03_manual.py](../../portal/test_pb03_manual.py#L117-L127) · Lines 117–127**
+**[portal/test_pb03_manual.py](../../../../portal/test_pb03_manual.py#L117-L127) · Lines 117–127**
 
 ```python
     def test_locked_status_rechecked(self):
@@ -607,7 +607,7 @@ class ManualTests(WeekCase):
 
 ## 17 · Test the editor without a browser
 
-**[portal/test_pb03_ui.py](../../portal/test_pb03_ui.py#L1-L24) · Lines 1–24**
+**[portal/test_pb03_ui.py](../../../../portal/test_pb03_ui.py#L1-L24) · Lines 1–24**
 
 ```python
 from unittest.mock import patch
@@ -649,7 +649,7 @@ class EntryPageTests(WeekCase):
 
 ## 18 · Identify an intended save
 
-**[portal/test_pb03_ui.py](../../portal/test_pb03_ui.py#L26-L41) · Lines 26–41**
+**[portal/test_pb03_ui.py](../../../../portal/test_pb03_ui.py#L26-L41) · Lines 26–41**
 
 ```python
     def test_manual_form_issues_distinct_ids_and_bounds(self):
@@ -683,7 +683,7 @@ class EntryPageTests(WeekCase):
 
 ## 19 · Read outcomes and empty states
 
-**[portal/test_pb03_ui.py](../../portal/test_pb03_ui.py#L43-L60) · Lines 43–60**
+**[portal/test_pb03_ui.py](../../../../portal/test_pb03_ui.py#L43-L60) · Lines 43–60**
 
 ```python
     def test_unknown_confirmation_feedback_and_final_states(self):
@@ -719,7 +719,7 @@ class EntryPageTests(WeekCase):
 
 ## 20 · Warnings and CSRF
 
-**[portal/test_pb03_ui.py](../../portal/test_pb03_ui.py#L62-L81) · Lines 62–81**
+**[portal/test_pb03_ui.py](../../../../portal/test_pb03_ui.py#L62-L81) · Lines 62–81**
 
 ```python
     def test_recorded_warning_and_missing_schedule(self):
@@ -758,7 +758,7 @@ class EntryPageTests(WeekCase):
 
 ## 21 · A persistent SQLite lock
 
-**[portal/test_pb03_ui.py](../../portal/test_pb03_ui.py#L83-L91) · Lines 83–91**
+**[portal/test_pb03_ui.py](../../../../portal/test_pb03_ui.py#L83-L91) · Lines 83–91**
 
 ```python
     def test_busy_save_can_be_retried(self):
@@ -784,7 +784,7 @@ class EntryPageTests(WeekCase):
 
 ## 22 · Test a changed user
 
-**[portal/test_pb03_workflow.py](../../portal/test_pb03_workflow.py#L1-L27) · Lines 1–27**
+**[portal/test_pb03_workflow.py](../../../../portal/test_pb03_workflow.py#L1-L27) · Lines 1–27**
 
 ```python
 """Integration boundaries, including two SQLite connections."""
@@ -829,7 +829,7 @@ class WorkflowTests(WeekCase):
 
 ## 23 · Recheck access and source warnings
 
-**[portal/test_pb03_workflow.py](../../portal/test_pb03_workflow.py#L29-L45) · Lines 29–45**
+**[portal/test_pb03_workflow.py](../../../../portal/test_pb03_workflow.py#L29-L45) · Lines 29–45**
 
 ```python
     def test_no_role_and_lost_access(self):
@@ -864,7 +864,7 @@ class WorkflowTests(WeekCase):
 
 ## 24 · Navigation and setup for two sessions
 
-**[portal/test_pb03_workflow.py](../../portal/test_pb03_workflow.py#L47-L64) · Lines 47–64**
+**[portal/test_pb03_workflow.py](../../../../portal/test_pb03_workflow.py#L47-L64) · Lines 47–64**
 
 ```python
     def test_edited_entry_does_not_change_other_weeks_or_manager(self):
@@ -900,7 +900,7 @@ class ConcurrentManualTests(TransactionTestCase):
 
 ## 25 · Reproduce simultaneous requests
 
-**[portal/test_pb03_workflow.py](../../portal/test_pb03_workflow.py#L66-L84) · Lines 66–84**
+**[portal/test_pb03_workflow.py](../../../../portal/test_pb03_workflow.py#L66-L84) · Lines 66–84**
 
 ```python
     def submit_pair(self, keys):
@@ -938,7 +938,7 @@ class ConcurrentManualTests(TransactionTestCase):
 
 ## 26 · The defect that the tests found
 
-**[portal/test_pb03_workflow.py](../../portal/test_pb03_workflow.py#L86-L94) · Lines 86–94**
+**[portal/test_pb03_workflow.py](../../../../portal/test_pb03_workflow.py#L86-L94) · Lines 86–94**
 
 ```python
     def test_one_save_from_two_tabs(self):
@@ -978,7 +978,7 @@ Chrome 159.0.8154.59 ran through an isolated Django live server. The harness che
 | No JavaScript | Fresh login retained the decisions. TS01 had no employee forms. Manual work on TS04 gave 3.25. |
 | Manager | M01 retained a 10.00 dashboard and received a 403 on My Timesheet. |
 
-Use Stage-06-Manual-Testing.xlsx for 56 separate manual scenarios. The dropdown feeds the summary. Enter actual observations, evidence and any defect ID. Keep unused rows Pending. Mark unavailable fixtures Blocked when you attempt them.
+Use the [manual testing workbook](../../Reports/Stage-06-Manual-Testing.xlsx) for 56 separate manual scenarios. The dropdown feeds the summary. Enter actual observations, evidence and any defect ID. Keep unused rows Pending. Mark unavailable fixtures Blocked when you attempt them.
 
 > The browser checks were automated. No independent tester has completed or approved this workbook.
 

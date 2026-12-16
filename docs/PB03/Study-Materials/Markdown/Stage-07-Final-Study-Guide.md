@@ -4,7 +4,7 @@
 
 Demonstrate the feature and explain the evidence to a reviewer. Source ranges refer to the local implementation on top of `30a95b3`. These are excerpts to read in context. Blank lines separate statements. The line notes group parts of one expression, including closing brackets.
 
-[Open the printable guide](Stage-07-Final-Study-Guide.pdf) · [Development progress](Development-Progress.md)
+[Open the printable guide](../Stage-07-Final-Study-Guide.pdf) · [Development progress](../../Reports/Development-Progress.md)
 
 ## Lesson map
 
@@ -30,7 +30,7 @@ Demonstrate the feature and explain the evidence to a reviewer. Source ranges re
 
 ### What Stage 07 supplied
 
-Developer-Documents contains fourteen technical files. QA-Handover contains six Markdown files and five workbooks. Each folder has its own ZIP. Development-Progress.md records the stages. The seven paired study guides connect the stages. No new runtime feature belongs to this stage.
+Developer-Documents contains fourteen technical files. QA-Handover contains six Markdown files and five workbooks. The [handover folder](../../Reports/Handovers/) has a ZIP for each team. [Development progress](../../Reports/Development-Progress.md) records the stages. The seven paired study guides connect the stages. No new runtime feature belongs to this stage.
 
 ```text
 Application architecture
@@ -137,7 +137,7 @@ A Django account can have one employee or manager profile. Each employee has one
 
 ## 03 · Preserve the original and the decision
 
-**[portal/models.py](../../portal/models.py#L225-L243) · Lines 225–243**
+**[portal/models.py](../../../../portal/models.py#L225-L243) · Lines 225–243**
 
 ```python
     activity_name = models.CharField(max_length=200)
@@ -176,7 +176,7 @@ A source can still say Portal and 3.00 after the employee explicitly confirms In
 
 ## 04 · Store work without a suggestion
 
-**[portal/models.py](../../portal/models.py#L322-L342) · Lines 322–342**
+**[portal/models.py](../../../../portal/models.py#L322-L342) · Lines 322–342**
 
 ```python
 class ManualTimesheetEntry(ValidatedRecord):
@@ -216,7 +216,7 @@ class ManualTimesheetEntry(ValidatedRecord):
 
 ## 05 · Explain the upgrade without running it
 
-**[portal/migrations/0005_pb03_storage.py](../../portal/migrations/0005_pb03_storage.py#L24-L40) · Lines 24–40**
+**[portal/migrations/0005_pb03_storage.py](../../../../portal/migrations/0005_pb03_storage.py#L24-L40) · Lines 24–40**
 
 ```python
 def copy_opening_hours(apps, schema_editor):
@@ -254,7 +254,7 @@ The Stage 02 migration is already installed. No further migration was required. 
 
 ## 06 · Why Load Week preserves decisions
 
-**[portal/suggestions.py](../../portal/suggestions.py#L102-L122) · Lines 102–122**
+**[portal/suggestions.py](../../../../portal/suggestions.py#L102-L122) · Lines 102–122**
 
 ```python
     for source, reference, day, details in source_rows(draft, now):
@@ -293,7 +293,7 @@ The Stage 02 migration is already installed. No further migration was required. 
 
 ## 07 · Explain the dashboard result
 
-**[portal/views.py](../../portal/views.py#L69-L79) · Lines 69–79**
+**[portal/views.py](../../../../portal/views.py#L69-L79) · Lines 69–79**
 
 ```python
 def dashboard(request, role):
@@ -309,7 +309,7 @@ def dashboard(request, role):
         sheet.week_end = sheet.week_start + timedelta(days=6)
 ```
 
-**[portal/views.py](../../portal/views.py#L88-L94) · Lines 88–94**
+**[portal/views.py](../../../../portal/views.py#L88-L94) · Lines 88–94**
 
 ```python
     return render(request, "portal/dashboard.html", {

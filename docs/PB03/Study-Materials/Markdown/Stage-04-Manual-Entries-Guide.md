@@ -4,7 +4,7 @@
 
 Save missing work once and reconcile a week with its days. Source ranges refer to the local implementation on top of `30a95b3`. These are excerpts to read in context. Blank lines separate statements. The line notes group parts of one expression, including closing brackets.
 
-[Open the printable guide](Stage-04-Manual-Entries-Guide.pdf) · [Development progress](Development-Progress.md)
+[Open the printable guide](../Stage-04-Manual-Entries-Guide.pdf) · [Development progress](../../Reports/Development-Progress.md)
 
 ## Lesson map
 
@@ -52,7 +52,7 @@ Add work -> GET editor -> fill in date, project and hours
 
 ## 02 · The manual form adds two fields
 
-**[portal/forms.py](../../portal/forms.py#L57-L70) · Lines 57–70**
+**[portal/forms.py](../../../../portal/forms.py#L57-L70) · Lines 57–70**
 
 ```python
 class ManualEntryForm(EntryForm):
@@ -86,7 +86,7 @@ class ManualEntryForm(EntryForm):
 
 ## 03 · Validate the selected week on the server
 
-**[portal/forms.py](../../portal/forms.py#L72-L76) · Lines 72–76**
+**[portal/forms.py](../../../../portal/forms.py#L72-L76) · Lines 72–76**
 
 ```python
     def clean_activity_date(self):
@@ -118,7 +118,7 @@ class ManualEntryForm(EntryForm):
 
 ## 04 · Read the two collections independently
 
-**[portal/entries.py](../../portal/entries.py#L22-L34) · Lines 22–34**
+**[portal/entries.py](../../../../portal/entries.py#L22-L34) · Lines 22–34**
 
 ```python
 def recorded_hours(sheet):
@@ -153,7 +153,7 @@ Imagine two confirmed rows and two manual rows. Joining both lists could give fo
 
 ## 05 · Tell a retry from a new entry
 
-**[portal/entries.py](../../portal/entries.py#L37-L51) · Lines 37–51**
+**[portal/entries.py](../../../../portal/entries.py#L37-L51) · Lines 37–51**
 
 ```python
 def add_manual(sheet, data):
@@ -189,7 +189,7 @@ def add_manual(sheet, data):
 
 ## 06 · Prepare seven day groups
 
-**[portal/suggestions.py](../../portal/suggestions.py#L13-L16) · Lines 13–16**
+**[portal/suggestions.py](../../../../portal/suggestions.py#L13-L16) · Lines 13–16**
 
 ```python
 from .models import (
@@ -198,7 +198,7 @@ from .models import (
 )
 ```
 
-**[portal/suggestions.py](../../portal/suggestions.py#L125-L136) · Lines 125–136**
+**[portal/suggestions.py](../../../../portal/suggestions.py#L125-L136) · Lines 125–136**
 
 ```python
 def week_summary(sheet):
@@ -229,7 +229,7 @@ def week_summary(sheet):
 
 ## 07 · Separate decisions from outstanding work
 
-**[portal/suggestions.py](../../portal/suggestions.py#L138-L159) · Lines 138–159**
+**[portal/suggestions.py](../../../../portal/suggestions.py#L138-L159) · Lines 138–159**
 
 ```python
     rows = sheet.suggestions.order_by(
@@ -271,7 +271,7 @@ def week_summary(sheet):
 
 ## 08 · Send the totals to My Timesheet
 
-**[portal/suggestions.py](../../portal/suggestions.py#L161-L174) · Lines 161–174**
+**[portal/suggestions.py](../../../../portal/suggestions.py#L161-L174) · Lines 161–174**
 
 ```python
     for day in days.values():
@@ -305,7 +305,7 @@ def week_summary(sheet):
 
 ## 09 · Trace the actual calculation test
 
-**[portal/test_pb03_manual.py](../../portal/test_pb03_manual.py#L25-L39) · Lines 25–39**
+**[portal/test_pb03_manual.py](../../../../portal/test_pb03_manual.py#L25-L39) · Lines 25–39**
 
 ```python
     def test_worked_example_and_dashboard(self):

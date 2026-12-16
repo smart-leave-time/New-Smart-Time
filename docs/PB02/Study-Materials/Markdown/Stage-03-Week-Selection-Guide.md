@@ -47,7 +47,7 @@ The employee can open My Timesheet, choose any day and see the matching Monday t
 
 **Try the three employees.** Ravi's TS01, Maya's TS02 and Dev's TS03 all start on 30 November 2026. They have 6.00, 4.00 and 7.00 hours respectively. All three are pending review. The Monday alone cannot identify the correct row.
 
-References in this folder include [Requirements](Requirements.md), [Business rules](PB02-Business-Rules.pdf), [UML](PB02-UML.pdf), [Wireframe](PB02-UI-Wireframe.pdf) and [the Stage 02 guide](Stage-02-Database-Guide.md). The wider documents also describe later work. Here the suggestions area is a placeholder.
+References in this folder include [Requirements](../../Requirements.md), [Business rules](../../Planning/PB02-Business-Rules.pdf), [UML](../../Planning/PB02-UML.pdf), [Wireframe](../../Planning/PB02-UI-Wireframe.pdf) and [the Stage 02 guide](Stage-02-Database-Guide.md). The wider documents also describe later work. Here the suggestions area is a placeholder.
 
 ---
 
@@ -1516,8 +1516,8 @@ git diff --check
 ### Optional documentation-only staging
 
 ```powershell
-git add docs/PB02/Stage-03-Week-Selection-Guide.md
-git add docs/PB02/Stage-03-Week-Selection-Guide.pdf
+git add docs/PB02/Study-Materials/Markdown/Stage-03-Week-Selection-Guide.md
+git add docs/PB02/Study-Materials/Stage-03-Week-Selection-Guide.pdf
 git diff --cached --stat
 git diff --cached --check
 git diff --cached --name-only

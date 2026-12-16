@@ -171,7 +171,7 @@ The existing tests cover PB-01 and PB-02. PB-03 acceptance tests and independent
 
 All ten original PB-03 planning files were available locally and untracked. The PB-02 Stage 07 guide and handover folders were missing from the checkout. They were found in `stash@{0}`, which was left untouched. The editable PB-02 UML file was also missing. The UML PDF is available.
 
-In `docs/PB03/`, read [Requirements.md](Requirements.md) for the employee rules, [Stage-01-Technical-Analysis.md](Stage-01-Technical-Analysis.md) for the database and code, and [Stage-01-Implementation-Plan.md](Stage-01-Implementation-Plan.md) for the proposed stages. The [BA example](BA/02-Sample-Data.md) and [QA cases](QA/01-Test-Cases.md) let you check the arithmetic yourself.
+In `docs/PB03/`, read [Requirements.md](../../Requirements.md) for the employee rules, [Stage-01-Technical-Analysis.md](../../Archive/Stage-01-Technical-Analysis.md) for the database and code, and [Stage-01-Implementation-Plan.md](../../Archive/Stage-01-Implementation-Plan.md) for the proposed stages. The [BA example](../../Planning/BA/02-Sample-Data.md) and [QA cases](../../Archive/QA/01-Test-Cases.md) let you check the arithmetic yourself.
 
 # Stage 01 · Implementation update
 
@@ -179,7 +179,7 @@ In `docs/PB03/`, read [Requirements.md](Requirements.md) for the employee rules,
 
 Read the original plan alongside today’s employee flow. Source ranges refer to the local implementation on top of `30a95b3`. These are excerpts to read in context. Blank lines separate statements. The line notes group parts of one expression, including closing brackets.
 
-[Open the printable guide](Stage-01-Preparation-Guide.pdf) · [Development progress](Development-Progress.md)
+[Open the printable guide](../Stage-01-Preparation-Guide.pdf) · [Development progress](../../Reports/Development-Progress.md)
 
 ## Lesson map
 
@@ -203,7 +203,7 @@ Use R01–R10 to separate the employee's request from a technical solution. Conf
 
 ### Files and decisions
 
-Stage 01 supplied Requirements.md, Stage-01-Technical-Analysis.md, Stage-01-Implementation-Plan.md and this guide. The requirements now distinguish the user’s demo instructions from BA questions. The plan and analysis remain historical. Read Development-Progress.md for later outcomes.
+Stage 01 supplied Requirements.md, Stage-01-Technical-Analysis.md, Stage-01-Implementation-Plan.md and this guide. The requirements now distinguish the user’s demo instructions from BA questions. The plan and analysis remain historical. Read [development progress](../../Reports/Development-Progress.md) for later outcomes.
 
 ```text
 Use case diagram
@@ -223,7 +223,7 @@ Manager  -> Dashboard    -> Pending direct reports only
 
 The most important preparation step is finding reusable code. A profile connects a signed-in account to the employee who owns the sheet. The existing function below supplies the starting query for PB-03.
 
-**[portal/permissions.py](../../portal/permissions.py#L5-L18) · Lines 5–18**
+**[portal/permissions.py](../../../../portal/permissions.py#L5-L18) · Lines 5–18**
 
 ```python
 def visible_timesheets(user):
@@ -258,7 +258,7 @@ def visible_timesheets(user):
 
 A test is a repeatable experiment. An HTML form sends a date to the view. WeekSelectionForm converts text to a Python date. TestCase lets Django check the response against an isolated database.
 
-**[portal/test_pb03_decisions.py](../../portal/test_pb03_decisions.py#L51-L58) · Lines 51–58**
+**[portal/test_pb03_decisions.py](../../../../portal/test_pb03_decisions.py#L51-L58) · Lines 51–58**
 
 ```python
     def test_direct_confirmation_uses_the_stored_values_once(self):
