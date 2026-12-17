@@ -25,8 +25,8 @@ from .forms import (
     WeekSelectionForm, portal_role,
 )
 from .models import (
-    READ_ONLY_PROJECT, Project, ProjectAssignment, ProjectTask, TaskStatus, TimesheetStatus,
-    WorkEnvironment,
+    READ_ONLY_PROJECT, Project, ProjectAssignment, ProjectTask, TaskStatus, Timesheet,
+    TimesheetStatus, WorkEnvironment,
 )
 from .permissions import managed_project, visible_projects, visible_timesheets
 from .projects import capacity_status, capacity_warning, load_jira_tasks, next_project_id, save_assignment
@@ -121,10 +121,32 @@ def timesheet_detail(request, timesheet_id):
     })
 
 
+WEEK_BUSY = "The database is busy. Please try Load Week again."
+WEEK_REFERENCE_FAILED = (
+    "A new timesheet reference could not be created. Nothing was saved. Please try Load Week again."
+)
+LOAD_ATTEMPTS = 6
+
+
+class WeekNotLoaded(Exception):
+    """The limited retries ran out. Nothing was saved and the employee can try again."""
+
+
+def new_timesheet_reference():
+    return "TS" + uuid4().hex[:16].upper()
+
+
 def load_employee_week(user, monday):
+    """Return the employee's sheet for the week, creating a draft when there is none.
+
+    Two different problems can stop a new draft (D02). Another request may create the
+    same week first: use that sheet. Or the generated reference may already belong to
+    another week: try again with a fresh reference. Both are retried a limited number
+    of times, then WeekNotLoaded is raised instead of a server error.
+    """
     sheets = visible_timesheets(user)
-    max_attempts = 6
-    for attempt in range(max_attempts):
+    for attempt in range(LOAD_ATTEMPTS):
+        reference = new_timesheet_reference()
         try:
             try:
                 # get_or_create wraps the insert in a transaction. The existing
@@ -133,16 +155,19 @@ def load_employee_week(user, monday):
                     employee=user.employeeprofile,
                     week_start=monday,
                     defaults={
-                        "timesheet_id": "TS" + uuid4().hex[:16].upper(),
+                        "timesheet_id": reference,
                         "total_hours": Decimal("0.00"),
                         "status": TimesheetStatus.DRAFT,
                     },
                 )
-            except ValidationError:
+            except (ValidationError, IntegrityError):
                 # PB-01's full_clean can see a concurrent insert before SQLite does.
                 sheet = sheets.filter(week_start=monday).first()
                 if sheet is None:
-                    raise
+                    # References are unique across all employees, so check every sheet.
+                    if not Timesheet.objects.filter(timesheet_id=reference).exists():
+                        raise
+                    continue  # Another week owns this reference. Nothing was saved.
             if sheet.status == TimesheetStatus.DRAFT:
                 refresh_suggestions(sheet)
             return sheet
@@ -150,10 +175,11 @@ def load_employee_week(user, monday):
             # SQLite can briefly lock the table when two requests read then write.
             if "locked" not in str(error).lower():
                 raise
-            if attempt == max_attempts - 1:
-                return None
+            if attempt == LOAD_ATTEMPTS - 1:
+                raise WeekNotLoaded(WEEK_BUSY)
             # Stagger retries so concurrent requests do not repeatedly collide.
             sleep(uniform(0.025, 0.075) * (attempt + 1))
+    raise WeekNotLoaded(WEEK_REFERENCE_FAILED)
 
 
 @never_cache
@@ -197,9 +223,12 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
         monday = selected - timedelta(days=selected.weekday())
         sunday = monday + timedelta(days=6)
         if load:
-            if load_employee_week(user, monday) is not None:
+            try:
+                load_employee_week(user, monday)
+            except WeekNotLoaded as problem:
+                form.add_error(None, str(problem))
+            else:
                 return redirect(reverse("portal:my_timesheet", query={"date": monday.isoformat()}))
-            form.add_error(None, "The database is busy. Please try Load Week again.")
         else:
             context["sheet"] = visible_timesheets(user).filter(week_start=monday).first()
             if context["sheet"] and context["sheet"].status == TimesheetStatus.DRAFT:
@@ -414,18 +443,21 @@ def project_add(request, project_id, section):
         messages.error(request, message)
         return detail_redirect(project)
 
+    # D05: the redirect scrolls to the section, so its feedback is shown inside that
+    # section. The extra tag names the section (see portal/messages.html).
     if section == "environment":
-        messages.success(request, "Work environment added.")
+        messages.success(request, "Work environment added.", extra_tags="environments")
         return detail_redirect(project, "#environments")
     if section == "task":
-        messages.success(request, "Task added.")
+        messages.success(request, "Task added.", extra_tags="tasks")
         return detail_redirect(project, "#tasks")
     code = assignment.employee.employee_id
-    messages.success(request, f"{code} added to the team." if created else f"{code}'s assignment updated.")
+    messages.success(request, f"{code} added to the team." if created else f"{code}'s assignment updated.",
+                     extra_tags="team")
     warning = capacity_warning(assignment.employee)
     if warning:
         # The assignment is saved. The warning only informs the manager.
-        messages.warning(request, warning)
+        messages.warning(request, warning, extra_tags="team")
     return detail_redirect(project, "#team")
 
 
@@ -444,9 +476,10 @@ def project_load_jira(request, project_id):
         messages.error(request, " ".join(error.messages))
     else:
         if created:
-            messages.success(request, f"{created} Jira task{'s' if created != 1 else ''} loaded.")
+            messages.success(request, f"{created} Jira task{'s' if created != 1 else ''} loaded.",
+                             extra_tags="tasks")
         else:
-            messages.info(request, f"No new Jira tasks found for {project.name}.")
+            messages.info(request, f"No new Jira tasks found for {project.name}.", extra_tags="tasks")
     return detail_redirect(project, "#tasks")
 
 

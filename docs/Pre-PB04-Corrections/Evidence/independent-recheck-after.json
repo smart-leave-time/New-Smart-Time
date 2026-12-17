@@ -1,0 +1,331 @@
+[
+  {
+    "id": "I19",
+    "description": "E01 start, MT01, JT01 edit, JT02 reject, manual, replay, new session",
+    "expected": [
+      [
+        0,
+        0.5,
+        3,
+        3,
+        4.25,
+        4.25,
+        4.25
+      ],
+      1
+    ],
+    "observed": [
+      [
+        0.0,
+        0.5,
+        3.0,
+        3.0,
+        4.25,
+        4.25,
+        4.25
+      ],
+      1
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "I20",
+    "description": "Original values kept, Friday separate, rejected excluded",
+    "expected": [
+      "3.00",
+      "2.50",
+      "Portal",
+      "rejected",
+      "1.50",
+      "unconfirmed",
+      null
+    ],
+    "observed": [
+      "3.00",
+      "2.50",
+      "Portal",
+      "rejected",
+      "1.50",
+      "unconfirmed",
+      null
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "E01-BRK",
+    "description": "4.25 = opening 0.00 + confirmed 3.00 + manual 1.25 (reconciled)",
+    "expected": [
+      "0.00",
+      "3.00",
+      "1.25",
+      "4.25",
+      true
+    ],
+    "observed": [
+      "0.00",
+      "3.00",
+      "1.25",
+      "4.25",
+      true
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "E01-OTH",
+    "description": "E02 cannot decide or add work on E01's draft",
+    "expected": [
+      403,
+      403,
+      4.25
+    ],
+    "observed": [
+      403,
+      403,
+      4.25
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "E01-MGR",
+    "description": "M01 cannot see E01's draft (dashboard, detail)",
+    "expected": [
+      false,
+      403,
+      "10.00"
+    ],
+    "observed": [
+      false,
+      403,
+      "10.00"
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "E01-PEN",
+    "description": "E01 cannot write to pending TS01; TS01 stays 6.00",
+    "expected": [
+      403,
+      "6.00"
+    ],
+    "observed": [
+      403,
+      "6.00"
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "I25",
+    "description": "Explicitly change project and supply missing hours",
+    "expected": [
+      "Internal",
+      "Portal",
+      "0.25",
+      null,
+      "4.50"
+    ],
+    "observed": [
+      "Internal",
+      "Portal",
+      "0.25",
+      null,
+      "4.50"
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "I48",
+    "description": "Admin cannot change the 4.50 draft to 5.00; next employee save works (4.50 -> 5.50)",
+    "expected": [
+      403,
+      4.5,
+      302,
+      5.5,
+      true
+    ],
+    "observed": [
+      403,
+      4.5,
+      302,
+      5.5,
+      true
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "I49",
+    "description": "Limited staff (change_timesheet, CSRF) cannot change pending TS01 6.00 -> 7.00",
+    "expected": [
+      200,
+      403,
+      "6.00",
+      "6.00",
+      true
+    ],
+    "observed": [
+      200,
+      403,
+      "6.00",
+      "6.00",
+      true
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "I27",
+    "description": "pending_review: manager view, employee POSTs, model/bulk/admin changes refused",
+    "expected": [
+      200,
+      true,
+      403,
+      403,
+      true,
+      true,
+      403,
+      "5.50"
+    ],
+    "observed": [
+      200,
+      true,
+      403,
+      403,
+      true,
+      true,
+      403,
+      "5.50"
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "I28",
+    "description": "approved: manager view, employee POSTs, model/bulk/admin changes refused",
+    "expected": [
+      403,
+      false,
+      403,
+      403,
+      true,
+      true,
+      403,
+      "5.50"
+    ],
+    "observed": [
+      403,
+      false,
+      403,
+      403,
+      true,
+      true,
+      403,
+      "5.50"
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "I29",
+    "description": "rejected: manager view, employee POSTs, model/bulk/admin changes refused",
+    "expected": [
+      403,
+      false,
+      403,
+      403,
+      true,
+      true,
+      403,
+      "5.50"
+    ],
+    "observed": [
+      403,
+      false,
+      403,
+      403,
+      true,
+      true,
+      403,
+      "5.50"
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "I30",
+    "description": "Two weeks forced to share one generated reference",
+    "expected": [
+      302,
+      302,
+      2,
+      true
+    ],
+    "observed": [
+      302,
+      302,
+      2,
+      true
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "I31",
+    "description": "Exhausted retries give feedback (no 500, nothing saved); ordinary retry succeeds",
+    "expected": [
+      200,
+      true,
+      0,
+      302,
+      1
+    ],
+    "observed": [
+      200,
+      true,
+      0,
+      302,
+      1
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "B10",
+    "description": "Accented case variants Café / CAFÉ / café create one project",
+    "expected": [
+      [
+        302,
+        200,
+        200
+      ],
+      1
+    ],
+    "observed": [
+      [
+        302,
+        200,
+        200
+      ],
+      1
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "B09",
+    "description": "Completed empty project: neutral text, no task controls, write still refused",
+    "expected": [
+      true,
+      false,
+      false,
+      true,
+      0
+    ],
+    "observed": [
+      true,
+      false,
+      false,
+      true,
+      0
+    ],
+    "outcome": "PASS"
+  },
+  {
+    "id": "CHK",
+    "description": "Read-only check_records after all scenarios",
+    "expected": true,
+    "observed": true,
+    "outcome": "PASS"
+  }
+]

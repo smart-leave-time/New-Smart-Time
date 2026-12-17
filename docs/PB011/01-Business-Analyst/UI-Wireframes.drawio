@@ -1,0 +1,492 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram name="01   /   manager list" id="sheet1">
+    <mxGraphModel grid="1" gridSize="5" pageWidth="842" pageHeight="595" page="1" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" vertex="1" value="01   /   manager list" style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=16;fontStyle=1;">
+          <mxGeometry x="41" y="65" width="760" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" vertex="1" value="The manager navigation reads Projects. The page heading reads My projects. Counts here use clean data before import." style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=9.5;fontStyle=0;">
+          <mxGeometry x="41" y="509" width="760" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" vertex="1" value="Smart Time and Leave Assistance   /   PB011   /   Project setup, work environments and assignment" style="text;align=center;fontSize=10;">
+          <mxGeometry x="41" y="28" width="760" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" vertex="1" value="Business Analyst   /   Warun   /   v1.0   /   17 December 2026   /   AI draft pending role review   /   1" style="text;align=center;fontSize=10;">
+          <mxGeometry x="41" y="547" width="760" height="17" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#C8D8E2;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="46" y="107" width="750" height="394" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" vertex="1" value="Dashboard        /        Projects                              M01     /     Sign out" style="rounded=0;fillColor=#152F4A;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="46" y="107" width="750" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" vertex="1" value="My projects     •     /manager/projects/" style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=12;fontStyle=1;">
+          <mxGeometry x="58" y="145" width="726" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" vertex="1" value="+ New project" style="rounded=1;arcSize=30;fillColor=#E5F4F1;strokeColor=#006F72;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=10;fontStyle=1;">
+          <mxGeometry x="623" y="178" width="155" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" vertex="1" value="ID" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="64" y="221" width="75" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" vertex="1" value="Name" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="139" y="221" width="115" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" vertex="1" value="Status" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="254" y="221" width="90" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" vertex="1" value="Dates" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="344" y="221" width="200" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" vertex="1" value="Team" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="544" y="221" width="75" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" vertex="1" value="Tasks" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="619" y="221" width="75" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" vertex="1" value="Action" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="694" y="221" width="84" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" vertex="1" value="PR001" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="64" y="249" width="75" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" vertex="1" value="Portal" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="139" y="249" width="115" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" vertex="1" value="Active" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="254" y="249" width="90" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" vertex="1" value="1 Dec 2026 – 31 Mar 2027" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="344" y="249" width="200" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" vertex="1" value="1" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="544" y="249" width="75" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" vertex="1" value="0" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="619" y="249" width="75" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="1" vertex="1" value="Open" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="694" y="249" width="84" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="1" vertex="1" value="PR002" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="64" y="277" width="75" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="1" vertex="1" value="Mobile" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="139" y="277" width="115" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="26" parent="1" vertex="1" value="Active" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="254" y="277" width="90" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="27" parent="1" vertex="1" value="1 Dec 2026 – 28 Feb 2027" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="344" y="277" width="200" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="28" parent="1" vertex="1" value="1" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="544" y="277" width="75" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="29" parent="1" vertex="1" value="0" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="619" y="277" width="75" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="30" parent="1" vertex="1" value="Open" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="694" y="277" width="84" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="31" parent="1" vertex="1" value="PR004" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="64" y="305" width="75" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="32" parent="1" vertex="1" value="Internal" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="139" y="305" width="115" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="33" parent="1" vertex="1" value="Planned" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="254" y="305" width="90" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="34" parent="1" vertex="1" value="1 Dec 2026 – Open" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="344" y="305" width="200" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="35" parent="1" vertex="1" value="1" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="544" y="305" width="75" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="36" parent="1" vertex="1" value="0" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="619" y="305" width="75" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="37" parent="1" vertex="1" value="Open" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="694" y="305" width="84" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="38" parent="1" vertex="1" value="Empty alternative   /   You have no projects yet. Select New project to create one." style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="366" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="39" parent="1" vertex="1" value="Open leads to the detail page. M02 sees PR003 only. A foreign ID returns the 403 page." style="rounded=0;fillColor=#E5F4F1;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="411" width="714" height="26" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="02   /   create and edit" id="sheet2">
+    <mxGraphModel grid="1" gridSize="5" pageWidth="842" pageHeight="595" page="1" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" vertex="1" value="02   /   create and edit" style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=16;fontStyle=1;">
+          <mxGeometry x="41" y="65" width="760" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" vertex="1" value="Expected fields follow the repository. The external sheet also asks for client, budget, billing and typed IDs. These are absent." style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=9.5;fontStyle=0;">
+          <mxGeometry x="41" y="509" width="760" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" vertex="1" value="Smart Time and Leave Assistance   /   PB011   /   Project setup, work environments and assignment" style="text;align=center;fontSize=10;">
+          <mxGeometry x="41" y="28" width="760" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" vertex="1" value="Business Analyst   /   Warun   /   v1.0   /   17 December 2026   /   AI draft pending role review   /   2" style="text;align=center;fontSize=10;">
+          <mxGeometry x="41" y="547" width="760" height="17" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#C8D8E2;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="46" y="107" width="750" height="394" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" vertex="1" value="Dashboard        /        Projects                              M01     /     Sign out" style="rounded=0;fillColor=#152F4A;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="46" y="107" width="750" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" vertex="1" value="New project     /     Edit project" style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=12;fontStyle=1;">
+          <mxGeometry x="58" y="145" width="726" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" vertex="1" value="Name     PORTAL" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="77" y="185" width="328" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" vertex="1" value="Status     Planned   v" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="425" y="185" width="337" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" vertex="1" value="A project with this name already exists." style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#945218;fontSize=10;fontStyle=1;">
+          <mxGeometry x="77" y="215" width="328" height="23" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" vertex="1" value="Start date    14 Dec 2026" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="77" y="252" width="328" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" vertex="1" value="End date    31 Jan 2027   (optional)" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="425" y="252" width="337" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" vertex="1" value="Description    (optional)" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#496179;fontSize=10;fontStyle=0;">
+          <mxGeometry x="77" y="299" width="685" height="71" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" vertex="1" value="Create project" style="rounded=1;arcSize=30;fillColor=#E5F4F1;strokeColor=#006F72;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=10;fontStyle=1;">
+          <mxGeometry x="77" y="392" width="152" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" vertex="1" value="Cancel" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="243" y="392" width="103" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" vertex="1" value="Edit mode shows the code above the form and Save changes below. The manager and ID are fixed." style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="443" width="714" height="26" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="03   /   manager detail" id="sheet3">
+    <mxGraphModel grid="1" gridSize="5" pageWidth="842" pageHeight="595" page="1" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" vertex="1" value="03   /   manager detail" style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=16;fontStyle=1;">
+          <mxGeometry x="41" y="65" width="760" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" vertex="1" value="The example follows a seven-task load and an 8.00 h E02 assignment. The table below shows two of seven tasks." style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=9.5;fontStyle=0;">
+          <mxGeometry x="41" y="509" width="760" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" vertex="1" value="Smart Time and Leave Assistance   /   PB011   /   Project setup, work environments and assignment" style="text;align=center;fontSize=10;">
+          <mxGeometry x="41" y="28" width="760" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" vertex="1" value="Business Analyst   /   Warun   /   v1.0   /   17 December 2026   /   AI draft pending role review   /   3" style="text;align=center;fontSize=10;">
+          <mxGeometry x="41" y="547" width="760" height="17" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#C8D8E2;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="46" y="107" width="750" height="394" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" vertex="1" value="Dashboard        /        Projects                              M01     /     Sign out" style="rounded=0;fillColor=#152F4A;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="46" y="107" width="750" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" vertex="1" value="PR001    •    Portal    /    Active    /    1 Dec 2026 – 31 Mar 2027" style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=12;fontStyle=1;">
+          <mxGeometry x="58" y="145" width="726" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" vertex="1" value="Edit project" style="rounded=1;arcSize=30;fillColor=#E5F4F1;strokeColor=#006F72;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=10;fontStyle=1;">
+          <mxGeometry x="68" y="175" width="145" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" vertex="1" value="All projects" style="rounded=1;arcSize=30;fillColor=#E5F4F1;strokeColor=#006F72;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=10;fontStyle=1;">
+          <mxGeometry x="626" y="175" width="145" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" vertex="1" value="Work environments     /     Portal board     •     portal repository     •     Portal team calendar     /     Add environment" style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="212" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" vertex="1" value="Team      /      Assign employee      /      E02 added to the team.      /      Over capacity" style="rounded=0;fillColor=#E5F4F1;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="250" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" vertex="1" value="Employee" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="64" y="279" width="179" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" vertex="1" value="Role" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="243" y="279" width="150" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" vertex="1" value="Planned here" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="393" y="279" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" vertex="1" value="All active projects" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="523" y="279" width="150" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" vertex="1" value="Status" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="673" y="279" width="105" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" vertex="1" value="Maya Fernando · E02" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="64" y="307" width="179" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" vertex="1" value="Tester" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="243" y="307" width="150" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" vertex="1" value="8.00 h/week" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="393" y="307" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" vertex="1" value="32.00 of 28.00 h" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="523" y="307" width="150" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" vertex="1" value="Active" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="673" y="307" width="105" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="1" vertex="1" value="Tasks      /      Load Jira tasks      /      To do  1      •      In progress  6      •      Done  0      /      Add task" style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="350" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="1" vertex="1" value="Key" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="64" y="381" width="95" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="1" vertex="1" value="Title" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="159" y="381" width="225" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="26" parent="1" vertex="1" value="Assignee" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="384" y="381" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="27" parent="1" vertex="1" value="Source" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="514" y="381" width="115" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="28" parent="1" vertex="1" value="Status" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="629" y="381" width="149" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="29" parent="1" vertex="1" value="JT01" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="64" y="409" width="95" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="30" parent="1" vertex="1" value="Build sign-in form" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="159" y="409" width="225" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="31" parent="1" vertex="1" value="E01" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="384" y="409" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="32" parent="1" vertex="1" value="Jira" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="514" y="409" width="115" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="33" parent="1" vertex="1" value="In progress" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="629" y="409" width="149" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="34" parent="1" vertex="1" value="JT05" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="64" y="437" width="95" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="35" parent="1" vertex="1" value="Export report" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="159" y="437" width="225" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="36" parent="1" vertex="1" value="E01" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="384" y="437" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="37" parent="1" vertex="1" value="Jira" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="514" y="437" width="115" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="38" parent="1" vertex="1" value="To do" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="629" y="437" width="149" height="28" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="04   /   expanded detail forms" id="sheet4">
+    <mxGraphModel grid="1" gridSize="5" pageWidth="842" pageHeight="595" page="1" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" vertex="1" value="04   /   expanded detail forms" style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=16;fontStyle=1;">
+          <mxGeometry x="41" y="65" width="760" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" vertex="1" value="Each section is a separate POST. Assignment changes reuse the employee selector and Active checkbox. No End assignment button." style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=9.5;fontStyle=0;">
+          <mxGeometry x="41" y="509" width="760" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" vertex="1" value="Smart Time and Leave Assistance   /   PB011   /   Project setup, work environments and assignment" style="text;align=center;fontSize=10;">
+          <mxGeometry x="41" y="28" width="760" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" vertex="1" value="Business Analyst   /   Warun   /   v1.0   /   17 December 2026   /   AI draft pending role review   /   4" style="text;align=center;fontSize=10;">
+          <mxGeometry x="41" y="547" width="760" height="17" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#C8D8E2;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="46" y="107" width="750" height="394" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" vertex="1" value="Dashboard        /        Projects                              M01     /     Sign out" style="rounded=0;fillColor=#152F4A;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="46" y="107" width="750" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" vertex="1" value="PR001    /    writable sections" style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=12;fontStyle=1;">
+          <mxGeometry x="58" y="145" width="726" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" vertex="1" value="Add environment" style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="175" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" vertex="1" value="Type  Jira  v" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="64" y="207" width="120" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" vertex="1" value="Name  Portal board" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="184" y="207" width="175" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" vertex="1" value="Link  https://jira.example.com/x" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="359" y="207" width="270" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" vertex="1" value="Add environment" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="629" y="207" width="149" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" vertex="1" value="Check this item before saving. This environment is already listed." style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#945218;fontSize=10;fontStyle=1;">
+          <mxGeometry x="71" y="238" width="699" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" vertex="1" value="Assign employee" style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="275" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" vertex="1" value="Employee  E02" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="64" y="307" width="115" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" vertex="1" value="Role  Tester" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="179" y="307" width="130" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="1" vertex="1" value="Hours/week  8.00" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="309" y="307" width="165" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="1" vertex="1" value="[x] Active on this project" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="474" y="307" width="155" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" vertex="1" value="Save assignment" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="629" y="307" width="149" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" vertex="1" value="Add task" style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="355" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="1" vertex="1" value="Key  PT-1" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="64" y="387" width="110" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="1" vertex="1" value="Title  Check form" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="174" y="387" width="177" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="1" vertex="1" value="Status  To do" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="351" y="387" width="139" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="1" vertex="1" value="Assignee  E01" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="490" y="387" width="139" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="26" parent="1" vertex="1" value="Add task" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="629" y="387" width="149" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="27" parent="1" vertex="1" value="Expected after save   /   show the full warning beside Team. Current redirect can scroll past the message." style="rounded=0;fillColor=#E5F4F1;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="449" width="714" height="26" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="05   /   employee view" id="sheet5">
+    <mxGraphModel grid="1" gridSize="5" pageWidth="842" pageHeight="595" page="1" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" vertex="1" value="05   /   employee view" style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=16;fontStyle=1;">
+          <mxGeometry x="41" y="65" width="760" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" vertex="1" value="Read-only personal cards. With clean assignments E02 sees PR002 only. No manager forms or colleagues’ tasks appear." style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=9.5;fontStyle=0;">
+          <mxGeometry x="41" y="509" width="760" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" vertex="1" value="Smart Time and Leave Assistance   /   PB011   /   Project setup, work environments and assignment" style="text;align=center;fontSize=10;">
+          <mxGeometry x="41" y="28" width="760" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" vertex="1" value="Business Analyst   /   Warun   /   v1.0   /   17 December 2026   /   AI draft pending role review   /   5" style="text;align=center;fontSize=10;">
+          <mxGeometry x="41" y="547" width="760" height="17" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#C8D8E2;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="46" y="107" width="750" height="394" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" vertex="1" value="Dashboard        /        My Timesheet        /        My Projects                              E01     /     Sign out" style="rounded=0;fillColor=#152F4A;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="46" y="107" width="750" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" vertex="1" value="My projects    /    PR001 Portal and PR004 Internal" style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=12;fontStyle=1;">
+          <mxGeometry x="58" y="145" width="726" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" vertex="1" value="PR001   /   Portal     •     Active     /     Manager   Anu Silva" style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="180" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" vertex="1" value="My role   Developer" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="64" y="215" width="200" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" vertex="1" value="Planned hours   30.00" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="264" y="215" width="200" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" vertex="1" value="1 Dec 2026 – 31 Mar 2027" style="rounded=0;fillColor=#FFFFFF;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="464" y="215" width="314" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" vertex="1" value="Work environments     /     Portal board     •     portal repository     •     Portal team calendar" style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="250" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" vertex="1" value="My tasks     /     JT01    Build sign-in form    In progress      •      JT05    Export report    To do" style="rounded=0;fillColor=#E5F4F1;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="286" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" vertex="1" value="PR004   /   Internal     •     Planned     /     Team member     •     6.00 h     /     Team calendar" style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="337" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="1" vertex="1" value="No tasks assigned to you." style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="371" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="1" vertex="1" value="Empty alternative   /   You are not assigned to any active project." style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="432" width="714" height="26" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="06   /   completed and denied states" id="sheet6">
+    <mxGraphModel grid="1" gridSize="5" pageWidth="842" pageHeight="595" page="1" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" vertex="1" value="06   /   completed and denied states" style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=16;fontStyle=1;">
+          <mxGeometry x="41" y="65" width="760" height="27" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="1" vertex="1" value="Expected locked state uses a neutral empty message. Current instructions still invite writes. The action controls are hidden." style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=9.5;fontStyle=0;">
+          <mxGeometry x="41" y="509" width="760" height="29" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="1" vertex="1" value="Smart Time and Leave Assistance   /   PB011   /   Project setup, work environments and assignment" style="text;align=center;fontSize=10;">
+          <mxGeometry x="41" y="28" width="760" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="1" vertex="1" value="Business Analyst   /   Warun   /   v1.0   /   17 December 2026   /   AI draft pending role review   /   6" style="text;align=center;fontSize=10;">
+          <mxGeometry x="41" y="547" width="760" height="17" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#C8D8E2;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=0;">
+          <mxGeometry x="46" y="107" width="750" height="394" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="1" vertex="1" value="Dashboard        /        Projects                              M01     /     Sign out" style="rounded=0;fillColor=#152F4A;strokeColor=#496179;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#FFFFFF;fontSize=11;fontStyle=1;">
+          <mxGeometry x="46" y="107" width="750" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="1" vertex="1" value="PR004    /    Internal    /    Completed" style="text;fillColor=none;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=12;fontStyle=1;">
+          <mxGeometry x="58" y="145" width="726" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="1" vertex="1" value="This project is completed. Completed projects are read-only." style="rounded=0;fillColor=#E5F4F1;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="186" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="1" vertex="1" value="Work environments     /     Team calendar" style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="226" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" vertex="1" value="Team     /     E01    Team member    6.00 h/week" style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="268" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="1" vertex="1" value="Tasks     /     No tasks recorded.     (proposed copy)" style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="310" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="1" vertex="1" value="Implemented empty state     /     No tasks yet. Add one or load tasks from Jira." style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="352" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="1" vertex="1" value="Alternative   /   foreign or missing project   /   403 Access denied." style="rounded=0;fillColor=#F1F5FA;strokeColor=none;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#152F4A;fontSize=10;fontStyle=1;">
+          <mxGeometry x="64" y="412" width="714" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="1" vertex="1" value="All projects" style="rounded=1;arcSize=30;fillColor=#E5F4F1;strokeColor=#006F72;align=center;whiteSpace=wrap;html=0;fontFamily=Arial;fontColor=#006F72;fontSize=10;fontStyle=1;">
+          <mxGeometry x="346" y="455" width="150" height="28" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

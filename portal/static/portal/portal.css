@@ -186,7 +186,10 @@ tr > :last-child { text-align: right; padding-right: 26px; }
 thead { color: var(--muted); background: #f8fafc; font-size: .85rem; }
 tbody tr:hover { background: #f8fbff; }
 td div { max-width: 15rem; }
-td small { display: block; color: var(--muted); }
+td small, th[scope="row"] small { display: block; color: var(--muted); }
+/* D05: on the team table the employee ID sits under the name, as on the dashboard. */
+th[scope="row"] div { text-align: left; }
+th[scope="row"] small { font-weight: 400; }
 td a { color: var(--action); justify-content: end; font-weight: 600; min-height: 44px; text-decoration: none; gap: 3px; white-space: nowrap; }
 td a:hover { text-decoration: underline; }
 .badge {
@@ -522,6 +525,7 @@ td a:hover { text-decoration: underline; }
 .feedback.warning { color: var(--amber); background: #fff4d6; }
 .feedback.info { color: var(--blue); background: #eaf2ff; }
 .project-messages .feedback { margin: 0 0 14px; }
+.section-messages { margin: 0 26px; }
 .project-title p:first-child { margin: 0 0 4px; font-weight: 600; }
 .project-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .project-fields { margin: 18px 0; }
@@ -552,6 +556,6 @@ td a:hover { text-decoration: underline; }
 @media (max-width: 680px) {
     .project-section > h2, .project-section > .work-header { padding: 16px 16px 8px; }
     .link-list, .task-list, .section-empty { padding-inline: 16px; }
-    .add-item, .task-totals, .project-section h3 { margin-inline: 16px; }
+    .add-item, .task-totals, .project-section h3, .section-messages { margin-inline: 16px; }
     .project-section .fields { margin: 0 16px; }
 }
