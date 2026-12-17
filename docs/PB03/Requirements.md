@@ -11,7 +11,7 @@
 - D2 · Require positive hours on the employee forms. Keep the existing two-place decimal storage and weekly limit. No new 24-hour entry or daily cap has been approved. Test Q08 against this distinction.
 - D4 · Protect retries of one save and allow intentional new manual entries. D5 remains open. No submission, approval, deletion or reopening workflow is requested here.
 
-These are user instructions for the MVP. The [BA draft](BA/01-Requirements-and-Rules.md) remains a proposal. See [development progress](Development-Progress.md) for results.
+These are user instructions for the MVP. The [BA draft](Planning/BA/01-Requirements-and-Rules.md) remains a proposal. See [development progress](Reports/Development-Progress.md) for results.
 
 ## Employee goal
 
@@ -23,7 +23,7 @@ PB-01 controls who can see each sheet. PB-02 finds suggestions for a Monday–Su
 
 ## What an employee should be able to do
 
-Each row gives a result someone can check. AC numbers refer to the [eight proposed acceptance criteria](BA/01-Requirements-and-Rules.md). Q numbers point to the [independent QA cases](QA/01-Test-Cases.md). All PB-03 cases remain pending.
+Each row gives a result someone can check. AC numbers refer to the [eight proposed acceptance criteria](Planning/BA/01-Requirements-and-Rules.md). Q numbers point to the [independent QA cases](Archive/QA/01-Test-Cases.md). All PB-03 cases remain pending.
 
 | ID | Requirement | Observable result | BA and QA mapping |
 | --- | --- | --- | --- |
@@ -50,13 +50,13 @@ Each row gives a result someone can check. AC numbers refer to the [eight propos
 
 ### Screen expectations
 
-Start with [My Timesheet](BA/03-Wireframe.md). Keep the source, date, project, hours, warnings and decision readable. **Hours required** means the duration is unknown. Offer Edit or Reject for that row. Keep **Add work** available on an owned draft when no suggestions remain. Display confirmed, rejected and manual rows after a save. Distinguish remaining suggested hours from recorded hours.
+Start with [My Timesheet](Planning/BA/03-Wireframe.md). Keep the source, date, project, hours, warnings and decision readable. **Hours required** means the duration is unknown. Offer Edit or Reject for that row. Keep **Add work** available on an owned draft when no suggestions remain. Display confirmed, rejected and manual rows after a save. Distinguish remaining suggested hours from recorded hours.
 
-Use visible labels, keyboard-accessible controls and text for status and errors. On a small screen keep each activity and its actions together. Cancel must leave saved data untouched. A failed write must leave both the decision and the total unchanged, as shown in the [activity and sequence diagrams](BA/04-Diagrams.md).
+Use visible labels, keyboard-accessible controls and text for status and errors. On a small screen keep each activity and its actions together. Cancel must leave saved data untouched. A failed write must leave both the decision and the total unchanged, as shown in the [activity and sequence diagrams](Planning/BA/04-Diagrams.md).
 
 ## Worked example for review
 
-Use an isolated E01 draft for **7–13 December 2026** with zero opening hours. The [PB-02 workbook](../PB02/PB02-Sample-Data.xlsx) uses a test clock of noon on 12 December in Colombo. At that point 9 suggestions have 16.00 known hours and 3 unknown durations. The following are expected outcomes from the [BA example](BA/02-Sample-Data.md) using the proposed defaults.
+Use an isolated E01 draft for **7–13 December 2026** with zero opening hours. The [PB-02 workbook](../PB02/PB02-Sample-Data.xlsx) uses a test clock of noon on 12 December in Colombo. At that point 9 suggestions have 16.00 known hours and 3 unknown durations. The following are expected outcomes from the [BA example](Planning/BA/02-Sample-Data.md) using the proposed defaults.
 
 | Case | Employee action | Counted change | Recorded hours |
 | --- | --- | ---: | ---: |
@@ -88,4 +88,4 @@ Warun is the business analyst (BA) named in the pack. Sanjay and Nusaiba are the
 - **Dates and capacity.** Are future days within the week, weekends and days without a schedule allowed for manual work? Which warnings refer to suggested time, recorded time or both? Confirm how to handle missing worklogs and overlaps in light of the outstanding [PB-02 proposals](../PB02/Requirements.md).
 - **Corrections.** May employees change or remove a manual entry later? Must a history of every change, rejection reason or previous value be kept? D3 alone does not define these details.
 
-Record the agreed answer, reviewer, date and affected cases for each decision. Revise the examples and QA expectations together. The [technical analysis](Stage-01-Technical-Analysis.md) explains the storage gaps. The [implementation plan](Stage-01-Implementation-Plan.md) separates future work by stage. For a guided walkthrough, open the [preparation guide](Stage-01-Preparation-Guide.md) or [printable PDF](Stage-01-Preparation-Guide.pdf).
+Record the agreed answer, reviewer, date and affected cases for each decision. Revise the examples and QA expectations together. The [technical analysis](Archive/Stage-01-Technical-Analysis.md) explains the storage gaps. The [implementation plan](Archive/Stage-01-Implementation-Plan.md) separates future work by stage. For a guided walkthrough, open the [preparation guide](Study-Materials/Markdown/Stage-01-Preparation-Guide.md) or [printable PDF](Study-Materials/Stage-01-Preparation-Guide.pdf).

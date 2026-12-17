@@ -1,0 +1,15 @@
+<details class="add-item" {% if open %}open{% endif %}>
+    <summary>{{ title }}</summary>
+    <form method="post" class="work-save" action="{{ action }}" novalidate>
+        {% csrf_token %}
+        {% if form.errors %}
+            <div class="error" role="alert">Check this item before saving.{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="entry-fields">
+            {% for field in form %}
+                <div>{% if field.field.widget.input_type == "checkbox" %}<label class="check">{{ field }} {{ field.label }}</label>{% else %}{{ field.label_tag }}{{ field }}{% endif %}{{ field.errors }}</div>
+            {% endfor %}
+        </div>
+        <div class="entry-buttons"><button type="submit" class="back">{{ button }}</button></div>
+    </form>
+</details>

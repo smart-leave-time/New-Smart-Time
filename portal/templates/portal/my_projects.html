@@ -1,0 +1,56 @@
+{% extends "portal/workspace.html" %}
+{% block title %}My projects{% endblock %}
+{% block page %}
+<div class="intro">
+    <div>
+        <h1>My projects</h1>
+        <p>Projects you are assigned to, with your role, planned hours and tasks.</p>
+    </div>
+</div>
+{% for project in projects %}
+    {% with assignment=project.mine.0 %}
+    <section class="panel project-section" aria-labelledby="project-{{ project.project_id }}">
+        <div class="work-header">
+            <h2 id="project-{{ project.project_id }}">{{ project.project_id }} &middot; {{ project.name }}</h2>
+            <span class="badge {{ project.status }}">{{ project.get_status_display }}</span>
+        </div>
+        <dl class="fields project-fields">
+            <div><dt>My role</dt><dd>{{ assignment.role }}</dd></div>
+            <div><dt>Planned hours</dt><dd>{{ assignment.planned_hours|floatformat:2 }} h per week</dd></div>
+            <div><dt>Manager</dt><dd>{{ project.manager.user.get_full_name|default:project.manager.manager_id }}</dd></div>
+            <div><dt>Dates</dt><dd>{{ project.start_date|date:"j M Y" }} &ndash; {{ project.end_date|date:"j M Y"|default:"Open" }}</dd></div>
+        </dl>
+        <h3>Work environments</h3>
+        {% if project.links %}
+            <ul class="link-list">
+                {% for environment in project.links %}
+                    <li>
+                        <span class="badge env">{{ environment.get_environment_type_display }}</span>
+                        <a href="{{ environment.url }}" rel="noopener noreferrer" target="_blank">{{ environment.name }} {% include "portal/icon.html" with icon="link" %}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="section-empty">No work environments listed.</p>
+        {% endif %}
+        <h3>My tasks</h3>
+        {% if project.my_tasks %}
+            <ul class="task-list">
+                {% for task in project.my_tasks %}
+                    <li><strong>{{ task.task_key }}</strong> <span>{{ task.title }}</span> <span class="badge {{ task.status }}">{{ task.get_status_display }}</span></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="section-empty">No tasks assigned to you.</p>
+        {% endif %}
+    </section>
+    {% endwith %}
+{% empty %}
+    <section class="panel">
+        <div class="empty">
+            {% include "portal/icon.html" with icon="folder" %}
+            <p>You are not assigned to any active project.</p>
+        </div>
+    </section>
+{% endfor %}
+{% endblock %}

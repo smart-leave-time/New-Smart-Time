@@ -1,0 +1,31 @@
+{% extends "portal/workspace.html" %}
+{% block title %}{% if project %}Edit {{ project.project_id }}{% else %}New project{% endif %}{% endblock %}
+{% block page %}
+<article class="panel detail project-editor">
+    <div class="detail-title">
+        <div>
+            <p>{% if project %}{{ project.project_id }}{% else %}My projects{% endif %}</p>
+            <h1>{% if project %}Edit project{% else %}New project{% endif %}</h1>
+        </div>
+    </div>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.errors %}
+            <div class="error" role="alert">Check the project details before saving.{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="entry-fields">
+            {% for field in form %}
+                <div class="{% if field.name == 'description' %}wide{% endif %}">
+                    {{ field.label_tag }}{{ field }}
+                    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="entry-buttons">
+            <button type="submit" class="back">{% if project %}Save changes{% else %}Create project{% endif %}</button>
+            <a href="{% if project %}{% url 'portal:project_detail' project.project_id %}{% else %}{% url 'portal:projects' %}{% endif %}">Cancel</a>
+        </div>
+    </form>
+</article>
+{% endblock %}

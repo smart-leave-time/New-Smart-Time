@@ -4,7 +4,7 @@
 <section class="panel denied">
     <span class="symbol">{% include "portal/icon.html" with icon="lock" %}</span>
     <h1>Access denied.</h1>
-    <p>This timesheet is unavailable to your account. Return to your dashboard to see the timesheets you can open.</p>
+    <p>{% if denied_message %}{{ denied_message }}{% else %}This timesheet is unavailable to your account. Return to your dashboard to see the timesheets you can open.{% endif %}</p>
     {% include "portal/back.html" %}
 </section>
 {% endblock %}

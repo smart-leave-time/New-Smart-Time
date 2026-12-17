@@ -5,7 +5,40 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from portal.models import EmployeeProfile, ManagerProfile, Timesheet, TimesheetStatus
+from django.core.exceptions import ValidationError
+
+from portal.models import (
+    EmployeeProfile, EnvironmentType, ManagerProfile, Project, ProjectStatus, Timesheet,
+    TimesheetStatus,
+)
+
+# PB-11 sample projects. Names match the Calendar and Jira project_name values.
+PROJECTS = [
+    ("PR001", "Portal", "M01", ProjectStatus.ACTIVE, date(2026, 12, 1), date(2027, 3, 31),
+     "Employee self-service portal."),
+    ("PR002", "Mobile", "M01", ProjectStatus.ACTIVE, date(2026, 12, 1), date(2027, 2, 28),
+     "Mobile companion app."),
+    ("PR003", "Analytics", "M02", ProjectStatus.ACTIVE, date(2026, 11, 16), None,
+     "Reporting datasets and dashboards."),
+    ("PR004", "Internal", "M01", ProjectStatus.PLANNED, date(2026, 12, 1), None,
+     "Team meetings, planning and training."),
+]
+ASSIGNMENTS = [
+    ("PR001", "E01", "Developer", "30.00"),
+    ("PR002", "E02", "Developer", "24.00"),
+    ("PR003", "E03", "Data analyst", "32.00"),
+    ("PR004", "E01", "Team member", "6.00"),
+]
+ENVIRONMENTS = [
+    ("PR001", EnvironmentType.JIRA, "Portal board", "https://jira.example.com/projects/PORTAL"),
+    ("PR001", EnvironmentType.GITHUB, "portal repository", "https://github.example.com/smart-time/portal"),
+    ("PR001", EnvironmentType.CALENDAR, "Portal team calendar", "https://calendar.example.com/portal"),
+    ("PR002", EnvironmentType.JIRA, "Mobile board", "https://jira.example.com/projects/MOBILE"),
+    ("PR002", EnvironmentType.GITHUB, "mobile repository", "https://github.example.com/smart-time/mobile"),
+    ("PR003", EnvironmentType.JIRA, "Analytics board", "https://jira.example.com/projects/ANALYTICS"),
+    ("PR003", EnvironmentType.TESTS, "Analytics test runs", "https://ci.example.com/analytics"),
+    ("PR004", EnvironmentType.CALENDAR, "Team calendar", "https://calendar.example.com/team"),
+]
 
 
 def new_account(code, first, last):
@@ -78,3 +111,36 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(
             f"PB-01 profiles and timesheets created: {created_count}."
         ))
+        project_count = self.load_projects(managers, employees)
+        self.stdout.write(self.style.SUCCESS(
+            f"PB-11 projects, assignments and environments created: {project_count}."
+        ))
+
+    def load_projects(self, managers, employees):
+        created_count = 0
+        projects = {}
+        try:
+            for code, name, manager, status, start, end, description in PROJECTS:
+                projects[code], created = Project.objects.get_or_create(
+                    project_id=code,
+                    defaults={
+                        "name": name, "manager": managers[manager], "status": status,
+                        "start_date": start, "end_date": end, "description": description,
+                    },
+                )
+                created_count += created
+            for code, employee, role, hours in ASSIGNMENTS:
+                _, created = projects[code].assignments.get_or_create(
+                    employee=employees[employee], defaults={"role": role, "planned_hours": hours},
+                )
+                created_count += created
+            for code, kind, name, url in ENVIRONMENTS:
+                _, created = projects[code].environments.get_or_create(
+                    environment_type=kind, name=name, defaults={"url": url},
+                )
+                created_count += created
+        except ValidationError as error:
+            # A renamed or completed project must be fixed by hand, not overwritten.
+            raise CommandError(f"Sample projects conflict with saved data: {' '.join(error.messages)} "
+                               "No changes saved.")
+        return created_count

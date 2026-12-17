@@ -513,3 +513,45 @@ td a:hover { text-decoration: underline; }
     .recorded-work, .entry-editor { padding: 14px; }
     .work-header h2 { font-size: 1rem; }
 }
+
+/* PB-11 projects */
+.planned, .to_do { color: var(--muted); background: #eef2f7; }
+.active, .in_progress, .env { color: var(--blue); background: #eaf2ff; }
+.on_hold, .badge.over { color: var(--amber); background: #fff4d6; }
+.completed, .done { color: #166534; background: #dcfce7; }
+.feedback.warning { color: var(--amber); background: #fff4d6; }
+.feedback.info { color: var(--blue); background: #eaf2ff; }
+.project-messages .feedback { margin: 0 0 14px; }
+.project-title p:first-child { margin: 0 0 4px; font-weight: 600; }
+.project-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.project-fields { margin: 18px 0; }
+.project-section { padding: 0 0 18px; margin-bottom: 18px; scroll-margin-top: 15px; }
+.project-section > h2, .project-section > .work-header { padding: 20px 26px 10px; }
+.project-section .work-header h2 { padding: 0; }
+.project-section h3 { font-size: 1rem; margin: 18px 26px 6px; }
+.project-section .fields { margin: 0 26px; padding: 16px 0; }
+.project-section .badge.over, .project-section td .badge.pending { margin-left: 6px; }
+.section-empty { padding: 0 26px; }
+.link-list, .task-list { list-style: none; margin: 0; padding: 0 26px; }
+.link-list li, .task-list li { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.link-list a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--action); font-weight: 600; }
+.link-list a svg { width: 16px; }
+.task-list span:not(.badge) { flex: 1; }
+.task-totals { grid-template-columns: repeat(3, minmax(0, 8rem)); margin: 0 26px 12px; }
+.add-item { margin: 14px 26px 0; }
+.add-item summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--action); font-weight: 600; }
+.add-item form { margin-top: 10px; }
+.entry-fields textarea { width: 100%; margin: 6px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; font: inherit; }
+.entry-fields .wide { grid-column: 1 / -1; }
+.entry-fields small { display: block; color: var(--muted); font-size: .84rem; margin-top: 4px; }
+.entry-fields .errorlist { color: #922236; padding-left: 18px; margin: 6px 0; }
+.entry-fields .check { display: flex; align-items: center; gap: 8px; min-height: 46px; margin-top: 22px; }
+.entry-fields .check input { width: auto; min-height: 0; margin: 0; }
+.project-editor { max-width: 860px; }
+.project-editor form { margin-top: 20px; }
+@media (max-width: 680px) {
+    .project-section > h2, .project-section > .work-header { padding: 16px 16px 8px; }
+    .link-list, .task-list, .section-empty { padding-inline: 16px; }
+    .add-item, .task-totals, .project-section h3 { margin-inline: 16px; }
+    .project-section .fields { margin: 0 16px; }
+}

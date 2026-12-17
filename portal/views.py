@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from functools import wraps
 from decimal import Decimal
 from random import uniform
 from time import sleep
@@ -9,7 +10,8 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import IntegrityError, OperationalError
+from django.db import IntegrityError, OperationalError, transaction
+from django.db.models import Count, Prefetch, Q
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -18,9 +20,16 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from .entries import save_entry, source_version
-from .forms import EntryForm, ManualEntryForm, SignInForm, WeekSelectionForm, portal_role
-from .models import TimesheetStatus
-from .permissions import visible_timesheets
+from .forms import (
+    AssignmentForm, EntryForm, EnvironmentForm, ManualEntryForm, ProjectForm, SignInForm, TaskForm,
+    WeekSelectionForm, portal_role,
+)
+from .models import (
+    READ_ONLY_PROJECT, Project, ProjectAssignment, ProjectTask, TaskStatus, TimesheetStatus,
+    WorkEnvironment,
+)
+from .permissions import managed_project, visible_projects, visible_timesheets
+from .projects import capacity_status, capacity_warning, load_jira_tasks, next_project_id, save_assignment
 from .suggestions import refresh_suggestions, week_summary
 
 
@@ -243,6 +252,218 @@ def record_work(request, reference, row_id=None):
             messages.success(request, result)
         break
     return redirect(reverse("portal:my_timesheet", query={"date": sheet.week_start.isoformat()}))
+
+
+# PB-11 · Project setup
+
+PROJECT_DENIED = (
+    "This project is unavailable to your account. "
+    "Return to your dashboard to see the projects you can open."
+)
+
+
+def role_required(role):
+    """Signed-out users go to sign-in. Every other role gets the PB-01 403 response."""
+    def decorator(view):
+        @wraps(view)
+        def wrapped(request, *args, **kwargs):
+            if portal_role(request.user) != role:
+                return HttpResponseForbidden("Access denied.", content_type="text/plain")
+            return view(request, *args, **kwargs)
+        return never_cache(login_required(login_url="portal:sign_in", redirect_field_name=None)(wrapped))
+    return decorator
+
+
+def project_denied(request):
+    return render(request, "portal/access_denied.html", {
+        **workspace_identity(request.user), "denied_message": PROJECT_DENIED,
+    }, status=403)
+
+
+def detail_redirect(project, anchor=""):
+    return redirect(reverse("portal:project_detail", args=[project.project_id]) + anchor)
+
+
+@role_required("manager")
+@require_safe
+def project_list(request):
+    projects = visible_projects(request.user).annotate(
+        team_size=Count("assignments", filter=Q(assignments__is_active=True), distinct=True),
+        task_count=Count("tasks", distinct=True),
+    ).order_by("project_id")
+    return render(request, "portal/projects.html", {
+        **workspace_identity(request.user), "projects": projects,
+    })
+
+
+@role_required("manager")
+@require_http_methods(["GET", "POST"])
+def project_create(request):
+    project = Project(manager=request.user.managerprofile)
+    form = ProjectForm(request.POST or None, instance=project)
+    if request.method == "POST" and form.is_valid():
+        for attempt in range(3):
+            try:
+                with transaction.atomic():
+                    project.project_id = next_project_id()
+                    project.save()
+            except (ValidationError, IntegrityError) as error:
+                # Another request can take the same ID or name between reading and saving.
+                id_taken = isinstance(error, IntegrityError) or "project_id" in getattr(
+                    error, "error_dict", {},
+                )
+                if id_taken and attempt < 2:
+                    continue
+                form.add_error(None, " ".join(error.messages) if isinstance(error, ValidationError)
+                               else "Could not save. Please try again.")
+                break
+            messages.success(request, f"Project {project.project_id} created.")
+            return detail_redirect(project)
+    return render(request, "portal/project_form.html", {
+        **workspace_identity(request.user), "form": form,
+    })
+
+
+@role_required("manager")
+@require_http_methods(["GET", "POST"])
+def project_edit(request, project_id):
+    project = managed_project(request.user, project_id)
+    if project is None:
+        return project_denied(request)
+    if project.is_read_only:
+        messages.error(request, READ_ONLY_PROJECT)
+        return detail_redirect(project)
+    form = ProjectForm(request.POST or None, instance=project)
+    if request.method == "POST" and form.is_valid():
+        try:
+            form.save()
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
+        else:
+            messages.success(request, "Project details saved.")
+        return detail_redirect(project)
+    return render(request, "portal/project_form.html", {
+        **workspace_identity(request.user), "form": form, "project": project,
+    })
+
+
+def project_page(request, project, bound=None, status=200):
+    team = list(project.assignments.select_related("employee__user").order_by("employee__employee_id"))
+    for member in team:
+        member.load = capacity_status(member.employee)
+    tasks = list(project.tasks.select_related("assignee__user").order_by("task_key"))
+    context = {
+        **workspace_identity(request.user),
+        "project": project,
+        "environments": project.environments.order_by("environment_type", "name"),
+        "team": team,
+        "tasks": tasks,
+        "task_counts": [
+            (label, sum(task.status == value for task in tasks)) for value, label in TaskStatus.choices
+        ],
+    }
+    if not project.is_read_only:
+        context.update({
+            "environment_form": EnvironmentForm(instance=WorkEnvironment(project=project)),
+            "member_form": AssignmentForm(project),
+            "task_form": TaskForm(instance=ProjectTask(project=project)),
+        })
+        context.update(bound or {})
+    return render(request, "portal/project_detail.html", context, status=status)
+
+
+@role_required("manager")
+@require_safe
+def project_detail(request, project_id):
+    project = managed_project(request.user, project_id)
+    if project is None:
+        return project_denied(request)
+    return project_page(request, project)
+
+
+@role_required("manager")
+@require_POST
+def project_add(request, project_id, section):
+    project = managed_project(request.user, project_id)
+    if project is None:
+        return project_denied(request)
+    if project.is_read_only:
+        messages.error(request, READ_ONLY_PROJECT)
+        return detail_redirect(project)
+
+    if section == "environment":
+        form = EnvironmentForm(request.POST, instance=WorkEnvironment(project=project))
+    elif section == "member":
+        form = AssignmentForm(project, request.POST)
+    else:
+        form = TaskForm(request.POST, instance=ProjectTask(project=project))
+    if not form.is_valid():
+        return project_page(request, project, {f"{section}_form": form, "open_form": section})
+
+    try:
+        with transaction.atomic():
+            if section == "member":
+                assignment, created = save_assignment(project, form.cleaned_data)
+            else:
+                form.save()
+    except (ValidationError, IntegrityError) as error:
+        # The project can be completed by another request between the check and the save.
+        message = " ".join(error.messages) if isinstance(error, ValidationError) else (
+            "Could not save. Reload the project and try again."
+        )
+        messages.error(request, message)
+        return detail_redirect(project)
+
+    if section == "environment":
+        messages.success(request, "Work environment added.")
+        return detail_redirect(project, "#environments")
+    if section == "task":
+        messages.success(request, "Task added.")
+        return detail_redirect(project, "#tasks")
+    code = assignment.employee.employee_id
+    messages.success(request, f"{code} added to the team." if created else f"{code}'s assignment updated.")
+    warning = capacity_warning(assignment.employee)
+    if warning:
+        # The assignment is saved. The warning only informs the manager.
+        messages.warning(request, warning)
+    return detail_redirect(project, "#team")
+
+
+@role_required("manager")
+@require_POST
+def project_load_jira(request, project_id):
+    project = managed_project(request.user, project_id)
+    if project is None:
+        return project_denied(request)
+    if project.is_read_only:
+        messages.error(request, READ_ONLY_PROJECT)
+        return detail_redirect(project)
+    try:
+        created = load_jira_tasks(project)
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        if created:
+            messages.success(request, f"{created} Jira task{'s' if created != 1 else ''} loaded.")
+        else:
+            messages.info(request, f"No new Jira tasks found for {project.name}.")
+    return detail_redirect(project, "#tasks")
+
+
+@role_required("employee")
+@require_safe
+def my_projects(request):
+    me = request.user.employeeprofile
+    projects = visible_projects(request.user).select_related("manager__user").prefetch_related(
+        Prefetch("assignments", queryset=ProjectAssignment.objects.filter(employee=me), to_attr="mine"),
+        Prefetch("environments", queryset=WorkEnvironment.objects.order_by("environment_type", "name"),
+                 to_attr="links"),
+        Prefetch("tasks", queryset=ProjectTask.objects.filter(assignee=me).order_by("task_key"),
+                 to_attr="my_tasks"),
+    ).order_by("project_id")
+    return render(request, "portal/my_projects.html", {
+        **workspace_identity(request.user), "projects": projects,
+    })
 
 
 @never_cache

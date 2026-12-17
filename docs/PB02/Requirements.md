@@ -1,5 +1,7 @@
 # PB-02 · Automatic timesheet suggestions
 
+[Start studying](Study-Materials/README.md) · [Quick revision PDF](Study-Materials/00-Start-Here.pdf) · [Download the study pack](PB02-Study-Materials.zip)
+
 Sprint 1 · E2 Timesheet entry · High priority · Developer Sanjay · BA review pending
 
 As an employee, I want the portal to suggest my weekly entries from my meetings and tasks so that I do not fill my timesheet from memory.
@@ -28,7 +30,7 @@ As an employee, I want the portal to suggest my weekly entries from my meetings 
 - [ ] Mark both overlapping meetings and leave both durations blank. Touching endpoints do not overlap.
 - [ ] Compare known hours against the employee’s weekday schedule. Warn only above capacity. Never cap logged hours or pad the day.
 
-Record approval or revisions on page 3 of [Business rules](PB02-Business-Rules.pdf).
+Record approval or revisions on page 3 of [Business rules](Planning/PB02-Business-Rules.pdf).
 
 ## Development and verification
 
@@ -46,4 +48,4 @@ Record approval or revisions on page 3 of [Business rules](PB02-Business-Rules.p
 
 Use a separate test database. Fix the test clock at 12 December 2026, 12:00 Asia/Colombo for the sample results only. Never hardcode the clock in the portal. For E01 on 7–13 December, expect 9 unconfirmed suggestions, 16.00 known hours, 3 blank durations and 0.00 recorded hours on a new draft. Wednesday exceeds capacity by 1.00 hour. Results may change as future meetings finish when using the real clock.
 
-[Workbook and 14 QA cases](PB02-Sample-Data.xlsx) · [Wireframe](PB02-UI-Wireframe.pdf) · [UML diagrams](PB02-UML.pdf) · [Editable UML](PB02-UML.drawio)
+[Workbook and 14 QA cases](PB02-Sample-Data.xlsx) · [Wireframe](Planning/PB02-UI-Wireframe.pdf) · [UML diagrams](Planning/PB02-UML.pdf) · The editable source `PB02-UML.drawio` is unavailable.

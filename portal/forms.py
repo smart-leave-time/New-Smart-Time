@@ -5,7 +5,9 @@ from uuid import uuid4
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UsernameField
 
-from .models import CalendarMeeting, JiraTaskActivity
+from .models import (
+    CalendarMeeting, EmployeeProfile, JiraTaskActivity, Project, ProjectTask, WorkEnvironment,
+)
 
 
 def portal_role(user):
@@ -100,3 +102,98 @@ class SignInForm(AuthenticationForm):
         self.role = portal_role(user)
         if self.role is None:
             raise self.get_invalid_login_error()
+
+
+# PB-11 · Project setup forms
+
+def date_input():
+    return forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
+
+
+class ProjectForm(forms.ModelForm):
+    class Meta:
+        model = Project
+        fields = ["name", "description", "start_date", "end_date", "status"]
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 3}),
+            "start_date": date_input(),
+            "end_date": date_input(),
+        }
+        help_texts = {"name": "Use the project name from Calendar and Jira."}
+
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+        others = Project.objects.filter(name__iexact=name).exclude(pk=self.instance.pk)
+        if others.exists():
+            raise forms.ValidationError("A project with this name already exists.")
+        return name
+
+    def clean(self):
+        cleaned = super().clean()
+        start, end = cleaned.get("start_date"), cleaned.get("end_date")
+        if start and end and end < start:
+            self.add_error("end_date", "End date cannot be before the start date.")
+        return cleaned
+
+
+class EnvironmentForm(forms.ModelForm):
+    prefix = "environment"
+
+    class Meta:
+        model = WorkEnvironment
+        fields = ["environment_type", "name", "url"]
+        labels = {"environment_type": "Type"}
+
+    def clean(self):
+        cleaned = super().clean()
+        kind, name = cleaned.get("environment_type"), cleaned.get("name")
+        if kind and name and self.instance.project.environments.filter(
+            environment_type=kind, name=name,
+        ).exists():
+            self.add_error("name", "This environment is already listed.")
+        return cleaned
+
+
+class AssignmentForm(forms.Form):
+    """Adding an employee who is already on the team updates their role and hours."""
+    prefix = "member"
+    employee = forms.ModelChoiceField(queryset=EmployeeProfile.objects.none(), empty_label="Choose an employee")
+    role = forms.CharField(max_length=100)
+    planned_hours = forms.DecimalField(
+        label="Planned hours per week", min_value=0, max_value=168, max_digits=5, decimal_places=2,
+    )
+    is_active = forms.BooleanField(label="Active on this project", required=False, initial=True)
+
+    def __init__(self, project, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        field = self.fields["employee"]
+        field.queryset = project.manager.employees.select_related("user").order_by("employee_id")
+        field.label_from_instance = lambda e: f"{e.employee_id} · {e.user.get_full_name() or e.user.get_username()}"
+
+    def clean_role(self):
+        role = self.cleaned_data["role"].strip()
+        if not role:
+            raise forms.ValidationError("Enter a role.")
+        return role
+
+
+class TaskForm(forms.ModelForm):
+    prefix = "task"
+
+    class Meta:
+        model = ProjectTask
+        fields = ["task_key", "title", "status", "assignee"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        field = self.fields["assignee"]
+        field.queryset = EmployeeProfile.objects.filter(
+            project_assignments__project=self.instance.project,
+        ).order_by("employee_id")
+        field.empty_label = "Unassigned"
+
+    def clean_task_key(self):
+        key = self.cleaned_data["task_key"].strip()
+        if self.instance.project.tasks.filter(task_key=key).exists():
+            raise forms.ValidationError("This task key is already used in the project.")
+        return key

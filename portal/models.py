@@ -2,9 +2,9 @@ from datetime import date, time
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, URLValidator
 from django.db import models
-from django.db.models.functions import Round
+from django.db.models.functions import Lower, Round
 
 
 class Profile(models.Model):
@@ -350,3 +350,194 @@ class ManualTimesheetEntry(ValidatedRecord):
                 raise ValidationError("This manual entry is no longer available.")
             if (self.timesheet_id, self.save_id) != (original.timesheet_id, original.save_id):
                 raise ValidationError("A manual entry must keep its original sheet and save identifier.")
+
+
+# PB-11 · Projects. A project name is the same text Calendar and Jira use.
+
+class ProjectStatus(models.TextChoices):
+    PLANNED = "planned", "Planned"
+    ACTIVE = "active", "Active"
+    ON_HOLD = "on_hold", "On hold"
+    COMPLETED = "completed", "Completed"
+
+
+READ_ONLY_PROJECT = "Completed projects are read-only."
+
+
+def validate_open_project(project_id):
+    # Read the saved status so a cached copy cannot write to a completed project.
+    if Project.objects.filter(pk=project_id, status=ProjectStatus.COMPLETED).exists():
+        raise ValidationError(READ_ONLY_PROJECT)
+
+
+class Project(ValidatedRecord):
+    project_id = models.CharField(max_length=16, unique=True)
+    name = models.CharField(max_length=100, help_text="Matches project_name in Calendar and Jira.")
+    description = models.TextField(blank=True)
+    manager = models.ForeignKey(ManagerProfile, on_delete=models.PROTECT, related_name="projects")
+    start_date = models.DateField()
+    end_date = models.DateField(null=True, blank=True)
+    status = models.CharField(max_length=12, choices=ProjectStatus, default=ProjectStatus.PLANNED)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                Lower("name"), name="unique_project_name",
+                violation_error_message="A project with this name already exists.",
+            ),
+            models.CheckConstraint(condition=models.Q(name__regex=r"\S"), name="project_name_required"),
+            models.CheckConstraint(
+                condition=models.Q(end_date__isnull=True)
+                | models.Q(end_date__gte=models.F("start_date")),
+                name="project_dates_in_order",
+                violation_error_message="End date cannot be before the start date.",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status__in=ProjectStatus.values), name="valid_project_status"
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self._state.adding or self.pk is None:
+            return
+        original = Project.objects.filter(pk=self.pk).first()
+        if original is None:
+            return
+        if original.status == ProjectStatus.COMPLETED:
+            raise ValidationError(READ_ONLY_PROJECT)
+        if (original.project_id, original.manager_id) != (self.project_id, self.manager_id):
+            raise ValidationError("A project keeps its ID and manager.")
+
+    @property
+    def is_read_only(self):
+        return self.status == ProjectStatus.COMPLETED
+
+    def __str__(self):
+        return f"{self.project_id} {self.name}"
+
+
+class EnvironmentType(models.TextChoices):
+    JIRA = "jira", "Jira"
+    GITHUB = "github", "GitHub"
+    CALENDAR = "calendar", "Calendar"
+    TESTS = "tests", "Test runner"
+    OTHER = "other", "Other"
+
+
+class WorkEnvironment(ValidatedRecord):
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="environments")
+    environment_type = models.CharField(max_length=12, choices=EnvironmentType)
+    name = models.CharField(max_length=100)
+    url = models.URLField(
+        "Link", max_length=300, validators=[URLValidator(schemes=["http", "https"])]
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["project", "environment_type", "name"], name="unique_project_environment",
+                violation_error_message="This environment is already listed.",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(environment_type__in=EnvironmentType.values),
+                name="valid_environment_type",
+            ),
+            models.CheckConstraint(condition=models.Q(name__regex=r"\S"), name="environment_name_required"),
+            models.CheckConstraint(condition=models.Q(url__regex=r"^https?://"), name="environment_web_link"),
+        ]
+
+    def clean(self):
+        super().clean()
+        validate_open_project(self.project_id)
+
+    def __str__(self):
+        return self.name
+
+
+class ProjectAssignment(ValidatedRecord):
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="assignments")
+    employee = models.ForeignKey(
+        EmployeeProfile, on_delete=models.PROTECT, related_name="project_assignments"
+    )
+    role = models.CharField(max_length=100)
+    planned_hours = models.DecimalField(
+        "Planned hours per week", max_digits=5, decimal_places=2,
+        validators=[MinValueValidator(0), MaxValueValidator(168)],
+    )
+    is_active = models.BooleanField(default=True)
+    assigned_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["project", "employee"], name="unique_project_member",
+                violation_error_message="This employee is already on the team.",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    planned_hours__range=(0, 168), planned_hours=Round("planned_hours", 2),
+                ),
+                name="valid_planned_hours",
+            ),
+            models.CheckConstraint(condition=models.Q(role__regex=r"\S"), name="assignment_role_required"),
+        ]
+
+    def clean(self):
+        super().clean()
+        validate_open_project(self.project_id)
+        if self.project_id and self.employee_id:
+            same_team = EmployeeProfile.objects.filter(
+                pk=self.employee_id, manager__projects__pk=self.project_id,
+            ).exists()
+            if not same_team:
+                raise ValidationError({"employee": "Assign only the project manager's direct reports."})
+
+
+class TaskStatus(models.TextChoices):
+    TO_DO = "to_do", "To do"
+    IN_PROGRESS = "in_progress", "In progress"
+    DONE = "done", "Done"
+
+
+class TaskSource(models.TextChoices):
+    MANUAL = "manual", "Manual"
+    JIRA = "jira", "Jira"
+
+
+class ProjectTask(ValidatedRecord):
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="tasks")
+    task_key = models.CharField("Task key", max_length=64)
+    title = models.CharField(max_length=200)
+    status = models.CharField(max_length=12, choices=TaskStatus, default=TaskStatus.TO_DO)
+    source = models.CharField(max_length=8, choices=TaskSource, default=TaskSource.MANUAL)
+    assignee = models.ForeignKey(
+        EmployeeProfile, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="project_tasks",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["project", "task_key"], name="unique_project_task",
+                violation_error_message="This task key is already used in the project.",
+            ),
+            models.CheckConstraint(condition=models.Q(status__in=TaskStatus.values), name="valid_task_status"),
+            models.CheckConstraint(condition=models.Q(source__in=TaskSource.values), name="valid_task_source"),
+            models.CheckConstraint(condition=models.Q(task_key__regex=r"\S"), name="task_key_required"),
+            models.CheckConstraint(condition=models.Q(title__regex=r"\S"), name="task_title_required"),
+        ]
+
+    def clean(self):
+        super().clean()
+        validate_open_project(self.project_id)
+        if self.assignee_id and not ProjectAssignment.objects.filter(
+            project_id=self.project_id, employee_id=self.assignee_id,
+        ).exists():
+            raise ValidationError({"assignee": "The assignee must be on the project team."})
+
+    def __str__(self):
+        return f"{self.task_key} {self.title}"
