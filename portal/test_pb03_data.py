@@ -306,6 +306,10 @@ class StorageMigrationTests(TransactionTestCase):
             MigrationExecutor(connection).migrate([current])
             # Release the referenced task before Django flushes this test database.
             self.addCleanup(TimesheetSuggestion.objects.all().delete)
+            # Later migrations (PB-11 onwards) must be restored for the tests that follow.
+            self.addCleanup(lambda: MigrationExecutor(connection).migrate(
+                MigrationExecutor(connection).loader.graph.leaf_nodes()
+            ))
 
         stored = Timesheet.objects.get(pk=sheet.pk)
         self.assertEqual(stored.opening_hours, Decimal("2.75"))

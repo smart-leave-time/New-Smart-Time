@@ -1,0 +1,49 @@
+{% extends "portal/workspace.html" %}
+{% block title %}My projects{% endblock %}
+{% block page %}
+<div class="intro">
+    <div>
+        <h1>My projects</h1>
+        <p>Projects you manage, with their team and tasks.</p>
+    </div>
+    <a class="back" href="{% url 'portal:project_create' %}">+ New project</a>
+</div>
+{% include "portal/messages.html" %}
+<section class="panel project-list" aria-labelledby="projects-title">
+    <h2 id="projects-title">Projects</h2>
+    {% if projects %}
+    <table aria-labelledby="projects-title">
+        <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Name</th>
+                <th scope="col">Status</th>
+                <th scope="col">Dates</th>
+                <th scope="col">Team</th>
+                <th scope="col">Tasks</th>
+                <th scope="col">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for project in projects %}
+            <tr>
+                <th scope="row">{{ project.project_id }}</th>
+                <td data-label="Name">{{ project.name }}</td>
+                <td data-label="Status"><span class="badge {{ project.status }}">{{ project.get_status_display }}</span></td>
+                <td data-label="Dates">{{ project.start_date|date:"j M Y" }} &ndash; {{ project.end_date|date:"j M Y"|default:"Open" }}</td>
+                <td data-label="Team">{{ project.team_size }}</td>
+                <td data-label="Tasks">{{ project.task_count }}</td>
+                <td><a href="{% url 'portal:project_detail' project.project_id %}"
+                       aria-label="Open {{ project.project_id }}">Open {% include "portal/icon.html" with icon="next" %}</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <div class="empty">
+            {% include "portal/icon.html" with icon="folder" %}
+            <p>You have no projects yet. Select New project to create one.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

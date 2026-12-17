@@ -1,5 +1,5 @@
 from .forms import portal_role
-from .models import Timesheet, TimesheetStatus
+from .models import Project, Timesheet, TimesheetStatus
 
 
 def visible_timesheets(user):
@@ -16,3 +16,25 @@ def visible_timesheets(user):
             status=TimesheetStatus.PENDING,
         )
     return Timesheet.objects.none()
+
+
+def visible_projects(user):
+    """Managers see the projects they manage. Employees see active assignments only."""
+    if not user.is_authenticated or not user.is_active:
+        return Project.objects.none()
+
+    role = portal_role(user)
+    if role == "manager":
+        return Project.objects.filter(manager=user.managerprofile)
+    if role == "employee":
+        return Project.objects.filter(
+            assignments__employee=user.employeeprofile, assignments__is_active=True,
+        ).distinct()
+    return Project.objects.none()
+
+
+def managed_project(user, project_id):
+    """Return the project only to its own manager. Missing and forbidden look the same."""
+    if portal_role(user) != "manager":
+        return None
+    return visible_projects(user).filter(project_id=project_id).first()

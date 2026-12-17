@@ -22,5 +22,26 @@ urlpatterns = [
         views.timesheet_detail,
         name="timesheet_detail",
     ),
+    path("employee/projects/", views.my_projects, name="my_projects"),
+    path("manager/projects/", views.project_list, name="projects"),
+    path("manager/projects/new/", views.project_create, name="project_create"),
+    path("manager/projects/<str:project_id>/", views.project_detail, name="project_detail"),
+    path("manager/projects/<str:project_id>/edit/", views.project_edit, name="project_edit"),
+    path(
+        "manager/projects/<str:project_id>/environments/",
+        views.project_add, {"section": "environment"}, name="project_environment",
+    ),
+    path(
+        "manager/projects/<str:project_id>/team/",
+        views.project_add, {"section": "member"}, name="project_member",
+    ),
+    path(
+        "manager/projects/<str:project_id>/tasks/",
+        views.project_add, {"section": "task"}, name="project_task",
+    ),
+    path(
+        "manager/projects/<str:project_id>/tasks/load-jira/",
+        views.project_load_jira, name="project_load_jira",
+    ),
     path("sign-out/", views.sign_out, name="sign_out"),
 ]

@@ -1,6 +1,9 @@
 from django.contrib import admin
 
-from .models import EmployeeProfile, ManagerProfile, Timesheet
+from .models import (
+    EmployeeProfile, ManagerProfile, Project, ProjectAssignment, ProjectTask, Timesheet,
+    WorkEnvironment,
+)
 
 
 class ProfileAdmin(admin.ModelAdmin):
@@ -38,3 +41,51 @@ class TimesheetAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+class WorkEnvironmentInline(admin.TabularInline):
+    model = WorkEnvironment
+    extra = 0
+
+
+class ProjectAssignmentInline(admin.TabularInline):
+    model = ProjectAssignment
+    extra = 0
+    autocomplete_fields = ("employee",)
+
+
+@admin.register(Project)
+class ProjectAdmin(admin.ModelAdmin):
+    list_display = ("project_id", "name", "manager", "status", "start_date", "end_date")
+    search_fields = ("project_id", "name", "manager__manager_id")
+    list_filter = ("status", "manager")
+    list_select_related = ("manager",)
+    readonly_fields = ("created_at", "updated_at")
+    inlines = (WorkEnvironmentInline, ProjectAssignmentInline)
+
+    def get_readonly_fields(self, request, obj=None):
+        # The ID and manager stay fixed, as on the manager pages.
+        return self.readonly_fields + (("project_id", "manager") if obj else ())
+
+
+@admin.register(ProjectAssignment)
+class ProjectAssignmentAdmin(admin.ModelAdmin):
+    list_display = ("project", "employee", "role", "planned_hours", "is_active")
+    list_filter = ("is_active", "project")
+    list_select_related = ("project", "employee")
+    search_fields = ("project__project_id", "project__name", "employee__employee_id")
+
+
+@admin.register(ProjectTask)
+class ProjectTaskAdmin(admin.ModelAdmin):
+    list_display = ("task_key", "title", "project", "assignee", "status", "source")
+    list_filter = ("status", "source", "project")
+    list_select_related = ("project", "assignee")
+    search_fields = ("task_key", "title", "project__name")
+
+
+@admin.register(WorkEnvironment)
+class WorkEnvironmentAdmin(admin.ModelAdmin):
+    list_display = ("name", "environment_type", "project", "url")
+    list_filter = ("environment_type", "project")
+    list_select_related = ("project",)

@@ -1,0 +1,136 @@
+{% extends "portal/workspace.html" %}
+{% block title %}{{ project.project_id }} {{ project.name }}{% endblock %}
+{% block page %}
+<div class="intro project-title">
+    <div>
+        <p>{{ project.project_id }}</p>
+        <h1>{{ project.name }}</h1>
+        {% if project.description %}<p>{{ project.description }}</p>{% endif %}
+    </div>
+    <div class="project-actions">
+        <span class="badge {{ project.status }}">{{ project.get_status_display }}</span>
+        {% if not project.is_read_only %}
+            <a class="back" href="{% url 'portal:project_edit' project.project_id %}">Edit project</a>
+        {% endif %}
+    </div>
+</div>
+<dl class="fields project-fields">
+    <div><dt>Start date</dt><dd>{{ project.start_date|date:"j M Y" }}</dd></div>
+    <div><dt>End date</dt><dd>{{ project.end_date|date:"j M Y"|default:"Open" }}</dd></div>
+</dl>
+{% include "portal/messages.html" %}
+{% if project.is_read_only %}
+    <section class="panel week-notice">
+        <span class="symbol">{% include "portal/icon.html" with icon="lock" %}</span>
+        <div>
+            <h2>This project is completed.</h2>
+            <p>Completed projects are read-only. Environments, team and tasks are kept for reference.</p>
+        </div>
+    </section>
+{% endif %}
+
+<section class="panel project-section" id="environments" aria-labelledby="environments-title">
+    <h2 id="environments-title">Work environments</h2>
+    {% if environments %}
+        <ul class="link-list">
+            {% for environment in environments %}
+                <li>
+                    <span class="badge env">{{ environment.get_environment_type_display }}</span>
+                    <a href="{{ environment.url }}" rel="noopener noreferrer" target="_blank">{{ environment.name }} {% include "portal/icon.html" with icon="link" %}</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="section-empty">No work environments yet.</p>
+    {% endif %}
+    {% if environment_form %}
+        {% url 'portal:project_environment' project.project_id as action %}
+        {% include "portal/project_add_form.html" with form=environment_form title="Add environment" button="Add environment" open=environment_form.is_bound %}
+    {% endif %}
+</section>
+
+<section class="panel project-section" id="team" aria-labelledby="team-title">
+    <h2 id="team-title">Team</h2>
+    {% if team %}
+    <table aria-labelledby="team-title">
+        <thead>
+            <tr>
+                <th scope="col">Employee</th>
+                <th scope="col">Role</th>
+                <th scope="col">Planned here</th>
+                <th scope="col">All active projects</th>
+                <th scope="col">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for member in team %}
+            <tr>
+                <th scope="row"><div>{{ member.employee.user.get_full_name|default:"Name unavailable" }}<small>{{ member.employee.employee_id }}</small></div></th>
+                <td data-label="Role">{{ member.role }}</td>
+                <td data-label="Planned here">{{ member.planned_hours|floatformat:2 }} h/week</td>
+                <td data-label="All active projects">
+                    {{ member.load.planned|floatformat:2 }} h of {% if member.load.capacity == None %}unknown{% else %}{{ member.load.capacity|floatformat:2 }} h{% endif %}
+                    {% if member.load.over %}<span class="badge over">Over capacity</span>{% elif member.load.capacity == None %}<span class="badge pending">No schedule</span>{% endif %}
+                </td>
+                <td data-label="Status">{% if member.is_active %}Active{% else %}Inactive{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p class="section-empty">No team members yet.</p>
+    {% endif %}
+    {% if member_form %}
+        {% url 'portal:project_member' project.project_id as action %}
+        {% include "portal/project_add_form.html" with form=member_form title="Assign employee" button="Save assignment" open=member_form.is_bound %}
+    {% endif %}
+</section>
+
+<section class="panel project-section" id="tasks" aria-labelledby="tasks-title">
+    <div class="work-header">
+        <h2 id="tasks-title">Tasks</h2>
+        {% if not project.is_read_only %}
+            <form method="post" class="work-save" action="{% url 'portal:project_load_jira' project.project_id %}">
+                {% csrf_token %}
+                <button type="submit" class="back">Load Jira tasks</button>
+            </form>
+        {% endif %}
+    </div>
+    <dl class="day-totals task-totals">
+        {% for label, count in task_counts %}
+            <div><dt>{{ label }}</dt><dd>{{ count }}</dd></div>
+        {% endfor %}
+    </dl>
+    {% if tasks %}
+    <table aria-labelledby="tasks-title">
+        <thead>
+            <tr>
+                <th scope="col">Key</th>
+                <th scope="col">Title</th>
+                <th scope="col">Assignee</th>
+                <th scope="col">Source</th>
+                <th scope="col">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+            <tr>
+                <th scope="row">{{ task.task_key }}</th>
+                <td data-label="Title">{{ task.title }}</td>
+                <td data-label="Assignee">{% if task.assignee %}{{ task.assignee.employee_id }}{% else %}Unassigned{% endif %}</td>
+                <td data-label="Source">{{ task.get_source_display }}</td>
+                <td data-label="Status"><span class="badge {{ task.status }}">{{ task.get_status_display }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p class="section-empty">No tasks yet. Add one or load tasks from Jira.</p>
+    {% endif %}
+    {% if task_form %}
+        {% url 'portal:project_task' project.project_id as action %}
+        {% include "portal/project_add_form.html" with form=task_form title="Add task" button="Add task" open=task_form.is_bound %}
+    {% endif %}
+</section>
+<a class="back" href="{% url 'portal:projects' %}">{% include "portal/icon.html" with icon="back" %} All projects</a>
+{% endblock %}

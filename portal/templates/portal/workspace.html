@@ -13,6 +13,13 @@
                 <a href="{% url 'portal:my_timesheet' %}" {% if request.resolver_match.url_name == "my_timesheet" or entry_form %}aria-current="page"{% endif %}>
                     {% include "portal/icon.html" with icon="calendar" %} My Timesheet
                 </a>
+                <a href="{% url 'portal:my_projects' %}" {% if request.resolver_match.url_name == "my_projects" %}aria-current="page"{% endif %}>
+                    {% include "portal/icon.html" with icon="folder" %} My Projects
+                </a>
+            {% elif role == "manager" %}
+                <a href="{% url 'portal:projects' %}" {% if "project" in request.resolver_match.url_name %}aria-current="page"{% endif %}>
+                    {% include "portal/icon.html" with icon="folder" %} Projects
+                </a>
             {% endif %}
         </nav>
         {% if role %}
