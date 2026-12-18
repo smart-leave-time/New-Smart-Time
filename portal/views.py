@@ -30,7 +30,10 @@ from .models import (
     TimesheetStatus, WorkEnvironment,
 )
 from .permissions import managed_project, visible_projects, visible_timesheets
-from .projects import capacity_status, capacity_warning, load_jira_tasks, next_project_id, save_assignment
+from .projects import (
+    PROJECT_BUSY, capacity_status, capacity_warning, load_jira_tasks, next_project_id,
+    renamed_activity_warning, save_assignment, write_lock,
+)
 from .submission import (
     SEND_BUSY, SEND_FAILED, SEND_UNCERTAIN, SubmissionUncertain,
     latest_submission, locked_message, review_version, send_problems,
@@ -345,8 +348,14 @@ def project_create(request):
         for attempt in range(3):
             try:
                 with transaction.atomic():
+                    write_lock()
                     project.project_id = next_project_id()
                     project.save()
+            except OperationalError as error:
+                # N01: the database stayed busy. The transaction rolled back.
+                logger.warning("PB-11 project not created: %s", error)
+                form.add_error(None, PROJECT_BUSY)
+                break
             except (ValidationError, IntegrityError) as error:
                 # Another request can take the same ID or name between reading and saving.
                 id_taken = isinstance(error, IntegrityError) or "project_id" in getattr(
@@ -373,15 +382,28 @@ def project_edit(request, project_id):
     if project.is_read_only:
         messages.error(request, READ_ONLY_PROJECT)
         return detail_redirect(project)
+    old_name = project.name
     form = ProjectForm(request.POST or None, instance=project)
     if request.method == "POST" and form.is_valid():
         try:
-            form.save()
-        except ValidationError as error:
-            messages.error(request, " ".join(error.messages))
+            with transaction.atomic():
+                write_lock()
+                form.save()
+        except OperationalError as error:
+            # N01: keep the manager's input on the page. Nothing was saved.
+            logger.warning("PB-11 project %s not saved: %s", project.project_id, error)
+            form.add_error(None, PROJECT_BUSY)
+        except (ValidationError, IntegrityError) as error:
+            # The project can be completed or renamed by another request after the form check.
+            messages.error(request, " ".join(error.messages) if isinstance(error, ValidationError)
+                           else "Could not save. Reload the project and try again.")
+            return detail_redirect(project)
         else:
             messages.success(request, "Project details saved.")
-        return detail_redirect(project)
+            warning = renamed_activity_warning(old_name, project.name)
+            if warning:
+                messages.warning(request, warning)
+            return detail_redirect(project)
     return render(request, "portal/project_form.html", {
         **workspace_identity(request.user), "form": form, "project": project,
     })
@@ -442,10 +464,16 @@ def project_add(request, project_id, section):
 
     try:
         with transaction.atomic():
+            write_lock()
             if section == "member":
                 assignment, created = save_assignment(project, form.cleaned_data)
             else:
                 form.save()
+    except OperationalError as error:
+        # N01: show the same form again with the manager's input. Nothing was saved.
+        logger.warning("PB-11 %s not added to %s: %s", section, project.project_id, error)
+        form.add_error(None, PROJECT_BUSY)
+        return project_page(request, project, {f"{section}_form": form, "open_form": section})
     except (ValidationError, IntegrityError) as error:
         # The project can be completed by another request between the check and the save.
         message = " ".join(error.messages) if isinstance(error, ValidationError) else (
@@ -483,8 +511,12 @@ def project_load_jira(request, project_id):
         return detail_redirect(project)
     try:
         created = load_jira_tasks(project)
-    except ValidationError as error:
-        messages.error(request, " ".join(error.messages))
+    except OperationalError as error:
+        logger.warning("PB-11 Jira tasks not loaded for %s: %s", project.project_id, error)
+        messages.error(request, PROJECT_BUSY, extra_tags="tasks")
+    except (ValidationError, IntegrityError) as error:
+        messages.error(request, " ".join(error.messages) if isinstance(error, ValidationError)
+                       else "Could not load Jira tasks. Reload the project and try again.")
     else:
         if created:
             messages.success(request, f"{created} Jira task{'s' if created != 1 else ''} loaded.",

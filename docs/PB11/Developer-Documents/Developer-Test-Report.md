@@ -51,6 +51,22 @@ Local working tree on `feature/pb11-project-setup` over `920804c` (docs reorgani
 
 A requirement-by-requirement review found no missing behaviour. Three acceptance details were implemented but not asserted directly, so tests were added: list dates (AC5), invalid edit input (AC6) and the title of the latest Jira activity (AC10). Compared with `main`, the only lines removed from existing files are import lines that were widened and the PB-01 denial sentence, which is now the default branch of an `if`.
 
+## Reassessment fixes (18 December 2026)
+
+Branch `fix/pb11-reassessment` over `7bbd17c`. The seven defects N01 to N07 and their fixes are listed in the [implementation notes](Implementation-Notes.md#reassessment-fixes-18-december-2026).
+
+| Check | Result |
+| --- | --- |
+| `python manage.py check` | 0 issues |
+| `python manage.py makemigrations --check --dry-run` | No changes detected |
+| `python manage.py test` | **334 passed** (314 before the fixes plus 20 in `portal.test_pb11_fixes`) |
+| New tests on the code before the fixes | 16 of 20 fail, one or more per defect. The other 4 guard behaviour that must keep working: open projects and their items can still be deleted, other link schemes are still refused, and case-only renames give no warning. |
+| Two browser sessions saving at the same moment, 25 rounds against a threaded server | Before: 23 of 61 PB-11 saves returned HTTP 500 and were lost. After: 152 of 152 saved, 0 errors. |
+| Layout at 320, 360, 375, 390, 414, 768, 1024 and 1366 px | No overflow and no script errors. The over-capacity hours no longer break inside words. |
+| Migration 0009 on a fresh database and on a copy of the project database | Adds 6 triggers and replaces 1 (46 in total). Integrity ok, no foreign key errors, no rows changed, `check_records` clean. Reversing restores the 0008 triggers exactly. |
+
+The project database itself was not migrated. Run `python manage.py migrate` to apply 0009.
+
 ## Not covered
 
 No browser automation or screenshots in this pass. Layout was written against the existing responsive table and form styles. Check the project pages at 375 px and 1366 px during QA.

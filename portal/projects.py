@@ -4,13 +4,44 @@ import re
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import Sum
 
 from .models import (
-    READ_ONLY_PROJECT, EmployeeWorkingHours, JiraTaskActivity, Project, ProjectAssignment,
-    ProjectStatus, ProjectTask, TaskSource, TaskStatus, project_name_key,
+    READ_ONLY_PROJECT, CalendarMeeting, EmployeeWorkingHours, JiraTaskActivity, Project,
+    ProjectAssignment, ProjectStatus, ProjectTask, TaskSource, TaskStatus, project_name_key,
 )
+
+PROJECT_BUSY = "Nothing was saved because the database is busy. Please try again."
+
+
+def write_lock():
+    """Make this transaction SQLite's writer before it reads anything (reassessment N01).
+
+    A SQLite transaction that reads first and writes later cannot wait for another
+    writer: it fails at once with "database is locked". A write as the first statement
+    waits for the busy timeout instead. The UPDATE matches no rows and changes nothing.
+    Call it first inside transaction.atomic().
+    """
+    if connection.vendor == "sqlite" and connection.in_atomic_block:
+        with connection.cursor() as cursor:
+            cursor.execute("UPDATE portal_project SET id = id WHERE 0")
+
+
+def renamed_activity_warning(old_name, new_name):
+    """Warn when a rename stops Calendar or Jira activity matching the project (N07)."""
+    old_key = project_name_key(old_name)
+    if old_key == project_name_key(new_name):
+        return ""
+    names = set(JiraTaskActivity.objects.values_list("project_name", flat=True).distinct())
+    names |= set(CalendarMeeting.objects.values_list("project_name", flat=True).distinct())
+    if not any(project_name_key(name) == old_key for name in names):
+        return ""
+    return (
+        f"Calendar and Jira activity is matched by project name. Activity recorded for "
+        f"\u201c{old_name}\u201d no longer matches \u201c{new_name}\u201d, so Load Jira tasks "
+        f"will not find it."
+    )
 
 
 def next_project_id():
@@ -69,6 +100,7 @@ def save_assignment(project, values):
 @transaction.atomic
 def load_jira_tasks(project):
     """Create one task per new Jira task ID with this project's name. Returns the count."""
+    write_lock()
     project = Project.objects.get(pk=project.pk)  # Recheck the saved status.
     if project.is_read_only:
         raise ValidationError(READ_ONLY_PROJECT)

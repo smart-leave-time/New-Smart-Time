@@ -18,13 +18,27 @@ PB-11 adds project setup next to the PB-01 to PB-03 timesheet code. No earlier m
 
 ## Rules worth remembering
 
-- **Name matching.** The project name is the link to Calendar and Jira. Names are unique ignoring case and Jira matching uses `iexact`.
+- **Name matching.** The project name is the link to Calendar and Jira. Names are unique ignoring case, and uniqueness and Jira matching both compare `project_name_key` (casefold with Unicode normalisation), because SQLite's `iexact` folds ASCII only. Renaming a project that has Calendar or Jira activity shows a warning, because that activity no longer matches.
 - **Capacity.** Weekly capacity is the sum of `EmployeeWorkingHours`. Planned load counts active assignments on projects that are not completed. A missing schedule is unknown capacity, never zero. The warning never blocks the save.
-- **Completed projects.** The view refuses first. The model and the SQLite guard repeat the rule for admin, scripts and races. There is no reopen path.
+- **Completed projects.** The view refuses first. The model and the SQLite guards repeat the rule for admin, scripts and races, for updates, inserts and (since 0009) deletes. In the admin a completed project and its items are view-only. There is no reopen path.
 - **Jira load.** Existing task keys are skipped, never overwritten. A manual task with the same key wins. The assignee is set only when the Jira employee is on the team.
+
+## Reassessment fixes (18 December 2026)
+
+An independent reassessment found seven defects (N01 to N07). All are fixed on `fix/pb11-reassessment`. Tests are in `portal/test_pb11_fixes.py` (20 tests).
+
+| ID | Problem | Fix |
+| --- | --- | --- |
+| N01 | Two saves at the same moment gave HTTP 500 "database is locked" and lost one save. A SQLite transaction that reads first cannot wait for another writer. | `projects.write_lock()` makes every PB-11 write transaction take the write lock first, so a second request waits. If the database stays busy, the page shows `PROJECT_BUSY`, keeps the input and saves nothing. |
+| N02 | The admin could delete a completed project and everything in it. | SQLite delete guards in 0009. In the admin a completed project and its items are view-only, and the PB-11 admins have no bulk delete. |
+| N03 | An employee moved to another manager stayed active on the old manager's projects, and nobody could remove them. | `pb11_member_moved` marks those assignments inactive. A former report can be marked inactive but never kept or made active. The employee admin says which assignments ended. |
+| N04 | Deleting an assignment left that employee's tasks assigned to someone off the team, and the tasks could no longer be saved. | `pb11_member_removed` clears the assignee. The admin delete page lists the tasks that become unassigned. |
+| N05 | A valid `HTTPS://` link was refused with a database constraint message. | `WorkEnvironment.clean` stores the scheme in lower case. |
+| N06 | At 320 to 360 px the over-capacity hours broke into one character per line. | The hours and badge share a `.load-line` group that wraps between words. |
+| N07 | Renaming a project silently stopped Calendar and Jira activity matching it. | `renamed_activity_warning` warns after the save. The rename is still allowed. |
 
 ## Maintenance
 
-Run `python manage.py test portal.test_pb11_models portal.test_pb11_access portal.test_pb11_views`, then the full suite. New tables avoid SQLite table rebuilds. If a later migration changes PB-11 constraints, suspend and recreate the PB-11 guards the same way 0005 does for PB-02.
+Run `python manage.py test portal.test_pb11_models portal.test_pb11_access portal.test_pb11_views portal.test_pb11_fixes`, then the full suite. Any new PB-11 write should start its transaction with `write_lock()`. New tables avoid SQLite table rebuilds. If a later migration changes PB-11 constraints, suspend and recreate the PB-11 guards the same way 0005 does for PB-02.
 
 `test_pb03_data.StorageMigrationTests` moved the test database back to 0005 and left it there, so any later migration broke the following `TransactionTestCase` classes. It now restores the latest migration in a cleanup. Its assertions are unchanged.

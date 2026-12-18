@@ -73,8 +73,8 @@
                 <td data-label="Role">{{ member.role }}</td>
                 <td data-label="Planned here">{{ member.planned_hours|floatformat:2 }} h/week</td>
                 <td data-label="All active projects">
-                    {{ member.load.planned|floatformat:2 }} h of {% if member.load.capacity == None %}unknown{% else %}{{ member.load.capacity|floatformat:2 }} h{% endif %}
-                    {% if member.load.over %}<span class="badge over">Over capacity</span>{% elif member.load.capacity == None %}<span class="badge pending">No schedule</span>{% endif %}
+                    <span class="load-line"><span>{{ member.load.planned|floatformat:2 }} h of {% if member.load.capacity == None %}unknown{% else %}{{ member.load.capacity|floatformat:2 }} h{% endif %}</span>
+                    {% if member.load.over %}<span class="badge over">Over capacity</span>{% elif member.load.capacity == None %}<span class="badge pending">No schedule</span>{% endif %}</span>
                 </td>
                 <td data-label="Status">{% if member.is_active %}Active{% else %}Inactive{% endif %}</td>
             </tr>
