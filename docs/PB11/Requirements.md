@@ -1,6 +1,12 @@
 # PB-11 · Project setup
 
-**Smart Time and Leave Assistance · Sprint 1 · 16 December 2026**
+**Smart Time and Leave Assistance · Sprint 1 · 18 December 2026**
+
+## Project details update
+
+The revised backlog allows managers to enter an ID on creation. To keep earlier forms working, a blank ID still generates a code. Enter up to 16 letters (A–Z), digits, hyphens or underscores, starting with a letter or digit. The form stores uppercase IDs and rejects duplicates. The ID stays fixed after creation.
+
+Client and project type are optional text. Estimated hours cover the whole project, independently of weekly assignments. Enter a nonnegative value with up to two decimal places. A blank estimate means unknown, while zero is a recorded estimate. Migration 0010 leaves these fields unset for older projects.
 
 ## Goal
 
@@ -16,12 +22,12 @@ PB-01 access rules stay unchanged. Timesheets are not linked to projects in this
 
 | ID | Requirement | Observable result |
 | --- | --- | --- |
-| AC1 | Project record | A project has a generated ID (PR001, PR002, …), a name, an optional description, its manager, a start date, an optional end date and a status: Planned, Active, On hold or Completed. Names are unique ignoring case. The end date cannot be before the start date. |
+| AC1 | Project record | A manager may enter a unique ID or leave it blank for automatic numbering (PR001, PR002, …). A project has a name, an optional description, its manager, a start date, an optional end date and a status: Planned, Active, On hold or Completed. Names are unique ignoring case. The end date cannot be before the start date. |
 | AC2 | Work environments | A project can list environments of type Jira, GitHub, Calendar, Test runner or Other, each with a name and an http(s) link. The same type and name cannot be added twice to one project. |
 | AC3 | Team assignments | An assignment links one employee to a project once, with a role and planned weekly hours from 0.00 to 168.00 (two decimals). Only the project manager's direct reports can be assigned. Saving the same employee again updates the role and hours. Assignments can be marked inactive. |
 | AC4 | Tasks | A task has a key that is unique within its project, a title, a status (To do, In progress, Done), a source (Manual or Jira) and an optional assignee. The assignee must be on the project team. |
 | AC5 | Manager list | **My projects** lists only the signed-in manager's projects with ID, name, status, dates, active team size and task count. |
-| AC6 | Create and edit | The manager can create a project and edit its name, description, dates and status. Invalid input shows the error next to the field, keeps the entered values and saves nothing. The ID and manager cannot be changed. |
+| AC6 | Create and edit | The manager can create a project and edit its name, description, client, project type, estimated hours, dates and status. Invalid input shows the error next to the field, keeps the entered values and saves nothing. The ID and manager cannot be changed. |
 | AC7 | Project detail | The detail page shows **Work environments**, **Team** and **Tasks** with a form to add an item to each section. |
 | AC8 | Capacity warning | Weekly capacity is the sum of the employee's working schedule. If the employee's planned hours on all active assignments of projects that are not completed exceed it, the assignment is **still saved** and a warning is shown. If the employee has no schedule, a warning says the capacity could not be checked. The Team table marks members who are over capacity. |
 | AC9 | Completed projects are read-only | A completed project shows no edit or add forms. Any edit, add or load request is refused with a message and changes nothing. The database also rejects these writes. |

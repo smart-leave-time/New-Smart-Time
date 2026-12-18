@@ -112,9 +112,36 @@ def date_input():
 
 
 class ProjectForm(forms.ModelForm):
+    # The create view allocates blank IDs under the existing database write lock.
+    project_id = forms.RegexField(
+        regex=r"^[A-Za-z0-9][A-Za-z0-9_-]*\Z", required=False, max_length=16,
+        label="Project ID", help_text="Leave blank to generate an ID. It cannot be changed later.",
+        error_messages={"invalid": "Start with a letter or number. Use letters, numbers, - or _."},
+    )
+    field_order = ["project_id", "name", "client", "project_type", "estimated_hours"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields.pop("project_id")
+            # Older edit forms omit these keys. Only an explicit blank clears a value.
+            if self.is_bound:
+                for key in ("client", "project_type", "estimated_hours"):
+                    if self.add_prefix(key) not in self.data:
+                        self.fields.pop(key)
+
+    def clean_project_id(self):
+        code = self.cleaned_data["project_id"].upper()
+        if code and Project.objects.filter(project_id__iexact=code).exists():
+            raise forms.ValidationError("This project ID is already in use.")
+        return code
+
     class Meta:
         model = Project
-        fields = ["name", "description", "start_date", "end_date", "status"]
+        fields = [
+            "name", "client", "project_type", "estimated_hours", "description",
+            "start_date", "end_date", "status",
+        ]
         widgets = {
             "description": forms.Textarea(attrs={"rows": 3}),
             "start_date": date_input(),

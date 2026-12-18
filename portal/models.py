@@ -449,6 +449,13 @@ def validate_open_project(project_id):
 
 class Project(ValidatedRecord):
     project_id = models.CharField(max_length=16, unique=True)
+    client = models.CharField(max_length=120, blank=True, null=True)
+    project_type = models.CharField(max_length=80, blank=True, null=True)
+    estimated_hours = models.DecimalField(
+        max_digits=10, decimal_places=2, blank=True, null=True,
+        validators=[MinValueValidator(0)],
+        help_text="Total planned hours for the project, across all weeks.",
+    )
     name = models.CharField(max_length=100, help_text="Matches project_name in Calendar and Jira.")
     description = models.TextField(blank=True)
     manager = models.ForeignKey(ManagerProfile, on_delete=models.PROTECT, related_name="projects")

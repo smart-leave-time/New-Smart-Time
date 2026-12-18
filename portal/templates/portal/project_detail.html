@@ -15,6 +15,9 @@
     </div>
 </div>
 <dl class="fields project-fields">
+    <div><dt>Client</dt><dd>{{ project.client|default:"Not specified" }}</dd></div>
+    <div><dt>Project type</dt><dd>{{ project.project_type|default:"Not specified" }}</dd></div>
+    <div><dt>Estimated hours</dt><dd>{{ project.estimated_hours|default_if_none:"Not estimated" }}</dd></div>
     <div><dt>Start date</dt><dd>{{ project.start_date|date:"j M Y" }}</dd></div>
     <div><dt>End date</dt><dd>{{ project.end_date|date:"j M Y"|default:"Open" }}</dd></div>
 </dl>

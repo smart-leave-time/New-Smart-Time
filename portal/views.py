@@ -347,11 +347,15 @@ def project_create(request):
     project = Project(manager=request.user.managerprofile)
     form = ProjectForm(request.POST or None, instance=project)
     if request.method == "POST" and form.is_valid():
+        requested_id = form.cleaned_data["project_id"]
         for attempt in range(3):
             try:
                 with transaction.atomic():
                     write_lock()
-                    project.project_id = next_project_id()
+                    if requested_id and Project.objects.filter(project_id__iexact=requested_id).exists():
+                        form.add_error("project_id", "This project ID is already in use.")
+                        break
+                    project.project_id = requested_id or next_project_id()
                     project.save()
             except OperationalError as error:
                 # N01: the database stayed busy. The transaction rolled back.
@@ -363,7 +367,7 @@ def project_create(request):
                 id_taken = isinstance(error, IntegrityError) or "project_id" in getattr(
                     error, "error_dict", {},
                 )
-                if id_taken and attempt < 2:
+                if id_taken and not requested_id and attempt < 2:
                     continue
                 form.add_error(None, " ".join(error.messages) if isinstance(error, ValidationError)
                                else "Could not save. Please try again.")
