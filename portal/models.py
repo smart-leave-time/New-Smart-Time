@@ -531,6 +531,11 @@ class WorkEnvironment(ValidatedRecord):
         ]
 
     def clean(self):
+        # N05: "HTTPS://" is a valid web link. Store the scheme in lower case, as the
+        # database rule expects, instead of refusing it with a database message.
+        scheme, separator, rest = (self.url or "").partition("://")
+        if separator and scheme.lower() in ("http", "https"):
+            self.url = f"{scheme.lower()}{separator}{rest}"
         super().clean()
         validate_open_project(self.project_id)
 
@@ -570,10 +575,16 @@ class ProjectAssignment(ValidatedRecord):
         super().clean()
         validate_open_project(self.project_id)
         if self.project_id and self.employee_id:
+            # N03: an employee who moved to another manager can still be marked inactive
+            # on the old team's project, but never added or kept active there.
+            saved = None if self._state.adding else ProjectAssignment.objects.filter(pk=self.pk).values(
+                "project_id", "employee_id",
+            ).first()
+            same_row = saved == {"project_id": self.project_id, "employee_id": self.employee_id}
             same_team = EmployeeProfile.objects.filter(
                 pk=self.employee_id, manager__projects__pk=self.project_id,
             ).exists()
-            if not same_team:
+            if not same_team and (self.is_active or not same_row):
                 raise ValidationError({"employee": "Assign only the project manager's direct reports."})
 
 

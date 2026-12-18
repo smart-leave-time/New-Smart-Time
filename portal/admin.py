@@ -1,11 +1,11 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.template.loader import render_to_string
 
 from .entries import hours_breakdown
 from .submission import latest_submission
 from .models import (
-    EmployeeProfile, ManagerProfile, Project, ProjectAssignment, ProjectTask, Timesheet,
-    WorkEnvironment,
+    EmployeeProfile, ManagerProfile, Project, ProjectAssignment, ProjectStatus, ProjectTask,
+    Timesheet, WorkEnvironment,
 )
 
 
@@ -30,6 +30,24 @@ class EmployeeAdmin(ProfileAdmin):
     search_fields = ("employee_id", "user__username", "user__first_name", "user__last_name")
     list_filter = ("manager", "user__is_active")
     list_select_related = ("user", "manager")
+
+    def save_model(self, request, obj, form, change):
+        # PB-11 N03: the database marks the old team's open assignments inactive.
+        before = []
+        if change and "manager" in form.changed_data:
+            before = list(ProjectAssignment.objects.filter(employee=obj, is_active=True).exclude(
+                project__status=ProjectStatus.COMPLETED,
+            ).exclude(project__manager=obj.manager).values_list("pk", flat=True))
+        super().save_model(request, obj, form, change)
+        # Report only what the database really changed (0009 must be applied).
+        ended = list(ProjectAssignment.objects.filter(pk__in=before, is_active=False).order_by(
+            "project__project_id",
+        ).values_list("project__project_id", flat=True))
+        if ended:
+            self.message_user(request, (
+                f"{obj.employee_id} now reports to {obj.manager}, so their assignments on "
+                f"{', '.join(ended)} were marked inactive."
+            ), messages.WARNING)
 
 
 @admin.register(Timesheet)
@@ -98,19 +116,53 @@ class TimesheetAdmin(admin.ModelAdmin):
         return f"{when} by {sent.submitted_by} ({sent.total_hours} h)"
 
 
-class WorkEnvironmentInline(admin.TabularInline):
+# PB-11 reassessment N02: a completed project and its items are view-only here too, and
+# there is no bulk delete, which would skip the per-project check below.
+
+def completed(project):
+    return project is not None and project.is_read_only
+
+
+class OpenProjectInline(admin.TabularInline):
+    extra = 0
+
+    def has_add_permission(self, request, obj=None):
+        return not completed(obj) and super().has_add_permission(request, obj)
+
+    def has_change_permission(self, request, obj=None):
+        return not completed(obj) and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return not completed(obj) and super().has_delete_permission(request, obj)
+
+
+class WorkEnvironmentInline(OpenProjectInline):
     model = WorkEnvironment
-    extra = 0
 
 
-class ProjectAssignmentInline(admin.TabularInline):
+class ProjectAssignmentInline(OpenProjectInline):
     model = ProjectAssignment
-    extra = 0
     autocomplete_fields = ("employee",)
 
 
+class OpenProjectAdmin(admin.ModelAdmin):
+    def project_of(self, obj):
+        return obj.project
+
+    def has_change_permission(self, request, obj=None):
+        return not (obj and completed(self.project_of(obj))) and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return not (obj and completed(self.project_of(obj))) and super().has_delete_permission(request, obj)
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions.pop("delete_selected", None)
+        return actions
+
+
 @admin.register(Project)
-class ProjectAdmin(admin.ModelAdmin):
+class ProjectAdmin(OpenProjectAdmin):
     list_display = ("project_id", "name", "manager", "status", "start_date", "end_date")
     search_fields = ("project_id", "name", "manager__manager_id")
     list_filter = ("status", "manager")
@@ -118,21 +170,35 @@ class ProjectAdmin(admin.ModelAdmin):
     readonly_fields = ("created_at", "updated_at")
     inlines = (WorkEnvironmentInline, ProjectAssignmentInline)
 
+    def project_of(self, obj):
+        return obj
+
     def get_readonly_fields(self, request, obj=None):
         # The ID and manager stay fixed, as on the manager pages.
         return self.readonly_fields + (("project_id", "manager") if obj else ())
 
 
 @admin.register(ProjectAssignment)
-class ProjectAssignmentAdmin(admin.ModelAdmin):
+class ProjectAssignmentAdmin(OpenProjectAdmin):
     list_display = ("project", "employee", "role", "planned_hours", "is_active")
     list_filter = ("is_active", "project")
     list_select_related = ("project", "employee")
     search_fields = ("project__project_id", "project__name", "employee__employee_id")
 
+    def get_deleted_objects(self, objs, request):
+        # N04: deleting an assignment unassigns that employee's tasks. Say so before it happens.
+        deleted, counts, perms_needed, protected = super().get_deleted_objects(objs, request)
+        for assignment in objs:
+            keys = list(ProjectTask.objects.filter(
+                project_id=assignment.project_id, assignee_id=assignment.employee_id,
+            ).order_by("task_key").values_list("task_key", flat=True))
+            if keys:
+                deleted.append(f"Tasks kept but no longer assigned to {assignment.employee}: {', '.join(keys)}")
+        return deleted, counts, perms_needed, protected
+
 
 @admin.register(ProjectTask)
-class ProjectTaskAdmin(admin.ModelAdmin):
+class ProjectTaskAdmin(OpenProjectAdmin):
     list_display = ("task_key", "title", "project", "assignee", "status", "source")
     list_filter = ("status", "source", "project")
     list_select_related = ("project", "assignee")
@@ -140,7 +206,7 @@ class ProjectTaskAdmin(admin.ModelAdmin):
 
 
 @admin.register(WorkEnvironment)
-class WorkEnvironmentAdmin(admin.ModelAdmin):
+class WorkEnvironmentAdmin(OpenProjectAdmin):
     list_display = ("name", "environment_type", "project", "url")
     list_filter = ("environment_type", "project")
     list_select_related = ("project",)

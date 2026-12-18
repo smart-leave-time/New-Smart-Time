@@ -29,7 +29,7 @@ PB-11 adds four tables. Earlier tables are unchanged. See the [PB-03 data dictio
 | `project` | ForeignKey Project, CASCADE | Owning project. |
 | `environment_type` | CharField(12), `EnvironmentType` | jira, github, calendar, tests (Test runner), other. |
 | `name` | CharField(100) | Label shown to users. Unique per project and type (`unique_project_environment`). |
-| `url` | URLField(300) | http or https only (`environment_web_link`). |
+| `url` | URLField(300) | http or https only (`environment_web_link`). An upper-case scheme such as `HTTPS://` is stored in lower case. |
 
 ### ProjectAssignment
 
@@ -39,7 +39,7 @@ PB-11 adds four tables. Earlier tables are unchanged. See the [PB-03 data dictio
 | `employee` | ForeignKey EmployeeProfile, PROTECT | Must report to the project's manager (model check and `pb11_member_*` guards). One row per project and employee (`unique_project_member`). |
 | `role` | CharField(100) | For example Developer or Tester. Required. |
 | `planned_hours` | DecimalField(5, 2) | Planned hours per week, 0.00 to 168.00, two decimals (`valid_planned_hours`). |
-| `is_active` | BooleanField | Inactive rows are hidden from the employee and excluded from capacity. |
+| `is_active` | BooleanField | Inactive rows are hidden from the employee and excluded from capacity. When an employee moves to another manager, their active rows on the old manager's open projects become inactive (`pb11_member_moved`). |
 | `assigned_at` | DateTimeField | Set automatically. |
 
 ### ProjectTask
@@ -51,7 +51,7 @@ PB-11 adds four tables. Earlier tables are unchanged. See the [PB-03 data dictio
 | `title` | CharField(200) | Required. For Jira, the title of the latest activity. |
 | `status` | CharField(12), `TaskStatus` | to_do, in_progress, done. |
 | `source` | CharField(8), `TaskSource` | manual or jira. |
-| `assignee` | ForeignKey EmployeeProfile, PROTECT, null | Must have an assignment on the project (`pb11_assignee_*` guards). |
+| `assignee` | ForeignKey EmployeeProfile, PROTECT, null | Must have an assignment on the project (`pb11_assignee_*` guards). Deleting that assignment clears the assignee (`pb11_member_removed`). |
 | `created_at` | DateTimeField | Set automatically. |
 
 ### SQLite guards in 0006
@@ -60,5 +60,17 @@ PB-11 adds four tables. Earlier tables are unchanged. See the [PB-03 data dictio
 | --- | --- |
 | `pb11_project_update` | Any update to a completed project. |
 | `pb11_workenvironment_insert/update`, `pb11_projectassignment_insert/update`, `pb11_projecttask_insert/update` | Writes to items of a completed project. |
-| `pb11_member_insert/update` | An assignment whose employee does not report to the project manager. |
+| `pb11_member_insert/update` | An assignment whose employee does not report to the project manager. Since 0009 the update guard lets a former report's row be marked inactive. |
 | `pb11_assignee_insert/update` | A task assignee who is not on the project team. |
+
+### SQLite guards in 0009 (reassessment fixes)
+
+| Trigger | Effect |
+| --- | --- |
+| `pb11_project_delete` | Blocks deleting a completed project. |
+| `pb11_workenvironment_delete`, `pb11_projectassignment_delete`, `pb11_projecttask_delete` | Block deleting the items of a completed project. |
+| `pb11_member_update` (replaced) | Blocks keeping, making or moving an assignment of an employee who does not report to the project manager. Marking it inactive is allowed. |
+| `pb11_member_moved` | After an employee's manager changes, marks their active assignments on other managers' open projects inactive. Completed projects are history and stay unchanged. |
+| `pb11_member_removed` | After an assignment is deleted, clears that employee as assignee of the project's tasks. |
+
+0009 adds triggers only. It changes no rows when applied, and reversing it restores the 0006 member guard exactly.
