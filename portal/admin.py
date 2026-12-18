@@ -1,6 +1,8 @@
 from django.contrib import admin
+from django.template.loader import render_to_string
 
 from .entries import hours_breakdown
+from .submission import latest_submission
 from .models import (
     EmployeeProfile, ManagerProfile, Project, ProjectAssignment, ProjectTask, Timesheet,
     WorkEnvironment,
@@ -48,8 +50,8 @@ class TimesheetAdmin(admin.ModelAdmin):
     list_filter = ("status", "week_start", "employee__manager")
     list_select_related = ("employee",)
     fields = (
-        "timesheet_id", "employee", "week_start", "status", "total_hours", "opening_hours",
-        "confirmed_hours", "manual_hours", "calculated_total", "total_matches",
+        "timesheet_id", "employee", "week_start", "status", "sent_for_review", "total_hours",
+        "opening_hours", "confirmed_hours", "manual_hours", "calculated_total", "total_matches",
         "created_at", "updated_at",
     )
     readonly_fields = fields
@@ -84,6 +86,16 @@ class TimesheetAdmin(admin.ModelAdmin):
     @admin.display(description="Total matches entries", boolean=True)
     def total_matches(self, obj):
         return self.breakdown(obj)["matches"]
+
+    @admin.display(description="Sent for review")
+    def sent_for_review(self, obj):
+        # PB-04 record. Sheets that were pending before PB-04 have none.
+        sent = latest_submission(obj)
+        if sent is None:
+            return "Not recorded"
+        # Same wording as the portal pages, so staff and employees read the same time.
+        when = render_to_string("portal/sent_time.html", {"submission": sent})
+        return f"{when} by {sent.submitted_by} ({sent.total_hours} h)"
 
 
 class WorkEnvironmentInline(admin.TabularInline):

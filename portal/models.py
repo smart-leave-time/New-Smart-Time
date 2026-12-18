@@ -353,6 +353,43 @@ class ManualTimesheetEntry(ValidatedRecord):
                 raise ValidationError("A manual entry must keep its original sheet and save identifier.")
 
 
+class TimesheetSubmission(ValidatedRecord):
+    """PB-04 · Who sent a week for review, when, and the total they sent.
+
+    Each send adds one row and rows are never changed, so a later return and resend
+    (PB-05) keeps the earlier evidence. The table is separate from Timesheet so the
+    weekly record and its database triggers stay exactly as they were.
+    """
+    timesheet = models.ForeignKey(Timesheet, on_delete=models.PROTECT, related_name="submissions")
+    submitted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="timesheet_submissions",
+    )
+    submitted_at = models.DateTimeField()
+    total_hours = models.DecimalField(
+        max_digits=5, decimal_places=2, validators=[MinValueValidator(0), MaxValueValidator(168)],
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(total_hours__range=(0, 168), total_hours=Round("total_hours", 2)),
+                name="valid_submitted_hours",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if not self._state.adding:
+            raise ValidationError("A submission record cannot be changed.")
+        if self.timesheet_id and not Timesheet.objects.filter(
+            pk=self.timesheet_id, status=TimesheetStatus.PENDING,
+        ).exists():
+            raise ValidationError({"timesheet": "Only a sheet that is pending review has a submission."})
+
+    def __str__(self):
+        return f"{self.timesheet} sent {self.submitted_at:%Y-%m-%d %H:%M}"
+
+
 # PB-11 · Projects. A project name is the same text Calendar and Jira use.
 
 class ProjectStatus(models.TextChoices):

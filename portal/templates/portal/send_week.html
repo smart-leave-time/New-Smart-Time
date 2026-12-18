@@ -1,0 +1,82 @@
+{% extends "portal/workspace.html" %}
+{% block title %}Send for review{% endblock %}
+{% block page %}
+<div class="week-title">
+    <h1>Send for review</h1>
+    {% include "portal/status.html" %}
+    <div class="week-reference">
+        <span><span class="visually-hidden">Reference </span>{{ sheet.timesheet_id }}</span>
+        <span>{{ week_start|date:"j M Y" }} &ndash; {{ week_end|date:"j M Y" }}</span>
+    </div>
+</div>
+
+{% for message in messages %}
+    <p class="feedback {{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</p>
+{% endfor %}
+
+<section class="panel send-section" aria-labelledby="sent-title">
+    <h2 id="sent-title">What will be sent</h2>
+    <dl class="send-totals">
+        <div><dt>Confirmed suggestions</dt><dd>{{ hours.confirmed|floatformat:2 }} h</dd></div>
+        <div><dt>Manual entries</dt><dd>{{ hours.manual|floatformat:2 }} h</dd></div>
+        {% if hours.opening %}<div><dt>Earlier work without daily dates</dt><dd>{{ hours.opening|floatformat:2 }} h</dd></div>{% endif %}
+        <div class="send-total"><dt>Total to send</dt><dd>{{ hours.calculated|floatformat:2 }} h</dd></div>
+        <div><dt>Scheduled this week</dt><dd>{% if scheduled_total == None %}No schedule{% else %}{{ scheduled_total|floatformat:2 }} h{% endif %}</dd></div>
+    </dl>
+    <h3>Recorded by day</h3>
+    <dl class="day-totals">
+        {% for day in days %}
+            <div>
+                <dt>{{ day.date|date:"D j" }}</dt>
+                <dd>{{ day.recorded|floatformat:2 }} h<small>{% if day.capacity == None %}No schedule{% else %}of {{ day.capacity|floatformat:2 }}{% endif %}</small></dd>
+            </div>
+        {% endfor %}
+    </dl>
+    {% if hours.confirmed or hours.manual %}
+        <ul class="send-lines" aria-label="Entries to send">
+            {% for day in days %}
+                {% for row in day.reviewed %}{% if row.confirmation_status == "confirmed" %}
+                    <li><span>{{ row.activity_date|date:"D j M" }}</span><span>{{ row.activity_name }} &middot; {{ row.final_project_name }}</span><strong>{{ row.final_hours|floatformat:2 }} h</strong></li>
+                {% endif %}{% endfor %}
+                {% for entry in day.manual %}
+                    <li><span>{{ entry.activity_date|date:"D j M" }}</span><span>Manual entry &middot; {{ entry.project_name }}</span><strong>{{ entry.hours|floatformat:2 }} h</strong></li>
+                {% endfor %}
+            {% endfor %}
+        </ul>
+    {% endif %}
+</section>
+
+{% if problems %}
+    <section class="panel send-section send-blocked" aria-labelledby="blocked-title">
+        <h2 id="blocked-title">This week cannot be sent</h2>
+        {% for problem in problems %}<p class="feedback error">{{ problem }}</p>{% endfor %}
+    </section>
+{% endif %}
+
+{% if warnings %}
+    <section class="panel send-section" aria-labelledby="warnings-title">
+        <h2 id="warnings-title">Check before sending</h2>
+        {% if not problems %}<p>These warnings do not stop you sending the week.</p>{% endif %}
+        <ul class="send-warnings">
+            {% for warning in warnings %}
+                <li class="capacity-warning">{% include "portal/icon.html" with icon="warning" %}<span>{{ warning.text }}</span></li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
+
+{% if problems %}
+    <a class="back send-back" href="{{ week_url }}">{% include "portal/icon.html" with icon="back" %} Back to the week</a>
+{% else %}
+    <section class="panel send-section send-confirm" aria-labelledby="confirm-title">
+        <h2 id="confirm-title">Send {{ hours.calculated|floatformat:2 }} hours to your manager, {{ manager.user.get_full_name|default:manager.manager_id }}</h2>
+        <p>The week then appears in their approval list. It shows Pending review and can no longer be changed.</p>
+        <form method="post" class="work-save" action="{% url 'portal:send_week' sheet.timesheet_id %}">
+            {% csrf_token %}
+            <input type="hidden" name="version" value="{{ version }}">
+            <button class="primary" type="submit">Send for review</button>
+            <a href="{{ week_url }}">Back to the week</a>
+        </form>
+    </section>
+{% endif %}
+{% endblock %}

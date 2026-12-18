@@ -30,6 +30,10 @@ from .models import (
 )
 from .permissions import managed_project, visible_projects, visible_timesheets
 from .projects import capacity_status, capacity_warning, load_jira_tasks, next_project_id, save_assignment
+from .submission import (
+    SEND_BUSY, SEND_FAILED, latest_submission, locked_message, review_version, send_problems,
+    send_week, submission_review,
+)
 from .suggestions import refresh_suggestions, week_summary
 
 
@@ -118,6 +122,7 @@ def timesheet_detail(request, timesheet_id):
         **workspace_identity(request.user),
         "sheet": sheet,
         "week_end": sheet.week_start + timedelta(days=6),
+        "submission": latest_submission(sheet),
     })
 
 
@@ -230,11 +235,15 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
             else:
                 return redirect(reverse("portal:my_timesheet", query={"date": monday.isoformat()}))
         else:
-            context["sheet"] = visible_timesheets(user).filter(week_start=monday).first()
-            if context["sheet"] and context["sheet"].status == TimesheetStatus.DRAFT:
-                context.update(draft_context(context["sheet"], request.GET, entry_form, edit_id))
+            sheet = context["sheet"] = visible_timesheets(user).filter(week_start=monday).first()
+            if sheet and sheet.status == TimesheetStatus.DRAFT:
+                context.update(draft_context(sheet, request.GET, entry_form, edit_id))
+                # PB-04: offer Send only when it is possible. Otherwise say why not.
+                context["send_problems"] = send_problems(context["calculated_total"], sheet.total_hours)
                 if entry_form is not None:
                     context["week_path"] = reverse("portal:my_timesheet")
+            elif sheet:
+                context["submission"] = latest_submission(sheet)
 
         context.update(week_start=monday, week_end=sunday)
         if (monday - date.min).days >= 7:
@@ -496,6 +505,75 @@ def my_projects(request):
     ).order_by("project_id")
     return render(request, "portal/my_projects.html", {
         **workspace_identity(request.user), "projects": projects,
+    })
+
+
+# PB-04 · Send a week for review
+
+SEND_ATTEMPTS = 6
+
+
+def week_link(monday):
+    return reverse("portal:my_timesheet", query={"date": monday.isoformat()})
+
+
+def send_denied(request):
+    # A missing reference and another employee's reference get the same response.
+    return render(request, "portal/access_denied.html", workspace_identity(request.user), status=403)
+
+
+@role_required("employee")
+@require_http_methods(["GET", "POST"])
+def send_for_review(request, reference):
+    """GET shows what will be sent and any warnings. POST sends it, once."""
+    review_path = reverse("portal:send_week", args=[reference])
+    if request.method == "POST":
+        # SQLite has no row locks. Retry the whole transaction with fresh reads.
+        for attempt in range(SEND_ATTEMPTS):
+            try:
+                sheet, outcome, message = send_week(request.user, reference, request.POST.get("version", ""))
+            except PermissionDenied:
+                return send_denied(request)
+            except (ValidationError, IntegrityError):
+                # The transaction has rolled back, so the week is unchanged. Never expose details.
+                messages.error(request, SEND_FAILED)
+                return redirect(review_path)
+            except OperationalError as error:
+                if "locked" not in str(error).lower():
+                    raise
+                if attempt == SEND_ATTEMPTS - 1:
+                    messages.error(request, SEND_BUSY)
+                    return redirect(review_path)
+                sleep(uniform(0.025, 0.075) * (attempt + 1))
+                continue
+            break
+        if outcome in ("refused", "changed"):
+            messages.error(request, message)
+            return redirect(review_path)
+        if outcome == "sent":
+            messages.success(request, message)
+        else:
+            messages.info(request, message)
+        return redirect(week_link(sheet.week_start))
+
+    sheet = visible_timesheets(request.user).select_related("employee__manager__user").filter(
+        timesheet_id=reference,
+    ).first()
+    if sheet is None:
+        return send_denied(request)
+    if sheet.status != TimesheetStatus.DRAFT:
+        messages.info(request, locked_message(sheet))
+        return redirect(week_link(sheet.week_start))
+    review = submission_review(sheet)
+    return render(request, "portal/send_week.html", {
+        **workspace_identity(request.user),
+        **review,
+        "sheet": sheet,
+        "week_start": sheet.week_start,
+        "week_end": sheet.week_start + timedelta(days=6),
+        "week_url": week_link(sheet.week_start),
+        "manager": sheet.employee.manager,
+        "version": review_version(sheet, review),
     })
 
 
