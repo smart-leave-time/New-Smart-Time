@@ -23,10 +23,12 @@
             {% endif %}
         </nav>
         {% if role %}
-            <div class="identity">
-                <span class="avatar" aria-hidden="true">{{ name|first|upper }}</span>
-                <div><strong>{{ name }}</strong><small>{{ role|capfirst }} &middot; {{ code }}</small></div>
-            </div>
+            {% if name %}
+                <div class="identity">
+                    <span class="avatar" aria-hidden="true">{{ name|first|upper }}</span>
+                    <div><strong>{{ name }}</strong><small>{{ role|capfirst }} &middot; {{ code }}</small></div>
+                </div>
+            {% endif %}
             <form method="post" action="{% url 'portal:sign_out' %}">
                 {% csrf_token %}
                 <button type="submit">{% include "portal/icon.html" with icon="exit" %} Sign out</button>
