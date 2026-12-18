@@ -18,7 +18,7 @@ from decimal import Decimal
 
 from django.core import signing
 from django.core.exceptions import PermissionDenied
-from django.db import transaction
+from django.db import DatabaseError, ProgrammingError, transaction
 from django.utils import timezone
 
 from .entries import hours_breakdown
@@ -36,6 +36,18 @@ WEEK_CHANGED = (
 )
 SEND_BUSY = "Nothing was sent because the database is busy. Please try again."
 SEND_FAILED = "Nothing was sent. Please reload the summary and try again."
+SEND_UNCERTAIN = (
+    "We could not confirm the result. Reopen My Timesheet and check the status. "
+    "Only send again if the week still shows Draft."
+)
+
+
+class SubmissionUncertain(Exception):
+    """The database failed while leaving the transaction after both writes."""
+
+    def __init__(self, week_start):
+        super().__init__(SEND_UNCERTAIN)
+        self.week_start = week_start
 
 
 def send_problems(calculated, stored):
@@ -113,11 +125,17 @@ def submission_review(sheet):
 
 def review_version(sheet, review):
     """Sign everything the summary shows, so a week that changed later is not sent."""
+    employee = sheet.employee
+    manager = employee.manager
     facts = (
-        sheet.pk, sheet.timesheet_id, sheet.status, sheet.total_hours, sheet.opening_hours,
+        sheet.pk, sheet.timesheet_id, sheet.week_start, sheet.status,
+        employee.pk, employee.employee_id, employee.user_id,
+        manager.pk, manager.manager_id, manager.user_id, manager.user.get_full_name(),
+        sheet.total_hours, sheet.opening_hours,
         tuple(sheet.suggestions.order_by("pk").values_list(
-            "pk", "activity_date", "confirmation_status", "suggested_hours",
-            "final_hours", "final_project_name",
+            "pk", "activity_date", "source_type", "source_reference_id", "activity_name",
+            "project_name", "confirmation_status", "suggested_hours", "final_hours",
+            "final_project_name", "warning_message",
         )),
         tuple(sheet.manual_entries.order_by("pk").values_list(
             "pk", "activity_date", "project_name", "hours",
@@ -159,21 +177,33 @@ def send_week(user, reference, version):
     or changed (the week differs from the summary the employee saw). Only sent changes
     anything, and the status change and its record are saved together or not at all.
     """
-    with transaction.atomic():
-        sheet = visible_timesheets(user).select_for_update().filter(timesheet_id=reference).first()
-        if sheet is None:
-            raise PermissionDenied
-        if sheet.status != TimesheetStatus.DRAFT:
-            return sheet, "locked", locked_message(sheet)
-        review = submission_review(sheet)
-        if review["problems"]:
-            return sheet, "refused", " ".join(review["problems"])
-        if version != review_version(sheet, review):
-            return sheet, "changed", WEEK_CHANGED
-        now = timezone.now()
-        total = review["hours"]["calculated"]
-        if not lock_week(sheet, total, now):
-            return sheet, "changed", WEEK_CHANGED
-        record_submission(sheet, user, total, now)
-    sheet.refresh_from_db()
+    committing = False
+    try:
+        with transaction.atomic():
+            sheet = (visible_timesheets(user).select_for_update()
+                     .select_related("employee__manager__user").filter(timesheet_id=reference).first())
+            if sheet is None or sheet.employee.user_id != user.pk:
+                raise PermissionDenied
+            if sheet.status != TimesheetStatus.DRAFT:
+                return sheet, "locked", locked_message(sheet)
+            review = submission_review(sheet)
+            if review["problems"]:
+                return sheet, "refused", " ".join(review["problems"])
+            if version != review_version(sheet, review):
+                return sheet, "changed", WEEK_CHANGED
+            now = timezone.now()
+            total = review["hours"]["calculated"]
+            if not lock_week(sheet, total, now):
+                return sheet, "changed", WEEK_CHANGED
+            record_submission(sheet, user, total, now)
+            committing = True
+    except ProgrammingError:
+        raise
+    except DatabaseError as error:
+        if committing:
+            raise SubmissionUncertain(sheet.week_start) from error
+        raise
+    # Both writes succeeded. A further read could fail after a successful commit.
+    sheet.status = TimesheetStatus.PENDING
+    sheet.updated_at = now
     return sheet, "sent", f"{sheet.timesheet_id} was sent to your manager for review."

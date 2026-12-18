@@ -1,3 +1,4 @@
+import logging
 from datetime import date, timedelta
 from functools import wraps
 from decimal import Decimal
@@ -10,7 +11,7 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import IntegrityError, OperationalError, transaction
+from django.db import DatabaseError, IntegrityError, OperationalError, ProgrammingError, transaction
 from django.db.models import Count, Prefetch, Q
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import redirect, render
@@ -31,7 +32,8 @@ from .models import (
 from .permissions import managed_project, visible_projects, visible_timesheets
 from .projects import capacity_status, capacity_warning, load_jira_tasks, next_project_id, save_assignment
 from .submission import (
-    SEND_BUSY, SEND_FAILED, latest_submission, locked_message, review_version, send_problems,
+    SEND_BUSY, SEND_FAILED, SEND_UNCERTAIN, SubmissionUncertain,
+    latest_submission, locked_message, review_version, send_problems,
     send_week, submission_review,
 )
 from .suggestions import refresh_suggestions, week_summary
@@ -511,6 +513,7 @@ def my_projects(request):
 # PB-04 · Send a week for review
 
 SEND_ATTEMPTS = 6
+logger = logging.getLogger(__name__)
 
 
 def week_link(monday):
@@ -534,18 +537,21 @@ def send_for_review(request, reference):
                 sheet, outcome, message = send_week(request.user, reference, request.POST.get("version", ""))
             except PermissionDenied:
                 return send_denied(request)
-            except (ValidationError, IntegrityError):
-                # The transaction has rolled back, so the week is unchanged. Never expose details.
-                messages.error(request, SEND_FAILED)
+            except ProgrammingError:
+                raise
+            except SubmissionUncertain as error:
+                logger.warning("PB04 commit outcome unknown. Check the saved week before retrying.")
+                messages.warning(request, SEND_UNCERTAIN)
+                return redirect(week_link(error.week_start))
+            except (ValidationError, DatabaseError) as error:
+                locked = isinstance(error, OperationalError) and "locked" in str(error).lower()
+                if locked and attempt + 1 < SEND_ATTEMPTS:
+                    sleep(uniform(0.025, 0.075) * (attempt + 1))
+                    continue
+                # Log the stage and exception type only. The error text can contain private data.
+                logger.warning("PB04 rolled back after %d attempt(s) (%s)", attempt + 1, type(error).__name__)
+                messages.error(request, SEND_BUSY if locked else SEND_FAILED)
                 return redirect(review_path)
-            except OperationalError as error:
-                if "locked" not in str(error).lower():
-                    raise
-                if attempt == SEND_ATTEMPTS - 1:
-                    messages.error(request, SEND_BUSY)
-                    return redirect(review_path)
-                sleep(uniform(0.025, 0.075) * (attempt + 1))
-                continue
             break
         if outcome in ("refused", "changed"):
             messages.error(request, message)
@@ -556,6 +562,12 @@ def send_for_review(request, reference):
             messages.info(request, message)
         return redirect(week_link(sheet.week_start))
 
+    return review_page(request, reference)
+
+
+@transaction.atomic
+def review_page(request, reference):
+    # The displayed values and the signed version must use the same SQLite snapshot.
     sheet = visible_timesheets(request.user).select_related("employee__manager__user").filter(
         timesheet_id=reference,
     ).first()
