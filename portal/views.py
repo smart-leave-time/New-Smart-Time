@@ -121,7 +121,9 @@ def timesheet_detail(request, timesheet_id):
         timesheet_id=timesheet_id
     ).first()
     if sheet is None:
-        return render(request, "portal/access_denied.html", status=403)
+        # Keep the role menu and Sign out (health check L1), but never the viewer's
+        # name or code, so missing and forbidden references still look the same.
+        return render(request, "portal/access_denied.html", {"role": portal_role(request.user)}, status=403)
 
     return render(request, "portal/timesheet_detail.html", {
         **workspace_identity(request.user),

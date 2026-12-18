@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from decimal import Decimal
 from io import StringIO
@@ -169,7 +170,11 @@ class TimesheetAccessTests(TestCase):
 
     def test_unknown_and_forbidden_are_indistinguishable(self):
         self.client.force_login(self.ravi.user)
-        self.assertEqual(self.assert_denied("TS03").content, self.assert_denied("TS99").content)
+        # The page now has a Sign out form (health check L1). Each response masks its CSRF
+        # token differently, so compare everything else, as the PB-11 access tests do.
+        token = re.compile(rb'name="csrfmiddlewaretoken" value="[^"]+"')
+        forbidden, unknown = self.assert_denied("TS03").content, self.assert_denied("TS99").content
+        self.assertEqual(token.sub(b"", forbidden), token.sub(b"", unknown))
 
     def test_invalid_profiles_get_no_data(self):
         user = User.objects.create_user("no_profile")
