@@ -1,0 +1,19 @@
+PB04 / disposable rehearsal, then working development upgrade
+Disposable upgrade from 0007. Prior tables and triggers 23 34
+0008 24 40 new guards ['pb04_sender_account', 'pb04_sheet_delete', 'pb04_sheet_replace', 'pb04_sheet_update', 'pb04_submission_delete', 'pb04_submission_insert']
+Marked legacy ['TS01', 'TS02', 'TS03']
+Checked 11 timesheets and 4 projects. No differences found. No records were changed.
+Reverse to 0007 retained all existing portal data and original triggers
+Reapply preserved an actual 0007 submission fixture
+Checked 11 timesheets and 4 projects. No differences found. No records were changed.
+Invalid upgrade blocked Review submission 1 before migrating. No data was repaired.
+Migration rollback on bad input confirmed.
+
+Operations to perform:
+  Target specific migration: 0008_protect_submissions, from portal
+Running migrations:
+  Applying portal.0008_protect_submissions... OK
+Verified preconditions
+Tables with metadata changes ['django_migrations', 'django_content_type', 'auth_permission']
+Original 13 portal tables identical. Legacy markers 3 Events 0
+All original triggers retained. Database integrity and foreign keys clean.

@@ -1,0 +1,19 @@
+# Limitations and decisions
+
+**PB04 · MPMT-10** · 18 December 2026 · Developer verification · QA pending
+
+| Decision for business owner | Current behaviour preserved | Limit or test |
+| --- | --- | --- |
+| Missing schedules | Warn and allow otherwise valid work. Name missing weekdays with activity if a schedule is partial. | T29 T32 |
+| Current week | A positive draft can be sent before Sunday. | Controlled example with 4.00 hours. No cutoff rule was introduced. |
+| Future week | A future draft can be sent if positive and consistent. | Isolated 11 January 2027 week at 2.00. Verify with M14. |
+| Manager changes after submission | The pending queue follows the current reporting line. History stores sender, time and total. | Do not infer a snapshot of the original reviewer. M13 needs a business decision. |
+| Historical exceptions | Legacy weeks have no invented event. Discrepancies are reported and require authorised investigation. | No self-service override, repair or reopening procedure was introduced. |
+
+## Technical limits
+
+- The guards apply to the SQLite implementation. A different database engine needs equivalent storage checks. A database administrator who drops triggers can still disrupt data. The diagnostic command reports problems without repairing them.
+- The service is the supported way to submit. An arbitrary out-of-band state edit on an unsent draft cannot stand in for an authenticated send. An unmarked pending row with no evidence is reported. Reopening a genuine event-backed week is blocked.
+- Only one pending cycle exists today. Future approved PB05 work must introduce an authorised transition and scope duplicates to a cycle while retaining older events. PB04 never approves or returns.
+- Development settings have seven deployment warnings. Public deployment, real network interruption, physical phones, other rendering engines and independent human sign-off remain outside the automated evidence.
+- The PB03 manual project list still derives from a person's sample feeds. PB11 membership alone does not provide a manual option. No project-to-week or leave change was made.

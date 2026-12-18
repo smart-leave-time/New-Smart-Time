@@ -1,0 +1,179 @@
+{
+  "draft": {
+    "320": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "375": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "390": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "768": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "1024": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "1366": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    }
+  },
+  "review": {
+    "320": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "375": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "390": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "768": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "1024": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "1366": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    }
+  },
+  "sent": {
+    "320": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "375": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "390": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "768": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "1024": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "1366": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    }
+  },
+  "manager": {
+    "320": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "375": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "390": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "768": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "1024": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "1366": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    }
+  },
+  "workflow": [
+    "E01 draft built and 3.00 confirmed plus 1.25 manual shown against 40.00",
+    "Short, daily and remaining suggestion warnings",
+    "Tab order and keyboard focus at six widths",
+    "Changed manager refused and new name shown",
+    "Invalid review refused",
+    "Database error safely rolled back",
+    "One successful mobile submit",
+    "Second window replay creates no new evidence",
+    "Reload has no edit, reject, manual or submission action",
+    "Direct employee edits blocked",
+    "Relogin retained 4.25 and timestamp",
+    "M01 has one row, 14.25 h pending",
+    "M01 detail amount and time",
+    "M02 cannot list or open the week",
+    "E02 cannot modify or review E01",
+    "Empty week refused",
+    "Opening-only changed week refused",
+    "Opening work shown correctly",
+    "Opening-only week sent",
+    "Two windows, intervening manual save invalidates old review",
+    "No uncaught page errors"
+  ],
+  "browser": "Chrome 159.0.8154.59",
+  "verified": "2026-12-17T21:00:55+05:30"
+}

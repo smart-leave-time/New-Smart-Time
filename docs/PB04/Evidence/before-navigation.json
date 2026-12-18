@@ -1,0 +1,50 @@
+{
+  "review": {
+    "320": {
+      "overflow": 0,
+      "split": [
+        "Dashboard",
+        "Timesheet"
+      ],
+      "visible": true,
+      "overlap": false
+    },
+    "375": {
+      "overflow": 0,
+      "split": [
+        "Dashboard",
+        "Timesheet",
+        "Projects"
+      ],
+      "visible": true,
+      "overlap": false
+    },
+    "390": {
+      "overflow": 0,
+      "split": [
+        "Dashboard",
+        "Timesheet"
+      ],
+      "visible": true,
+      "overlap": false
+    },
+    "768": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "1024": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    },
+    "1366": {
+      "overflow": 0,
+      "split": [],
+      "visible": true,
+      "overlap": false
+    }
+  }
+}
