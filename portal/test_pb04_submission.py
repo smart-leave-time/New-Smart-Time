@@ -409,6 +409,7 @@ class SafetyTests(SendCase):
         self.assertEqual(names, {
             "portal_timesheet_total_hours_insert", "portal_timesheet_total_hours_update",
             "pb02_sheet_update", "pb03_opening_insert", "pb03_opening_update", "pb03_sheet_update",
+            "pb04_sheet_update", "pb04_sheet_delete", "pb04_sheet_replace",
         })
 
 
@@ -422,6 +423,14 @@ class ConcurrentSendTests(TransactionTestCase):
         self.url = reverse("portal:send_week", args=["TS04"])
 
     def tearDown(self):
+        # TransactionTestCase flushes rows instead of rolling back. Remove only
+        # this race's fixture, restoring the exact guard in the same transaction.
+        with transaction.atomic(), connection.cursor() as cursor:
+            cursor.execute("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='pb04_submission_delete'")
+            guard = cursor.fetchone()[0]
+            cursor.execute("DROP TRIGGER pb04_submission_delete")
+            self.sheet.submissions.all().delete()
+            cursor.execute(guard)
         # Only a failed race leaves a sent week with manual work. The PB-03 guards then stop
         # SQLite emptying the tables, so reopen it and the failure is reported on its own.
         Timesheet.objects.exclude(status=DRAFT).update(status=DRAFT)

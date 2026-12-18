@@ -92,6 +92,12 @@ class Timesheet(models.Model):
             ),
         ]
 
+    def clean(self):
+        super().clean()
+        # The SQLite guards also cover writes that bypass model validation.
+        if self.pk and TimesheetSubmission.objects.filter(timesheet_id=self.pk).exists():
+            raise ValidationError("A submitted week is read-only.")
+
     def save(self, **kwargs):
         # Fresh PB-01 imports can already have hours. Never copy a later total.
         if self._state.adding:
@@ -353,6 +359,12 @@ class ManualTimesheetEntry(ValidatedRecord):
                 raise ValidationError("A manual entry must keep its original sheet and save identifier.")
 
 
+class LegacyPendingSheet(models.Model):
+    """An imported pending week without PB04 evidence. Never infer a sender or date."""
+
+    timesheet = models.OneToOneField(Timesheet, on_delete=models.CASCADE, primary_key=True)
+
+
 class TimesheetSubmission(ValidatedRecord):
     """PB-04 · Who sent a week for review, when, and the total they sent.
 
@@ -381,10 +393,19 @@ class TimesheetSubmission(ValidatedRecord):
         super().clean()
         if not self._state.adding:
             raise ValidationError("A submission record cannot be changed.")
-        if self.timesheet_id and not Timesheet.objects.filter(
-            pk=self.timesheet_id, status=TimesheetStatus.PENDING,
-        ).exists():
+        if not self.timesheet_id:
+            return  # Required field validation reports the missing key.
+        sheet = Timesheet.objects.select_related("employee").filter(pk=self.timesheet_id).first()
+        if not sheet or sheet.status != TimesheetStatus.PENDING:
             raise ValidationError({"timesheet": "Only a sheet that is pending review has a submission."})
+        if sheet.submissions.exists() or LegacyPendingSheet.objects.filter(pk=sheet.pk).exists():
+            raise ValidationError("This pending week already has a review history.")
+        if self.submitted_by_id != sheet.employee.user_id:
+            raise ValidationError({"submitted_by": "The sender must own the week."})
+        if self.total_hours != sheet.total_hours or sheet.total_hours <= 0:
+            raise ValidationError({"total_hours": "The submitted hours must match the recorded work."})
+        if self.submitted_at != sheet.updated_at:
+            raise ValidationError({"submitted_at": "The time must match the change to Pending review."})
 
     def __str__(self):
         return f"{self.timesheet} sent {self.submitted_at:%Y-%m-%d %H:%M}"

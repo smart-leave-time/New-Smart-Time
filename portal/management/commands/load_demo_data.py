@@ -8,8 +8,8 @@ from django.db import transaction
 from django.core.exceptions import ValidationError
 
 from portal.models import (
-    EmployeeProfile, EnvironmentType, ManagerProfile, Project, ProjectStatus, Timesheet,
-    TimesheetStatus,
+    EmployeeProfile, EnvironmentType, LegacyPendingSheet, ManagerProfile, Project, ProjectStatus,
+    Timesheet, TimesheetStatus,
 )
 
 # PB-11 sample projects. Names match the Calendar and Jira project_name values.
@@ -99,13 +99,15 @@ class Command(BaseCommand):
                     f"{code} conflicts with another sheet for {owner} on {week}. "
                     "No changes saved."
                 )
-            Timesheet.objects.create(
+            sheet = Timesheet.objects.create(
                 timesheet_id=code,
                 employee=employees[owner],
                 week_start=week,
                 total_hours=hours,
                 status=status,
             )
+            if status == TimesheetStatus.PENDING:
+                LegacyPendingSheet.objects.create(timesheet=sheet)
             created_count += 1
 
         self.stdout.write(self.style.SUCCESS(
