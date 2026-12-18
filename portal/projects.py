@@ -50,7 +50,11 @@ def next_project_id():
         for code in Project.objects.values_list("project_id", flat=True)
         if (match := re.fullmatch(r"PR(\d+)", code))
     ]
-    return f"PR{max(numbers, default=0) + 1:03d}"
+    number = max(numbers, default=0) + 1
+    if number >= 10**14:  # A custom PR + 14 digits can exhaust the 16-character format.
+        used = set(numbers)
+        number = next(i for i in range(1, len(used) + 2) if i not in used)
+    return f"PR{number:03d}"
 
 
 def capacity_status(employee):
