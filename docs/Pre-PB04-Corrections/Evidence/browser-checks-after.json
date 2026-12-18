@@ -1,0 +1,369 @@
+[
+  {
+    "id": "B07-1366",
+    "description": "Capacity warning in view after save at 1366x850",
+    "observed": {
+      "url": "/manager/projects/PR001/#team",
+      "warning": "E02 is now planned for 32.00 h per week across active projects, above the weekly capacity of 28.00 h. That is 4.00 h over capacity.",
+      "box": {
+        "x": 120,
+        "y": 136.8,
+        "width": 1126,
+        "height": 48,
+        "inside": true,
+        "viewport": 850
+      },
+      "success_in_team": "E02 added to the team.",
+      "warnings_on_page": 1,
+      "messages_above_sections": 0,
+      "overflow_px": 0,
+      "team_row_name_and_id": "Maya Fernando\nE02",
+      "id_display": "block"
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "B07-375",
+    "description": "Capacity warning in view after save at 375x812",
+    "observed": {
+      "url": "/manager/projects/PR001/#team",
+      "warning": "E02 is now planned for 33.00 h per week across active projects, above the weekly capacity of 28.00 h. That is 5.00 h over capacity.",
+      "box": {
+        "x": 32,
+        "y": 131,
+        "width": 311,
+        "height": 120,
+        "inside": true,
+        "viewport": 812
+      },
+      "success_in_team": "E02's assignment updated.",
+      "warnings_on_page": 1,
+      "messages_above_sections": 0,
+      "overflow_px": 0,
+      "team_row_name_and_id": "Maya Fernando\nE02",
+      "id_display": "block"
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "B10-UI",
+    "description": "Café created once; CAFÉ, '  café  ' and PORTAL refused with a clear message",
+    "observed": {
+      "Café": [
+        "/manager/projects/PR005/",
+        null
+      ],
+      "CAFÉ": [
+        "/manager/projects/new/",
+        "A project with this name already exists."
+      ],
+      "  café  ": [
+        "/manager/projects/new/",
+        "A project with this name already exists."
+      ],
+      "PORTAL": [
+        "/manager/projects/new/",
+        "A project with this name already exists."
+      ],
+      "cafe_rows_in_list": [
+        "Café"
+      ]
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "PB11-SCOPE",
+    "description": "M01 lists only own projects; M02's PR003 is refused",
+    "observed": {
+      "listed": [
+        "PR001",
+        "PR002",
+        "PR004",
+        "PR005"
+      ],
+      "PR003_status": 403
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "PB11-SETUP",
+    "description": "Environment, team member and task added; each message shown in its own section",
+    "observed": {
+      "environment": {
+        "url": "/manager/projects/PR005/#environments",
+        "message": "Work environment added.",
+        "links": [
+          "Staging"
+        ]
+      },
+      "team": {
+        "url": "/manager/projects/PR005/#team",
+        "message": "E01 added to the team."
+      },
+      "task": {
+        "url": "/manager/projects/PR005/#tasks",
+        "message": "Task added."
+      }
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "PB11-JIRA",
+    "description": "Load Jira tasks twice: second load adds nothing (no duplicates)",
+    "observed": {
+      "rows_before": 0,
+      "first": [
+        "7 Jira tasks loaded.",
+        7
+      ],
+      "second": [
+        "No new Jira tasks found for Portal.",
+        7
+      ]
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "PB11-EMP",
+    "description": "E01 sees the assigned project with its environment and own task",
+    "observed": {
+      "headings": [
+        "PR001 · Portal",
+        "PR004 · Internal",
+        "PR005 · Café"
+      ],
+      "cafe_links": [
+        "Staging"
+      ],
+      "cafe_tasks": [
+        "CAFE-1\nPrepare the café board\nTo do"
+      ],
+      "pr001_tasks": [
+        "JT01",
+        "JT02",
+        "JT03",
+        "JT04",
+        "JT05",
+        "JT08",
+        "JT10"
+      ]
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "PB11-INACTIVE",
+    "description": "Inactive membership hides the project from the employee",
+    "observed": {
+      "manager_message": "E01's assignment updated.",
+      "status_cell": "Inactive",
+      "employee_still_sees": 0
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "B09-UI",
+    "description": "Completed empty project: neutral wording, no controls, forced write refused",
+    "observed": {
+      "environments": "No work environments were added to this project.",
+      "team": "No team members were assigned to this project.",
+      "tasks": "No tasks were recorded for this project.",
+      "add_forms": 0,
+      "load_jira_buttons": 0,
+      "edit_links": 0,
+      "notice": "This project is completed.",
+      "invites_adding": false,
+      "forced_task_post": 302,
+      "after_forced_post": {
+        "message": "Completed projects are read-only.",
+        "tasks": "No tasks were recorded for this project."
+      }
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "E01-UI",
+    "description": "0.00 -> MT01 0.50 -> JT01 edited to 2.50 -> JT02 rejected -> manual Portal 1.25 = 4.25; refresh keeps 4.25",
+    "observed": {
+      "reference": "TS660039B5950C467A",
+      "rows_found": {
+        "MT01": 1,
+        "JT01": 1,
+        "JT02": 1
+      },
+      "steps": [
+        "0.00",
+        "0.50",
+        "3.00",
+        "3.00",
+        "4.25",
+        "4.25"
+      ]
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "E01-DUP",
+    "description": "Replaying the manual save (same save ID) and the MT01 confirm does not change 4.25",
+    "observed": {
+      "replay_manual_status": 302,
+      "replay_confirm_status": 302,
+      "total": "4.25",
+      "manual_lines": 1,
+      "message_after_replays": [
+        "This manual entry was already saved.",
+        "This suggestion has already been reviewed."
+      ]
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "E01-LOGIN",
+    "description": "After sign-out (week page needs sign-in) and sign-in, the draft still shows 4.25",
+    "observed": {
+      "after_sign_out": "/",
+      "total": "4.25"
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "E01-PEN",
+    "description": "Pending TS01 is read-only for E01: forced manual POST refused, total stays 6.00",
+    "observed": {
+      "view_status": 200,
+      "before": "6.00",
+      "forced_post": 403,
+      "after": "6.00"
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "E01-OTH",
+    "description": "E02 cannot open E01's draft, decide its suggestions or add work to it",
+    "observed": {
+      "view": 403,
+      "decision_post": 403,
+      "decision_row": "Client review on 8 Dec",
+      "manual_post": 403,
+      "e01_total": "4.25"
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "E01-MGR",
+    "description": "M01 does not see E01's draft on the dashboard and cannot open it",
+    "observed": {
+      "on_dashboard": false,
+      "detail_status": 403,
+      "shows_total": false
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "D01-UI",
+    "description": "Admin list and change pages are view-only; totals match their entries; POST refused",
+    "observed": {
+      "changelist": {
+        "add_links": 0,
+        "sidebar_timesheet_add": 0,
+        "sidebar_add_links_other_models": 8,
+        "delete_action": 0,
+        "rows": 5,
+        "mismatched_rows": 0,
+        "add_page_status": 403
+      },
+      "pages": {
+        "TS01": {
+          "total_hours": "6.00",
+          "opening_hours": "6.00",
+          "confirmed_hours": "0.00",
+          "manual_hours": "0.00",
+          "calculated_total": "6.00",
+          "matches_icon": "True",
+          "title": "View timesheet",
+          "total_inputs": 0,
+          "save_buttons": 0,
+          "forced_post": 403,
+          "total_after_post": "6.00"
+        },
+        "TS660039B5950C467A": {
+          "total_hours": "4.25",
+          "opening_hours": "0.00",
+          "confirmed_hours": "3.00",
+          "manual_hours": "1.25",
+          "calculated_total": "4.25",
+          "matches_icon": "True",
+          "title": "View timesheet",
+          "total_inputs": 0,
+          "save_buttons": 0,
+          "forced_post": 403,
+          "total_after_post": "4.25"
+        }
+      }
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "WIDTH-375",
+    "description": "No horizontal overflow at 375px on 9 pages",
+    "observed": {
+      "/manager/": 0,
+      "/manager/projects/": 0,
+      "/manager/projects/PR001/": 0,
+      "/manager/projects/new/": 0,
+      "/manager/projects/PR005/": 0,
+      "/employee/": 0,
+      "/employee/my-timesheet/?date=2026-12-07": 0,
+      "/employee/projects/": 0,
+      "/timesheets/TS01/": 0
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "WIDTH-768",
+    "description": "No horizontal overflow at 768px on 9 pages",
+    "observed": {
+      "/manager/": 0,
+      "/manager/projects/": 0,
+      "/manager/projects/PR001/": 0,
+      "/manager/projects/new/": 0,
+      "/manager/projects/PR005/": 0,
+      "/employee/": 0,
+      "/employee/my-timesheet/?date=2026-12-07": 0,
+      "/employee/projects/": 0,
+      "/timesheets/TS01/": 0
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "WIDTH-1024",
+    "description": "No horizontal overflow at 1024px on 9 pages",
+    "observed": {
+      "/manager/": 0,
+      "/manager/projects/": 0,
+      "/manager/projects/PR001/": 0,
+      "/manager/projects/new/": 0,
+      "/manager/projects/PR005/": 0,
+      "/employee/": 0,
+      "/employee/my-timesheet/?date=2026-12-07": 0,
+      "/employee/projects/": 0,
+      "/timesheets/TS01/": 0
+    },
+    "outcome": "PASS"
+  },
+  {
+    "id": "WIDTH-1366",
+    "description": "No horizontal overflow at 1366px on 9 pages",
+    "observed": {
+      "/manager/": 0,
+      "/manager/projects/": 0,
+      "/manager/projects/PR001/": 0,
+      "/manager/projects/new/": 0,
+      "/manager/projects/PR005/": 0,
+      "/employee/": 0,
+      "/employee/my-timesheet/?date=2026-12-07": 0,
+      "/employee/projects/": 0,
+      "/timesheets/TS01/": 0
+    },
+    "outcome": "PASS"
+  }
+]

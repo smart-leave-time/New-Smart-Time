@@ -31,6 +31,7 @@
 
 <section class="panel project-section" id="environments" aria-labelledby="environments-title">
     <h2 id="environments-title">Work environments</h2>
+    {% include "portal/messages.html" with section="environments" %}
     {% if environments %}
         <ul class="link-list">
             {% for environment in environments %}
@@ -40,6 +41,8 @@
                 </li>
             {% endfor %}
         </ul>
+    {% elif project.is_read_only %}
+        <p class="section-empty">No work environments were added to this project.</p>
     {% else %}
         <p class="section-empty">No work environments yet.</p>
     {% endif %}
@@ -51,6 +54,7 @@
 
 <section class="panel project-section" id="team" aria-labelledby="team-title">
     <h2 id="team-title">Team</h2>
+    {% include "portal/messages.html" with section="team" %}
     {% if team %}
     <table aria-labelledby="team-title">
         <thead>
@@ -77,6 +81,8 @@
             {% endfor %}
         </tbody>
     </table>
+    {% elif project.is_read_only %}
+        <p class="section-empty">No team members were assigned to this project.</p>
     {% else %}
         <p class="section-empty">No team members yet.</p>
     {% endif %}
@@ -96,6 +102,7 @@
             </form>
         {% endif %}
     </div>
+    {% include "portal/messages.html" with section="tasks" %}
     <dl class="day-totals task-totals">
         {% for label, count in task_counts %}
             <div><dt>{{ label }}</dt><dd>{{ count }}</dd></div>
@@ -124,6 +131,9 @@
             {% endfor %}
         </tbody>
     </table>
+    {% elif project.is_read_only %}
+        {# D04: a completed project has no task controls, so do not suggest adding any. #}
+        <p class="section-empty">No tasks were recorded for this project.</p>
     {% else %}
         <p class="section-empty">No tasks yet. Add one or load tasks from Jira.</p>
     {% endif %}

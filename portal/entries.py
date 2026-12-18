@@ -19,12 +19,27 @@ def source_version(row):
     return signing.Signer(salt="portal.suggestion").signature(repr(fields))
 
 
-def recorded_hours(sheet):
+def hours_breakdown(sheet):
+    """Compare the stored weekly total with the records that support it. Read-only."""
     confirmed = sheet.suggestions.filter(confirmation_status=ConfirmationStatus.CONFIRMED)
     # Sum separately to avoid multiplying contributions in a join.
-    return (sheet.opening_hours
-            + sum(confirmed.values_list("final_hours", flat=True))
-            + sum(sheet.manual_entries.values_list("hours", flat=True)))
+    confirmed_hours = sum(confirmed.values_list("final_hours", flat=True), Decimal("0.00"))
+    manual_hours = sum(sheet.manual_entries.values_list("hours", flat=True), Decimal("0.00"))
+    calculated = sheet.opening_hours + confirmed_hours + manual_hours
+    return {
+        "opening": sheet.opening_hours,
+        "confirmed": confirmed_hours,
+        "manual": manual_hours,
+        "calculated": calculated,
+        "stored": sheet.total_hours,
+        "difference": sheet.total_hours - calculated,
+        "matches": sheet.total_hours == calculated,
+    }
+
+
+def recorded_hours(sheet):
+    # Opening hours + confirmed final hours + manual hours. The only source of the total.
+    return hours_breakdown(sheet)["calculated"]
 
 
 def fits_week(form):

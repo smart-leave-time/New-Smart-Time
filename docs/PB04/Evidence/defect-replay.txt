@@ -1,0 +1,37 @@
+Supplementary verification on disposable SQLite. Stale old versions must leave a draft. Replays against final states must keep them.
+
+Before
+Parent amount after send (Decimal('2.00'), Decimal('7.00'), False, True)
+Reopen via direct parent status update ('draft', 302, Decimal('3.25'), Decimal('2.00'))
+Submission delete ('pending_review', 0)
+Mismatched extra event [('E01', Decimal('2.00')), ('E02', Decimal('8.00'))]
+Bulk event for draft ('draft', 1)
+Future week (302, 302, 'pending_review', Decimal('2.00'))
+Manager changes between GET and POST ('M01', 'M02', 302, 'pending_review', [False, True])
+Schedule stale (302, 'draft', 0)
+Non-lock fault inside transaction (500, 'draft', 0)
+Non-lock fault on refresh (500, 'pending_review', 1)
+Absent/invalid version and wrong method (302, 302, 'draft', 0, 405)
+Week moved after review (datetime.date(2026, 11, 23), datetime.date(2026, 11, 16), 302, 'pending_review')
+approved 302 302 approved 0
+rejected 302 302 rejected 0
+pending_review 302 302 pending_review 0
+final state 0 draft
+
+After
+Parent amount after send IntegrityError A submitted week is read-only
+Reopen via direct parent status update IntegrityError A submitted week is read-only
+Submission delete IntegrityError Submission history cannot be removed
+Mismatched extra event ValidationError {'__all__': ['This pending week already has a review history.']}
+Bulk event for draft IntegrityError Submission must match one new pending week
+Future week (302, 302, 'pending_review', Decimal('2.00'))
+Manager changes between GET and POST ('M01', 'M02', 302, 'draft', [False, False])
+Schedule stale (302, 'draft', 0)
+Non-lock fault inside transaction (302, 'draft', 0)
+Non-lock fault on refresh (302, 'pending_review', 1)
+Absent/invalid version and wrong method (302, 302, 'draft', 0, 405)
+Week moved after review (datetime.date(2026, 11, 23), datetime.date(2026, 11, 16), 302, 'draft')
+approved 302 302 approved 0
+rejected 302 302 rejected 0
+pending_review 302 302 pending_review 0
+final state 0 draft

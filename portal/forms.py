@@ -6,7 +6,8 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UsernameField
 
 from .models import (
-    CalendarMeeting, EmployeeProfile, JiraTaskActivity, Project, ProjectTask, WorkEnvironment,
+    DUPLICATE_PROJECT, CalendarMeeting, EmployeeProfile, JiraTaskActivity, Project, ProjectTask,
+    WorkEnvironment, project_name_key, project_name_taken,
 )
 
 
@@ -123,9 +124,10 @@ class ProjectForm(forms.ModelForm):
 
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
-        others = Project.objects.filter(name__iexact=name).exclude(pk=self.instance.pk)
-        if others.exists():
-            raise forms.ValidationError("A project with this name already exists.")
+        # Same comparison as the model and Jira loading, so Café and CAFÉ are one name.
+        unchanged = self.instance.pk and project_name_key(self.instance.name) == project_name_key(name)
+        if not unchanged and project_name_taken(name, exclude_pk=self.instance.pk):
+            raise forms.ValidationError(DUPLICATE_PROJECT)
         return name
 
     def clean(self):

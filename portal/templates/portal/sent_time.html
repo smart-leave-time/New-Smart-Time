@@ -1,0 +1,1 @@
+{% load tz %}{% with sent=submission.submitted_at|timezone:"Asia/Colombo" %}{{ sent|date:"j M Y" }} at {{ sent|time:"H:i" }} (Sri Lanka time){% endwith %}

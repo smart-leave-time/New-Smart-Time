@@ -1,0 +1,36 @@
+[
+  {
+    "id": "B07-1366",
+    "description": "Capacity warning visible after save at 1366x850",
+    "observed": {
+      "url": "/manager/projects/PR001/#team",
+      "text": "E02 is now planned for 32.00 h per week across active projects, above the weekly capacity of 28.00 h.",
+      "box": {
+        "x": 93,
+        "y": -384.8,
+        "width": 1180,
+        "height": 48,
+        "inside": false,
+        "viewport": 850
+      }
+    },
+    "outcome": "FAIL"
+  },
+  {
+    "id": "B07-375",
+    "description": "Capacity warning visible after save at 375x812",
+    "observed": {
+      "url": "/manager/projects/PR001/#team",
+      "text": "E02 is now planned for 33.00 h per week across active projects, above the weekly capacity of 28.00 h.",
+      "box": {
+        "x": 15,
+        "y": -426.5,
+        "width": 345,
+        "height": 96,
+        "inside": false,
+        "viewport": 812
+      }
+    },
+    "outcome": "FAIL"
+  }
+]

@@ -1,3 +1,4 @@
+import logging
 from datetime import date, timedelta
 from functools import wraps
 from decimal import Decimal
@@ -10,7 +11,7 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import IntegrityError, OperationalError, transaction
+from django.db import DatabaseError, IntegrityError, OperationalError, ProgrammingError, transaction
 from django.db.models import Count, Prefetch, Q
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import redirect, render
@@ -25,11 +26,16 @@ from .forms import (
     WeekSelectionForm, portal_role,
 )
 from .models import (
-    READ_ONLY_PROJECT, Project, ProjectAssignment, ProjectTask, TaskStatus, TimesheetStatus,
-    WorkEnvironment,
+    READ_ONLY_PROJECT, Project, ProjectAssignment, ProjectTask, TaskStatus, Timesheet,
+    TimesheetStatus, WorkEnvironment,
 )
 from .permissions import managed_project, visible_projects, visible_timesheets
 from .projects import capacity_status, capacity_warning, load_jira_tasks, next_project_id, save_assignment
+from .submission import (
+    SEND_BUSY, SEND_FAILED, SEND_UNCERTAIN, SubmissionUncertain,
+    latest_submission, locked_message, review_version, send_problems,
+    send_week, submission_review,
+)
 from .suggestions import refresh_suggestions, week_summary
 
 
@@ -118,13 +124,36 @@ def timesheet_detail(request, timesheet_id):
         **workspace_identity(request.user),
         "sheet": sheet,
         "week_end": sheet.week_start + timedelta(days=6),
+        "submission": latest_submission(sheet),
     })
 
 
+WEEK_BUSY = "The database is busy. Please try Load Week again."
+WEEK_REFERENCE_FAILED = (
+    "A new timesheet reference could not be created. Nothing was saved. Please try Load Week again."
+)
+LOAD_ATTEMPTS = 6
+
+
+class WeekNotLoaded(Exception):
+    """The limited retries ran out. Nothing was saved and the employee can try again."""
+
+
+def new_timesheet_reference():
+    return "TS" + uuid4().hex[:16].upper()
+
+
 def load_employee_week(user, monday):
+    """Return the employee's sheet for the week, creating a draft when there is none.
+
+    Two different problems can stop a new draft (D02). Another request may create the
+    same week first: use that sheet. Or the generated reference may already belong to
+    another week: try again with a fresh reference. Both are retried a limited number
+    of times, then WeekNotLoaded is raised instead of a server error.
+    """
     sheets = visible_timesheets(user)
-    max_attempts = 6
-    for attempt in range(max_attempts):
+    for attempt in range(LOAD_ATTEMPTS):
+        reference = new_timesheet_reference()
         try:
             try:
                 # get_or_create wraps the insert in a transaction. The existing
@@ -133,16 +162,19 @@ def load_employee_week(user, monday):
                     employee=user.employeeprofile,
                     week_start=monday,
                     defaults={
-                        "timesheet_id": "TS" + uuid4().hex[:16].upper(),
+                        "timesheet_id": reference,
                         "total_hours": Decimal("0.00"),
                         "status": TimesheetStatus.DRAFT,
                     },
                 )
-            except ValidationError:
+            except (ValidationError, IntegrityError):
                 # PB-01's full_clean can see a concurrent insert before SQLite does.
                 sheet = sheets.filter(week_start=monday).first()
                 if sheet is None:
-                    raise
+                    # References are unique across all employees, so check every sheet.
+                    if not Timesheet.objects.filter(timesheet_id=reference).exists():
+                        raise
+                    continue  # Another week owns this reference. Nothing was saved.
             if sheet.status == TimesheetStatus.DRAFT:
                 refresh_suggestions(sheet)
             return sheet
@@ -150,10 +182,11 @@ def load_employee_week(user, monday):
             # SQLite can briefly lock the table when two requests read then write.
             if "locked" not in str(error).lower():
                 raise
-            if attempt == max_attempts - 1:
-                return None
+            if attempt == LOAD_ATTEMPTS - 1:
+                raise WeekNotLoaded(WEEK_BUSY)
             # Stagger retries so concurrent requests do not repeatedly collide.
             sleep(uniform(0.025, 0.075) * (attempt + 1))
+    raise WeekNotLoaded(WEEK_REFERENCE_FAILED)
 
 
 @never_cache
@@ -197,15 +230,22 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
         monday = selected - timedelta(days=selected.weekday())
         sunday = monday + timedelta(days=6)
         if load:
-            if load_employee_week(user, monday) is not None:
+            try:
+                load_employee_week(user, monday)
+            except WeekNotLoaded as problem:
+                form.add_error(None, str(problem))
+            else:
                 return redirect(reverse("portal:my_timesheet", query={"date": monday.isoformat()}))
-            form.add_error(None, "The database is busy. Please try Load Week again.")
         else:
-            context["sheet"] = visible_timesheets(user).filter(week_start=monday).first()
-            if context["sheet"] and context["sheet"].status == TimesheetStatus.DRAFT:
-                context.update(draft_context(context["sheet"], request.GET, entry_form, edit_id))
+            sheet = context["sheet"] = visible_timesheets(user).filter(week_start=monday).first()
+            if sheet and sheet.status == TimesheetStatus.DRAFT:
+                context.update(draft_context(sheet, request.GET, entry_form, edit_id))
+                # PB-04: offer Send only when it is possible. Otherwise say why not.
+                context["send_problems"] = send_problems(context["calculated_total"], sheet.total_hours)
                 if entry_form is not None:
                     context["week_path"] = reverse("portal:my_timesheet")
+            elif sheet:
+                context["submission"] = latest_submission(sheet)
 
         context.update(week_start=monday, week_end=sunday)
         if (monday - date.min).days >= 7:
@@ -414,18 +454,21 @@ def project_add(request, project_id, section):
         messages.error(request, message)
         return detail_redirect(project)
 
+    # D05: the redirect scrolls to the section, so its feedback is shown inside that
+    # section. The extra tag names the section (see portal/messages.html).
     if section == "environment":
-        messages.success(request, "Work environment added.")
+        messages.success(request, "Work environment added.", extra_tags="environments")
         return detail_redirect(project, "#environments")
     if section == "task":
-        messages.success(request, "Task added.")
+        messages.success(request, "Task added.", extra_tags="tasks")
         return detail_redirect(project, "#tasks")
     code = assignment.employee.employee_id
-    messages.success(request, f"{code} added to the team." if created else f"{code}'s assignment updated.")
+    messages.success(request, f"{code} added to the team." if created else f"{code}'s assignment updated.",
+                     extra_tags="team")
     warning = capacity_warning(assignment.employee)
     if warning:
         # The assignment is saved. The warning only informs the manager.
-        messages.warning(request, warning)
+        messages.warning(request, warning, extra_tags="team")
     return detail_redirect(project, "#team")
 
 
@@ -444,9 +487,10 @@ def project_load_jira(request, project_id):
         messages.error(request, " ".join(error.messages))
     else:
         if created:
-            messages.success(request, f"{created} Jira task{'s' if created != 1 else ''} loaded.")
+            messages.success(request, f"{created} Jira task{'s' if created != 1 else ''} loaded.",
+                             extra_tags="tasks")
         else:
-            messages.info(request, f"No new Jira tasks found for {project.name}.")
+            messages.info(request, f"No new Jira tasks found for {project.name}.", extra_tags="tasks")
     return detail_redirect(project, "#tasks")
 
 
@@ -463,6 +507,85 @@ def my_projects(request):
     ).order_by("project_id")
     return render(request, "portal/my_projects.html", {
         **workspace_identity(request.user), "projects": projects,
+    })
+
+
+# PB-04 · Send a week for review
+
+SEND_ATTEMPTS = 6
+logger = logging.getLogger(__name__)
+
+
+def week_link(monday):
+    return reverse("portal:my_timesheet", query={"date": monday.isoformat()})
+
+
+def send_denied(request):
+    # A missing reference and another employee's reference get the same response.
+    return render(request, "portal/access_denied.html", workspace_identity(request.user), status=403)
+
+
+@role_required("employee")
+@require_http_methods(["GET", "POST"])
+def send_for_review(request, reference):
+    """GET shows what will be sent and any warnings. POST sends it, once."""
+    review_path = reverse("portal:send_week", args=[reference])
+    if request.method == "POST":
+        # SQLite has no row locks. Retry the whole transaction with fresh reads.
+        for attempt in range(SEND_ATTEMPTS):
+            try:
+                sheet, outcome, message = send_week(request.user, reference, request.POST.get("version", ""))
+            except PermissionDenied:
+                return send_denied(request)
+            except ProgrammingError:
+                raise
+            except SubmissionUncertain as error:
+                logger.warning("PB04 commit outcome unknown. Check the saved week before retrying.")
+                messages.warning(request, SEND_UNCERTAIN)
+                return redirect(week_link(error.week_start))
+            except (ValidationError, DatabaseError) as error:
+                locked = isinstance(error, OperationalError) and "locked" in str(error).lower()
+                if locked and attempt + 1 < SEND_ATTEMPTS:
+                    sleep(uniform(0.025, 0.075) * (attempt + 1))
+                    continue
+                # Log the stage and exception type only. The error text can contain private data.
+                logger.warning("PB04 rolled back after %d attempt(s) (%s)", attempt + 1, type(error).__name__)
+                messages.error(request, SEND_BUSY if locked else SEND_FAILED)
+                return redirect(review_path)
+            break
+        if outcome in ("refused", "changed"):
+            messages.error(request, message)
+            return redirect(review_path)
+        if outcome == "sent":
+            messages.success(request, message)
+        else:
+            messages.info(request, message)
+        return redirect(week_link(sheet.week_start))
+
+    return review_page(request, reference)
+
+
+@transaction.atomic
+def review_page(request, reference):
+    # The displayed values and the signed version must use the same SQLite snapshot.
+    sheet = visible_timesheets(request.user).select_related("employee__manager__user").filter(
+        timesheet_id=reference,
+    ).first()
+    if sheet is None:
+        return send_denied(request)
+    if sheet.status != TimesheetStatus.DRAFT:
+        messages.info(request, locked_message(sheet))
+        return redirect(week_link(sheet.week_start))
+    review = submission_review(sheet)
+    return render(request, "portal/send_week.html", {
+        **workspace_identity(request.user),
+        **review,
+        "sheet": sheet,
+        "week_start": sheet.week_start,
+        "week_end": sheet.week_start + timedelta(days=6),
+        "week_url": week_link(sheet.week_start),
+        "manager": sheet.employee.manager,
+        "version": review_version(sheet, review),
     })
 
 

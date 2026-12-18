@@ -1,5 +1,8 @@
 from django.contrib import admin
+from django.template.loader import render_to_string
 
+from .entries import hours_breakdown
+from .submission import latest_submission
 from .models import (
     EmployeeProfile, ManagerProfile, Project, ProjectAssignment, ProjectTask, Timesheet,
     WorkEnvironment,
@@ -31,16 +34,68 @@ class EmployeeAdmin(ProfileAdmin):
 
 @admin.register(Timesheet)
 class TimesheetAdmin(admin.ModelAdmin):
+    """Staff can find and inspect timesheets here, but not change them (D01).
+
+    The total is calculated from the employee's entries, the owner and week identify
+    the record, and the status belongs to the submit and review workflow. Editing any
+    of them here would bypass those rules, so every field is read-only and nothing
+    can be added or deleted. The total check only reports a difference. It never
+    corrects a record.
+    """
     list_display = (
-        "timesheet_id", "employee", "week_start", "total_hours", "status", "updated_at",
+        "timesheet_id", "employee", "week_start", "status", "total_hours",
+        "calculated_total", "total_matches", "updated_at",
     )
     search_fields = ("timesheet_id", "employee__employee_id", "employee__user__username")
     list_filter = ("status", "week_start", "employee__manager")
     list_select_related = ("employee",)
-    readonly_fields = ("timesheet_id", "created_at", "updated_at")
+    fields = (
+        "timesheet_id", "employee", "week_start", "status", "sent_for_review", "total_hours",
+        "opening_hours", "confirmed_hours", "manual_hours", "calculated_total", "total_matches",
+        "created_at", "updated_at",
+    )
+    readonly_fields = fields
 
     def has_add_permission(self, request):
         return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def breakdown(self, obj):
+        # One calculation per row, shared by the columns below.
+        if not hasattr(obj, "_hours_breakdown"):
+            obj._hours_breakdown = hours_breakdown(obj)
+        return obj._hours_breakdown
+
+    @admin.display(description="Confirmed suggestion hours")
+    def confirmed_hours(self, obj):
+        return self.breakdown(obj)["confirmed"]
+
+    @admin.display(description="Manual entry hours")
+    def manual_hours(self, obj):
+        return self.breakdown(obj)["manual"]
+
+    @admin.display(description="Calculated total")
+    def calculated_total(self, obj):
+        return self.breakdown(obj)["calculated"]
+
+    @admin.display(description="Total matches entries", boolean=True)
+    def total_matches(self, obj):
+        return self.breakdown(obj)["matches"]
+
+    @admin.display(description="Sent for review")
+    def sent_for_review(self, obj):
+        # PB-04 record. Sheets that were pending before PB-04 have none.
+        sent = latest_submission(obj)
+        if sent is None:
+            return "Not recorded"
+        # Same wording as the portal pages, so staff and employees read the same time.
+        when = render_to_string("portal/sent_time.html", {"submission": sent})
+        return f"{when} by {sent.submitted_by} ({sent.total_hours} h)"
 
 
 class WorkEnvironmentInline(admin.TabularInline):

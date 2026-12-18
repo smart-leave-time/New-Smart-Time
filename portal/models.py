@@ -1,3 +1,4 @@
+import unicodedata
 from datetime import date, time
 
 from django.conf import settings
@@ -90,6 +91,12 @@ class Timesheet(models.Model):
                 condition=models.Q(week_start__iso_week_day=1), name="week_starts_monday"
             ),
         ]
+
+    def clean(self):
+        super().clean()
+        # The SQLite guards also cover writes that bypass model validation.
+        if self.pk and TimesheetSubmission.objects.filter(timesheet_id=self.pk).exists():
+            raise ValidationError("A submitted week is read-only.")
 
     def save(self, **kwargs):
         # Fresh PB-01 imports can already have hours. Never copy a later total.
@@ -352,6 +359,58 @@ class ManualTimesheetEntry(ValidatedRecord):
                 raise ValidationError("A manual entry must keep its original sheet and save identifier.")
 
 
+class LegacyPendingSheet(models.Model):
+    """An imported pending week without PB04 evidence. Never infer a sender or date."""
+
+    timesheet = models.OneToOneField(Timesheet, on_delete=models.CASCADE, primary_key=True)
+
+
+class TimesheetSubmission(ValidatedRecord):
+    """PB-04 · Who sent a week for review, when, and the total they sent.
+
+    Each send adds one row and rows are never changed, so a later return and resend
+    (PB-05) keeps the earlier evidence. The table is separate from Timesheet so the
+    weekly record and its database triggers stay exactly as they were.
+    """
+    timesheet = models.ForeignKey(Timesheet, on_delete=models.PROTECT, related_name="submissions")
+    submitted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="timesheet_submissions",
+    )
+    submitted_at = models.DateTimeField()
+    total_hours = models.DecimalField(
+        max_digits=5, decimal_places=2, validators=[MinValueValidator(0), MaxValueValidator(168)],
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(total_hours__range=(0, 168), total_hours=Round("total_hours", 2)),
+                name="valid_submitted_hours",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if not self._state.adding:
+            raise ValidationError("A submission record cannot be changed.")
+        if not self.timesheet_id:
+            return  # Required field validation reports the missing key.
+        sheet = Timesheet.objects.select_related("employee").filter(pk=self.timesheet_id).first()
+        if not sheet or sheet.status != TimesheetStatus.PENDING:
+            raise ValidationError({"timesheet": "Only a sheet that is pending review has a submission."})
+        if sheet.submissions.exists() or LegacyPendingSheet.objects.filter(pk=sheet.pk).exists():
+            raise ValidationError("This pending week already has a review history.")
+        if self.submitted_by_id != sheet.employee.user_id:
+            raise ValidationError({"submitted_by": "The sender must own the week."})
+        if self.total_hours != sheet.total_hours or sheet.total_hours <= 0:
+            raise ValidationError({"total_hours": "The submitted hours must match the recorded work."})
+        if self.submitted_at != sheet.updated_at:
+            raise ValidationError({"submitted_at": "The time must match the change to Pending review."})
+
+    def __str__(self):
+        return f"{self.timesheet} sent {self.submitted_at:%Y-%m-%d %H:%M}"
+
+
 # PB-11 · Projects. A project name is the same text Calendar and Jira use.
 
 class ProjectStatus(models.TextChoices):
@@ -362,6 +421,24 @@ class ProjectStatus(models.TextChoices):
 
 
 READ_ONLY_PROJECT = "Completed projects are read-only."
+DUPLICATE_PROJECT = "A project with this name already exists."
+
+
+def project_name_key(name):
+    """The form of a project name used to compare names, ignoring case (AC1, AC10).
+
+    casefold() also folds accented capitals, so Café and CAFÉ give the same key.
+    Unicode normalisation treats the two ways of typing é as one letter. Accents
+    still count: Cafe and Café are different names.
+    """
+    return unicodedata.normalize("NFC", unicodedata.normalize("NFD", name.strip()).casefold())
+
+
+def project_name_taken(name, exclude_pk=None):
+    # SQLite only folds ASCII letters, so compare in Python. Projects are few.
+    key = project_name_key(name)
+    others = Project.objects.exclude(pk=exclude_pk) if exclude_pk else Project.objects.all()
+    return any(project_name_key(other) == key for other in others.values_list("name", flat=True))
 
 
 def validate_open_project(project_id):
@@ -383,6 +460,7 @@ class Project(ValidatedRecord):
 
     class Meta:
         constraints = [
+            # SQLite's lower() is ASCII only. clean() also compares accented letters.
             models.UniqueConstraint(
                 Lower("name"), name="unique_project_name",
                 violation_error_message="A project with this name already exists.",
@@ -401,15 +479,18 @@ class Project(ValidatedRecord):
 
     def clean(self):
         super().clean()
-        if self._state.adding or self.pk is None:
-            return
-        original = Project.objects.filter(pk=self.pk).first()
-        if original is None:
-            return
-        if original.status == ProjectStatus.COMPLETED:
-            raise ValidationError(READ_ONLY_PROJECT)
-        if (original.project_id, original.manager_id) != (self.project_id, self.manager_id):
-            raise ValidationError("A project keeps its ID and manager.")
+        original = None
+        if not (self._state.adding or self.pk is None):
+            original = Project.objects.filter(pk=self.pk).first()
+        if original is not None:
+            if original.status == ProjectStatus.COMPLETED:
+                raise ValidationError(READ_ONLY_PROJECT)
+            if (original.project_id, original.manager_id) != (self.project_id, self.manager_id):
+                raise ValidationError("A project keeps its ID and manager.")
+        # Check only new or renamed projects, so an older matching pair stays editable.
+        renamed = original is None or project_name_key(original.name) != project_name_key(self.name)
+        if self.name and renamed and project_name_taken(self.name, exclude_pk=self.pk):
+            raise ValidationError({"name": DUPLICATE_PROJECT})
 
     @property
     def is_read_only(self):

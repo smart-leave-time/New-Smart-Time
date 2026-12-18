@@ -1,0 +1,43 @@
+New Pre-PB04 tests run against the uncorrected audited code (main at 1fe2e22).
+Only names imported by the new tests were added to that copy as shims; the old behaviour was not changed.
+Ran 33 tests in 4.323s  FAILED (failures=32, errors=5)  (failure and error counts include sub-tests)
+A test that fails on the old code proves it detects the defect. A test that passes on both is a
+preservation test: it guards behaviour that must not change.
+
+module                     class                        test                                                               1fe2e22  corrected
+test_pre_pb04_admin        AdminTotalTests              test_i48_draft_supported_by_450_cannot_become_500                  FAIL     pass
+test_pre_pb04_admin        AdminTotalTests              test_i49_pending_sheet_supported_by_600_cannot_become_700          FAIL     pass
+test_pre_pb04_admin        AdminTotalTests              test_legacy_opening_hours_stay_intact                              FAIL     pass
+test_pre_pb04_admin        AdminTotalTests              test_no_add_delete_or_bulk_delete                                  FAIL     pass
+test_pre_pb04_admin        AdminTotalTests              test_owner_week_and_status_cannot_be_changed                       FAIL     pass
+test_pre_pb04_admin        AdminTotalTests              test_portal_users_cannot_change_pending_sheet                      pass     pass
+test_pre_pb04_admin        AdminTotalTests              test_staff_without_timesheet_permission_is_denied                  pass     pass
+test_pre_pb04_admin        AdminTotalTests              test_view_page_shows_read_only_breakdown                           FAIL     pass
+test_pre_pb04_admin        RecordCheckTests             test_every_total_matches_its_components                            ERROR    pass
+test_pre_pb04_admin        RecordCheckTests             test_older_difference_is_reported_but_never_overwritten            FAIL     pass
+test_pre_pb04_week         ReferenceCollisionTests      test_i30_second_week_gets_a_fresh_reference                        FAIL     pass
+test_pre_pb04_week         ReferenceCollisionTests      test_other_validation_errors_are_not_hidden                        pass     pass
+test_pre_pb04_week         ReferenceCollisionTests      test_reference_used_by_another_employee                            FAIL     pass
+test_pre_pb04_week         ReferenceCollisionTests      test_reopening_the_same_week_reuses_the_sheet                      pass     pass
+test_pre_pb04_week         ReferenceCollisionTests      test_retry_exhaustion_shows_feedback_and_saves_nothing             FAIL     pass
+test_pre_pb04_projects     CompletedProjectWordingTests test_b09_completed_empty_task_list                                 FAIL     pass
+test_pre_pb04_projects     CompletedProjectWordingTests test_completed_project_with_no_items                               FAIL     pass
+test_pre_pb04_projects     CompletedProjectWordingTests test_open_project_keeps_task_instructions                          pass     pass
+test_pre_pb04_projects     ProjectNameTests             test_accent_difference_stays_a_different_name                      pass     pass
+test_pre_pb04_projects     ProjectNameTests             test_b10_accented_case_variant_is_refused                          FAIL     pass
+test_pre_pb04_projects     ProjectNameTests             test_jira_import_matches_accented_case_variants_only               FAIL     pass
+test_pre_pb04_projects     ProjectNameTests             test_model_admin_and_import_paths_use_the_same_rule                FAIL     pass
+test_pre_pb04_projects     ProjectNameTests             test_name_key_ignores_case_including_accented_letters              pass     pass
+test_pre_pb04_projects     ProjectNameTests             test_older_matching_pair_is_kept_editable_and_reported             FAIL     pass
+test_pre_pb04_projects     ProjectNameTests             test_rename_rules                                                  pass     pass
+test_pre_pb04_projects     ProjectNameTests             test_sample_portal_import_is_unchanged                             pass     pass
+test_pre_pb04_projects     SectionFeedbackTests         test_b07_pr001_e02_overload_warning_is_in_the_team_section         FAIL     pass
+test_pre_pb04_projects     SectionFeedbackTests         test_environment_and_task_feedback_follow_their_sections           FAIL     pass
+test_pre_pb04_projects     SectionFeedbackTests         test_missing_schedule_warning_is_in_the_team_section               FAIL     pass
+test_pre_pb04_projects     SectionFeedbackTests         test_page_level_messages_stay_at_the_top                           pass     pass
+test_pre_pb04_projects     SectionFeedbackTests         test_within_capacity_save_has_no_warning                           FAIL     pass
+test_pre_pb04_workflow     E01WorkedExampleTests        test_recorded_total_reaches_and_keeps_425                          ERROR    pass
+test_pre_pb04_week         ConcurrentCollisionTests     test_two_requests_for_one_week_after_a_reference_collision         ERROR    pass
+
+Methods: 33. Failing on 1fe2e22: 23. Passing on 1fe2e22 (preservation): 10.
+Passing after the corrections: 33 of 33.

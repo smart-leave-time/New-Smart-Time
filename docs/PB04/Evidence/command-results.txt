@@ -1,0 +1,177 @@
+PB04 developer verification | candidate 08a996e | Python 3.14.6 | Django 6.0.11 | SQLite
+Independent human QA pending.
+
+BASE
+2026-12-17T20:52:44+05:30    python manage.py check    exit 0
+System check identified no issues (0 silenced).
+2026-12-17T20:52:45+05:30    python manage.py makemigrations --check --dry-run    exit 0
+No changes detected
+2026-12-17T20:52:47+05:30    python manage.py migrate --check    exit 0
+
+2026-12-17T20:52:48+05:30    python manage.py showmigrations    exit 0
+admin
+ [X] 0001_initial
+ [X] 0002_logentry_remove_auto_add
+ [X] 0003_logentry_add_action_flag_choices
+auth
+ [X] 0001_initial
+ [X] 0002_alter_permission_name_max_length
+ [X] 0003_alter_user_email_max_length
+ [X] 0004_alter_user_username_opts
+ [X] 0005_alter_user_last_login_null
+ [X] 0006_require_contenttypes_0002
+ [X] 0007_alter_validators_add_error_messages
+ [X] 0008_alter_user_username_max_length
+ [X] 0009_alter_user_last_name_max_length
+ [X] 0010_alter_group_name_max_length
+ [X] 0011_update_proxy_permissions
+ [X] 0012_alter_user_first_name_max_length
+contenttypes
+ [X] 0001_initial
+ [X] 0002_remove_content_type_name
+portal
+ [X] 0001_initial
+ [X] 0002_sqlite_integrity
+ [X] 0003_pb02_data
+ [X] 0004_pb02_integrity
+ [X] 0005_pb03_storage
+ [X] 0006_pb11_projects
+ [X] 0007_pb04_submission
+sessions
+ [X] 0001_initial
+2026-12-17T20:52:50+05:30    python manage.py test --verbosity 2    exit 0
+Found 286 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Ran 286 tests in 43.823s
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+2026-12-17T20:53:36+05:30    python manage.py check_records    exit 0
+Checked 11 timesheets and 4 projects. No differences found. No records were changed.
+
+FINAL
+2026-12-17T21:01:04+05:30    python manage.py check    exit 0
+System check identified no issues (0 silenced).
+2026-12-17T21:01:05+05:30    python manage.py makemigrations --check --dry-run    exit 0
+No changes detected
+2026-12-17T21:01:06+05:30    python manage.py migrate --check    exit 0
+
+2026-12-17T21:01:07+05:30    python manage.py showmigrations    exit 0
+admin
+ [X] 0001_initial
+ [X] 0002_logentry_remove_auto_add
+ [X] 0003_logentry_add_action_flag_choices
+auth
+ [X] 0001_initial
+ [X] 0002_alter_permission_name_max_length
+ [X] 0003_alter_user_email_max_length
+ [X] 0004_alter_user_username_opts
+ [X] 0005_alter_user_last_login_null
+ [X] 0006_require_contenttypes_0002
+ [X] 0007_alter_validators_add_error_messages
+ [X] 0008_alter_user_username_max_length
+ [X] 0009_alter_user_last_name_max_length
+ [X] 0010_alter_group_name_max_length
+ [X] 0011_update_proxy_permissions
+ [X] 0012_alter_user_first_name_max_length
+contenttypes
+ [X] 0001_initial
+ [X] 0002_remove_content_type_name
+portal
+ [X] 0001_initial
+ [X] 0002_sqlite_integrity
+ [X] 0003_pb02_data
+ [X] 0004_pb02_integrity
+ [X] 0005_pb03_storage
+ [X] 0006_pb11_projects
+ [X] 0007_pb04_submission
+ [X] 0008_protect_submissions
+sessions
+ [X] 0001_initial
+2026-12-17T21:01:08+05:30    python manage.py test --verbosity 2    exit 0
+Found 314 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Ran 314 tests in 38.428s
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+2026-12-17T21:01:48+05:30    python manage.py check_records    exit 0
+Checked 11 timesheets and 4 projects. No differences found. No records were changed.
+2026-12-17T21:01:49+05:30    python manage.py check --deploy    exit 0
+Warnings security.W004 security.W008 security.W009 security.W012 security.W016 security.W018 security.W020
+
+REPEAT
+2026-12-17T21:01:50+05:30    python manage.py test --verbosity 2    exit 0
+Found 314 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Ran 314 tests in 38.522s
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+
+DELIVERY
+2026-12-18T07:30:31+05:30    python manage.py check    exit 0
+System check identified no issues (0 silenced).
+2026-12-18T07:30:33+05:30    python manage.py makemigrations --check --dry-run    exit 0
+No changes detected
+2026-12-18T07:30:34+05:30    python manage.py migrate --check    exit 0
+
+2026-12-18T07:30:35+05:30    python manage.py showmigrations    exit 0
+admin
+ [X] 0001_initial
+ [X] 0002_logentry_remove_auto_add
+ [X] 0003_logentry_add_action_flag_choices
+auth
+ [X] 0001_initial
+ [X] 0002_alter_permission_name_max_length
+ [X] 0003_alter_user_email_max_length
+ [X] 0004_alter_user_username_opts
+ [X] 0005_alter_user_last_login_null
+ [X] 0006_require_contenttypes_0002
+ [X] 0007_alter_validators_add_error_messages
+ [X] 0008_alter_user_username_max_length
+ [X] 0009_alter_user_last_name_max_length
+ [X] 0010_alter_group_name_max_length
+ [X] 0011_update_proxy_permissions
+ [X] 0012_alter_user_first_name_max_length
+contenttypes
+ [X] 0001_initial
+ [X] 0002_remove_content_type_name
+portal
+ [X] 0001_initial
+ [X] 0002_sqlite_integrity
+ [X] 0003_pb02_data
+ [X] 0004_pb02_integrity
+ [X] 0005_pb03_storage
+ [X] 0006_pb11_projects
+ [X] 0007_pb04_submission
+ [X] 0008_protect_submissions
+sessions
+ [X] 0001_initial
+2026-12-18T07:30:36+05:30    python manage.py test --verbosity 2    exit 0
+Found 314 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Ran 314 tests in 43.508s
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+2026-12-18T07:31:23+05:30    python manage.py check_records    exit 0
+Checked 11 timesheets and 4 projects. No differences found. No records were changed.
+2026-12-18T07:31:25+05:30    python manage.py check --deploy    exit 0
+Warnings security.W004 security.W008 security.W009 security.W012 security.W016 security.W018 security.W020
+
+Successful race test runs 15 of 15 with 4 tests per run
+
+
+FINAL LOCAL RECHECK | 18 December 2026 | 08a996e
+python manage.py check    exit 0
+System check identified no issues (0 silenced).
+python manage.py makemigrations --check --dry-run    exit 0
+No changes detected
+python manage.py migrate --check    exit 0
+python manage.py showmigrations portal    0001 to 0008 checked
+python manage.py test    exit 0
+Found 314 test(s).
+Ran 314 tests in 36.715s
+OK
+python manage.py check_records    exit 0
+Checked 11 timesheets and 4 projects. No differences found. No records were changed.
+Compared original 13 portal tables with the read-only backup. No change.
+SQLite integrity check OK. No foreign key errors. 40 triggers and 3 legacy markers.
+0007 matches the original backup.

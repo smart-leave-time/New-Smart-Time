@@ -9,7 +9,7 @@ from django.db.models import Sum
 
 from .models import (
     READ_ONLY_PROJECT, EmployeeWorkingHours, JiraTaskActivity, Project, ProjectAssignment,
-    ProjectStatus, ProjectTask, TaskSource, TaskStatus,
+    ProjectStatus, ProjectTask, TaskSource, TaskStatus, project_name_key,
 )
 
 
@@ -47,7 +47,8 @@ def capacity_warning(employee, status=None):
     if status["over"]:
         return (
             f"{code} is now planned for {status['planned']:.2f} h per week across active projects, "
-            f"above the weekly capacity of {status['capacity']:.2f} h."
+            f"above the weekly capacity of {status['capacity']:.2f} h. "
+            f"That is {status['planned'] - status['capacity']:.2f} h over capacity."
         )
     return ""
 
@@ -74,8 +75,14 @@ def load_jira_tasks(project):
 
     team = set(project.assignments.values_list("employee_id", flat=True))
     existing = set(project.tasks.values_list("task_key", flat=True))
+    # Match names the same way as project uniqueness. SQLite iexact folds ASCII only.
+    key = project_name_key(project.name)
+    names = [
+        name for name in JiraTaskActivity.objects.values_list("project_name", flat=True).distinct()
+        if project_name_key(name) == key
+    ]
     grouped = {}
-    for activity in JiraTaskActivity.objects.filter(project_name__iexact=project.name).order_by(
+    for activity in JiraTaskActivity.objects.filter(project_name__in=names).order_by(
         "activity_date", "pk",
     ):
         grouped.setdefault(activity.task_id, []).append(activity)

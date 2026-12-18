@@ -42,6 +42,19 @@
         {% include "portal/metric.html" with label="Hours required" value=required_count unit=required_count|pluralize:"entry,entries" icon="warning" %}
         {% include "portal/metric.html" with label="Recorded hours" value=sheet.total_hours|floatformat:2 unit="hours" icon="recorded" %}
     </dl>
+    <section class="panel send-panel" aria-labelledby="send-title">
+        <div>
+            <h2 id="send-title">Send for review</h2>
+            {% for problem in send_problems %}
+                <p>{{ problem }}</p>
+            {% empty %}
+                <p>When the week is complete, check what will be sent, then send it to your manager. A sent week cannot be changed.</p>
+            {% endfor %}
+        </div>
+        {% if not send_problems %}
+            <a class="back" href="{% url 'portal:send_week' sheet.timesheet_id %}">Review and send {% include "portal/icon.html" with icon="next" %}</a>
+        {% endif %}
+    </section>
     {% url 'portal:my_timesheet' as week_url %}
     {% include "portal/recorded_work.html" %}
     {% if entry_form %}{% include "portal/entry_form.html" %}{% endif %}
@@ -68,6 +81,7 @@
             </h2>
             <p>This timesheet is read-only. Suggestions are available only for drafts.</p>
             <p><strong>{{ sheet.total_hours|floatformat:2 }} recorded hours</strong></p>
+            {% if submission %}<p>Sent for review on {% include "portal/sent_time.html" %}.</p>{% endif %}
         </div>
         <a class="back" href="{% url 'portal:timesheet_detail' sheet.timesheet_id %}">View saved sheet {% include "portal/icon.html" with icon="next" %}</a>
     </section>
