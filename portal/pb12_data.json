@@ -1,0 +1,62 @@
+{
+  "environments": [
+    {
+      "project": "PR001",
+      "type": "github",
+      "name": "portal repository",
+      "activities": [
+        {"id": "9f2c41a", "employee": "E01", "time": "2026-12-07T15:40:00+05:30", "summary": "Add sign-in form", "task": "JT01"},
+        {"id": "b81d0e7", "employee": "E01", "time": "2026-12-08T16:20:00+05:30", "summary": "Style dashboard cards", "task": "JT02"},
+        {"id": "c3a97f2", "employee": "E01", "time": "2026-12-09T17:05:00+05:30", "summary": "Fix validation messages", "task": "JT04"},
+        {"id": "8e3c195", "employee": "E01", "time": "2026-12-11T11:20:00+05:30", "summary": "Show one sign-in error", "task": "JT01"},
+        {"id": "d5e60b4", "employee": "E01", "time": "2026-12-15T11:30:00+05:30", "summary": "Add navigation tests", "task": "JT03"},
+        {"id": "c3a97f2", "employee": "E01", "time": "2026-12-09T17:05:00+05:30", "summary": "Fix validation messages", "task": "JT04"},
+        {"id": "e7714ca", "employee": "E02", "time": "2026-12-16T12:10:00+05:30", "summary": "Add sign-in test cases"},
+        {"id": "f0a8d13", "employee": "E03", "time": "2026-12-16T13:00:00+05:30", "summary": "Update dataset link"},
+        {"id": "a64e9b0", "employee": "E99", "time": "2026-12-16T14:00:00+05:30", "summary": "Tidy build script"},
+        {"id": "17c5b2e", "employee": "E01", "time": "2026-12-17T10:00:00", "summary": "Rename style file"},
+        {"id": "28d6c3f", "employee": "E01", "time": "2026-12-32T10:00:00+05:30", "summary": "Update page title"},
+        {"id": "39e7d40", "employee": "E01", "time": "2026-12-17T11:00:00+05:30", "summary": ""},
+        {"id": "4af8e51", "employee": "E01", "time": "2030-01-15T09:00:00+05:30", "summary": "Plan next release"}
+      ]
+    },
+    {
+      "project": "PR001",
+      "type": "tests",
+      "name": "Portal test runs",
+      "activities": [
+        {"id": "TR-101", "employee": "E02", "time": "2026-12-16T15:00:00+05:30", "summary": "Sign-in tests", "passed": 44, "failed": 4},
+        {"id": "TR-102", "employee": "E02", "time": "2026-12-17T15:30:00+05:30", "summary": "Navigation tests", "passed": 48, "failed": 4}
+      ]
+    },
+    {
+      "project": "PR002",
+      "type": "github",
+      "name": "mobile repository",
+      "activities": [
+        {"id": "5b09f62", "employee": "E02", "time": "2026-12-11T15:10:00+05:30", "summary": "Adjust mobile layout", "task": "JT06"},
+        {"id": "6c1a073", "employee": "E02", "time": "2026-12-14T10:45:00+05:30", "summary": "Update navigation menu", "task": "JT09"}
+      ]
+    },
+    {
+      "project": "PR003",
+      "type": "tests",
+      "name": "Analytics test runs",
+      "activities": [
+        {"id": "TR-301", "employee": "E03", "time": "2026-12-08T16:00:00+05:30", "summary": "Dataset checks", "passed": 18, "failed": 2},
+        {"id": "TR-302", "employee": "E03", "time": "2026-12-15T16:30:00+05:30", "summary": "Dashboard checks", "passed": 20, "failed": 0},
+        {"id": "TR-303", "employee": "E03", "time": "2026-12-17T09:00:00+05:30", "summary": "New suite with no tests", "passed": 0, "failed": 0},
+        {"id": "TR-304", "employee": "E03", "time": "2026-12-17T10:00:00+05:30", "summary": "Broken result file", "passed": 12, "failed": -1},
+        {"id": "TR-302", "employee": "E03", "time": "2026-12-15T16:30:00+05:30", "summary": "Dashboard checks", "passed": 20, "failed": 0}
+      ]
+    },
+    {
+      "project": "PR099",
+      "type": "github",
+      "name": "billing repository",
+      "activities": [
+        {"id": "7d2b184", "employee": "E01", "time": "2026-12-17T14:20:00+05:30", "summary": "Start billing module"}
+      ]
+    }
+  ]
+}
