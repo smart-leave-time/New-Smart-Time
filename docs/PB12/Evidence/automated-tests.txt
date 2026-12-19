@@ -1,3 +1,33 @@
+PB12 | COMPLETE SUITE AFTER THE CORRECTIONS R03 AND R06 TO R09 | 19 December 2026
+Clean clone of commit 4a88bdb, the last change of the code. Later commits change
+documents only. Django creates a separate empty test database.
+476 tests: 346 earlier tests, 125 for PB12 and 5 for the PB11 correction.
+
+commit 4a88bdb, changed files: 0
+python manage.py check
+System check identified no issues (0 silenced).
+python manage.py makemigrations --check --dry-run
+No changes detected
+python manage.py test
+Creating test database for alias 'default'...
+
+............................................................ (shortened)PB04 rolled back after 6 attempt(s) (OperationalError)
+..PB04 rolled back after 1 attempt(s) (IntegrityError)
+............................................................ (shortened)
+----------------------------------------------------------------------
+Ran 476 tests in 160.443s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 476 test(s).
+System check identified no issues (0 silenced).
+exit 0
+
+------------------------------------------------------------------------
+Earlier runs. The text below is unchanged. "Final" describes the state of that time.
+------------------------------------------------------------------------
+
 PB12 | Product Backlog.xlsx, Product backlog D8 | 19 December 2026
 Working tree on feature/pb12-activity-monitoring. All tests in isolated databases.
 The temporary copy started at 0011. On that copy 0012, 0013 and 0014 applied.

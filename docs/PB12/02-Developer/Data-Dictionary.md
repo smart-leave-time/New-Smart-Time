@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.4 · 19 December 2026
+Review owner: Sanjay, Developer · v2.6 · 19 December 2026
 
 ## 1. portal_projectactivity
 
@@ -14,7 +14,7 @@ Review owner: Sanjay, Developer · v2.4 · 19 December 2026
 | `activity_type` | Text, 8 | Yes | `commit`, `jira`, `meeting` or `test_run` |
 | `meeting_id` | One-to-one link | Meetings only | The PB02 `CalendarMeeting` |
 | `jira_work_id` | One-to-one link | Jira work only | The PB02 `JiraTaskActivity` |
-| `source_project_name` | Text, 100 | Meetings and Jira work | Project name in the PB02 record when it was linked. Set automatically. Added by migration 0012 |
+| `source_project_name` | Text, 100 | Meetings and Jira work | Project name in the PB02 record when it was linked. Set automatically. A record whose name is missing, unreadable or longer than 100 characters is not linked. Added by migration 0012 |
 | `source_id` | Text, 64 | Commits and test runs | ID in the source, for example `9f2c41a` or `TR-101` |
 | `summary` | Text, 200 | Commits and test runs | Commit message or test run name |
 | `occurred_at` | Date and time | Commits and test runs | When it happened. Stored in UTC |

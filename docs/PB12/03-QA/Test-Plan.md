@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Nusaiba, QA · v2.5 · 19 December 2026
+Review owner: Nusaiba, QA · v2.6 · 19 December 2026
 
 > **Draft prepared by the developer's side. Nusaiba decides about the final plan.**
 
@@ -25,8 +25,9 @@ Show that the three backlog criteria are met, that draft timesheets stay private
 
 | Type | Who | Tool | State |
 | --- | --- | --- | --- |
-| Unit, database, view and integration tests | Developer | Django test runner | 471 passed |
-| Browser checks | Developer | Chrome workflow and Edge delayed and completed pages | Passed at the tested widths |
+| Unit, database, view and integration tests | Developer | Django test runner | 476 passed |
+| Deliberate faults in copies of the code | Developer | Script | 45 of 52 noticed. Seven rules have no test of their own (R10) |
+| Browser checks | Developer | Chrome, and Edge for the version before the last corrections | Passed at the tested widths |
 | Sample data check | Developer | Separate calculation | Done, all equal |
 | Manual functional tests | QA | [Checklist](Manual-Testing-Checklist.xlsx), 26 checks | **Open** |
 | Other browsers, real phone, screen reader | QA | By hand | **Open** |
@@ -67,5 +68,5 @@ Use a fresh test copy, as described in the [QA handover](../02-Developer/QA-Hand
 | Risk | What reduces it |
 | --- | --- |
 | Figures are compared with a used database | Always start with a fresh copy |
-| The developer's automated tests miss a problem | Manual checks by a different person |
+| The developer's automated tests miss a problem. Seven rules have no test of their own | Manual checks by a different person |
 | Time before the sprint review is short | Do steps 1 to 3 first |

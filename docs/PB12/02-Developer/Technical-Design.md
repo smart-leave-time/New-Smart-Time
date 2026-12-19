@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.5 · 19 December 2026
+Review owner: Sanjay, Developer · v2.6 · 19 December 2026
 
 > **Status: built as described here.** Version 1 proposed copying meetings and worklogs into one new table, and four triggers. The Checkpoint 01 review changed that. This document explains the final design and why.
 
@@ -24,7 +24,7 @@ Review owner: Sanjay, Developer · v2.5 · 19 December 2026
 | Command `load_pb12_data` | Command `collect_project_activities`, with a schedule | D-02 |
 | No stored run information | `CollectionRun` table | The last collection time cannot be taken from the newest activity |
 | 4 triggers (50 in total) | 13 PB12 triggers through 0014 (59 total) | Linked PB02 records need the same protection PB02 gives to its suggestions |
-| Completion column in the project list | Left out | The agreed navigation is Projects, Project details, View progress |
+| Completion column in the project list | Left out | The agreed navigation is Projects, Project details, View progress. The list shows only the Delayed label |
 
 ## 3. What exists and is reused
 
@@ -44,7 +44,7 @@ Review owner: Sanjay, Developer · v2.5 · 19 December 2026
 
 | File | Change |
 | --- | --- |
-| `portal/models.py` | Adds `ProjectActivity`, `CollectionRun` and their choices. Adds one rule to `WorkEnvironment.clean` |
+| `portal/models.py` | Adds `ProjectActivity`, `CollectionRun` and their choices. Adds one rule to `WorkEnvironment.clean` and the property `Project.is_delayed` |
 | `portal/migrations/0011_pb12_activity.py` | Two tables, constraints, one index of its own and 6 triggers |
 | `portal/migrations/0012_pb12_project_origin.py` | Three empty columns and 1 trigger, after the independent review |
 | `portal/migrations/0013_pb12_value_checks.py` | Value checks for F10 and F11 |
@@ -56,10 +56,12 @@ Review owner: Sanjay, Developer · v2.5 · 19 December 2026
 | `portal/management/commands/collect_project_activities.py` | Command for the schedule and the operator |
 | `portal/views.py`, `portal/urls.py` | Two views and two addresses |
 | `portal/templates/portal/project_progress.html`, `activity_time.html`, `run_time.html` | New page and two small parts |
-| `portal/templates/portal/project_detail.html` | One View progress button |
-| `portal/static/portal/portal.css` | One new PB12 section |
+| `portal/templates/portal/project_status.html` | The saved status and, if it applies, Delayed. Used by the next two files and by the progress page |
+| `portal/templates/portal/project_detail.html` | One View progress button and the shared status |
+| `portal/templates/portal/projects.html` | The shared status |
+| `portal/static/portal/portal.css` | One new PB12 section and one rule for the status labels |
 | `portal/admin.py` | Two view-only lists |
-| `portal/test_pb12_*.py` | 120 tests |
+| `portal/test_pb12_*.py` | 125 tests |
 | `portal/projects.py`, `portal/test_pb11_name_reuse.py` | PB11 import and rename warning share one matching rule. Five regression tests |
 
 `suggestions.py`, `entries.py`, `submission.py`, `permissions.py` and `forms.py` are not changed.
@@ -108,7 +110,7 @@ See [Activity collection logic](Activity-Collection-Logic.md) and [Progress calc
 | FR-04 | BR-09 | Unique constraint, one-to-one links, `write_lock` | TC-04, 05, 08 |
 | FR-05 | BR-10 | `LeftOut`, `save_new_activity`, `collection_message` | TC-06, 26 |
 | FR-06 | BR-20 | `project_collect` | TC-09 |
-| FR-07 | BR-22, BR-26 | `progress.py` and `project_progress.html` show Delayed beside the status when the end date has passed and the project is incomplete | TC-12 |
+| FR-07 | BR-22, BR-26 | `progress.py` and `project_progress.html` for the overview. `Project.is_delayed` and `project_status.html` show Delayed beside the status when the end date has passed and the project is incomplete | TC-12 |
 | FR-08 | BR-11, 12 | `task_progress`, `percentage` | TC-13 |
 | FR-09 | BR-13, 22, 23 | `ACTIVITY_COUNTS` | TC-14 |
 | FR-10 | BR-14 | `progress_figures` | TC-15 |
@@ -174,3 +176,6 @@ See [Activity collection logic](Activity-Collection-Logic.md) and [Progress calc
 | F05: a page view can clean up old messages in the sign-in session | No business data changes | None needed |
 | F07: a database that stays locked for the whole run | The failed run is only in the log, not in the history | A separate log view |
 | The limit of 1,000,000 tests for one run | Chosen by the developer's side | BA can change it |
+| R04: `UPDATE OR REPLACE` typed directly into the database | A linked meeting, Jira record or environment can be exchanged for another one | Update guards on the three linked tables, in a new migration |
+| R05: `INSERT OR REPLACE` on a project, typed directly into the database | A completed project can be reopened and its activity deleted | An insert guard on the project table, a PB11 change |
+| R10: seven rules without their own test | A later mistake in one of them would not be noticed by the tests. See [Implementation notes](Implementation-Notes.md), section 7 | One test for each rule |

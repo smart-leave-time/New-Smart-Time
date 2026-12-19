@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.5 · 19 December 2026
+Review owner: Sanjay, Developer · v2.6 · 19 December 2026
 
 ## 1. What was built
 
@@ -14,8 +14,8 @@ Review owner: Sanjay, Developer · v2.5 · 19 December 2026
 | Entry point | View progress button on the existing project page |
 | Admin | Two lists that staff can only read |
 | Sample data | 46 records: 23 in the new file and 23 existing PB02 records. The first collection of a fresh demo saves 26: 10 from the file and 16 links to PB02 records |
-| Tests | 120 PB12 tests and 5 PB11 isolation tests. All 346 earlier tests remain unchanged |
-| Overdue flag | `progress_figures` calculates `is_delayed` from the project end date, Sri Lanka date and saved status. The template adds a text badge. No field, migration or task deadline is needed. BA decision D-12 remains open |
+| Tests | 125 PB12 tests and 5 PB11 isolation tests. All 346 earlier tests remain unchanged |
+| Overdue flag | The property `Project.is_delayed` compares the project end date with today in Sri Lanka and looks at the saved status. `project_status.html` shows a text badge in the project list, on the project page and on the progress page. No field, migration or task deadline is needed. BA decision D-12 remains open |
 
 ## 2. Files
 
@@ -24,27 +24,29 @@ Review owner: Sanjay, Developer · v2.5 · 19 December 2026
 - `portal/activities.py`, `portal/progress.py`, `portal/pb12_data.json`
 - `portal/management/commands/collect_project_activities.py`
 - `portal/migrations/0011_pb12_activity.py`, `0012_pb12_project_origin.py`, `0013_pb12_value_checks.py`, `0014_pb12_protect_history.py`
-- `portal/templates/portal/project_progress.html`, `activity_time.html`, `run_time.html`
+- `portal/templates/portal/project_progress.html`, `project_status.html`, `activity_time.html`, `run_time.html`
 - `portal/test_pb12_collection.py`, `test_pb12_database.py`, `test_pb12_progress.py`, `test_pb12_workflow.py`, `test_pb12_review.py`, `test_pb11_name_reuse.py`
 
 **Changed application files**
 
 | File | Change |
 | --- | --- |
-| `portal/models.py` | New models and choices at the end. One new check in `WorkEnvironment.clean`. One new empty field, `project_code`, in the two PB02 models |
+| `portal/models.py` | New models and choices at the end. One new check in `WorkEnvironment.clean`. One new empty field, `project_code`, in the two PB02 models. One new property, `Project.is_delayed` |
 | `load_pb02_data.py`, `pb02_data.json` | The PB02 sample loader also saves the project ID. It completes older sample records that nobody edited, if the project has the same ID and name in this database |
 | `portal/views.py` | Two new views, two helpers, imports |
 | `portal/projects.py` | PB11. The message after a rename (N03) and a shared Jira matching rule, see section 8 |
 | `portal/urls.py` | Two new addresses |
 | `portal/admin.py` | Two view-only lists |
-| `portal/static/portal/portal.css` | One new section at the end |
-| `portal/templates/portal/project_detail.html` | One new line, the View progress button |
+| `portal/static/portal/portal.css` | One new section at the end and one rule for the two status labels |
+| `portal/templates/portal/project_detail.html` | The View progress button. The saved status and Delayed come from `project_status.html` |
+| `portal/templates/portal/projects.html` | The saved status and Delayed come from `project_status.html` |
+| `.gitignore` | Also ignores database copies with another ending, such as `db.sqlite3.backup-pb12` |
 
 The behaviour of PB01, PB03 and PB04 was not changed. In PB02 only the stored project ID and its sample loader are new. Suggestions do not use it. `suggestions.py`, `entries.py`, `submission.py`, `permissions.py` and `forms.py` are untouched.
 
 ## 3. Changes to PB11 behaviour
 
-Load Jira tasks leaves out records of other projects, see section 8. The other change concerns work environments:
+Load Jira tasks leaves out records of other projects, see section 8. The project list and the project page show Delayed beside the saved status. The third change concerns work environments:
 
 A work environment with collected activity can no longer change its project, type or name. Without this rule, renaming *portal repository* would make its later records unmatched, because the file still uses the old name. A second environment with the old name could then collect the same commits again. The web link can still be changed. Environments without activity behave as before. The change is only reachable in Django admin, because the project page has no environment editing.
 
@@ -61,6 +63,7 @@ A work environment with collected activity can no longer change its project, typ
 | Only one project is rechecked after the lock | A manager may complete or rename it while the run waits |
 | The service checks the manager itself | A later caller could forget the check of the page (F06) |
 | PB02 records need a project ID | A name can be used again by another project (F01) |
+| Delayed is a property of the project | The project list, the project page and the progress page use one rule |
 
 ## 5. Internal code review
 
@@ -80,6 +83,8 @@ The code was reviewed after the first complete version. This is a self-review by
 The assistant also put 42 deliberate faults into separate copies of the code and ran the PB12 tests on each copy. 13 are from the first version, 17 test the first corrections of section 6, and 12 test the limits, the value checks and the sample loader. The PB12 tests notice all 42.
 
 In an earlier run with 30 faults one was **not** noticed: ignoring a name that belongs to another project. Its test was corrected then.
+
+A second set of 52 faults was used for the review of commit `fcc0d4e`: 44 from the review and 8 for its corrections. The tests notice 45 of them. **7 are not noticed**, see R10 in section 7. So "42 of 42" describes the first set only. The outputs are in `Evidence/fault-check.txt` and `Evidence/review-corrections.txt`.
 
 ## 6. Independent review
 
@@ -109,9 +114,31 @@ These issues were initially documented as exceptions in v2.3. The final review r
 
 | ID | Severity | Finding | State |
 | --- | --- | --- | --- |
-| N01 | Medium | SQLite could replace saved activity and linked records | Fixed for the reported writes by 0014 |
+| N01 | Medium | SQLite could replace saved activity and linked records | Fixed for `INSERT OR REPLACE` by 0014. `UPDATE OR REPLACE` is still possible (R04) |
 | N02 | Low | SQLite accepted NULs, invalid timestamps and source names on commits | Fixed by 0014. The collector also rejects NUL text per record |
 | N03 | Low | The message after a rename said that calendar and Jira activity is matched by project name. PB12 uses the project ID | Fixed. The message speaks only about Load Jira tasks |
+
+### Review of commit `fcc0d4e`
+
+Sanjay asked Claude Code for this review on 19 December 2026. **It was not independent**, because the same tool had written most of PB12. An independent review of the current version is still open. The result was: ready for manual QA on a fresh test copy, not ready for final acceptance. Sanjay then decided what to fix and what to document.
+
+| ID | Severity | Finding | State |
+| --- | --- | --- | --- |
+| R01 | Medium | AC03 says overdue *items*. Only the whole project is flagged | **Open.** Warun decides (D-12) |
+| R02 | Medium | The real database was at 0014, but its 23 PB02 records had no project ID, so nothing from PB02 would have been collected | Done. New backup, sample loader and `check_records` on 19 December 2026 |
+| R03 | Medium | `.gitignore` did not cover `db.sqlite3.backup-pb12`, a database copy with password hashes. It was never committed | Fixed |
+| R04 | Low | `UPDATE OR REPLACE`, typed directly into the database, gets around migration 0014 | Known limitation |
+| R05 | Low | `INSERT OR REPLACE`, typed directly into the database, can reopen a completed project | Known limitation |
+| R06 | Low | One meeting or Jira record with an unusable project name stopped the whole collection | Fixed with a test |
+| R07 | Low | Delayed was shown only on the progress page | Fixed with two tests |
+| R08 | Low | After a collection the page still said "No tasks yet" and did not say where tasks come from | Fixed with a test. Manual check M09 extended |
+| R09 | Low | A manager read "Access denied" when the own project was completed while the request waited | Fixed with a test |
+| R10 | Low | Some rules have no test of their own | Known limitation |
+| R11 | Low | A document said that nobody can find out which project IDs exist | Document corrected |
+| R12 | Low | Several documents described an older state of the branch and the database | Documents corrected |
+| R13 | Low | The local branch for PB05 starts from `main`, without PB12. A migration made there would be a second 0011 | Not changed. PB05 is outside this work |
+
+Four of the five new tests failed on `fcc0d4e`. The fifth checks behaviour that was already correct.
 
 ### The sample loader
 
@@ -131,6 +158,11 @@ Before the real database is changed, the loader was checked once more. It gave `
 | No scheduled task is registered | Collection starts by hand until the owner registers it |
 | F05 Session | If many messages are waiting, showing a page can save the sign-in session. Business data does not change |
 | F07 Long lock | If the database stays locked for the whole run and the second attempt, the failed run is only in the log. The initiating manager sees a warning, but the history has no row |
+| R04 Direct SQL: `UPDATE OR REPLACE` | Somebody who types SQL into the database file can give another meeting, Jira record or environment the ID of a linked one. The linked record is then lost, and the saved activity shows the other one. Migration 0014 guards only `INSERT` |
+| R05 Direct SQL: `INSERT OR REPLACE` on a project | The same person can replace a completed project with an open one and then delete its activity. The guard of PB11 does not run for a replacement |
+| R10 Rules without their own test | Seven rules work today, but no automated test fails if one of them is removed. One is the ownership check of the Collect address, where the service refuses too. Four belong to Load Jira tasks of PB11, for old records without a project ID. Two belong to migration 0014 |
+
+No page, admin list or command of the portal can cause R04 or R05. They need write access to `db.sqlite3`. Protect the file and keep backups.
 
 ## 8. Corrected risk in PB11: Load Jira tasks
 

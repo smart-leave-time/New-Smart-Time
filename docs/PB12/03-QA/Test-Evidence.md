@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Nusaiba, QA · v2.5 · 19 December 2026
+Review owner: Nusaiba, QA · v2.6 · 19 December 2026
 
 > **Evidence of the developer's automated and browser checks.** It contains no manual QA result. QA adds its own evidence.
 
@@ -10,18 +10,19 @@ Review owner: Nusaiba, QA · v2.5 · 19 December 2026
 
 | File in docs/PB12/Evidence | Shows |
 | --- | --- |
-| `automated-tests.txt` | Final checks and 471 tests, including the Delayed boundary and status cases, followed by previous runs |
+| `automated-tests.txt` | Final checks and 476 tests, followed by previous runs |
+| `review-corrections.txt` | Review of `fcc0d4e`: the new tests before and after, 52 deliberate faults, the browser check, the commands of R04 and R05 on a copy, and the sample loader on the real database |
 | `decisions-check.txt` | N03 and the PB11 correction: the new tests before and after, and the complete suite with 462 tests |
 | `review-tests-before-fix.txt` | The tests of the independent review fail on the old code |
 | `database-copy-check.txt` | Final migration through 0014, record comparisons, rollback and earlier evidence |
 | `pb11-name-matching.txt` | What happened in PB11 when a project name was used again, before the correction |
 | `browser-checks.txt` | Project date and status checks, draft access, duplicate loads and earlier Chrome and Edge results |
 | `sample-data-comparison.txt` | Portal and separate calculation are equal |
-| `fault-check.txt` | 42 deliberate faults, all noticed |
+| `fault-check.txt` | First set of 42 deliberate faults, all noticed. In the second set 45 of 52 were noticed, see `review-corrections.txt` |
 | `overlapping-runs.txt` | Four processes at the same moment |
-| `screenshots` | 16 original screenshots |
+| `screenshots` | 18 original screenshots |
 
-The historical screenshots below come from a separate test portal with fictional people and the project PR500 Payments. They were not edited. All were taken again after the corrections of the independent review.
+The screenshots in sections 12 and 13 show the current version. The historical screenshots in sections 2 to 11 come from a separate test portal with fictional people and the project PR500 Payments. They were not edited. All were taken again after the corrections of the independent review.
 
 ## 2. The project page has one new button
 
@@ -90,3 +91,15 @@ Browser checks B29 and B30. The earlier figures stay.
 Browser check B31. The history is readable and the button is gone.
 
 ![Completed project](../Evidence/screenshots/10-completed-1366.png)
+
+## 12. Delayed in the project list
+
+Check after correction R07, in a test portal with changed end dates. Projects that ended the day before show Delayed beside the saved status. A completed project and a project that ends today do not.
+
+![Project list with the Delayed label](../Evidence/screenshots/11-project-list-delayed-1366.png)
+
+## 13. A project without tasks, current version
+
+Check after correction R08. Activity has been collected, and the page says where tasks come from.
+
+![Link to the tasks](../Evidence/screenshots/12-no-tasks-link-1366.png)

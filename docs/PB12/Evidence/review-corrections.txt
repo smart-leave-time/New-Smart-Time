@@ -1,0 +1,239 @@
+PB12 | CORRECTIONS AFTER THE REVIEW OF COMMIT fcc0d4e | 19 December 2026
+Findings R01 to R13. The review and the corrections were made by the same AI tool
+that wrote most of PB12. This is developer evidence, not an independent review.
+Windows 11, Python 3.14.6, Django 6.0.11, SQLite 3.50.4, Chrome 159.
+All checks used separate copies. The only work on the real database is part 7.
+
+1. THE FIVE NEW TESTS, BEFORE AND AFTER THE CORRECTIONS
+------------------------------------------------------------------------
+Before = commit fcc0d4e with the new test files. After = the corrected code.
+
+R06  before: FAILS   after: passes  test_unreadable_project_name_in_a_pb02_record_does_not_stop_the_others
+R09  before: FAILS   after: passes  test_project_changed_while_the_collection_waits
+R08  before: FAILS   after: passes  test_page_without_tasks_says_where_tasks_come_from
+R07  before: FAILS   after: passes  test_delayed_is_also_shown_in_the_project_list_and_on_the_project_page
+R07  before: passes  after: passes  test_delayed_is_not_shown_to_employees
+
+before: Ran 5 tests in 5.826s FAILED (failures=8, errors=4)
+after:  Ran 5 tests in 6.409s OK
+One test can contain several failed examples. The test that also passed before
+checks behaviour that was already correct: employees see no Delayed label.
+
+Messages of the failed examples before the correction
+  AssertionError: 0 != 1 : Found 0 instances of 'Delayed' (expected 1) in the following response
+  AssertionError: False is not true : Couldn't find 'Collecting activity does not add tasks.' in the following response
+  AssertionError: Tuples differ: (26, 4) != (25, 5)
+  AssertionError: [] is not true : Response didn't redirect as expected: Response code was 403 (expected 302)
+  django.db.utils.IntegrityError: Invalid activity value or replacement of collected activity
+
+2. EACH COMMIT ALONE
+------------------------------------------------------------------------
+PB12 tests and test_pb11_name_reuse.py on a clean clone of each code commit.
+The complete suite with 476 tests is in automated-tests.txt.
+
+3b59911: Ran 125 tests in 50.313s OK
+7475077: Ran 126 tests in 45.434s OK
+c9b659f: Ran 127 tests in 43.329s OK
+5b799db: Ran 128 tests in 43.665s OK
+4a88bdb: Ran 130 tests in 47.186s OK
+
+3. DELIBERATE FAULTS
+------------------------------------------------------------------------
+52 copies of the corrected code, one fault in each: 44 from the review and 8 for
+the corrections. "noticed" means that a test failed, as it should. The name is the
+first failed test. "NOT NOTICED" means that all tests passed with the fault.
+
+without a fault: passes
+noticed      Delayed already on the last day | test_delayed_is_also_shown_in_the_project_list_and_on_the_project_page
+noticed      Delayed uses the UTC date | test_delayed_starts_after_the_local_end_date
+noticed      Delayed also for Completed | test_delayed_is_also_shown_in_the_project_list_and_on_the_project_page
+noticed      Delayed only for Active | test_delayed_is_also_shown_in_the_project_list_and_on_the_project_page
+noticed      Delayed not for On hold | test_delayed_is_also_shown_in_the_project_list_and_on_the_project_page
+noticed      Delayed fails without an end date | test_managers_open_only_their_own_projects
+noticed      Delayed hidden when all tasks are done | test_delayed_uses_project_status_and_preserves_it
+noticed      Delayed label removed | test_delayed_is_also_shown_in_the_project_list_and_on_the_project_page
+noticed      Delayed replaces the status | test_delayed_uses_project_status_and_preserves_it
+noticed      progress page open to every manager | test_managers_open_only_their_own_projects
+NOT NOTICED  collect button open to every manager | all tests passed
+noticed      collect accepts GET | test_methods_and_csrf
+noticed      unexpected error gives a server error | test_unexpected_error_rolls_back_and_shows_a_safe_warning
+noticed      page shows activity of all projects | test_former_members_stay_in_the_team_table
+noticed      moved meeting stays visible | test_meeting_corrected_to_another_project_is_hidden
+noticed      moved Jira work stays visible | test_work_corrected_to_another_project_is_hidden
+noticed      unfinished meeting counts | test_meeting_moved_to_a_later_end_no_longer_counts
+noticed      9 recent rows | test_recent_activity_is_newest_first_in_local_time
+noticed      percentage rounded down | test_page_shows_every_section
+noticed      shared meeting counted twice | test_brief_example
+noticed      access not checked again after waiting | test_project_changed_while_the_collection_waits
+noticed      completed project not refused after waiting | test_project_changed_while_the_collection_waits
+noticed      refused request stored as a failed run | test_project_changed_while_the_collection_waits
+noticed      NUL in text accepted | test_one_unreadable_record_does_not_stop_the_others
+noticed      run coverage by start time again | test_success_includes_a_project_created_before_the_write_lock
+noticed      reused name matches | test_name_of_another_project_makes_the_origin_unclear
+noticed      no write lock | test_failure_is_shown_without_details
+noticed      failure text shows the error | test_unexpected_error_rolls_back_and_shows_a_safe_warning
+noticed      private reason shown to the manager | test_button_collects_only_this_project
+NOT NOTICED  PB11: other ID in the sample ignored | all tests passed
+NOT NOTICED  PB11: other ID in saved work ignored | all tests passed
+NOT NOTICED  PB11: earlier team of another manager ignored | all tests passed
+noticed      PB11: linked work loaded again | test_legacy_import_excludes_other_teams_and_previously_linked_work
+NOT NOTICED  PB11: work of other managers' employees | all tests passed
+noticed      PB11: warning for any name | test_no_warning_for_case_changes_or_names_without_activity
+noticed      loader fills edited rows | test_loader_changes_only_the_missing_id
+noticed      0014: saved activity can be replaced | test_replace_cannot_silently_remove_activity_or_its_linked_rows
+NOT NOTICED  0014: replacement by meeting or Jira link only | all tests passed
+noticed      0014: linked meeting can be replaced | test_replace_cannot_silently_remove_activity_or_its_linked_rows
+noticed      0014: linked Jira work can be replaced | test_replace_cannot_silently_remove_activity_or_its_linked_rows
+noticed      0014: linked environment can be replaced | test_replace_cannot_silently_remove_activity_or_its_linked_rows
+noticed      0014: saved run can be replaced | test_replace_cannot_silently_remove_activity_or_its_linked_rows
+NOT NOTICED  0014: run can take another ID | all tests passed
+noticed      0014: rollback forgets the 0013 triggers | test_upgrade_0012_only_adds_columns_and_one_trigger
+noticed      R06: unreadable PB02 name not checked | test_unreadable_project_name_in_a_pb02_record_does_not_stop_the_others
+noticed      R06: long name of a meeting not checked | test_unreadable_project_name_in_a_pb02_record_does_not_stop_the_others
+noticed      R06: long name of Jira work not checked | test_unreadable_project_name_in_a_pb02_record_does_not_stop_the_others
+noticed      R07: no label in the project list | test_delayed_is_also_shown_in_the_project_list_and_on_the_project_page
+noticed      R07: no label on the project page | test_delayed_is_also_shown_in_the_project_list_and_on_the_project_page
+noticed      R08: hint about tasks also for a completed project | test_page_without_tasks_says_where_tasks_come_from
+noticed      R09: access denied for the own completed project | test_project_changed_while_the_collection_waits
+noticed      R09: read-only message for an inactive manager | test_project_changed_while_the_collection_waits
+
+45 of 52 noticed, 7 not noticed, 0 not applied
+
+In the review, on fcc0d4e, 36 of the 44 faults were noticed. The test for R09 now
+also notices "completed project not refused after waiting".
+The 7 faults that are not noticed are the known limitation R10.
+
+What the 7 rules do. Each one was removed in a copy to see the difference. The real
+code was correct in every case.
+
+  collect button open to every manager
+     the real code:    M01 on M02's open project 403 | on M02's completed project 403 | on an unknown project 403 | runs stored 0 | activity saved 0
+     rule removed:     M01 on M02's open project 403 | on M02's completed project 302 to /manager/projects/PR003/progress/ | on an unknown project 403 | runs stored 0 | activity saved 0
+  PB11: other ID in the sample ignored
+     the real code:    tasks M02 received: none
+     rule removed:     tasks M02 received: ['Work from before']
+  PB11: other ID in saved work ignored
+     the real code:    tasks M02 received: none
+     rule removed:     tasks M02 received: ['Work without an ID']
+  PB11: earlier team of another manager ignored
+     the real code:    tasks M02 received: none
+     rule removed:     tasks M02 received: ['Work for the earlier manager']
+  PB11: work of other managers' employees
+     the real code:    tasks M02 received: none
+     rule removed:     tasks M02 received: ['Work of the other team']
+  0014: replacement by meeting or Jira link only
+     the real code:    meeting: refused (Invalid activity value or replacement of collected activity), old row still there True | jira_work: refused (Invalid activity value or replacement of collected activity), old row still there True
+     rule removed:     meeting: ACCEPTED, old row still there False | jira_work: ACCEPTED, old row still there False
+  0014: run can take another ID
+     the real code:    refused (Invalid collection value or changed run ID) | run IDs now [1]
+     rule removed:     ACCEPTED | run IDs now [501]
+
+4. BROWSER CHECK OF THE CHANGED PAGES
+------------------------------------------------------------------------
+Fresh demo on a copy. The end dates of four projects were set to the day before.
+Two more projects were added: DONE1 is completed, OPEN1 ends today.
+
+Chrome 159.0.8154.113
+ok   list at 320 px | ['Completed', 'On hold Delayed (one line)', 'Active', 'Active Delayed (one line)', 'On hold Delayed (one line)', 'Planned Delayed (one line)']
+ok   project at 320 px | ['Active Delayed (one line)', '36.00 h of 40.00 h']
+ok   long name at 320 px | ['On hold Delayed (one line)']
+ok   progress without tasks at 320 px | ['Active Delayed (one line)']
+ok   list at 375 px | ['Completed', 'On hold Delayed (one line)', 'Active', 'Active Delayed (one line)', 'On hold Delayed (one line)', 'Planned Delayed (one line)']
+ok   project at 375 px | ['Active Delayed (one line)', '36.00 h of 40.00 h']
+ok   long name at 375 px | ['On hold Delayed (one line)']
+ok   progress without tasks at 375 px | ['Active Delayed (one line)']
+ok   list at 390 px | ['Completed', 'On hold Delayed (one line)', 'Active', 'Active Delayed (one line)', 'On hold Delayed (one line)', 'Planned Delayed (one line)']
+ok   project at 390 px | ['Active Delayed (one line)', '36.00 h of 40.00 h']
+ok   long name at 390 px | ['On hold Delayed (one line)']
+ok   progress without tasks at 390 px | ['Active Delayed (one line)']
+ok   list at 768 px | ['Completed', 'On hold Delayed (one line)', 'Active', 'Active Delayed (one line)', 'On hold Delayed (one line)', 'Planned Delayed (one line)']
+ok   project at 768 px | ['Active Delayed (one line)', '36.00 h of 40.00 h']
+ok   long name at 768 px | ['On hold Delayed (one line)']
+ok   progress without tasks at 768 px | ['Active Delayed (one line)']
+ok   list at 1024 px | ['Completed', 'On hold Delayed (two lines)', 'Active', 'Active Delayed (two lines)', 'On hold Delayed (two lines)', 'Planned Delayed (two lines)']
+ok   project at 1024 px | ['Active Delayed (one line)', '36.00 h of 40.00 h']
+ok   long name at 1024 px | ['On hold Delayed (one line)']
+ok   progress without tasks at 1024 px | ['Active Delayed (one line)']
+ok   list at 1366 px | ['Completed', 'On hold Delayed (two lines)', 'Active', 'Active Delayed (two lines)', 'On hold Delayed (two lines)', 'Planned Delayed (two lines)']
+ok   project at 1366 px | ['Active Delayed (one line)', '36.00 h of 40.00 h']
+ok   long name at 1366 px | ['On hold Delayed (one line)']
+ok   progress without tasks at 1366 px | ['Active Delayed (one line)']
+ok   list: PR001 | Active Delayed
+ok   list: PR002 | On hold Delayed
+ok   list: PR004 | Planned Delayed
+ok   list: LONG-PROJECT-ID1 | On hold Delayed
+ok   list: DONE1 | Completed
+ok   list: OPEN1 | Active
+   a screen reader gets: - row "DONE1 Finished late Completed 1 Jan 2026 – 18 Dec 2026 0 0 Open DONE1":   - rowheader "DONE1"   - cell "Finished late"   - cell "Completed"   - cell "1 Jan 2026 – 18 Dec 2026"   - cell "0"   - cell "0"   - cell "Open DONE1":     - link "Open DONE1":       - /url: /manager/projects/DONE1/
+ok   project page: PR001 | Active Delayed
+ok   project page: DONE1 | Completed
+ok   project page: OPEN1 | Active
+ok   completed project without tasks: no hint
+ok   the new link is reached by keyboard | ['Back to project', 'Collect activity', 'Add a task or use Load Jira tasks']
+ok   it opens the task section with the button in view | http://127.0.0.1:8771/manager/projects/PR001/#tasks
+ok   after Load Jira tasks
+ok   employee page has the project and no Delayed | http://127.0.0.1:8771/employee/projects/
+ok   no script errors
+
+RESULT: 39 ok, 0 failed
+
+5. R04, KNOWN LIMITATION: UPDATE OR REPLACE
+------------------------------------------------------------------------
+Commands typed directly into a copy of the database. Every change was rolled back.
+
+Blocked by migration 0014
+  saved commit, same ID: refused: Invalid activity value or replacement of collected activity
+  linked meeting, same ID: refused: Cannot replace a record linked to collected activity
+  linked Jira work, same ID: refused: Cannot replace a record linked to collected activity
+  linked environment, same ID: refused: Cannot replace a record linked to collected activity
+
+Not blocked
+  free meeting takes the ID of a linked meeting: ACCEPTED, changed ['portal_calendarmeeting'], rows affected 1
+  free Jira work takes the ID of linked Jira work: ACCEPTED, changed ['portal_jirataskactivity'], rows affected 1
+  free environment takes the ID of a linked environment: ACCEPTED
+
+What the progress page shows afterwards
+   INSERT OR REPLACE: refused: Cannot replace a record linked to collected activity
+   UPDATE OR REPLACE: accepted
+   saved activity 11 was linked to ('MT01', 'Daily stand-up') and now shows ('MT50', 'A different meeting')
+   MT01 still in the database: False | integrity True
+
+6. R05, KNOWN LIMITATION: INSERT OR REPLACE ON A PROJECT
+------------------------------------------------------------------------
+On a copy, with a completed project that has collected activity. In this order:
+
+   UPDATE status: refused: Completed projects are read-only
+   delete its activity: refused: Completed projects are read-only
+   INSERT OR REPLACE: accepted -> active
+   delete its activity now: accepted
+
+7. THE REAL DATABASE: PROJECT IDS OF THE SAMPLE RECORDS (R02)
+------------------------------------------------------------------------
+Approved by Sanjay. Run on 19 December 2026 at 22:03, Sri Lanka time. Migrations
+0012 to 0014 had been applied at 20:08, before the review. No collection was run.
+
+1. The real file
+   SHA-256 154de7461ca66f62bce8164243d6055bbf652d048b5468c2caf02fd052107e26
+   254 rows in 26 tables, integrity and links ok
+2. New backup
+   db-before-project-ids-20261219-220315.sqlite3: same SHA-256, same rows, same schema
+3. Rehearsal on a copy of the backup
+   load_pb02_data: exit 0
+      Created 0 meetings, 0 Jira activities, 0 schedules.
+      Added the missing project ID to 23 sample records.
+   check_records: exit 0
+      Checked 11 timesheets and 4 projects. No differences found. No records were changed.
+   load_pb02_data: exit 0
+      Created 0 meetings, 0 Jira activities, 0 schedules.
+   only 23 empty project IDs filled, a second load changes nothing
+4. The real database
+   load_pb02_data: exit 0
+      Created 0 meetings, 0 Jira activities, 0 schedules.
+      Added the missing project ID to 23 sample records.
+   check_records: exit 0
+      Checked 11 timesheets and 4 projects. No differences found. No records were changed.
+   23 project IDs filled: {'PR001': 16, 'PR004': 1, 'PR002': 3, 'PR003': 3}. Every other value, row, table and trigger is unchanged. Integrity and links ok
+   records still without a project ID: 0 | collected activities 0 | runs 0
+   SHA-256 before 154de7461ca66f62bce8164243d6055bbf652d048b5468c2caf02fd052107e26
+   SHA-256 after  a755a5333c5bab7ec14bdfb539f7ef383a7134ae49ce1a577a6b1e6382c53bc3
+   backup         154de7461ca66f62bce8164243d6055bbf652d048b5468c2caf02fd052107e26

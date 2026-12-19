@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.4 · 19 December 2026
+Review owner: Sanjay, Developer · v2.6 · 19 December 2026
 
 All of this is in `portal/activities.py`. The flow is drawn in the [Activity diagram](../01-Business-Analyst/Activity-Diagram.pdf), sheet 2.
 
@@ -14,7 +14,7 @@ All of this is in `portal/activities.py`. The flow is drawn in the [Activity dia
 | Operator | `collect_project_activities`, optionally `--project PR001` | All or one | `command` |
 | Manager | Collect activity button | Own open project | `manager`, with the user |
 
-All three call `collect_activities`. Opening a page never does. The service refuses a manager collection unless the user is the active manager of that project, and then records nothing. An empty `--project` value is an error.
+All three call `collect_activities`. Opening a page never does. The service refuses a manager collection unless the user is the active manager of that project, and then records nothing. An empty `--project` value is an error. A collection never adds tasks. They come from the task form or from Load Jira tasks of PB11.
 
 ## 2. Steps of one run
 
@@ -46,15 +46,17 @@ The first reason that applies decides the group.
 | ---: | --- | --- |
 | 1 | Record is already linked | Already collected |
 | 2 | Project ID is missing or does not exist | Unmatched |
-| 3 | The project name belongs to another project today | Unmatched |
-| 4 | Project has no Calendar or Jira environment | Unmatched |
-| 5 | Project is completed | Skipped |
-| 6 | Employee is not on the team | Unmatched |
-| 7 | Assignment is inactive | Skipped |
-| 8 | Meeting not accepted, or Jira record without hours and activity | Skipped |
-| 9 | Meeting has not ended, or the day is in the future | Skipped |
+| 3 | The project name is missing, unreadable or holds a NUL character | Invalid |
+| 4 | The project name belongs to another project today | Unmatched |
+| 5 | Project has no Calendar or Jira environment | Unmatched |
+| 6 | Project is completed | Skipped |
+| 7 | Employee is not on the team | Unmatched |
+| 8 | Assignment is inactive | Skipped |
+| 9 | Meeting not accepted, or Jira record without hours and activity | Skipped |
+| 10 | Meeting has not ended, or the day is in the future | Skipped |
+| 11 | The project name is longer than 100 characters | Invalid |
 
-Steps 8 and 9 are the same eligibility rules as `suggestions.py`. The test `test_same_eligibility_as_the_timesheet_suggestions` compares both results.
+Steps 3 and 11 were added after finding R06. The link stores a copy of the project name, so a name that the database cannot store stopped the whole run before. Steps 9 and 10 are the same eligibility rules as `suggestions.py`. The test `test_same_eligibility_as_the_timesheet_suggestions` compares both results.
 
 ## 4. How duplicates are prevented
 
@@ -92,6 +94,8 @@ The same record can appear as a worklog on the progress page and as a suggestion
 | Database busy | Unchanged | Failed, if the database becomes free in time. Otherwise the log | "The database was busy. Nothing was saved." |
 | Unexpected error | Unchanged | Failed, with the error type | A safe warning. Technical details stay in the log |
 | One bad record | Other records are saved | Successful, with the invalid count | The counts |
+| The project was completed while the request waited | Unchanged | No row | "Completed projects are read-only." |
+| The manager lost the project or the account was closed while the request waited | Unchanged | No row | Access denied |
 
 If both writes are blocked, the log identifies the trigger, project scope, start time and reason. No later history row is promised. A successful run covers projects present when the lock was taken, including projects created while the sample file was read.
 

@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Warun, Business Analyst · v2.5 · 19 December 2026
+Review owner: Warun, Business Analyst · v2.6 · 19 December 2026
 
 > **Status: built, waiting for BA and QA review.** The backlog criteria are agreed text. The scenarios explain how each one is checked. This document states what is expected. Test results are in the [Developer test report](../02-Developer/Developer-Test-Report.md).
 
@@ -50,7 +50,7 @@ Review owner: Warun, Business Analyst · v2.5 · 19 December 2026
 
 ### PB12-AC-05 · Records left out (FR-05)
 
-**Given** the sample file contains a missing time zone, an impossible date, an empty summary and a negative test count, **when** activity is collected, **then** the valid records are saved, these 4 are counted as invalid and the portal does not crash.
+**Given** the sample file contains a missing time zone, an impossible date, an empty summary and a negative test count, **when** activity is collected, **then** the valid records are saved, these 4 are counted as invalid and the portal does not crash. The same happens with a meeting or Jira record whose project name is unreadable or too long.
 
 **And** the counts add up: read = new + already collected + invalid + unmatched + skipped.
 
@@ -58,11 +58,13 @@ Review owner: Warun, Business Analyst · v2.5 · 19 December 2026
 
 **Given** M01 has PR001 progress open, **when** M01 selects Collect activity, **then** only PR001 is collected and the counts appear on the page. Opening or reloading changes no business records. Django may clear session messages.
 
+**Given** the project is completed while the request waits, **then** nothing is saved and M01 reads that completed projects are read-only.
+
 ### PB12-AC-15 · History is kept (FR-15)
 
 **Given** PR001 has collected activity, **when** the project is renamed, even if another project then takes the old name, **then** all saved activity stays with PR001 and nothing is collected twice.
 
-**Given** E02 has collected activity on PR001, **when** E02 becomes inactive or moves to another manager, **then** that activity is still shown and nothing new is collected for E02. **When** a project is completed, **then** its activity stays readable and cannot be added to, changed or deleted.
+**Given** E02 has collected activity on PR001, **when** E02 becomes inactive or moves to another manager, **then** that activity is still shown and nothing new is collected for E02. **When** a project is completed, **then** its activity stays readable and cannot be added to, changed or deleted in the portal. Known limitation: a command typed directly into the database file can reopen the project (finding R05).
 
 ### PB12-AC-22 · The schedule (FR-16)
 
@@ -91,7 +93,7 @@ Review owner: Warun, Business Analyst · v2.5 · 19 December 2026
 | 3 | 1 | 33.3% |
 | 5 | 5 | 100% |
 | 1 | 0 | 0% |
-| 0 | 0 | "No tasks yet" and no percentage |
+| 0 | 0 | "No tasks yet" and no percentage. An open project shows a link to add a task or load Jira tasks |
 
 ### PB12-AC-09 · Work activity (FR-09)
 
@@ -129,6 +131,8 @@ The same rules apply to Collect activity, and a refused request saves nothing.
 
 **Given** the same overdue project marked Completed, **then** the page shows Completed alone. A project without an end date or ending today or later also has no warning. Viewing progress changes no project or task records.
 
+**And** the project list and the project page show the same label at the same time. The pages of employees show no label.
+
 ### PB12-AC-14 · Timesheets stay private (FR-14)
 
 **Given** E01 has a draft week with confirmed, manual and unconfirmed hours, **when** M01 opens PR001 progress or collects activity, **then** no timesheet reference, entry or total appears, and the page never queries a timesheet table. **And** the draft's status, entries and total are unchanged.
@@ -142,7 +146,7 @@ The same rules apply to Collect activity, and a refused request saves nothing.
 | ID | Given / when | Then |
 | --- | --- | --- |
 | PB12-AC-16 (NFR-01) | Collect is requested with GET, or with POST but no CSRF token | 405 or 403. Nothing is saved |
-| PB12-AC-17 (NFR-02) | Insert an invalid link, duplicate, excessive count, NUL, invalid time or wrong type-specific detail. Attempt to replace saved activity or its linked records | SQLite refuses each case and keeps the existing row |
+| PB12-AC-17 (NFR-02) | Insert an invalid link, duplicate, excessive count, NUL, invalid time or wrong type-specific detail. Attempt to replace saved activity or its linked records with `INSERT OR REPLACE` | SQLite refuses each case and keeps the existing row. `UPDATE OR REPLACE` on a linked record is not refused. This is a known limitation (finding R04) |
 | PB12-AC-18 (NFR-03) | The page is used at 320, 375, 390, 768, 1024 and 1366 px, and by keyboard | No sideways scrolling, split words or unreachable controls |
 | PB12-AC-19 (NFR-04) | A project has 1 or 81 commits and one or two employees | The same number of queries |
 | PB12-AC-20 (NFR-05) | An activity is stored at 20:00 UTC on 14 December | It is shown at 01:30 on 15 December, Sri Lanka time |

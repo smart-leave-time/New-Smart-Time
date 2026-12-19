@@ -2,9 +2,9 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.5 · 19 December 2026
+Review owner: Sanjay, Developer · v2.6 · 19 December 2026
 
-> **Developer verification on an isolated working tree, 19 December 2026.** Human acceptance and independent review of this patch are open. Older browser and fault runs are historical.
+> **Developer verification on separate copies, 19 December 2026.** Human acceptance and an independent review of this version are open. The rows for `fcc0d4e` and earlier describe older runs.
 
 ## 1. Environment
 
@@ -18,17 +18,21 @@ Windows 11, Python 3.14.6, Django 6.0.11, SQLite 3.50.4, Chrome and Edge 159. Th
 | `makemigrations --check --dry-run` | No changes detected | `automated-tests.txt` |
 | `migrate --check` | Nothing pending | `automated-tests.txt` |
 | 0011 through 0014, sample load twice and rollback | 23 missing IDs filled. Original business values preserved. No integrity or foreign-key errors | `database-copy-check.txt` |
-| Full suite | **471 passed in 150.549 s**. Baseline `1ed2a87` passed 462 in 174.072 s | `automated-tests.txt` |
+| Full suite | **476 passed in 160.443 s** on a clean clone of the last code commit, `4a88bdb`. Before: 471 on `fcc0d4e`, 462 on `1ed2a87` | `automated-tests.txt` |
+| 5 tests for R06 to R09 on the version before them, `fcc0d4e` | 4 fail. 1 checks behaviour that was already correct | `review-corrections.txt` |
+| Browser check of the changed pages | 39 of 39 passed in Chrome, six widths and keyboard | `review-corrections.txt` |
+| Sample loader on the real database, after a new backup | 23 missing project IDs filled. Every other value, row, table and trigger unchanged. `check_records` found no differences | `review-corrections.txt` |
 | AC03 project warning | Two focused tests failed before implementation. Both passed after the change. Draft privacy tests also passed. | `automated-tests.txt` |
 | Complete test suite on the version before, `dafd63c` | 458 passed, 0 failed | `automated-tests.txt` |
 | Browser checks | Chrome workflow and Edge delayed and completed pages, six widths. Earlier 40 checks were on `dafd63c` | `browser-checks.txt` |
 | Sample data against a separate calculation | 6 runs, 7 sets of figures and all 26 saved records equal | `sample-data-comparison.txt` |
-| Deliberate faults | 42 of 42 noticed | `fault-check.txt` |
+| Deliberate faults, first set on `dafd63c` | 42 of 42 noticed | `fault-check.txt` |
+| Deliberate faults, second set on the current code | **45 of 52 noticed.** The other 7 are the known limitation R10 | `review-corrections.txt` |
 | First 19 review tests on the first version, `afc5be8` | 16 fail: 13 because of the findings, 3 because the new column is missing there. 3 check behaviour that was already correct | `review-tests-before-fix.txt` |
 | 8 newer review tests on the version before them, `ea4ca03` | 7 fail. 1 checks behaviour that was already correct | `review-tests-before-fix.txt` |
 | 4 tests for N03 and PB11 on the version before them, `f42cf15` | 3 fail. 1 checks behaviour that was already correct | `decisions-check.txt` |
 
-The final review also reran the four rename and import tests against `f42cf15`. Three failed on that revision. All four pass now. Historical fault injection and the earlier four-process run were not repeated.
+The final review also reran the four rename and import tests against `f42cf15`. Three failed on that revision. All four pass now. The earlier four-process run was not repeated.
 
 ## 3. New tests
 
@@ -36,10 +40,10 @@ The final review also reran the four rename and import tests against `f42cf15`. 
 | --- | ---: | --- |
 | `test_pb12_collection.py` | 39 | Matching, duplicates, left-out records, run history, command |
 | `test_pb12_database.py` | 17 | Constraints, triggers, admin, three historical upgrades, overlapping runs |
-| `test_pb12_progress.py` | 31 | Figures, page, button, access, privacy, Delayed at local midnight and saved statuses |
+| `test_pb12_progress.py` | 35 | Figures, page, button, access, privacy, Delayed at local midnight, with every saved status and on all three pages |
 | `test_pb12_workflow.py` | 4 | The complete workflow, independence of timesheets, the message after a rename |
-| `test_pb12_review.py` | 29 | Review cases including the manager recheck, loader and run coverage |
-| **Total for PB12** | **120** | |
+| `test_pb12_review.py` | 30 | Review cases including the manager recheck, loader, run coverage and unusable project names |
+| **Total for PB12** | **125** | |
 | `test_pb11_name_reuse.py` | 5 | PB11: Load Jira tasks when a project name is used again |
 
 Eight PB12 tests of the first version were adapted, because PB02 records now match by project ID and no longer by name. No check was removed. The upgrade test for migration 0012 now names 0012 as its goal, because 0013 is newer. The 346 tests of earlier stories were not changed.
@@ -76,6 +80,8 @@ An edited title or hours now also prevent ID backfill. Six earlier cases were tr
 
 The current Chrome run checked sign-in, project setup, 1 of 3 tasks done, employee visibility, keyboard collection, failures, privacy and submission. E01 reviewed 11 suggestions and submitted 3.75 h. Open progress in Chrome and completed progress in Edge fit 320, 375, 390, 768, 1024 and 1366 px. No page script errors occurred. The existing favicon request returned 404.
 
+After the corrections R07 and R08, Chrome checked the project list, the project page and the progress page again at the same six widths: 39 of 39 checks passed. The new link to the tasks works with the keyboard, the two labels never overlap, and the employee page shows no Delayed.
+
 The following B-numbers refer to the earlier Chrome run.
 
 | Area | Checks | Examples |
@@ -101,5 +107,6 @@ The following B-numbers refer to the earlier Chrome run.
 - Firefox, Safari, real phones and screen readers.
 - A registered Windows or Linux schedule. The task definition was only built in memory.
 - Very large amounts of data.
-- Migrations 0012 to 0014 on the real database. Only copies were used.
+- A collection in the real database. It was done on copies only.
+- The seven rules of R10 in the automated tests. See [Implementation notes](Implementation-Notes.md), section 7.
 - Anything by QA. See the [QA handover](QA-Handover.md).

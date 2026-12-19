@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.4 · 19 December 2026
+Review owner: Sanjay, Developer · v2.6 · 19 December 2026
 
 Migration `0011_pb12_activity` adds two tables, one index of its own and six triggers. Django adds indexes for the foreign keys and SQLite for the unique rules. It changes no existing table, row or trigger.
 
@@ -74,7 +74,7 @@ A trigger is a small rule inside the database. It also works when code skips Dja
 | `pb12_activity_values` | New activity with a text that is too long, a test count that is not a whole number from 0 to 1,000,000, or an impossible time |
 | `pb12_run_insert`, `pb12_run_update` | A collection run with a reason over 200 characters, a count that is not a whole number, or an impossible time |
 
-The 46 triggers of earlier stories are unchanged. There are now 56.
+The 46 triggers of earlier stories are unchanged. There are 56 after migration 0013 and 59 after migration 0014.
 
 Corrections to a linked meeting's title, time or response, or to logged hours, are still allowed. The page then shows the corrected value. If the project is corrected, or a meeting gets a later end, the page hides the record.
 
@@ -85,6 +85,12 @@ SQLite checks neither the length of a text nor that a number is whole. A normal 
 Migration `0014_pb12_protect_history` strengthens the three 0013 triggers and adds three insert guards. The 46 earlier-story triggers and the six from 0011 keep their definitions. There are 59 in total.
 
 **N01.** SQLite `INSERT OR REPLACE` can resolve a duplicate by deleting a row. The activity guard checks the primary key, both source links and the environment plus external ID. The run guard checks the primary key. One insert guard on each linked table blocks reuse of a referenced ID. A foreign key alone would still see a valid ID after replacement. No new tables or row edits are needed.
+
+**R04, known limitation.** The three guards on the linked tables run for `INSERT`, not for `UPDATE`. With `UPDATE OR REPLACE` somebody can give another meeting, Jira record or environment the ID of a linked one. SQLite then deletes the linked record, and the saved activity points to the other one. The activity table itself is safe, because it refuses every update.
+
+**R05, known limitation.** `INSERT OR REPLACE` on `portal_project` can replace a completed project with an open one of the same ID. Its activity can then be deleted. The guard of PB11 in migration 0009 runs for `DELETE`, and SQLite does not run it for a replacement.
+
+Both need a person who types SQL into the database file. No page, admin list or command of the portal does this. They were tried on copies only. Sanjay decided on 19 December 2026 to document them. Protect the file and keep backups.
 
 **N02.** The existing checks now also reject NUL characters, year 0000, hour 24, empty or excessive fractional seconds and a source project name on file activities. No schema can protect against an operator who can remove its safeguards. These checks apply to new writes and do not repair earlier data.
 
@@ -109,8 +115,14 @@ If the database is so busy that even the failed run cannot be saved, the reason 
 | 0011 → 0014 on a copy | 52 → 56 → 59 triggers. All original column values preserved. Only 23 sample codes filled by the loader. A second load changed nothing |
 | Rollback | 0014 → 0013 restored all 56 definitions and all rows. Reapplying worked. Returning to 0011 discards the 0012 columns. The original 52 triggers and all earlier business rows matched |
 | Undo to 0010 on the copy | Clean. Both tables and the six triggers are removed |
-| Original `db.sqlite3` | Still at 0011. No migration, loader or collection was run against it |
+| Real `db.sqlite3` | At 0014 since 19 December 2026, 20:08. At 22:03, after a new backup, the loader filled 23 missing project IDs. Every other value, row, table and trigger stayed the same. Nothing has been collected there yet |
 
-See `Evidence/database-copy-check.txt` for the earlier run and the current one. The backup is `backups/db-before-0011-2026-12-19.sqlite3`. It stays on this computer and is ignored by Git.
+See `Evidence/database-copy-check.txt` for the copies and `Evidence/review-corrections.txt` for the real database. The backups stay on Sanjay's computer and are ignored by Git:
+
+| Backup | State |
+| --- | --- |
+| `backups/db-before-0011-2026-12-19.sqlite3` | Before PB12 |
+| `db.sqlite3.backup-pb12` | At 0011, before 0012 to 0014 |
+| `backups/db-before-project-ids-20261219-220315.sqlite3` | At 0014, before the project IDs were filled |
 
 **Undoing 0011 deletes collected activity and the run history.** Projects, tasks and timesheets are not affected.

@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.4 · 19 December 2026
+Review owner: Sanjay, Developer · v2.6 · 19 December 2026
 
 ## 1. Technology
 
@@ -26,7 +26,7 @@ PB12 adds no package. `requirements.txt` is unchanged.
 | Permission | `portal/permissions.py` | Finds the project only among the manager's own projects |
 | Service | `portal/activities.py` | Collects activity. The only PB12 code that writes |
 | Service | `portal/progress.py` | Calculates the figures. Only reads |
-| Model | `portal/models.py` | Describes the tables and their rules |
+| Model | `portal/models.py` | Describes the tables and their rules, also when a project is Delayed |
 | Database | `portal/migrations/0011_pb12_activity.py`, `0012_pb12_project_origin.py`, `0013_pb12_value_checks.py`, `0014_pb12_protect_history.py` | Create tables, columns, constraints and triggers |
 | Page | `portal/templates/portal/project_progress.html` | Shows the figures |
 
@@ -56,7 +56,7 @@ Manager ──> View progress (GET) ──> progress.py ──> page      (reads
 | One table for all activity types | One duplicate rule and one recent list | Some columns are empty, so a check constraint says which ones |
 | Save each run | The page can say when data was last collected | One short row every 15 minutes |
 | Write lock at the start of a run | Two runs cannot save the same activity | The second run waits for the first |
-| Triggers as well as model validation | SQLite guards cover bulk writes, values and attempts to replace collected records | The rule exists in two places, and tests check both |
+| Triggers as well as model validation | SQLite guards cover bulk writes, values and `INSERT OR REPLACE` on collected records | The rule exists in two places, and tests check both. Two direct SQL commands are not covered (R04, R05) |
 | Operating system schedule | No extra service to install | It must be registered once on each computer |
 
 ## 5. What PB12 reuses

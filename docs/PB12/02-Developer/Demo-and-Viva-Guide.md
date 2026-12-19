@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Written for the team members who present PB12 · v2.5 · 19 December 2026
+Written for the team members who present PB12 · v2.6 · 19 December 2026
 
 The demonstration takes about 8 minutes. The full list of 38 viva questions is in the [Technical study guide](Technical-Study-Guide.md), chapter 27.
 
@@ -62,13 +62,14 @@ Without step 5, completion shows 0%. That is correct, but less interesting.
 | How is completion calculated? | Done tasks ÷ all tasks × 100 |
 | What happens if a project is renamed? | Nothing changes. Everything matches by project ID, and an ID never changes |
 | What did the first review find? | 13 points. A reused name could expose private work. F05 concerns session housekeeping. F07 remains limited by SQLite availability |
-| Can a saved activity be replaced? | Migration 0014 checks incoming IDs and source keys before SQLite can replace a protected row |
-| Why is it not 100% finished? | Manual QA, BA decisions and a review of the corrections are still open |
+| Can a saved activity be replaced? | Not in the portal, and migration 0014 also refuses the SQL command `INSERT OR REPLACE`. Two other commands, typed directly into the database file, still get around it. We name them as limitations (R04, R05) |
+| Are all rules tested? | 476 tests pass. With 52 deliberate faults the tests noticed 45. Seven rules have no test of their own (R10) |
+| Why is it not 100% finished? | Manual QA, BA decisions and an independent review of this version are still open |
 
 ## 6. Say only what is true
 
-- The final local run passed 471 tests. The original branch passed 462.
-- On a test project ending yesterday, show **Delayed** next to Active. Set the end date to today to remove it. Restore yesterday and mark the project Completed last. The BA still needs to confirm D-12.
-- "An independent review was done" is true for the first version only. The corrections have not been reviewed.
+- The final run passed 476 tests.
+- On a test project ending yesterday, show **Delayed** next to Active, first in the project list and then on the progress page. Set the end date to today to remove it. Restore yesterday and mark the project Completed last. The BA still needs to confirm D-12.
+- "An independent review was done" is true for the first version only. The last review was made by the tool that had written most of the code.
 - "QA approved it" is **not** true until Nusaiba has signed the template.
 - "It runs every 15 minutes" is true only on a computer where the schedule is registered. Otherwise say "It is prepared to run every 15 minutes."

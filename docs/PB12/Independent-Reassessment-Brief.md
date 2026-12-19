@@ -2,9 +2,9 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-For the independent reviewer · v2.3 · 19 December 2026
+For the independent reviewer · v2.6 · 19 December 2026
 
-> **This is a task, not a result.** The second review has not been done. Everything in section 5 is a claim of the developer's side. Try to disprove it.
+> **This is a task, not a result.** The second independent review has not been done. The review of `fcc0d4e` on 19 December 2026 was made by the tool that wrote most of the code. Everything in section 5 is a claim of the developer's side. Try to disprove it.
 
 ## 1. Your task
 
@@ -41,7 +41,7 @@ The settings use the `db.sqlite3` next to `manage.py`. A command started with th
 | Database you need | How to get it |
 | --- | --- |
 | Fresh demo | `migrate`, `load_demo_data` and `load_pb02_data` in the clone |
-| Copy of the real data | Copy the project's `db.sqlite3` into a second clone. It should be at migration 0011. If it already has 0012, ask Sanjay for the backup from before |
+| Copy of the real data | For section 5.2 you need the state at migration 0011. Copy `db.sqlite3.backup-pb12` from the project folder into a second clone and name it `db.sqlite3`. The current `db.sqlite3` is at 0014 and already has all project IDs |
 
 ## 4. What changed
 
@@ -53,7 +53,10 @@ The settings use the `db.sqlite3` next to `manage.py`. A command started with th
 | `dafd63c..f42cf15` | Documents and the first version of this brief |
 | `f42cf15..2238f76` | N03: new text of the message after a project rename |
 | `2238f76..e8600c9` | Load Jira tasks of PB11 leaves out records with the ID of another project |
-| `e8600c9..HEAD` | Documents and this brief |
+| `e8600c9..1ed2a87` | Documents and an earlier version of this brief |
+| `1ed2a87..fcc0d4e` | Delayed, migration 0014, stricter sample loader and import of PB11, second check of the manager's access. Made with Codex |
+| `fcc0d4e..4a88bdb` | Corrections R03, R06, R09, R08 and R07, one commit each |
+| `4a88bdb..HEAD` | Documents and this brief |
 
 `git diff afc5be8 HEAD -- portal` shows all code changes since your first review.
 
@@ -75,7 +78,11 @@ Repeat your own steps from the first review for each one. Then try variants that
 | F10 | More than 1,000,000 passed or failed tests in one run are invalid | `test_count`, `MAX_TEST_COUNT` in `portal/models.py` |
 | F11 | The database refuses wrong lengths, numbers that are not whole, and impossible times | Migration 0013 |
 | F13 | An empty `--project` is an error | `collect_project_activities.py` |
-| F05, F07, F12 | Not corrected. Documented as limitations | Implementation notes, section 7 |
+| F12 | Corrected. A successful run without visible activity has its own message | `last_runs` in `portal/activities.py` |
+| F05, F07 | Not corrected. Documented as limitations | Implementation notes, section 7 |
+| R06 | An unusable project name in a PB02 record is counted as invalid | `pb02_activity` |
+| R07 | Delayed has one rule for three pages | `Project.is_delayed`, `project_status.html` |
+| R09 | A project completed while the request waits gives a clear message | `project_collect` in `portal/views.py` |
 
 ### 5.2 Migrations and sample loader on the copy of the real data
 
@@ -91,12 +98,12 @@ Questions:
 - Did the loader replace a value that was already there?
 - Can you make the loader give a record the ID of the wrong project? Try renamed projects, exchanged names, edited records, records added by hand and a database where PR001 is another project.
 - Are the triggers of earlier stories still exactly the same?
-- Can wrong values still be written with direct SQL? Try `INSERT`, `INSERT OR REPLACE` and `UPDATE` on both PB12 tables. Two gaps are already known, N01 and N02 in section 7. Are there more?
-- Is there valid data that migration 0013 refuses by mistake?
+- Can wrong values still be written with direct SQL? Try `INSERT`, `INSERT OR REPLACE` and `UPDATE` on both PB12 tables. Two gaps are already known, R04 and R05 in section 7. Are there more?
+- Is there valid data that migrations 0013 and 0014 refuse by mistake?
 
 ### 5.3 Load Jira tasks in PB11
 
-This part is corrected in commit `e8600c9`. The description is in the Implementation notes, section 8.
+This part is corrected in commits `e8600c9` and `fcc0d4e`. The description is in the Implementation notes, section 8.
 
 - Repeat the case on `f42cf15` and on the current version. Is the described effect correct and complete?
 - Can a project still get tasks of another project, for example with a renamed or a new project?
@@ -120,8 +127,9 @@ Read this only after your own runs.
 
 | Claim | Value |
 | --- | --- |
-| Complete suite | 462 tests pass: 346 older, 113 for PB12 and 3 for the PB11 correction |
-| Triggers | 46 before PB12, 56 now |
+| Complete suite | 476 tests pass: 346 older, 125 for PB12 and 5 for the PB11 correction |
+| Triggers | 46 before PB12, 59 now |
+| Deliberate faults | 45 of 52 noticed by the tests |
 | Fresh demo, first collection | 46 read: 26 new, 2 already collected, 4 invalid, 9 unmatched, 5 skipped |
 | Fresh demo, second collection | 0 new, 28 already collected |
 | Copy of the real data, loader | 23 project IDs added, nothing else changed |
@@ -132,13 +140,14 @@ Read this only after your own runs.
 
 These points are not new findings. Say so if you think that one of them is rated wrong.
 
-- D-04, changing the status of an existing task, waits for the Business Analyst. D-01 and D-06 to D-11 are not confirmed.
+- D-04, changing the status of an existing task, waits for the Business Analyst. D-01 and D-06 to D-12 are not confirmed. For D-12: AC03 says overdue "items", and only the whole project is flagged (R01).
 - Manual QA has not started. Other browsers, real phones and screen readers are not tested.
 - The 15-minute schedule is not registered.
-- The real database does not have migrations 0012 and 0013 yet.
+- Nothing has been collected in the real database yet.
 - The same AI tool wrote the code, the corrections, the tests and the evidence. It also did a re-check, which does not replace your review.
-- **N01.** `INSERT OR REPLACE` with direct SQL gets around the protection of saved activity. Sanjay decided to document it and not to correct it.
-- **N02.** Three unusual values can be saved with direct SQL. Also documented only. Both are described in the Implementation notes, section 7.
+- **R04.** `UPDATE OR REPLACE`, typed directly into the database, can exchange a linked meeting, Jira record or environment.
+- **R05.** `INSERT OR REPLACE` on a project, typed directly into the database, can reopen a completed project.
+- **R10.** Seven rules have no automated test of their own. Sanjay decided to document these three points. They are described in the Implementation notes, section 7.
 
 ## 8. Your report
 

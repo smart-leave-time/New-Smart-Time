@@ -2,9 +2,9 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Written for Sanjay, Developer · v2.5 · 19 December 2026
+Written for Sanjay, Developer · v2.6 · 19 December 2026
 
-This guide teaches the PB12 code from the beginning. You only need basic Python, HTML and CSS. Every code excerpt is copied from the real files. The line numbers are correct for the PB12 code of 19 December 2026, after the corrections of the independent review.
+This guide teaches the PB12 code from the beginning. You only need basic Python, HTML and CSS. Every code excerpt is copied from the real files. The line numbers are correct for commit `4a88bdb` of 19 December 2026, the last change of the code.
 
 ## How to use this guide
 
@@ -88,17 +88,18 @@ The waiter does not cook. In the same way, the view does not calculate. It check
 | `portal/migrations/0011_pb12_activity.py` | Creates the tables and triggers | 6 |
 | `portal/migrations/0012_pb12_project_origin.py` | Adds the project ID to the PB02 records | 6 |
 | `portal/migrations/0013_pb12_value_checks.py` | Adds three triggers that check values | 6 |
-| `portal/migrations/0014_pb12_protect_history.py` | Extends value checks and blocks replacement of saved history | 6 |
+| `portal/migrations/0014_pb12_protect_history.py` | Extends value checks and blocks `INSERT OR REPLACE` on saved history | 6 |
 | `portal/pb12_data.json` | Sample commits and test runs | 7 |
 | `portal/activities.py` | Collects activity | 8 to 10 |
 | `portal/progress.py` | Calculates figures | 11 to 13 |
 | `portal/views.py` | Answers the browser | 14 |
 | `portal/urls.py` | Connects addresses to views | 15 |
 | `portal/templates/portal/project_progress.html` | The page | 16 |
+| `portal/templates/portal/project_status.html` | The saved status and the Delayed label | 16 |
 | `portal/static/portal/portal.css` | The look | 17 |
 | `portal/permissions.py` | Who may see what | 18 |
 | `portal/management/commands/collect_project_activities.py` | The command | 8 |
-| `portal/test_pb12_*.py` | 120 tests | 22 |
+| `portal/test_pb12_*.py` | 125 tests | 22 |
 
 # Part 2: The data
 
@@ -117,31 +118,31 @@ A **model** is a Python class that describes one database table. Each attribute 
 
 ### 5.1 The four kinds of activity
 
-**File:** [portal/models.py](../../../portal/models.py#L661) · **lines 661 to 673**
+**File:** [portal/models.py](../../../portal/models.py#L669) · **lines 669 to 681**
 
 ```text
-661  class ActivityType(models.TextChoices):
-662      COMMIT = "commit", "Commit"
-663      JIRA = "jira", "Jira work"
-664      MEETING = "meeting", "Meeting"
-665      TEST_RUN = "test_run", "Test run"
-666
-667
-668  # Each kind of activity can only come from one kind of work environment.
-669  ACTIVITY_TYPES = {
-670      EnvironmentType.GITHUB: ActivityType.COMMIT,
-671      EnvironmentType.JIRA: ActivityType.JIRA,
-672      EnvironmentType.CALENDAR: ActivityType.MEETING,
-673      EnvironmentType.TESTS: ActivityType.TEST_RUN,
+669  class ActivityType(models.TextChoices):
+670      COMMIT = "commit", "Commit"
+671      JIRA = "jira", "Jira work"
+672      MEETING = "meeting", "Meeting"
+673      TEST_RUN = "test_run", "Test run"
+674
+675
+676  # Each kind of activity can only come from one kind of work environment.
+677  ACTIVITY_TYPES = {
+678      EnvironmentType.GITHUB: ActivityType.COMMIT,
+679      EnvironmentType.JIRA: ActivityType.JIRA,
+680      EnvironmentType.CALENDAR: ActivityType.MEETING,
+681      EnvironmentType.TESTS: ActivityType.TEST_RUN,
 ```
 
 | Lines | Explanation |
 | --- | --- |
-| 661 | Defines a list of allowed values. `TextChoices` is a Django class for this |
-| 662 | The database stores `commit`. People see `Commit` |
-| 663 | Stored as `jira`, shown as `Jira work` |
-| 669 | Starts a dictionary. The key is the kind of tool, the value is the kind of activity |
-| 670 | A GitHub environment can only give commits |
+| 669 | Defines a list of allowed values. `TextChoices` is a Django class for this |
+| 670 | The database stores `commit`. People see `Commit` |
+| 671 | Stored as `jira`, shown as `Jira work` |
+| 677 | Starts a dictionary. The key is the kind of tool, the value is the kind of activity |
+| 678 | A GitHub environment can only give commits |
 
 | About this block | |
 | --- | --- |
@@ -158,51 +159,51 @@ A **model** is a Python class that describes one database table. Each attribute 
 
 ### 5.2 The activity table
 
-**File:** [portal/models.py](../../../portal/models.py#L681) · **lines 681 to 707**
+**File:** [portal/models.py](../../../portal/models.py#L689) · **lines 689 to 715**
 
 ```text
-681  class ProjectActivity(ValidatedRecord):
-682      """One activity collected for a project. Saved once and never changed."""
-683      environment = models.ForeignKey(WorkEnvironment, on_delete=models.PROTECT, related_name="activities")
-684      employee = models.ForeignKey(EmployeeProfile, on_delete=models.PROTECT, related_name="project_activities")
-685      activity_type = models.CharField(max_length=8, choices=ActivityType)
-686      # Links to the PB-02 records. One record can belong to only one project.
-687      meeting = models.OneToOneField(
-688          CalendarMeeting, on_delete=models.PROTECT, null=True, blank=True, related_name="project_activity",
-689      )
-690      jira_work = models.OneToOneField(
-691          JiraTaskActivity, on_delete=models.PROTECT, null=True, blank=True, related_name="project_activity",
-692      )
-693      # The project name in that record when it was linked. A later difference means the record was
-694      # corrected, so progress.py can hide it. Empty for commits and test runs.
-695      source_project_name = models.CharField(max_length=100, null=True, blank=True)
-696      # Commits and test runs have no PB-02 table, so their details are stored here.
-697      source_id = models.CharField(max_length=64, blank=True, help_text="Commit or test run ID in the source.")
-698      summary = models.CharField(max_length=200, blank=True)
-699      occurred_at = models.DateTimeField(null=True, blank=True)
-700      task_key = models.CharField(max_length=64, blank=True, help_text="Jira task named in the commit.")
-701      tests_passed = models.PositiveIntegerField(
-702          null=True, blank=True, validators=[MaxValueValidator(MAX_TEST_COUNT)],
-703      )
-704      tests_failed = models.PositiveIntegerField(
-705          null=True, blank=True, validators=[MaxValueValidator(MAX_TEST_COUNT)],
-706      )
-707      collected_at = models.DateTimeField(auto_now_add=True)
+689  class ProjectActivity(ValidatedRecord):
+690      """One activity collected for a project. Saved once and never changed."""
+691      environment = models.ForeignKey(WorkEnvironment, on_delete=models.PROTECT, related_name="activities")
+692      employee = models.ForeignKey(EmployeeProfile, on_delete=models.PROTECT, related_name="project_activities")
+693      activity_type = models.CharField(max_length=8, choices=ActivityType)
+694      # Links to the PB-02 records. One record can belong to only one project.
+695      meeting = models.OneToOneField(
+696          CalendarMeeting, on_delete=models.PROTECT, null=True, blank=True, related_name="project_activity",
+697      )
+698      jira_work = models.OneToOneField(
+699          JiraTaskActivity, on_delete=models.PROTECT, null=True, blank=True, related_name="project_activity",
+700      )
+701      # The project name in that record when it was linked. A later difference means the record was
+702      # corrected, so progress.py can hide it. Empty for commits and test runs.
+703      source_project_name = models.CharField(max_length=100, null=True, blank=True)
+704      # Commits and test runs have no PB-02 table, so their details are stored here.
+705      source_id = models.CharField(max_length=64, blank=True, help_text="Commit or test run ID in the source.")
+706      summary = models.CharField(max_length=200, blank=True)
+707      occurred_at = models.DateTimeField(null=True, blank=True)
+708      task_key = models.CharField(max_length=64, blank=True, help_text="Jira task named in the commit.")
+709      tests_passed = models.PositiveIntegerField(
+710          null=True, blank=True, validators=[MaxValueValidator(MAX_TEST_COUNT)],
+711      )
+712      tests_failed = models.PositiveIntegerField(
+713          null=True, blank=True, validators=[MaxValueValidator(MAX_TEST_COUNT)],
+714      )
+715      collected_at = models.DateTimeField(auto_now_add=True)
 ```
 
 | Lines | Explanation |
 | --- | --- |
-| 681 | Creates the table `portal_projectactivity`. `ValidatedRecord` checks every row before saving |
-| 683 | Which tool it came from. The tool belongs to one project, so the project is known too |
-| 684 | Who did the work. `related_name` lets you write `employee.project_activities` |
-| 685 | One of the four values above |
-| 687 to 688 | A link to a PB02 meeting. `null=True` allows it to be empty for commits |
-| 690 | A link to a PB02 Jira record |
-| 695 | The project name in the PB02 record when it was linked. A later difference shows a correction |
-| 697 | The commit or test run ID in the source |
-| 699 | When it happened. Empty for meetings and Jira work, because PB02 has the date |
-| 701 to 704 | Only for test runs. `PositiveIntegerField` refuses -1 |
-| 707 | `auto_now_add` writes the current time when the row is created |
+| 689 | Creates the table `portal_projectactivity`. `ValidatedRecord` checks every row before saving |
+| 691 | Which tool it came from. The tool belongs to one project, so the project is known too |
+| 692 | Who did the work. `related_name` lets you write `employee.project_activities` |
+| 693 | One of the four values above |
+| 695 to 696 | A link to a PB02 meeting. `null=True` allows it to be empty for commits |
+| 698 | A link to a PB02 Jira record |
+| 703 | The project name in the PB02 record when it was linked. A later difference shows a correction |
+| 705 | The commit or test run ID in the source |
+| 707 | When it happened. Empty for meetings and Jira work, because PB02 has the date |
+| 709 to 712 | Only for test runs. `PositiveIntegerField` refuses -1 |
+| 715 | `auto_now_add` writes the current time when the row is created |
 
 | About this block | |
 | --- | --- |
@@ -223,44 +224,44 @@ A **model** is a Python class that describes one database table. Each attribute 
 
 ### 5.3 Checking a new activity
 
-**File:** [portal/models.py](../../../portal/models.py#L746) · **lines 746 to 765**
+**File:** [portal/models.py](../../../portal/models.py#L754) · **lines 754 to 773**
 
 ```text
-746  def clean(self):
-747      super().clean()
-748      if not self._state.adding:
-749          raise ValidationError("Collected activity cannot be changed.")
-750      environment = WorkEnvironment.objects.select_related("project").filter(pk=self.environment_id).first()
-751      if environment is None or not self.employee_id:
-752          return  # Field validation reports missing values.
-753      validate_open_project(environment.project_id)
-754      if ACTIVITY_TYPES.get(environment.environment_type) != self.activity_type:
-755          raise ValidationError({"activity_type": "This activity does not fit the work environment."})
-756      if not ProjectAssignment.objects.filter(
-757          project_id=environment.project_id, employee_id=self.employee_id, is_active=True,
-758      ).exists():
-759          raise ValidationError({"employee": "The employee must be active on the project team."})
-760      source = self.meeting or self.jira_work
-761      if source and source.employee_id != self.employee_id:
-762          raise ValidationError({"employee": "The source record belongs to another employee."})
-763      if source and source.project_code != environment.project.project_id:
-764          raise ValidationError({"environment": "The source record belongs to another project."})
-765      self.source_project_name = source.project_name if source else None
+754  def clean(self):
+755      super().clean()
+756      if not self._state.adding:
+757          raise ValidationError("Collected activity cannot be changed.")
+758      environment = WorkEnvironment.objects.select_related("project").filter(pk=self.environment_id).first()
+759      if environment is None or not self.employee_id:
+760          return  # Field validation reports missing values.
+761      validate_open_project(environment.project_id)
+762      if ACTIVITY_TYPES.get(environment.environment_type) != self.activity_type:
+763          raise ValidationError({"activity_type": "This activity does not fit the work environment."})
+764      if not ProjectAssignment.objects.filter(
+765          project_id=environment.project_id, employee_id=self.employee_id, is_active=True,
+766      ).exists():
+767          raise ValidationError({"employee": "The employee must be active on the project team."})
+768      source = self.meeting or self.jira_work
+769      if source and source.employee_id != self.employee_id:
+770          raise ValidationError({"employee": "The source record belongs to another employee."})
+771      if source and source.project_code != environment.project.project_id:
+772          raise ValidationError({"environment": "The source record belongs to another project."})
+773      self.source_project_name = source.project_name if source else None
 ```
 
 | Lines | Explanation |
 | --- | --- |
-| 746 | Django calls `clean` before saving, because `ValidatedRecord.save` calls `full_clean` |
-| 747 | Runs the parent's checks first |
-| 748 | `adding` is True only for a new row. An old row may not be changed |
-| 750 | Reads the tool from the database. `.first()` gives `None` if it does not exist |
-| 753 | Refuses completed projects. PB11 already had this function |
-| 754 | A commit must come from GitHub, a meeting from a calendar |
-| 756 | The employee must be active on this project |
-| 760 | Takes whichever link is filled |
-| 761 | The linked record must belong to the same employee |
-| 763 | It must also carry the ID of this project |
-| 765 | Remembers the project name of this moment |
+| 754 | Django calls `clean` before saving, because `ValidatedRecord.save` calls `full_clean` |
+| 755 | Runs the parent's checks first |
+| 756 | `adding` is True only for a new row. An old row may not be changed |
+| 758 | Reads the tool from the database. `.first()` gives `None` if it does not exist |
+| 761 | Refuses completed projects. PB11 already had this function |
+| 762 | A commit must come from GitHub, a meeting from a calendar |
+| 764 | The employee must be active on this project |
+| 768 | Takes whichever link is filled |
+| 769 | The linked record must belong to the same employee |
+| 771 | It must also carry the ID of this project |
+| 773 | Remembers the project name of this moment |
 
 | About this block | |
 | --- | --- |
@@ -279,23 +280,23 @@ A **model** is a Python class that describes one database table. Each attribute 
 
 `CollectionRun` stores what one collection did. Its best rule is that the counts must add up.
 
-**File:** [portal/models.py](../../../portal/models.py#L809) · **lines 809 to 815**
+**File:** [portal/models.py](../../../portal/models.py#L817) · **lines 817 to 823**
 
 ```text
-809  models.CheckConstraint(
-810      condition=models.Q(
-811          read_count=models.F("new_count") + models.F("duplicate_count") + models.F("invalid_count")
-812          + models.F("unmatched_count") + models.F("skipped_count"),
-813      ),
-814      name="run_counts_add_up",
-815  ),
+817  models.CheckConstraint(
+818      condition=models.Q(
+819          read_count=models.F("new_count") + models.F("duplicate_count") + models.F("invalid_count")
+820          + models.F("unmatched_count") + models.F("skipped_count"),
+821      ),
+822      name="run_counts_add_up",
+823  ),
 ```
 
 | Lines | Explanation |
 | --- | --- |
-| 809 | A rule that the database checks for every row |
-| 811 to 812 | `F("new_count")` means the value of that column in the same row |
-| 814 | The name of a constraint appears in the error, so you know which rule failed |
+| 817 | A rule that the database checks for every row |
+| 819 to 820 | `F("new_count")` means the value of that column in the same row |
+| 822 | The name of a constraint appears in the error, so you know which rule failed |
 
 | About this block | |
 | --- | --- |
@@ -413,7 +414,7 @@ SQLite is relaxed. A column of the type `varchar(64)` accepts 65 characters, and
 | Business rule | NFR-02, findings F10 and F11 |
 | Example | A run with 1.5 passed tests is refused |
 | If removed | Direct SQL could save 1.5 tests, or counts so large that the progress page stops |
-| Common mistakes | Assuming a foreign key can detect replacing a linked row with a different one using the same ID. The ID still exists. Migration 0014 checks before SQLite removes the original |
+| Common mistakes | Assuming a foreign key can detect replacing a linked row with a different one using the same ID. The ID still exists. Migration 0014 checks an `INSERT` before SQLite removes the original. It does not check `UPDATE OR REPLACE` (known limitation R04) |
 
 ## Chapter 7. JSON data
 
@@ -517,66 +518,66 @@ commit
 
 ### 8.2 The main function
 
-**File:** [portal/activities.py](../../../portal/activities.py#L259) · **lines 259 to 295**
+**File:** [portal/activities.py](../../../portal/activities.py#L263) · **lines 263 to 299**
 
 ```text
-259  def collect_activities(project=None, trigger=RunTrigger.COMMAND, started_by=None, now=None):
-260      """Collect one project, or every project. Saves and returns a CollectionRun.
-261
-262      All new activity and the run are saved together or not at all. The write lock comes
-263      first, so a second run waits, then finds everything already collected. A failed run
-264      is recorded separately, after the rollback, and the error is raised again.
-265      """
-266      if trigger == RunTrigger.MANAGER:
-267          check_manager(project, started_by)
-268      run = CollectionRun(
-269          started_at=timezone.now(), trigger=trigger, started_by=started_by, project=project,
-270      )
-271      try:
-272          groups = read_sample_file()
-273          with transaction.atomic():
-274              write_lock()
-275              if project:
-276                  project = Project.objects.get(pk=project.pk)  # Recheck the saved name and status.
-277              if trigger == RunTrigger.MANAGER:
-278                  # Access can change while the sample is read or the writer waits.
-279                  check_manager(project, started_by)
-280                  if project.is_read_only:
-281                      raise PermissionDenied("Completed projects are read-only.")
-282              results = save_new_activity(project, groups, now or run.started_at)
-283              for (group, _), count in results.items():
-284                  setattr(run, f"{group}_count", getattr(run, f"{group}_count") + count)
-285              run.read_count = results.total()
-286              run.outcome = RunOutcome.SUCCESS
-287              run.finished_at = timezone.now()
-288              run.save()
-289      except PermissionDenied:
-290          raise
-291      except Exception as error:
-292          record_failure(run, error)
-293          raise
-294      run.reasons = results
-295      return run
+263  def collect_activities(project=None, trigger=RunTrigger.COMMAND, started_by=None, now=None):
+264      """Collect one project, or every project. Saves and returns a CollectionRun.
+265
+266      All new activity and the run are saved together or not at all. The write lock comes
+267      first, so a second run waits, then finds everything already collected. A failed run
+268      is recorded separately, after the rollback, and the error is raised again.
+269      """
+270      if trigger == RunTrigger.MANAGER:
+271          check_manager(project, started_by)
+272      run = CollectionRun(
+273          started_at=timezone.now(), trigger=trigger, started_by=started_by, project=project,
+274      )
+275      try:
+276          groups = read_sample_file()
+277          with transaction.atomic():
+278              write_lock()
+279              if project:
+280                  project = Project.objects.get(pk=project.pk)  # Recheck the saved name and status.
+281              if trigger == RunTrigger.MANAGER:
+282                  # Access can change while the sample is read or the writer waits.
+283                  check_manager(project, started_by)
+284                  if project.is_read_only:
+285                      raise PermissionDenied("Completed projects are read-only.")
+286              results = save_new_activity(project, groups, now or run.started_at)
+287              for (group, _), count in results.items():
+288                  setattr(run, f"{group}_count", getattr(run, f"{group}_count") + count)
+289              run.read_count = results.total()
+290              run.outcome = RunOutcome.SUCCESS
+291              run.finished_at = timezone.now()
+292              run.save()
+293      except PermissionDenied:
+294          raise
+295      except Exception as error:
+296          record_failure(run, error)
+297          raise
+298      run.reasons = results
+299      return run
 ```
 
 | Lines | Explanation |
 | --- | --- |
-| 259 | Four optional inputs. `project=None` means every project |
-| 267 | A manager run is only allowed for the active manager of the project. The page checks this too |
-| 268 to 269 | Makes a run object in memory. It is not saved yet |
-| 272 | Reads the JSON file first. No database is needed for that |
-| 273 | Everything inside is saved together, or not at all |
-| 274 | Takes the right to write. A second run waits here |
-| 276 | Reads the project again. It may have been completed while we waited |
-| 282 | Checks and saves all records. `results` counts them |
-| 283 | Each key is a pair (group, reason). `_` means "I do not need this value" |
-| 284 | Adds the count to `new_count`, `duplicate_count` and so on |
-| 285 | All records together |
-| 286 to 288 | Marks the run as successful and saves it in the same transaction |
-| 291 | Runs after the rollback |
-| 292 | Saves a failed run in a new transaction |
-| 293 | Passes the error on, so the page or the command can report it |
-| 294 | Adds the reasons for the command. They are not stored |
+| 263 | Four optional inputs. `project=None` means every project |
+| 271 | A manager run is only allowed for the active manager of the project. The page checks this too |
+| 272 to 273 | Makes a run object in memory. It is not saved yet |
+| 276 | Reads the JSON file first. No database is needed for that |
+| 277 | Everything inside is saved together, or not at all |
+| 278 | Takes the right to write. A second run waits here |
+| 280 | Reads the project again. It may have been completed while we waited |
+| 286 | Checks and saves all records. `results` counts them |
+| 287 | Each key is a pair (group, reason). `_` means "I do not need this value" |
+| 288 | Adds the count to `new_count`, `duplicate_count` and so on |
+| 289 | All records together |
+| 290 to 292 | Marks the run as successful and saves it in the same transaction |
+| 295 | Runs after the rollback |
+| 296 | Saves a failed run in a new transaction |
+| 297 | Passes the error on, so the page or the command can report it |
+| 298 | Adds the reasons for the command. They are not stored |
 
 | About this block | |
 | --- | --- |
@@ -597,36 +598,36 @@ commit
 
 ### 8.3 The loop over all records
 
-**File:** [portal/activities.py](../../../portal/activities.py#L235) · **lines 235 to 248**
+**File:** [portal/activities.py](../../../portal/activities.py#L239) · **lines 239 to 252**
 
 ```text
-235      results = Counter()
-236      for build, arguments in records:
-237          try:
-238              activity = build(lookups, *arguments, now)
-239              activity.save()
-240          except LeftOut as record:
-241              results[record.args] += 1
-242          except ValidationError as error:  # For example an ID that is longer than the field.
-243              results[(INVALID, " ".join(error.messages))] += 1
-244          else:
-245              if activity.source_id:
-246                  lookups.saved.add((activity.environment_id, activity.source_id))
-247              results[(NEW, "Collected")] += 1
-248      return results
+239      results = Counter()
+240      for build, arguments in records:
+241          try:
+242              activity = build(lookups, *arguments, now)
+243              activity.save()
+244          except LeftOut as record:
+245              results[record.args] += 1
+246          except ValidationError as error:  # For example an ID that is longer than the field.
+247              results[(INVALID, " ".join(error.messages))] += 1
+248          else:
+249              if activity.source_id:
+250                  lookups.saved.add((activity.environment_id, activity.source_id))
+251              results[(NEW, "Collected")] += 1
+252      return results
 ```
 
 | Lines | Explanation |
 | --- | --- |
-| 235 | A dictionary that counts. A missing key starts at 0 |
-| 236 | `build` is a function: `file_activity` or `pb02_activity` |
-| 238 | `*arguments` unpacks the tuple into separate inputs |
-| 239 | `full_clean` and the INSERT happen here |
-| 240 | The record was refused. `record.args` is (group, reason) |
-| 242 | A value does not fit, for example an ID of 65 characters |
-| 244 | Runs only if there was no error |
-| 246 | Remembers the ID, so a second copy in the same file is a duplicate |
-| 247 | Counts it as new |
+| 239 | A dictionary that counts. A missing key starts at 0 |
+| 240 | `build` is a function: `file_activity` or `pb02_activity` |
+| 242 | `*arguments` unpacks the tuple into separate inputs |
+| 243 | `full_clean` and the INSERT happen here |
+| 244 | The record was refused. `record.args` is (group, reason) |
+| 246 | A value does not fit, for example an ID of 65 characters |
+| 248 | Runs only if there was no error |
+| 250 | Remembers the ID, so a second copy in the same file is a duplicate |
+| 251 | Counts it as new |
 
 | About this block | |
 | --- | --- |
@@ -697,21 +698,21 @@ The same activity can arrive twice in three ways.
 
 ### 9.1 The unique rule
 
-**File:** [portal/models.py](../../../portal/models.py#L713) · **lines 713 to 717**
+**File:** [portal/models.py](../../../portal/models.py#L721) · **lines 721 to 725**
 
 ```text
-713  models.UniqueConstraint(
-714      fields=["environment", "source_id"], condition=~models.Q(source_id=""),
-715      name="unique_source_activity",
-716      violation_error_message="This activity has already been collected.",
-717  ),
+721  models.UniqueConstraint(
+722      fields=["environment", "source_id"], condition=~models.Q(source_id=""),
+723      name="unique_source_activity",
+724      violation_error_message="This activity has already been collected.",
+725  ),
 ```
 
 | Lines | Explanation |
 | --- | --- |
-| 713 | No two rows may have the same values |
-| 714 | The pair must be unique. The same ID in another tool is allowed |
-| 714 | `~` means not. Rows without an ID are ignored, because meetings use the link instead |
+| 721 | No two rows may have the same values |
+| 722 | The pair must be unique. The same ID in another tool is allowed |
+| 722 | `~` means not. Rows without an ID are ignored, because meetings use the link instead |
 
 | About this block | |
 | --- | --- |
@@ -810,7 +811,7 @@ The same activity can arrive twice in three ways.
 
 ### 10.2 A meeting or Jira record
 
-**File:** [portal/activities.py](../../../portal/activities.py#L174) · **lines 174 to 212**
+**File:** [portal/activities.py](../../../portal/activities.py#L174) · **lines 174 to 216**
 
 ```text
 174  def pb02_activity(lookups, source, now):
@@ -827,31 +828,35 @@ The same activity can arrive twice in three ways.
 185      project = lookups.projects.get(source.project_code)
 186      if project is None:
 187          raise LeftOut(UNMATCHED, "Unknown project")
-188      if project.pk not in lookups.names.get(project_name_key(source.project_name), {project.pk}):
-189          raise LeftOut(UNMATCHED, "Project ID and name do not agree")
-190      meeting = isinstance(source, CalendarMeeting)
-191      kind = EnvironmentType.CALENDAR if meeting else EnvironmentType.JIRA
-192      # PB-02 does not say which board or calendar was used. The first connected one is recorded.
-193      environment = lookups.first_of_type.get((project.pk, kind))
-194      if environment is None:
-195          raise LeftOut(UNMATCHED, "Environment is not connected")
-196      lookups.check_team(project, source.employee_id)
-197
-198      # The same eligibility as the PB-02 suggestions. A test compares both.
-199      local = now.astimezone(SRI_LANKA)
-200      if meeting:
-201          if source.response_status != MeetingResponse.ACCEPTED:
-202              raise LeftOut(SKIPPED, "Meeting was not accepted")
-203          if datetime.combine(source.meeting_date, source.end_time, SRI_LANKA) > local:
-204              raise LeftOut(SKIPPED, "Has not happened yet")
-205          return ProjectActivity(environment=environment, employee_id=source.employee_id,
-206                                 activity_type=ActivityType.MEETING, meeting=source)
-207      if not source.logged_hours and not source.has_activity:
-208          raise LeftOut(SKIPPED, "No work was recorded")
-209      if source.activity_date > local.date():
-210          raise LeftOut(SKIPPED, "Has not happened yet")
-211      return ProjectActivity(environment=environment, employee_id=source.employee_id,
-212                             activity_type=ActivityType.JIRA, jira_work=source)
+188      # The link keeps a copy of this name, so the database must be able to store it (BR-10).
+189      text({"project name": source.project_name}, "project name")
+190      if project.pk not in lookups.names.get(project_name_key(source.project_name), {project.pk}):
+191          raise LeftOut(UNMATCHED, "Project ID and name do not agree")
+192      meeting = isinstance(source, CalendarMeeting)
+193      kind = EnvironmentType.CALENDAR if meeting else EnvironmentType.JIRA
+194      # PB-02 does not say which board or calendar was used. The first connected one is recorded.
+195      environment = lookups.first_of_type.get((project.pk, kind))
+196      if environment is None:
+197          raise LeftOut(UNMATCHED, "Environment is not connected")
+198      lookups.check_team(project, source.employee_id)
+199
+200      # The same eligibility as the PB-02 suggestions. A test compares both.
+201      local = now.astimezone(SRI_LANKA)
+202      if meeting:
+203          if source.response_status != MeetingResponse.ACCEPTED:
+204              raise LeftOut(SKIPPED, "Meeting was not accepted")
+205          if datetime.combine(source.meeting_date, source.end_time, SRI_LANKA) > local:
+206              raise LeftOut(SKIPPED, "Has not happened yet")
+207          return ProjectActivity(environment=environment, employee_id=source.employee_id,
+208                                 activity_type=ActivityType.MEETING, meeting=source,
+209                                 source_project_name=source.project_name)
+210      if not source.logged_hours and not source.has_activity:
+211          raise LeftOut(SKIPPED, "No work was recorded")
+212      if source.activity_date > local.date():
+213          raise LeftOut(SKIPPED, "Has not happened yet")
+214      return ProjectActivity(environment=environment, employee_id=source.employee_id,
+215                             activity_type=ActivityType.JIRA, jira_work=source,
+216                             source_project_name=source.project_name)
 ```
 
 | Lines | Explanation |
@@ -859,14 +864,16 @@ The same activity can arrive twice in three ways.
 | 181 | `project_activity` exists only if a link is already saved |
 | 183 | Without a project ID the origin is unknown: never guess |
 | 185 | Finds the project by its ID. An ID never changes |
-| 188 | The name belongs to another project today. ID and name do not agree, so the record is left out |
-| 190 | True for a meeting, False for Jira work |
-| 193 | PB02 does not say which calendar. The first one is recorded (D-09) |
-| 199 | PB02 dates are Sri Lanka dates |
-| 201 | Only accepted meetings |
-| 203 | The meeting must have ended |
-| 205 | Saves only the link. No title, no time, no hours |
-| 207 | Hours or activity is needed. `None` and 0 both count as no hours |
+| 189 | `text` raises `LeftOut` with the group Invalid if the name is missing or unreadable. The result is not needed here |
+| 190 | The name belongs to another project today. ID and name do not agree, so the record is left out |
+| 192 | True for a meeting, False for Jira work |
+| 195 | PB02 does not say which calendar. The first one is recorded (D-09) |
+| 201 | PB02 dates are Sri Lanka dates |
+| 203 | Only accepted meetings |
+| 205 | The meeting must have ended |
+| 207 | Saves the link and a copy of the project name. No title, no time, no hours |
+| 209 | With the name filled in here, validation also refuses a name longer than 100 characters, and only this record is left out |
+| 210 | Hours or activity is needed. `None` and 0 both count as no hours |
 
 | About this block | |
 | --- | --- |
@@ -882,6 +889,8 @@ The same activity can arrive twice in three ways.
 | Common mistakes | Matching by project name. A name can be changed and used again |
 
 **What happens after a rename?** Nothing. The project ID stays the same, so old and new work stay with the project.
+
+**What was finding R06?** Line 189 was missing. One record with an unreadable project name then reached the database, the database refused it, and the whole collection stopped. BR-10 says that one bad record never stops the others. Now only this record is counted as invalid.
 
 **What went wrong in the first version?** It matched by project name. The independent review renamed Portal, gave the name *Portal* to a project of M02 and moved E01 there. M02 could then see old work of M01's project. This was finding F01, and it was the most serious one.
 
@@ -1132,7 +1141,7 @@ A **QuerySet** is a question to the database that has not been asked yet. Django
 
 ### 13.2 All figures together
 
-**File:** [portal/progress.py](../../../portal/progress.py#L142) · **lines 142 to 176**
+**File:** [portal/progress.py](../../../portal/progress.py#L142) · **lines 142 to 170**
 
 ```text
 142  @transaction.atomic
@@ -1140,49 +1149,42 @@ A **QuerySet** is a question to the database that has not been asked yet. Django
 144      """Every figure on the page, read from one consistent view of the database."""
 145      now = timezone.localtime(timezone=SRI_LANKA)
 146      activity = visible_activity(project, now)
-147      is_delayed = (
-148          project.end_date is not None
-149          and project.end_date < now.date()
-150          and project.status != ProjectStatus.COMPLETED
-151      )
-152      tests = activity.filter(TEST_RUNS).aggregate(
-153          passed=Sum("tests_passed", default=0), failed=Sum("tests_failed", default=0),
-154      )
-155      tests["executed"] = tests["passed"] + tests["failed"]
-156      tests["pass_rate"] = percentage(tests["passed"], tests["executed"])
-157      # Two people in one meeting are two activities but still one meeting.
-158      meetings = activity.filter(MEETINGS).values("meeting__meeting_id", "meeting__meeting_date").distinct().count()
-159      team = team_activity(project, activity)
-160      recent = [
-161          describe(row) for row in activity.select_related("employee__user", "meeting", "jira_work").order_by(
-162              *NEWEST_FIRST,
-163          )[:RECENT_LIMIT]
-164      ]
-165      return {
-166          "is_delayed": is_delayed,
-167          "tasks": task_progress(project),
-168          "activity": {**activity.aggregate(**ACTIVITY_COUNTS), "meetings": meetings},
-169          "tests": tests,
-170          "team": team,
-171          "assigned_count": sum(member["is_active"] for member in team),
-172          "recent": recent,
-173          "latest": recent[0] if recent else None,
-174          "has_source": project.environments.filter(environment_type__in=ACTIVITY_TYPES).exists(),
-175          **last_runs(project),
-176      }
+147      tests = activity.filter(TEST_RUNS).aggregate(
+148          passed=Sum("tests_passed", default=0), failed=Sum("tests_failed", default=0),
+149      )
+150      tests["executed"] = tests["passed"] + tests["failed"]
+151      tests["pass_rate"] = percentage(tests["passed"], tests["executed"])
+152      # Two people in one meeting are two activities but still one meeting.
+153      meetings = activity.filter(MEETINGS).values("meeting__meeting_id", "meeting__meeting_date").distinct().count()
+154      team = team_activity(project, activity)
+155      recent = [
+156          describe(row) for row in activity.select_related("employee__user", "meeting", "jira_work").order_by(
+157              *NEWEST_FIRST,
+158          )[:RECENT_LIMIT]
+159      ]
+160      return {
+161          "tasks": task_progress(project),
+162          "activity": {**activity.aggregate(**ACTIVITY_COUNTS), "meetings": meetings},
+163          "tests": tests,
+164          "team": team,
+165          "assigned_count": sum(member["is_active"] for member in team),
+166          "recent": recent,
+167          "latest": recent[0] if recent else None,
+168          "has_source": project.environments.filter(environment_type__in=ACTIVITY_TYPES).exists(),
+169          **last_runs(project),
+170      }
 ```
 
 | Lines | Explanation |
 | --- | --- |
 | 142 | A decorator. All queries see the same moment, even if a collection finishes between them |
-| 145 to 146 | Use the same local time to check meetings and the project end date |
-| 147 to 151 | The end date must be present and strictly before today. Completed projects never show Delayed |
-| 152 | Adds passed and failed over all runs |
-| 156 | Uses the same function as the tasks |
-| 158 | Counts different pairs of meeting ID and date |
-| 160 to 163 | Sorts, takes 10 rows and prepares their text |
-| 168 | `**` copies the entries of one dictionary into another |
-| 175 | Adds `last_success` and `last_failure` |
+| 145 to 146 | The local time in Sri Lanka decides whether a meeting has finished |
+| 147 | Adds passed and failed over all runs |
+| 151 | Uses the same function as the tasks |
+| 153 | Counts different pairs of meeting ID and date |
+| 155 to 159 | Sorts, takes 10 rows and prepares their text |
+| 162 | `**` copies the entries of one dictionary into another |
+| 169 | Adds `last_success` and `last_failure` |
 
 | About this block | |
 | --- | --- |
@@ -1190,7 +1192,7 @@ A **QuerySet** is a question to the database that has not been asked yet. Django
 | Keywords | Decorator, `aggregate`, `distinct`, slicing `[:10]`, `**` |
 | Input | A project |
 | Processing | A fixed number of queries. A collection is different: it needs more queries when it saves more |
-| Output | A dictionary with nine keys |
+| Output | A dictionary with ten keys: eight from here and two from `last_runs` |
 | Connections | The view passes it to the template |
 | Business rule | BR-11 to BR-15, BR-24 |
 | Example | `figures["tests"]["pass_rate"]` is `Decimal("92.0")` |
@@ -1198,6 +1200,41 @@ A **QuerySet** is a question to the database that has not been asked yet. Django
 | Common mistakes | Averaging the pass rates of runs. Add the tests first, then divide once |
 
 **Why not average?** Run A: 1 of 1 passed, 100%. Run B: 0 of 99 passed, 0%. The average says 50%. The truth is 1 of 100, which is 1%.
+
+### 13.3 When a project is Delayed
+
+**File:** [portal/models.py](../../../portal/models.py#L512) · **lines 512 to 516**
+
+```text
+512  @property
+513  def is_delayed(self):
+514      """PB12-BR-26: the end date has passed in Sri Lanka and the project is not completed."""
+515      today = timezone.localdate(timezone=ZoneInfo("Asia/Colombo"))
+516      return not self.is_read_only and self.end_date is not None and self.end_date < today
+```
+
+| Lines | Explanation |
+| --- | --- |
+| 512 | `@property` lets a template write `project.is_delayed` without brackets |
+| 515 | Today's date in Sri Lanka. The server itself counts in UTC, which is 5 hours and 30 minutes behind |
+| 516 | Three conditions: not completed, an end date exists, and the end date is before today |
+
+| About this block | |
+| --- | --- |
+| Purpose | Decides in one place whether a project is late |
+| Keywords | `@property`, `and`, `is not None`, time zone |
+| Input | The saved status and the end date of the project |
+| Processing | Compares two dates. Nothing is saved |
+| Output | `True` or `False` |
+| Connections | `project_status.html`, used by the project list, the project page and the progress page |
+| Business rule | BR-26. D-12 is not confirmed by the BA |
+| Example | End date 18 December, status Active. At 23:59 on 18 December the answer is False, at 00:00 on 19 December it is True |
+| If removed | No page can show Delayed, and AC03 is not met |
+| Common mistakes | Using `date.today()`. Between 00:00 and 05:30 in Sri Lanka a server in UTC still has the day before |
+
+**Why a property and not a column?** The answer changes at midnight without anybody saving the project. A stored value would be wrong the next morning.
+
+**Why does it look at the whole project?** Tasks have no due date. AC03 says "items", so the BA must confirm this reading (D-12, finding R01).
 
 # Part 4: The page
 
@@ -1247,7 +1284,7 @@ A **view** is a function that receives a request and returns a response.
 
 ### 14.2 Collecting with the button
 
-**File:** [portal/views.py](../../../portal/views.py#L584) · **lines 584 to 606**
+**File:** [portal/views.py](../../../portal/views.py#L584) · **lines 584 to 610**
 
 ```text
 584  @role_required("manager")
@@ -1262,17 +1299,21 @@ A **view** is a function that receives a request and returns a response.
 593      try:
 594          run = collect_activities(project, RunTrigger.MANAGER, request.user)
 595      except PermissionDenied:
-596          return project_denied(request)
-597      except (SampleFileError, DatabaseError, ValidationError) as error:
-598          # A persistent lock can prevent even the separate failure record.
-599          messages.error(request, f"Activity was not collected. {failure_text(error)}")
-600      except Exception:
-601          logger.exception("Unexpected collection failure for %s", project.project_id)
-602          messages.error(request, "Activity was not collected. Please try again or contact the administrator.")
-603      else:
-604          messages.add_message(request, messages.SUCCESS if run.new_count else messages.INFO,
-605                               collection_message(run))
-606      return progress_redirect(project)
+596          # While this request waited, the project was completed or is no longer the manager's own.
+597          project = managed_project(request.user, project_id)
+598          if project is None or not project.is_read_only:
+599              return project_denied(request)
+600          messages.error(request, READ_ONLY_PROJECT)
+601      except (SampleFileError, DatabaseError, ValidationError) as error:
+602          # A persistent lock can prevent even the separate failure record.
+603          messages.error(request, f"Activity was not collected. {failure_text(error)}")
+604      except Exception:
+605          logger.exception("Unexpected collection failure for %s", project.project_id)
+606          messages.error(request, "Activity was not collected. Please try again or contact the administrator.")
+607      else:
+608          messages.add_message(request, messages.SUCCESS if run.new_count else messages.INFO,
+609                               collection_message(run))
+610      return progress_redirect(project)
 ```
 
 | Lines | Explanation |
@@ -1281,8 +1322,9 @@ A **view** is a function that receives a request and returns a response.
 | 587 | The same ownership check as before |
 | 590 | A completed project is refused, even if someone sends the request by hand |
 | 594 | Calls the shared service and records who pressed the button |
-| 597 | Known problems become a message |
-| 604 | Stores one message for the next page. Green for new records, blue for none |
+| 595 to 600 | The service checks again after waiting for the database. If the project was completed in the meantime, its manager reads why. Everybody else gets Access denied |
+| 601 | Known problems become a message |
+| 608 | Stores one message for the next page. Green for new records, blue for none |
 
 | About this block | |
 | --- | --- |
@@ -1339,32 +1381,32 @@ A **template** is HTML with two kinds of marks.
 
 ### 16.1 The task section
 
-**File:** [portal/templates/portal/project_progress.html](../../../portal/templates/portal/project_progress.html#L51) · **lines 51 to 64**
+**File:** [portal/templates/portal/project_progress.html](../../../portal/templates/portal/project_progress.html#L48) · **lines 48 to 61**
 
 ```text
-51      <h2 id="progress-title">Task progress</h2>
-52      {% if tasks.total %}
-53          <div class="completion">
-54              <p><strong>{{ tasks.completion|floatformat }}%</strong> complete. {{ tasks.done }} of {{ tasks.total }} task{{ tasks.total|pluralize }} done.</p>
-55              <progress max="100" value="{{ tasks.completion }}" aria-label="Tasks done">{{ tasks.completion|floatformat }}%</progress>
-56          </div>
-57          <dl class="day-totals task-totals">
-58              {% for value, label, count in tasks.by_status %}
-59                  <div><dt>{{ label }}</dt><dd>{{ count }}</dd></div>
-60              {% endfor %}
-61          </dl>
-62      {% else %}
-63          <p class="section-empty">No tasks yet. Completion is calculated once the project has tasks.</p>
-64      {% endif %}
+48      <h2 id="progress-title">Task progress</h2>
+49      {% if tasks.total %}
+50          <div class="completion">
+51              <p><strong>{{ tasks.completion|floatformat }}%</strong> complete. {{ tasks.done }} of {{ tasks.total }} task{{ tasks.total|pluralize }} done.</p>
+52              <progress max="100" value="{{ tasks.completion }}" aria-label="Tasks done">{{ tasks.completion|floatformat }}%</progress>
+53          </div>
+54          <dl class="day-totals task-totals">
+55              {% for value, label, count in tasks.by_status %}
+56                  <div><dt>{{ label }}</dt><dd>{{ count }}</dd></div>
+57              {% endfor %}
+58          </dl>
+59      {% else %}
+60          <p class="section-empty">No tasks yet. Completion is calculated once the project has tasks.{% if not project.is_read_only %} Collecting activity does not add tasks. <a class="text-link" href="{% url 'portal:project_detail' project.project_id %}#tasks">Add a task or use Load Jira tasks</a>{% endif %}</p>
+61      {% endif %}
 ```
 
 | Lines | Explanation |
 | --- | --- |
-| 52 | 0 is False, so this part is shown only if tasks exist |
-| 54 | `floatformat` removes a useless `.0`, so 60.0 becomes 60 |
-| 55 | A standard HTML element for a bar. `aria-label` names it for screen readers |
-| 58 | Repeats the box for each status |
-| 62 | The sentence for a project without tasks |
+| 49 | 0 is False, so this part is shown only if tasks exist |
+| 51 | `floatformat` removes a useless `.0`, so 60.0 becomes 60 |
+| 52 | A standard HTML element for a bar. `aria-label` names it for screen readers |
+| 55 | Repeats the box for each status |
+| 60 | The sentence for a project without tasks. Collecting adds no tasks, so an open project gets a link to the task section of the project page |
 
 | About this block | |
 | --- | --- |
@@ -1381,27 +1423,32 @@ A **template** is HTML with two kinds of marks.
 
 ### 16.2 Project status, Delayed and the collection button
 
-**File:** [portal/templates/portal/project_progress.html](../../../portal/templates/portal/project_progress.html#L11) · **lines 11 to 20**
+**File:** [portal/templates/portal/project_progress.html](../../../portal/templates/portal/project_progress.html#L11) · **lines 11 to 17**
 
 ```text
-11          <span class="badge {{ project.status }}">{{ project.get_status_display }}</span>
-12          {% if is_delayed %}
-13              <span class="badge delayed" title="The project end date has passed">Delayed</span>
-14          {% endif %}
-15          {% if not project.is_read_only %}
-16              <form method="post" class="work-save" action="{% url 'portal:project_collect' project.project_id %}">
-17                  {% csrf_token %}
-18                  <button type="submit" class="back">Collect activity</button>
-19              </form>
-20          {% endif %}
+11          {% include "portal/project_status.html" %}
+12          {% if not project.is_read_only %}
+13              <form method="post" class="work-save" action="{% url 'portal:project_collect' project.project_id %}">
+14                  {% csrf_token %}
+15                  <button type="submit" class="back">Collect activity</button>
+16              </form>
+17          {% endif %}
 ```
 
 | Lines | Explanation |
 | --- | --- |
-| 11 to 14 | Show the saved status and, after the end date, a separate Delayed label for open projects |
-| 15 | Completed projects show no button |
-| 16 | A form, because collecting changes data |
-| 17 | A secret value that proves the form came from this site |
+| 11 | Inserts a small template, shown below. The project list and the project page use the same one |
+| 12 | Completed projects show no button |
+| 13 | A form, because collecting changes data |
+| 14 | A secret value that proves the form came from this site |
+
+**File:** [portal/templates/portal/project_status.html](../../../portal/templates/portal/project_status.html#L1) · **line 1**
+
+```text
+1  <span class="status-line"><span class="badge {{ project.status }}">{{ project.get_status_display }}</span>{% if project.is_delayed %} <span class="badge delayed" title="The project end date has passed">Delayed</span>{% endif %}</span>
+```
+
+It shows the saved status. If `project.is_delayed` is true, it adds a second label with the word Delayed. The saved status never changes. `title` shows the reason when the mouse rests on the label.
 
 **What is CSRF?** Another website could contain a hidden form that sends a request to the portal with your cookies. It cannot know the secret token, so Django refuses it.
 
@@ -1411,20 +1458,20 @@ A **template** is HTML with two kinds of marks.
 
 PB12 reuses the PB11 sections and the PB04 number boxes. Only a few new rules were needed.
 
-**File:** [portal/static/portal/portal.css](../../../portal/static/portal/portal.css#L633) · **lines 633 to 636**
+**File:** [portal/static/portal/portal.css](../../../portal/static/portal/portal.css#L635) · **lines 635 to 638**
 
 ```text
-633  @media (max-width: 680px) {
-634      .completion { padding-inline: 16px; }
-635      .activity-totals { margin-inline: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-636  }
+635  @media (max-width: 680px) {
+636      .completion { padding-inline: 16px; }
+637      .activity-totals { margin-inline: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+638  }
 ```
 
 | Lines | Explanation |
 | --- | --- |
-| 633 | These rules apply only to narrow screens |
-| 634 | Less space at the left and right |
-| 635 | Two equal columns. `minmax(0, 1fr)` lets a box become smaller than its text |
+| 635 | These rules apply only to narrow screens |
+| 636 | Less space at the left and right |
+| 637 | Two equal columns. `minmax(0, 1fr)` lets a box become smaller than its text |
 
 **Tables on a phone.** A wide table does not fit. Below 920 px the existing CSS turns each row into a card. The column name comes from the HTML attribute `data-label`. This is why each cell has one.
 
@@ -1528,7 +1575,7 @@ You select **View progress** for PR001. This happens:
 
 **Commit and Jira task.** Commit `9f2c41a` names JT01. It is evidence that something was done. It adds no hours, so the 3.00 h are not counted twice.
 
-**Two small PB11 changes.** Load Jira tasks leaves out records with the ID of another project, and restricts the fallback for records without IDs. See the final review below. And an environment with collected activity keeps its project, type and name. Otherwise later records would no longer match, because the file uses the old name. A second environment with the old name could even collect the same commits again.
+**Three small PB11 changes.** The project list and the project page show Delayed beside the saved status. Load Jira tasks leaves out records with the ID of another project, and restricts the fallback for records without IDs. See the final review below. And an environment with collected activity keeps its project, type and name. Otherwise later records would no longer match, because the file uses the old name. A second environment with the old name could even collect the same commits again.
 
 ## Chapter 22. Automated testing
 
@@ -1579,24 +1626,24 @@ Django creates a separate empty database for tests and removes it afterwards. Yo
 
 ### 22.2 A privacy test
 
-**File:** [portal/test_pb12_progress.py](../../../portal/test_pb12_progress.py#L401) · **lines 401 to 407**
+**File:** [portal/test_pb12_progress.py](../../../portal/test_pb12_progress.py#L459) · **lines 459 to 465**
 
 ```text
-401      def test_page_reads_no_timesheet_table(self):
-402          self.collect()
-403          private = [model._meta.db_table for model in (Timesheet, TimesheetSuggestion, ManualTimesheetEntry)]
-404          with CaptureQueriesContext(connection) as queries:
-405              self.client.get(url())
-406          for query in queries.captured_queries:
-407              self.assertFalse([table for table in private if table in query["sql"]], query["sql"])
+459      def test_page_reads_no_timesheet_table(self):
+460          self.collect()
+461          private = [model._meta.db_table for model in (Timesheet, TimesheetSuggestion, ManualTimesheetEntry)]
+462          with CaptureQueriesContext(connection) as queries:
+463              self.client.get(url())
+464          for query in queries.captured_queries:
+465              self.assertFalse([table for table in private if table in query["sql"]], query["sql"])
 ```
 
 | Lines | Explanation |
 | --- | --- |
-| 403 | The names of the private tables |
-| 404 | Records every SQL question |
-| 405 | A test browser opens the page |
-| 407 | No question may contain a private table name |
+| 461 | The names of the private tables |
+| 462 | Records every SQL question |
+| 463 | A test browser opens the page |
+| 465 | No question may contain a private table name |
 
 | About this block | |
 | --- | --- |
@@ -1614,7 +1661,7 @@ Django creates a separate empty database for tests and removes it afterwards. Yo
 ### 22.3 Running the tests
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py test                            # all 471
+.\.venv\Scripts\python.exe manage.py test                            # all 476
 .\.venv\Scripts\python.exe manage.py test portal.test_pb12_progress  # one file
 .\.venv\Scripts\python.exe manage.py test --verbosity 2              # with names
 ```
@@ -1627,7 +1674,7 @@ Django creates a separate empty database for tests and removes it afterwards. Yo
 | Integration test | `test_complete_scenario`, from project setup to a submitted week |
 | Regression test | The 346 tests of earlier stories |
 
-**How good are the tests?** 42 faults were put into copies of the code on purpose, for example "no duplicate check". The tests find all 42. An earlier run with 30 faults missed one, so one test was corrected. Even so, the independent review found ten faults that no test had looked for. Tests only prove what they check.
+**How good are the tests?** 42 faults were put into copies of the code on purpose, for example "no duplicate check". The tests find all 42. An earlier run with 30 faults missed one, so one test was corrected. Later a new set of 52 faults was tried, and the tests found only 45. Seven rules work but have no test of their own. This is the known limitation R10. Even so, the independent review found ten faults that no test had looked for. Tests only prove what they check.
 
 ## Chapter 23. Manual testing
 
@@ -1653,6 +1700,7 @@ Read the **last line** of a Python error first. It names the problem. The lines 
 | "Test counts are too large" | More than 1,000,000 in one run | Correct the sample file |
 | "Environment is not connected" | The name is different by one letter or a capital | Compare it with `pb12_data.json` |
 | Completion does not change | Tasks are not Done | Remember: commits never change completion |
+| "No tasks yet" after a successful collection | Collecting adds no tasks | Use Load Jira tasks on the project page, or add a task |
 | The page shows old figures | No collection since then | Look at "Last successful collection" |
 
 **A useful method.** Make the problem small. Ask one question at a time in the shell.
@@ -1690,10 +1738,10 @@ git diff main --stat       # Everything PB12 changed
 | --- | --- |
 | Never work directly on `main` | `main` must always work |
 | Never use force push | It can delete other people's work |
-| Never commit `db.sqlite3` | It holds local data and password hashes |
+| Never commit `db.sqlite3` or a copy such as `db.sqlite3.backup-pb12` | It holds local data and password hashes |
 | One topic for each commit | It is easier to review and to undo |
 
-PB12 is only on this computer. Nothing is pushed until Sanjay approves it.
+The PB12 branch is on GitHub. The pull request and the merge into `main` still need Sanjay's approval.
 
 # Part 6: Presentation
 
@@ -1826,16 +1874,16 @@ No. Counts describe project work. The page lists people by ID and has no ranking
 ### Quality
 
 **34. How many tests are there?**
-471 passed. These include all 346 earlier tests, 120 PB12 tests and five PB11 isolation tests.
+476, and all pass. These are the 346 earlier tests, 125 for PB12 and five for the PB11 correction.
 
 **35. What is a trigger and why do you need it?**
-A rule inside the database. Bulk updates skip Django's validation, but not a trigger. Migration 0014 also checks for conflicts before SQLite can replace an existing record.
+A rule inside the database. Bulk updates skip Django's validation, but not a trigger. Migration 0014 also refuses the command `INSERT OR REPLACE` on saved records. Two other commands, typed directly into the database file, still get around the protection. They are the known limitations R04 and R05.
 
 **36. Did you change old migrations?**
 The patch adds 0014 and leaves 0001 to 0013 untouched. The copy test verified that rolling back 0014 restored the exact 0013 trigger definitions and kept all rows.
 
 **37. What are the limitations?**
-Changing an existing task status awaits D-04. There are no individual due dates or inactivity history. The data is simulated. A long lock can prevent the failure row. Manual QA is open.
+Changing an existing task status awaits D-04. There are no individual due dates or inactivity history. The data is simulated. A long lock can prevent the failure row. Two commands typed directly into the database file get around the protection of history. Seven rules have no test of their own. Manual QA is open.
 
 **38. Did you use AI?**
 The AI use log records Claude Code assistance, the earlier review and Codex assistance with the final corrections, tests and documents.
@@ -1929,6 +1977,8 @@ if "\x00" in value:  # SQLite length() stops at the first NUL.
 
 The database also rejects invalid hours, year zero, excessive fractions and a source project name on a commit or test run. PB12 reuses three value triggers. SQLite needs one insert guard per linked table because the same ID could be replaced in any one of them.
 
+**What it does not stop.** The guard runs for `INSERT`. With `UPDATE OR REPLACE` somebody can still give another meeting the ID of a linked one (R04). `INSERT OR REPLACE` on a project can reopen a completed project (R05). Both need a person who types SQL into the database file. No page of the portal does this. Sanjay decided to document them.
+
 **Try it.** In the test copy run `python manage.py test portal.test_pb12_database.ProtectedSourceTests portal.test_pb12_review.F11DatabaseValueTests`. These tests issue direct writes in transactions. Put a JSON escape `\u0000` inside one sample summary in the copy and collect. Valid records still load.
 
 **Viva.** Django explains a bad input early. The database is the final safeguard for code paths that skip model validation.
@@ -1945,7 +1995,7 @@ if project.is_read_only:
 
 **Try it.** Open a project as the other manager and as an employee. Both must be refused. `F06ServiceAccessTests` also simulates a manager deactivated during file reading.
 
-**Viva.** A request can wait. Check permission again before saving any data. An access denial creates no activity and no failed-run record.
+**Viva.** A request can wait. Check permission again before saving any data. An access denial creates no activity and no failed-run record. If the project was completed while the request waited, its own manager reads that completed projects are read-only, not Access denied (R09).
 
 ### 4. Separate a failed attempt from the saved figures
 

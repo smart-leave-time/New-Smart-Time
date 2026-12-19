@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57 · Epic E1 · Sprint 1 · Medium priority
 
-Review owner: Warun, Business Analyst · v2.5 · 19 December 2026
+Review owner: Warun, Business Analyst · v2.6 · 19 December 2026
 
 > **Status: built, waiting for BA and QA review.** Sanjay approved decisions D-02, D-03 and D-05 with changes at Checkpoint 01. Decision D-04 waits for BA confirmation and is not built. Section 22 lists every decision. Seven more (D-06 to D-12) are built as proposed but not confirmed, and D-01 needs a yes for its new sample file. Version 2.1 contains the corrections after the independent review of 19 December 2026.
 
@@ -89,7 +89,7 @@ The last column gives the backlog criterion (AC01, AC02 or AC03) that each requi
 | PB12-FR-04 | Save the same activity once, however often collection runs, also when two runs overlap. | AC01 |
 | PB12-FR-05 | Leave out records that are invalid, unmatched or not allowed by a rule, and report how many and why. | AC01 |
 | PB12-FR-06 | Let the project's manager start a collection with a button. Viewing the page never starts one. | AC01 |
-| PB12-FR-07 | Show ID, name, client, type, status, dates, estimate, assigned employees and most recent activity. Show Delayed next to the status when BR-26 applies. | AC02, AC03 |
+| PB12-FR-07 | Show ID, name, client, type, status, dates, estimate, assigned employees and most recent activity. Show Delayed next to the status when BR-26 applies, also in the project list and on the project page. | AC02, AC03 |
 | PB12-FR-08 | Show tasks by status and the completion percentage. | AC02 |
 | PB12-FR-09 | Show commits, Jira worklogs with logged hours, meetings and test runs. | AC02 |
 | PB12-FR-10 | Show tests executed, passed and failed, and the pass rate. | AC02 |
@@ -106,7 +106,7 @@ The last column gives the backlog criterion (AC01, AC02 or AC03) that each requi
 | ID | Requirement | How it is measured |
 | --- | --- | --- |
 | PB12-NFR-01 | Safe requests | Collection accepts only POST with a CSRF token. Pages are not cached. Text from the sample data is escaped. |
-| PB12-NFR-02 | Data integrity | Refuse duplicate activity, incorrect links, invalid values and attempts to replace saved activity or its linked sources, including writes that bypass form validation. Roll back a failed collection. See [Database design](../02-Developer/Database-Design.md) for SQLite coverage. |
+| PB12-NFR-02 | Data integrity | Refuse duplicate activity, incorrect links, invalid values and changes to saved activity, including writes that skip form validation. Roll back a failed collection. Known exceptions: two commands typed directly into the database file (findings R04 and R05). See [Database design](../02-Developer/Database-Design.md), section 3. |
 | PB12-NFR-03 | Usable on every screen | No sideways scrolling or split words from 320 to 1366 px. Controls work by keyboard. Colour always has text beside it. |
 | PB12-NFR-04 | Steady performance | The number of database queries of the **progress page** does not grow with the number of employees or activities. A collection needs more queries when it saves more. |
 | PB12-NFR-05 | Consistent time | Every activity time has a time zone. Pages show Sri Lanka time, like the PB04 submission time. |
@@ -146,7 +146,7 @@ After a successful collection, each new activity is saved once and the run is re
 | --- | --- | --- |
 | A1 | The operator runs `collect_project_activities` | Every project is collected and the command prints the counts and reasons |
 | A2 | Nothing is new | "No new activity found." The run is still recorded |
-| A3 | The project has no tasks | "No tasks yet" instead of a percentage |
+| A3 | The project has no tasks | "No tasks yet" instead of a percentage. Collecting adds no tasks, so an open project shows a link to add a task or load Jira tasks |
 | A4 | The project has no supported environment | The page explains this and links to Add environment |
 | A5 | The project is completed | History is shown and the Collect button is hidden |
 | A6 | The employee opens My Timesheet before any collection | PB02 suggestions work as before |
@@ -157,10 +157,11 @@ After a successful collection, each new activity is saved once and the run is re
 | --- | --- | --- |
 | E1 | Signed out | Sent to the sign-in page |
 | E2 | Employee, unknown project or another manager's project | Access denied (403). The last two look identical |
-| E3 | A record has a missing ID or summary, unreadable text, a wrong type of value, a bad time or bad test counts | Counted as invalid and not saved. The other records continue |
+| E3 | A record has a missing ID or summary, unreadable text, an unusable project name, a wrong type of value, a bad time or bad test counts | Counted as invalid and not saved. The other records continue |
 | E4 | Unknown employee, project or environment, or a meeting or Jira record without a certain project ID | Counted as unmatched. It is never given to someone else |
 | E5 | The sample file has no usable structure, or the database stays busy | Nothing is saved. The failed run is recorded and the page shows it with the earlier figures. If the database stays locked the whole time, only the message and the log show the failure |
 | E6 | Two collections overlap | The second waits, then saves only what the first one did not |
+| E7 | The project is completed while the manager's request waits | Nothing is saved. The manager reads that completed projects are read-only |
 
 ## 19. Validation requirements
 
@@ -170,12 +171,13 @@ After a successful collection, each new activity is saved once and the run is re
 | Date and time | A real date and time with a real time zone, such as `+05:30`. `+05:90` is refused |
 | Employee ID | Compared exactly, also capitals and spaces |
 | Project of a meeting or Jira record | The project ID in the PB02 record. Without it the record is unmatched |
+| Project name of a meeting or Jira record | Required, readable and at most 100 characters. Otherwise the record is invalid |
 | Passed and failed tests | Whole numbers from 0 to 1,000,000. Both can be 0. The upper limit was added after the independent review. The BA has not confirmed it |
 | Meeting times and logged hours | Already checked by the PB02 tables. PB12 does not store them again |
 
 ## 20. Dependencies
 
-PB01 supplies accounts, roles and reporting lines. PB02 supplies meetings and Jira work. PB11 supplies projects, environments, assignments and tasks. No new package is needed. The 15-minute schedule needs Windows Task Scheduler or cron, described in the [Scheduling guide](../02-Developer/Scheduling-Guide.md).
+PB01 supplies accounts, roles and reporting lines. PB02 supplies meetings and Jira work. PB11 supplies projects, environments, assignments and tasks. A collection never creates a task. Tasks come from the task form or from Load Jira tasks on the project page. No new package is needed. The 15-minute schedule needs Windows Task Scheduler or cron, described in the [Scheduling guide](../02-Developer/Scheduling-Guide.md).
 
 ## 21. Assumptions
 
@@ -200,7 +202,7 @@ PB01 supplies accounts, roles and reporting lines. PB02 supplies meetings and Ji
 | D-09 | PB02 records do not say which board or calendar they came from. Which environment is recorded? | The first connected one of that type. The project comes from the project ID. | **New, not confirmed.** Built as proposed |
 | D-10 | What happens to new meetings and Jira work after a project is renamed? | They still reach the project, because its ID never changes. If the ID is missing, or the name belongs to another project today, the record is unmatched. The first version matched by name, and the independent review showed that this could give old work to another manager. | **Changed** after the review, on Sanjay's instruction. BA confirmation open |
 | D-11 | How long is the run history kept? | No automatic clean-up. The schedule adds about 96 short rows a day. | **New, not confirmed.** Built as proposed |
-| D-12 | What is overdue in AC03? | Use the project end date and saved status. Show Delayed only after the local end date if the project is still incomplete, even if all tasks are Done. | **BA confirmation pending.** Implemented for review |
+| D-12 | What is overdue in AC03? | AC03 says *items*. Tasks have no due date, so only the whole project is flagged (finding R01). Use the project end date and saved status. Show Delayed only after the local end date if the project is still incomplete, even if all tasks are Done. | **BA confirmation pending.** Implemented for review |
 
 D-12 is a display rule. A change to it does not require migrating project or task records.
 

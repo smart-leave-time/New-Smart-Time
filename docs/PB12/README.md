@@ -2,25 +2,25 @@
 
 Smart Time and Leave Assistance · Jira MPMT-57 · Epic E1 · Sprint 1 · Medium priority
 
-Version 2.5 · 19 December 2026 · Branch `feature/pb12-activity-monitoring`. Earlier reports and dated evidence describe their original runs.
+Version 2.6 · 19 December 2026 · Branch `feature/pb12-activity-monitoring`. Earlier reports and dated evidence describe their original runs.
 
 PB12 collects commits, Jira work, meetings and test runs from sample data. Each project manager sees one progress page with task completion, activity, test results and the latest work of each team member.
 
-The three criteria in *Product Backlog.xlsx*, D8, passed the [developer checks](Final-Verification-Report.md). For AC03 the manager sees **Delayed** after the local project end date until the project is Completed. This reading is pending BA confirmation. Tasks have no deadlines.
+The three criteria in *Product Backlog.xlsx*, D8, passed the [developer checks](Final-Verification-Report.md). For AC03 the manager sees **Delayed** in the project list, on the project page and on the progress page after the local project end date until the project is Completed. This reading is pending BA confirmation. Tasks have no deadlines.
 
 ## Status
 
 | Area | State |
 | --- | --- |
-| Development | Local corrections awaiting review and commit |
-| Automated tests | 471 passed. The previous 462 also passed before changes |
-| Browser checks | Chrome workflow and Edge delayed and completed pages checked at 320 to 1366 px |
+| Development | Done and committed. Only D-04 is not built, because it waits for the BA |
+| Automated tests | 476 passed: 346 earlier, 125 for PB12, 5 for PB11 |
+| Browser checks | Chrome at 320 to 1366 px. Edge for the version before the last corrections |
 | Manual QA | **Not done.** 26 checks are ready for Nusaiba |
 | BA confirmation | **Open.** D-01, D-04 and D-06 through D-12. [Decision list](01-Business-Analyst/Requirements.md) |
-| Review | [Final reassessment](Final-Verification-Report.md) covers F01–F13 and N01–N03. No independent sign-off on this patch |
-| Limits | Session messages (F05), sustained database lock (F07), sample inputs and unresolved business decisions. See [Implementation notes](02-Developer/Implementation-Notes.md) |
-| Database | Original still at 0011. Tested 0012 through 0014 and the sample loader on copies |
-| GitHub and Jira | **Not pushed, no pull request, Jira not changed** |
+| Review | The first version was reviewed independently. The last review (R01 to R13) was made by the tool that wrote most of the code. **No independent sign-off on this version** |
+| Known limitations | Session messages (F05), a database that stays locked (F07), two commands typed directly into the database file (R04, R05) and seven rules without their own test (R10). See [Implementation notes](02-Developer/Implementation-Notes.md), section 7 |
+| Database on Sanjay's computer | At migration 0014 with complete project IDs. Nothing collected there yet |
+| GitHub and Jira | Branch pushed. **No pull request, not merged, Jira not changed** |
 
 Details and limitations are in the [Final verification report](Final-Verification-Report.md).
 
@@ -63,7 +63,7 @@ The two load commands create fictional accounts, projects, meetings and Jira wor
 
 ### On a computer with data you want to keep
 
-Only after the owner authorizes an upgrade, stop all writers and take a new backup. For this review, run these commands in an isolated copy only.
+Run these commands only if the owner of the data agrees. Stop the web server first and take a new backup. On Sanjay's computer everything up to `check_records` was done on 19 December 2026. A collection there is still open.
 
 ```powershell
 New-Item -ItemType Directory -Force backups

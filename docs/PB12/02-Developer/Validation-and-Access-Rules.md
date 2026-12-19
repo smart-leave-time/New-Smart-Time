@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.4 · 19 December 2026
+Review owner: Sanjay, Developer · v2.6 · 19 December 2026
 
 This document shows where each rule is enforced. The rules themselves are in [Business rules](../01-Business-Analyst/Business-Rules.md) and [Access rules](../01-Business-Analyst/Access-Rules.md).
 
@@ -17,6 +17,8 @@ This document shows where each rule is enforced. The rules themselves are in [Bu
 | The time is real and has a real time zone | `event_time` | Invalid. `+05:90` is refused |
 | Test counts are whole numbers from 0 to 1,000,000 | `test_count` | Invalid. `true`, `"12"`, `1.5` and 1,000,001 are refused |
 | ID at most 64 and summary at most 200 characters | Model field, checked by `full_clean` | Invalid |
+| The project name of a meeting or Jira record is readable text and not blank | `text` in `pb02_activity` | Invalid |
+| The same name has at most 100 characters | Model field, checked by `full_clean` | Invalid |
 | The file holds only commits and test runs | `file_activity` | Invalid, if that tool is connected. Otherwise the record is unmatched first |
 
 ## 2. Rules at three levels
@@ -35,7 +37,7 @@ This document shows where each rule is enforced. The rules themselves are in [Bu
 | Text length, whole numbers and valid times of activity | `text`, `test_count`, `event_time` | Yes | `pb12_activity_values` |
 | The same for a collection run | By design | Yes | `pb12_run_insert`, `pb12_run_update` |
 
-Model validation gives early feedback. SQLite also checks direct writes. Migration 0014 closes the reported replacement and value gaps. See [Database design](Database-Design.md) for the exact scope.
+Model validation gives early feedback. SQLite also checks direct writes. Migration 0014 refuses `INSERT OR REPLACE` on saved activity, runs and linked records, and the unusual values of N02. Two commands typed directly into the database file are still possible: findings R04 and R05 in the [Database design](Database-Design.md), section 3.
 
 One difference is known: if Python code gives the model 1.5 tests, Django saves 1. The collection refuses 1.5 before that, and the database refuses it in direct SQL. The limit of 1,000,000 was chosen by the developer's side, because SQLite could not add up unlimited numbers (F10). The BA can change it.
 
@@ -50,6 +52,7 @@ One difference is known: if Python code gives the model 1.5 tests, Django saves 
 | 5 | Project belongs to this manager | `managed_project` | 403, the same page as for an unknown ID |
 | 6 | Project is open, for collecting | `project_collect` | "Completed projects are read-only." |
 | 7 | User is the active manager of the project | `check_manager` in the service | Error before anything is recorded |
+| 8 | After waiting for the write lock: the same user is still the manager and the project is still open | `collect_activities`, then `project_collect` | "Completed projects are read-only." for the project's own manager, otherwise 403. Nothing is recorded |
 
 `role_required` also tells the browser not to store the page.
 

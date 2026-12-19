@@ -2,15 +2,15 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.5 · 19 December 2026
+Review owner: Sanjay, Developer · v2.6 · 19 December 2026
 
-All of this is in `portal/progress.py`. The function `progress_figures(project)` returns every figure for the page. It only reads.
+The figures are in `portal/progress.py`. The function `progress_figures(project)` returns every figure for the page. It only reads. The Delayed rule is the property `Project.is_delayed` in `portal/models.py`.
 
 ## 1. Formulas
 
 | Figure | Formula | When there is nothing |
 | --- | --- | --- |
-| Completion | Done tasks ÷ all tasks × 100 | "No tasks yet" |
+| Completion | Done tasks ÷ all tasks × 100 | "No tasks yet", with a link to the tasks of an open project |
 | Pass rate | Passed ÷ (passed + failed) × 100 | "No test runs yet". With runs but no executed tests: "Not available" |
 | Tests executed | Passed + failed | 0 |
 | Commits, test runs | Number of saved activities | 0 |
@@ -22,7 +22,7 @@ All of this is in `portal/progress.py`. The function `progress_figures(project)`
 
 `percentage` uses `Decimal` and rounds half up to one decimal. 1 of 16 is 6.25%, shown as 6.3%. Python's normal `round` would give 6.2, because it rounds a half to the nearest even digit.
 
-The page uses the same local time for this check and meeting visibility. The flag is recalculated on each view, independently of collection or task percentages. A project ending on 18 December can first show **Delayed** on 19 December. Marking it Completed removes the flag. D-12 awaits BA confirmation.
+The project list, the project page and the progress page use the same property and the same small template, `project_status.html`, so they always agree. Delayed is calculated again on each view, independently of collection or task percentages. A project ending on 18 December can first show **Delayed** on 19 December. Marking it Completed removes the flag. D-12 awaits BA confirmation.
 
 ## 2. Which activity counts
 
