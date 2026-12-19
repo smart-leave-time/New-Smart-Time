@@ -1,0 +1,17 @@
+PB12 FAULT CHECK
+19 December 2026. Each fault was put into a separate copy of the code. CAUGHT means that the PB12 tests failed, as they should.
+
+CAUGHT duplicate check removed | FAIL: test_command_reports_counts_and_reasons
+CAUGHT PB-02 link check removed | FAIL: test_command_reports_counts_and_reasons
+CAUGHT inactive assignment allowed | FAIL: test_employee_who_moves_to_another_manager
+CAUGHT unaccepted meetings allowed | FAIL: test_command_reports_counts_and_reasons
+CAUGHT future activity allowed | FAIL: test_command_reports_counts_and_reasons
+CAUGHT ambiguous names guessed | FAIL: test_two_projects_with_one_name_are_never_guessed
+CAUGHT write lock removed | FAIL: test_busy_database_is_reported
+CAUGHT failed run not recorded | FAIL: test_unknown_project_and_failed_run_end_with_an_error
+CAUGHT shared meeting counted twice | FAIL: test_brief_example
+CAUGHT rounding down | FAIL: test_page_shows_every_section
+CAUGHT cancelled meetings still counted | FAIL: test_page_follows_corrections_in_the_pb02_record
+CAUGHT any manager may collect | FAIL: test_managers_open_only_their_own_projects
+CAUGHT activity may be edited in the database | FAIL: test_saved_activity_cannot_be_changed
+CAUGHT completed project loses activity | FAIL: test_completed_project_keeps_its_activity

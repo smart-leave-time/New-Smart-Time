@@ -1,0 +1,19 @@
+PB12 SAMPLE DATA COMPARISON
+19 December 2026. Left: the portal. Right: a separate calculation that uses no portal code.
+Numbers: read, new, already collected, invalid, unmatched, skipped
+
+Run 1 [46, 26, 2, 4, 9, 5] counts and reasons equal
+PR001 after Run 1 figures equal
+PR002 after Run 1 figures equal
+PR003 after Run 1 figures equal
+PR004 after Run 1 figures equal
+Run 1 saved records: 26 identical to the stand-alone list: True
+Run 2 [46, 0, 28, 4, 9, 5] counts and reasons equal
+Run 3 [31, 3, 18, 3, 2, 5] counts and reasons equal
+PR001 after Run 3 figures equal
+Run 4 [31, 0, 21, 3, 2, 5] counts and reasons equal
+Run 5 [31, 0, 21, 3, 2, 5] counts and reasons equal
+PR001 after Run 5 (E02 inactive) figures equal
+Run 6 [5, 0, 4, 0, 1, 0] counts and reasons equal
+PR002 after Run 6 (completed) figures equal
+DIFFERENCES: none

@@ -1,0 +1,77 @@
+# PB12 development progress
+
+Collect work activities and monitor project progress · Jira MPMT-57 · branch `feature/pb12-activity-monitoring`
+
+Last updated: 19 December 2026
+
+## Where we are
+
+| Item | State |
+| --- | --- |
+| Current point | **Checkpoint 02. Waiting for Sanjay** |
+| Finished | Stages 00 to 18 |
+| Not started | Stage 19, GitHub delivery. It needs approval |
+| Application code | Finished, committed locally |
+| Database on Sanjay's computer | Migration 0011 applied. Backup in `backups/db-before-0011-2026-12-19.sqlite3` |
+| Activity in that database | Nothing collected yet |
+| Git | Six local commits. Nothing pushed or merged |
+| Jira | Not changed |
+
+PB12 is **not completely done**. Manual QA, BA confirmation, an independent review and GitHub delivery are open.
+
+## Stages
+
+| Stage | Result | Status |
+| --- | --- | --- |
+| 00 Project and Git check | Base `2ea1c87`, 346 tests passed, database intact | Done |
+| 01 Business analysis | 17 functional and 6 non-functional requirements | Done, BA review open |
+| 02 Rules and calculations | 25 business rules | Done, BA review open |
+| 03 Sample data | 46 records with expected results | Done |
+| 04 Diagrams and wireframes | 5 drawings with 13 sheets | Done. Not opened in draw.io yet |
+| 05 Technical design | Design changed after Checkpoint 01 | Done |
+| **Checkpoint 01** | Workflow, D-02, D-03 and D-05 approved on 19 December 2026. D-04 not approved | Passed |
+| 06 Database | Migration 0011 with 2 tables and 6 triggers. Rehearsed on a copy first | Done |
+| 07 Collection | `activities.py`, `pb12_data.json`, the command | Done |
+| 08 Calculations | `progress.py` | Done |
+| 09 Access and views | Two addresses, only for the project's manager | Done |
+| 10 Page | `project_progress.html`, one new button on the project page | Done |
+| 11 Connection with other stories | Suggestions, drafts and submission unchanged | Done |
+| 12 Automated tests | 83 new tests | Done |
+| 13 Regression | All 346 existing tests pass | Done |
+| 14 Browser checks | 40 of 40 passed in Chrome | Done |
+| 15 Role documents | Four role folders, in Markdown, PDF, Excel and draw.io | Done, team review open |
+| 16 Study guide | 40 pages, 27 chapters, 38 viva questions | Done |
+| 17 Final verification | [Report](Final-Verification-Report.md) with the workflow check | Done |
+| 18 Local commits | See [Git version history](02-Developer/Git-Version-History.md) | Done |
+| **Checkpoint 02** | Sanjay reviews the result | **Waiting** |
+| 19 GitHub delivery | Push, pull request, Jira | **Not started** |
+
+## What changed after Checkpoint 01
+
+| Before | Now | Reason |
+| --- | --- | --- |
+| Meetings and Jira work were copied into a new file | Only links to the existing PB02 records | One source for each piece of data |
+| Collection by command or button | Also every 15 minutes by a schedule | D-02 |
+| No record of collections | Every collection is stored | The page must show the last collection time |
+| One table and 4 triggers | Two tables and 6 triggers | The two changes above |
+
+## Problems found during development
+
+| ID | Problem | Severity | State |
+| --- | --- | --- | --- |
+| CR-01 | A completed project showed an old failure warning forever | Low | Fixed |
+| CR-02 | The failure warning touched the next line on the page | Low | Fixed |
+| CR-03 | The upgrade test would have failed as soon as a later story added a migration | Medium | Fixed |
+| CR-04 | The portal has no `favicon.ico`. It had none before PB12 | Low | Not changed |
+
+The details are in the [Implementation notes](02-Developer/Implementation-Notes.md).
+
+## What remains
+
+| Who | What |
+| --- | --- |
+| Sanjay | Review the code and Checkpoint 02. Decide about push, pull request and the schedule |
+| Warun | Decide D-04. Confirm D-01 and D-06 to D-11 |
+| Nusaiba | 26 manual checks and the sign-off |
+| Miyashi | Definition of Done, Jira MPMT-57 |
+| Another person or tool | Independent review |

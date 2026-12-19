@@ -1,0 +1,46 @@
+PB12 BROWSER CHECKS
+19 December 2026. Chrome, controlled by a script. Separate test database and sample file. Fictional data.
+B14, B15, B17 and B30 ran once for each listed screen width, so 32 check numbers give 40 results.
+
+Chrome 159.0.8154.108
+PASS B01 View progress is on the project page
+PASS B02 Progress page opens
+PASS B03 Not collected yet, nothing invented
+PASS B04 Completion from tasks alone
+PASS B05 Opening and reloading collects nothing
+PASS B06 Scheduled command outside the web server Read 39 records for all projects: 31 new, 1 already collected, 0 invalid, 3 unmatched, 4 skipped.
+PASS B07 All figures of the brief example 16 figures
+PASS B08 Last collection shows the schedule
+PASS B09 Button by keyboard: repeat adds nothing
+PASS B10 Last collection now shows the manager
+PASS B11 Double click adds nothing [(31,)]
+PASS B12 Team table has all three people Ravi Perera E01 Developer 3 2 (5.00 h) 2 0 Show a clear message when the payment service does not answer in time 14 Dec 2026, 09:40 | Maya Fernando E02 QA 1 1 (4.00 h) 1 2 Payment page tests 16 Dec 2026, 15:30 | Nila Ku
+PASS B13 Ten recent activities, newest first ['16 Dec 2026, 15:30', '15 Dec 2026, 14:00', '15 Dec 2026, 12:05']
+PASS B14 Progress page layout at 320 px
+PASS B14 Progress page layout at 375 px
+PASS B14 Progress page layout at 390 px
+PASS B14 Progress page layout at 768 px
+PASS B14 Progress page layout at 1024 px
+PASS B14 Progress page layout at 1366 px
+PASS B15 Project page layout at 320 px
+PASS B15 Project page layout at 1366 px
+PASS B16 Back to project
+PASS B17 Project without tasks or tests at 320 px
+PASS B17 Project without tasks or tests at 1366 px
+PASS B18 Another manager is refused
+PASS B19 An unknown project looks the same
+PASS B20 An employee is refused
+PASS B21 The employee sees the project and own tasks, no progress link
+PASS B22 Employee menu is unchanged ['Dashboard', 'My Timesheet', 'My Projects']
+PASS B23 Suggestions come from the same meetings and Jira work Calendar / PM1 Payment design review Payments 1.00 Estimated | Jira / PAY-1 Payment step 1 Payments 3.00 Logged No warning  | Jira / PAY-2 Payment step 2 Payments 2.00 Logged No warning  | Calendar
+PASS B24 The employee confirms 3.00 h ('TSBC69437EF629416C', 3, 'draft')
+PASS B25 The draft is not on the progress page
+PASS B26 The draft is refused to the manager
+PASS B27 Collecting does not change the confirmed hours
+PASS B28 The sent week reaches the manager
+PASS B29 A failed collection is shown and figures stay
+PASS B30 Failed collection layout at 320 px
+PASS B30 Failed collection layout at 1366 px
+PASS B31 Completed project: history stays, no button
+PASS B32 No script errors [] (the portal has no favicon.ico, as before PB12)
+40 browser checks, 0 failed
