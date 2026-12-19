@@ -216,6 +216,27 @@ class ProgressPageTests(ProgressCase):
                 self.portal.refresh_from_db()
                 self.assertEqual(self.portal.status, status)
 
+    @patch("django.utils.timezone.now", return_value=NOW)
+    def test_delayed_is_also_shown_in_the_project_list_and_on_the_project_page(self, _now):
+        """AC03: a manager finds late projects without opening the progress of each one."""
+        pages = (reverse("portal:projects"), reverse("portal:project_detail", args=["PR001"]))
+        for days, status, count in ((1, "active", 1), (1, "on_hold", 1), (0, "active", 0), (1, "completed", 0)):
+            self.portal.end_date, self.portal.status = NOW.date() - timedelta(days=days), status
+            self.portal.save()
+            for page in pages:
+                with self.subTest(page=page, days=days, status=status):
+                    self.assertContains(self.client.get(page), "Delayed", count=count)
+
+    @patch("django.utils.timezone.now", return_value=NOW)
+    def test_delayed_is_not_shown_to_employees(self, _now):
+        """BR-17: the employee pages stay as they were."""
+        self.portal.end_date = NOW.date() - timedelta(days=1)
+        self.portal.save()
+        self.client.force_login(self.e1.user)
+        page = self.client.get(reverse("portal:my_projects"))
+        self.assertContains(page, "Portal")
+        self.assertNotContains(page, "Delayed")
+
     def test_success_with_no_visible_activity_is_not_an_uncollected_project(self):
         self.collect(self.internal)
         CalendarMeeting.objects.filter(project_code="PR004").update(response_status="cancelled")

@@ -12,7 +12,7 @@ from django.db.models.functions import Coalesce, RowNumber, TruncDate, TruncTime
 from django.utils import timezone
 
 from .activities import SRI_LANKA, last_runs
-from .models import ACTIVITY_TYPES, ActivityType, MeetingResponse, ProjectActivity, ProjectStatus, TaskStatus
+from .models import ACTIVITY_TYPES, ActivityType, MeetingResponse, ProjectActivity, TaskStatus
 
 RECENT_LIMIT = 10
 
@@ -144,11 +144,6 @@ def progress_figures(project):
     """Every figure on the page, read from one consistent view of the database."""
     now = timezone.localtime(timezone=SRI_LANKA)
     activity = visible_activity(project, now)
-    is_delayed = (
-        project.end_date is not None
-        and project.end_date < now.date()
-        and project.status != ProjectStatus.COMPLETED
-    )
     tests = activity.filter(TEST_RUNS).aggregate(
         passed=Sum("tests_passed", default=0), failed=Sum("tests_failed", default=0),
     )
@@ -163,7 +158,6 @@ def progress_figures(project):
         )[:RECENT_LIMIT]
     ]
     return {
-        "is_delayed": is_delayed,
         "tasks": task_progress(project),
         "activity": {**activity.aggregate(**ACTIVITY_COUNTS), "meetings": meetings},
         "tests": tests,

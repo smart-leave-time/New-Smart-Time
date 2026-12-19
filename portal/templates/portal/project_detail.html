@@ -8,7 +8,7 @@
         {% if project.description %}<p>{{ project.description }}</p>{% endif %}
     </div>
     <div class="project-actions">
-        <span class="badge {{ project.status }}">{{ project.get_status_display }}</span>
+        {% include "portal/project_status.html" %}
         <a class="back" href="{% url 'portal:project_progress' project.project_id %}">View progress</a>
         {% if not project.is_read_only %}
             <a class="back" href="{% url 'portal:project_edit' project.project_id %}">Edit project</a>

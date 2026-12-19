@@ -1,11 +1,13 @@
 import unicodedata
 from datetime import date, time
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, URLValidator
 from django.db import models
 from django.db.models.functions import Lower, Round
+from django.utils import timezone
 
 
 class Profile(models.Model):
@@ -506,6 +508,12 @@ class Project(ValidatedRecord):
     @property
     def is_read_only(self):
         return self.status == ProjectStatus.COMPLETED
+
+    @property
+    def is_delayed(self):
+        """PB12-BR-26: the end date has passed in Sri Lanka and the project is not completed."""
+        today = timezone.localdate(timezone=ZoneInfo("Asia/Colombo"))
+        return not self.is_read_only and self.end_date is not None and self.end_date < today
 
     def __str__(self):
         return f"{self.project_id} {self.name}"
