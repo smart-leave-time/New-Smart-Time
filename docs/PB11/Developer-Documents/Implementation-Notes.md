@@ -18,7 +18,7 @@ PB-11 adds project setup next to the PB-01 to PB-03 timesheet code. No earlier m
 
 ## Rules worth remembering
 
-- **Name matching.** The project name is the link to Calendar and Jira. Names are unique ignoring case, and uniqueness and Jira matching both compare `project_name_key` (casefold with Unicode normalisation), because SQLite's `iexact` folds ASCII only. Renaming a project that has Calendar or Jira activity shows a warning, because that activity no longer matches.
+- **Name matching.** The project name is the link to Calendar and Jira. Names are unique ignoring case, and uniqueness and Jira matching both compare `project_name_key` (casefold with Unicode normalisation), because SQLite's `iexact` folds ASCII only. Renaming a project that has Calendar or Jira activity shows a warning, because that activity no longer matches. A name can be used again after a rename. So **Load Jira tasks** leaves out records that have the ID of another project (corrected on 19 December 2026, tests in `test_pb11_name_reuse.py`). Records without a project ID are still found by name only.
 - **Capacity.** Weekly capacity is the sum of `EmployeeWorkingHours`. Planned load counts active assignments on projects that are not completed. A missing schedule is unknown capacity, never zero. The warning never blocks the save.
 - **Completed projects.** The view refuses first. The model and the SQLite guards repeat the rule for admin, scripts and races, for updates, inserts and (since 0009) deletes. In the admin a completed project and its items are view-only. There is no reopen path.
 - **Jira load.** Existing task keys are skipped, never overwritten. A manual task with the same key wins. The assignee is set only when the Jira employee is on the team.
@@ -39,6 +39,6 @@ An independent reassessment found seven defects (N01 to N07). All are fixed on `
 
 ## Maintenance
 
-Run `python manage.py test portal.test_pb11_models portal.test_pb11_access portal.test_pb11_views portal.test_pb11_fixes`, then the full suite. Any new PB-11 write should start its transaction with `write_lock()`. New tables avoid SQLite table rebuilds. If a later migration changes PB-11 constraints, suspend and recreate the PB-11 guards the same way 0005 does for PB-02.
+Run `python manage.py test portal.test_pb11_models portal.test_pb11_access portal.test_pb11_views portal.test_pb11_fixes portal.test_pb11_name_reuse`, then the full suite. Any new PB-11 write should start its transaction with `write_lock()`. New tables avoid SQLite table rebuilds. If a later migration changes PB-11 constraints, suspend and recreate the PB-11 guards the same way 0005 does for PB-02.
 
 `test_pb03_data.StorageMigrationTests` moved the test database back to 0005 and left it there, so any later migration broke the following `TransactionTestCase` classes. It now restores the latest migration in a cleanup. Its assertions are unchanged.

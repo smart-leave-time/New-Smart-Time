@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import connection, transaction
-from django.db.models import Sum
+from django.db.models import Q, Sum
 
 from .models import (
     READ_ONLY_PROJECT, CalendarMeeting, EmployeeWorkingHours, JiraTaskActivity, Project,
@@ -103,7 +103,10 @@ def save_assignment(project, values):
 
 @transaction.atomic
 def load_jira_tasks(project):
-    """Create one task per new Jira task ID with this project's name. Returns the count."""
+    """Create one task per new Jira task ID with this project's name. Returns the count.
+
+    A name can be used again after a rename, so work with another project's ID is left out.
+    """
     write_lock()
     project = Project.objects.get(pk=project.pk)  # Recheck the saved status.
     if project.is_read_only:
@@ -117,8 +120,10 @@ def load_jira_tasks(project):
         name for name in JiraTaskActivity.objects.values_list("project_name", flat=True).distinct()
         if project_name_key(name) == key
     ]
+    # Work without a project ID is still found by its name alone.
+    own = Q(project_code__isnull=True) | Q(project_code__in=["", project.project_id])
     grouped = {}
-    for activity in JiraTaskActivity.objects.filter(project_name__in=names).order_by(
+    for activity in JiraTaskActivity.objects.filter(own, project_name__in=names).order_by(
         "activity_date", "pk",
     ):
         grouped.setdefault(activity.task_id, []).append(activity)
