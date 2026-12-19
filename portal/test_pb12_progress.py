@@ -328,6 +328,26 @@ class CollectButtonTests(ProgressCase):
         self.assertContains(self.post(), "Completed projects are read-only.")
         self.assertFalse(CollectionRun.objects.exists())
 
+    def test_project_changed_while_the_collection_waits(self):
+        """Completed: the read-only message. Other manager or inactive account: access denied."""
+        projects, users = type(self.mobile).objects, type(self.m1.user).objects
+
+        def post_while(code, change):
+            def read():
+                change()
+                return []
+            with patch("portal.activities.read_sample_file", side_effect=read):
+                return self.post(code)
+
+        page = post_while("PR001", lambda: self.complete(self.portal))
+        self.assertRedirects(page, url())
+        self.assertContains(page, "Completed projects are read-only.")
+        page = post_while("PR002", lambda: projects.filter(pk=self.mobile.pk).update(manager=self.m2))
+        self.assertContains(page, "Access denied", status_code=403)
+        page = post_while("PR004", lambda: users.filter(pk=self.m1.user.pk).update(is_active=False))
+        self.assertContains(page, "Access denied", status_code=403)
+        self.assertFalse(CollectionRun.objects.exists() or ProjectActivity.objects.exists())
+
     def test_failure_is_shown_without_details(self):
         self.post()
         before = list(ProjectActivity.objects.values())

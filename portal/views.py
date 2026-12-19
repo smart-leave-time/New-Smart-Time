@@ -593,7 +593,11 @@ def project_collect(request, project_id):
     try:
         run = collect_activities(project, RunTrigger.MANAGER, request.user)
     except PermissionDenied:
-        return project_denied(request)
+        # While this request waited, the project was completed or is no longer the manager's own.
+        project = managed_project(request.user, project_id)
+        if project is None or not project.is_read_only:
+            return project_denied(request)
+        messages.error(request, READ_ONLY_PROJECT)
     except (SampleFileError, DatabaseError, ValidationError) as error:
         # A persistent lock can prevent even the separate failure record.
         messages.error(request, f"Activity was not collected. {failure_text(error)}")
