@@ -1,0 +1,1 @@
+{% load tz %}{% with when=run.finished_at|timezone:"Asia/Colombo" %}{{ when|date:"j M Y" }} at {{ when|time:"H:i" }}{% endwith %}

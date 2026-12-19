@@ -20,16 +20,18 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
+from .activities import SampleFileError, collect_activities, failure_text
 from .entries import save_entry, source_version
 from .forms import (
     AssignmentForm, EntryForm, EnvironmentForm, ManualEntryForm, ProjectForm, SignInForm, TaskForm,
     WeekSelectionForm, portal_role,
 )
 from .models import (
-    READ_ONLY_PROJECT, Project, ProjectAssignment, ProjectTask, TaskStatus, Timesheet,
+    READ_ONLY_PROJECT, Project, ProjectAssignment, ProjectTask, RunTrigger, TaskStatus, Timesheet,
     TimesheetStatus, WorkEnvironment,
 )
 from .permissions import managed_project, visible_projects, visible_timesheets
+from .progress import progress_figures
 from .projects import (
     PROJECT_BUSY, capacity_status, capacity_warning, load_jira_tasks, next_project_id,
     renamed_activity_warning, save_assignment, write_lock,
@@ -546,6 +548,57 @@ def my_projects(request):
     return render(request, "portal/my_projects.html", {
         **workspace_identity(request.user), "projects": projects,
     })
+
+
+# PB-12 · Project progress
+
+def progress_redirect(project):
+    return redirect("portal:project_progress", project_id=project.project_id)
+
+
+def collection_message(run):
+    """Counts only. The reasons and records of other teams are never shown on the page."""
+    text = f"{run.new_count} new activit{'y' if run.new_count == 1 else 'ies'} collected."
+    if not run.new_count:
+        text = "No new activity found."
+    if run.duplicate_count:
+        text += f" {run.duplicate_count} already collected."
+    left_out = [f"{count} {label}" for count, label in (
+        (run.invalid_count, "invalid"), (run.unmatched_count, "unmatched"), (run.skipped_count, "skipped"),
+    ) if count]
+    return text + (f" Left out: {', '.join(left_out)}." if left_out else "")
+
+
+@role_required("manager")
+@require_safe
+def project_progress(request, project_id):
+    """Viewing only reads. Collection runs on the schedule or through project_collect."""
+    project = managed_project(request.user, project_id)
+    if project is None:
+        return project_denied(request)
+    return render(request, "portal/project_progress.html", {
+        **workspace_identity(request.user), "project": project, **progress_figures(project),
+    })
+
+
+@role_required("manager")
+@require_POST
+def project_collect(request, project_id):
+    project = managed_project(request.user, project_id)
+    if project is None:
+        return project_denied(request)
+    if project.is_read_only:
+        messages.error(request, READ_ONLY_PROJECT)
+        return progress_redirect(project)
+    try:
+        run = collect_activities(project, RunTrigger.MANAGER, request.user)
+    except (SampleFileError, DatabaseError, ValidationError) as error:
+        # The service has rolled back, recorded the failed run and logged the reason.
+        messages.error(request, f"Activity was not collected. {failure_text(error)}")
+    else:
+        messages.add_message(request, messages.SUCCESS if run.new_count else messages.INFO,
+                             collection_message(run))
+    return progress_redirect(project)
 
 
 # PB-04 · Send a week for review
