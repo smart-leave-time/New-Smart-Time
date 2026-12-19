@@ -9,6 +9,7 @@ venv/
 # Database
 *.sqlite3
 *.sqlite3-*
+*.sqlite3.*
 
 # Environment variables
 .env
