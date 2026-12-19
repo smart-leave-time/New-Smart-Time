@@ -274,7 +274,7 @@ class UpgradeTests(TransactionTestCase):
 
         old_rows = contents()
         self.assertEqual(len(old_rows["portal_projectactivity"]), 26)
-        self.restore()
+        MigrationExecutor(connection).migrate([("portal", "0012_pb12_project_origin")])
         self.assertEqual(contents(), old_rows)
         self.assertEqual(triggers().keys() - old_triggers.keys(), {"pb12_activity_source"})
         self.assertTrue(old_triggers.items() <= triggers().items())
@@ -287,6 +287,33 @@ class UpgradeTests(TransactionTestCase):
         MigrationExecutor(connection).migrate([("portal", "0011_pb12_activity")])
         self.assertEqual((contents()["portal_projectactivity"], triggers()),
                          (old_rows["portal_projectactivity"], old_triggers))
+
+    def test_upgrade_0013_only_adds_three_triggers(self):
+        """The value checks: 0012 to 0013 and back. No table is rebuilt."""
+        for command in ("load_demo_data", "load_pb02_data"):
+            call_command(command, stdout=StringIO())
+        collect_activities(now=NOW)
+        self.addCleanup(self.restore)
+        MigrationExecutor(connection).migrate([("portal", "0012_pb12_project_origin")])
+
+        def contents():
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name LIKE 'portal_%'")
+                tables = dict(cursor.fetchall())
+                return {
+                    name: (sql, cursor.execute(f"SELECT * FROM {name} ORDER BY rowid").fetchall())
+                    for name, sql in tables.items()
+                }
+
+        old, old_triggers = contents(), triggers()
+        self.assertEqual((len(old["portal_projectactivity"][1]), len(old_triggers)), (26, 53))
+        MigrationExecutor(connection).migrate([("portal", "0013_pb12_value_checks")])
+        self.assertEqual(contents(), old)
+        self.assertEqual(triggers().keys() - old_triggers.keys(),
+                         {"pb12_activity_values", "pb12_run_insert", "pb12_run_update"})
+        self.assertTrue(old_triggers.items() <= triggers().items())
+        MigrationExecutor(connection).migrate([("portal", "0012_pb12_project_origin")])
+        self.assertEqual((contents(), triggers()), (old, old_triggers))
 
     def restore(self):
         # Later migrations must be in place for the tests that follow.

@@ -674,6 +674,10 @@ ACTIVITY_TYPES = {
 }
 
 
+# One run never has more tests than this. SQLite could not add up unlimited numbers.
+MAX_TEST_COUNT = 1_000_000
+
+
 class ProjectActivity(ValidatedRecord):
     """One activity collected for a project. Saved once and never changed."""
     environment = models.ForeignKey(WorkEnvironment, on_delete=models.PROTECT, related_name="activities")
@@ -694,8 +698,12 @@ class ProjectActivity(ValidatedRecord):
     summary = models.CharField(max_length=200, blank=True)
     occurred_at = models.DateTimeField(null=True, blank=True)
     task_key = models.CharField(max_length=64, blank=True, help_text="Jira task named in the commit.")
-    tests_passed = models.PositiveIntegerField(null=True, blank=True)
-    tests_failed = models.PositiveIntegerField(null=True, blank=True)
+    tests_passed = models.PositiveIntegerField(
+        null=True, blank=True, validators=[MaxValueValidator(MAX_TEST_COUNT)],
+    )
+    tests_failed = models.PositiveIntegerField(
+        null=True, blank=True, validators=[MaxValueValidator(MAX_TEST_COUNT)],
+    )
     collected_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

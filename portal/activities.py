@@ -19,9 +19,9 @@ from django.db.models import Q
 from django.utils import timezone
 
 from .models import (
-    ActivityType, CalendarMeeting, CollectionRun, EmployeeProfile, EnvironmentType, JiraTaskActivity,
-    MeetingResponse, Project, ProjectActivity, ProjectAssignment, RunOutcome, RunTrigger,
-    WorkEnvironment, project_name_key,
+    MAX_TEST_COUNT, ActivityType, CalendarMeeting, CollectionRun, EmployeeProfile, EnvironmentType,
+    JiraTaskActivity, MeetingResponse, Project, ProjectActivity, ProjectAssignment, RunOutcome,
+    RunTrigger, WorkEnvironment, project_name_key,
 )
 from .projects import write_lock
 
@@ -118,10 +118,12 @@ def event_time(record):
         raise LeftOut(INVALID, "Date or time is not valid")
 
 
-def whole_number(record, field):
+def test_count(record, field):
     value = record.get(field)
     if type(value) is not int or value < 0:  # True and False are also ints in Python.
         raise LeftOut(INVALID, "Test counts must be whole numbers, 0 or more")
+    if value > MAX_TEST_COUNT:
+        raise LeftOut(INVALID, "Test counts are too large")
     return value
 
 
@@ -149,8 +151,8 @@ def file_activity(lookups, group, record, now):
         activity.task_key = "" if record.get("task") in (None, "") else text(record, "task")
     elif group["type"] == EnvironmentType.TESTS:
         activity.activity_type = ActivityType.TEST_RUN
-        activity.tests_passed = whole_number(record, "passed")
-        activity.tests_failed = whole_number(record, "failed")
+        activity.tests_passed = test_count(record, "passed")
+        activity.tests_failed = test_count(record, "failed")
     else:
         # A second copy of a meeting or worklog could disagree with the PB-02 record.
         raise LeftOut(INVALID, "The file may only hold commits and test runs")

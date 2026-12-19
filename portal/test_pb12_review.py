@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.management import CommandError, call_command
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 
 from .activities import SRI_LANKA, SampleFileError
 from .models import (
@@ -89,6 +89,64 @@ class F01OriginTests(ReviewCase):
         codes = dict(JiraTaskActivity.objects.values_list("task_id", "project_code"))
         self.assertEqual((codes["JT01"], codes["JT03"], codes["JT04"], codes["JT07"]),
                          ("PR001", None, "PR002", "PR003"))
+
+    def load_again(self):
+        """The sample loader on records from before migration 0012. Returns IDs by project name."""
+        for model in (CalendarMeeting, JiraTaskActivity):
+            model.objects.update(project_code=None)
+        out = StringIO()
+        call_command("load_pb02_data", stdout=out)
+        codes = {}
+        for model in (CalendarMeeting, JiraTaskActivity):
+            for name, code in model.objects.values_list("project_name", "project_code"):
+                codes.setdefault(name, set()).add(code)
+        return codes, out.getvalue()
+
+    def test_loader_gives_no_id_when_the_project_has_another_name(self):
+        """PR001 can be another project in this database. The sample file cannot know that."""
+        self.rename(self.portal, "Website")
+        codes, text = self.load_again()
+        self.assertEqual(codes, {"Portal": {None}, "Mobile": {"PR002"}, "Analytics": {"PR003"}, "Internal": {"PR004"}})
+        self.assertIn("Meetings and Jira records without a project ID: 16.", text)
+        self.collect()
+        self.assertEqual(self.linked_to(self.portal), set())
+
+    def test_loader_gives_no_id_when_another_project_uses_the_name(self):
+        self.rename(self.portal, "Portal V2")
+        self.rename(self.analytics, "Portal")
+        codes, _ = self.load_again()
+        self.assertEqual((codes["Portal"], codes["Analytics"]), ({None}, {None}))
+        self.collect()
+        self.assertEqual(self.linked_to(self.portal) | self.linked_to(self.analytics), set())
+
+    def test_loader_gives_new_records_no_unclear_id(self):
+        self.rename(self.portal, "Website")
+        CalendarMeeting.objects.all().delete()
+        JiraTaskActivity.objects.all().delete()
+        call_command("load_pb02_data", stdout=StringIO())
+        self.assertFalse(JiraTaskActivity.objects.filter(project_name="Portal").exclude(project_code=None).exists())
+
+    def test_loader_changes_only_the_missing_id(self):
+        JiraTaskActivity.objects.filter(task_id="JT03").update(task_title="Edited", logged_hours=Decimal("4.25"))
+        own = JiraTaskActivity.objects.create(
+            task_id="X1", employee=self.e1, activity_date=date(2026, 12, 14), task_title="Added by hand",
+            project_name="Portal", has_activity=True,
+        )
+
+        def rows():
+            return [list(model.objects.order_by("pk").values()) for model in (CalendarMeeting, JiraTaskActivity)]
+
+        def without_code(tables):
+            return [[{**row, "project_code": None} for row in table] for table in tables]
+
+        before = rows()
+        self.load_again()
+        once = rows()
+        self.assertEqual(without_code(once), without_code(before))
+        own.refresh_from_db()
+        self.assertIsNone(own.project_code)  # Not a sample record, so its origin is unknown.
+        call_command("load_pb02_data", stdout=StringIO())
+        self.assertEqual(rows(), once)
 
 
 class F02CorrectedSourceTests(ReviewCase):
@@ -268,6 +326,98 @@ class F09SampleFileTests(ReviewCase):
             commit(f"t{number}", time=f"2026-12-14T{value}") for number, value in enumerate(times)
         ]))
         self.assertEqual(result, {("new", "Collected"): len(times)})
+
+
+class F10TestCountTests(ReviewCase):
+    LIMIT = 1_000_000
+
+    def collect_runs(self, *records):
+        tools = self.analytics.environments.get(environment_type="tests")
+        return self.collect(self.analytics, [
+            group([suite_run(employee="E03", **record) for record in records], "PR003", "tests", tools.name),
+        ])
+
+    def test_extreme_test_counts_do_not_stop_the_page(self):
+        run = self.collect_runs(
+            {"source_id": "a", "passed": 2**62}, {"source_id": "b", "passed": 2**62},
+            {"source_id": "c", "failed": self.LIMIT + 1}, {"source_id": "d", "passed": 10**30},
+            {"source_id": "e", "passed": self.LIMIT, "failed": self.LIMIT},
+            {"source_id": "f", "passed": self.LIMIT, "failed": 0},
+        )
+        self.assertEqual((run.outcome, run.invalid_count), ("success", 4))
+        self.assertEqual(run.reasons["invalid", "Test counts are too large"], 4)
+        for name in ("tests_passed", "tests_failed"):
+            with self.assertRaises(ValidationError):
+                ProjectActivity._meta.get_field(name).clean(self.LIMIT + 1, None)
+        tests = progress_figures(self.analytics)["tests"]
+        self.assertEqual((tests["passed"], tests["failed"]), (2 * self.LIMIT, self.LIMIT))
+        self.client.force_login(self.m2.user)
+        self.assertEqual(self.client.get(url(code="PR003")).status_code, 200)
+
+
+class F11DatabaseValueTests(ReviewCase):
+    """Writes that skip Django completely. Each bad value alone must be refused."""
+    WHEN = "2026-12-14 05:30:00"
+
+    def write(self, sql, values):
+        with transaction.atomic(), connection.cursor() as cursor:
+            cursor.execute(sql, list(values))
+
+    def insert(self, table, **values):
+        self.write(f"INSERT INTO {table} ({', '.join(values)}) VALUES ({', '.join(['%s'] * len(values))})", values.values())
+
+    def activity(self, **values):
+        tools = self.analytics.environments.get(environment_type="tests")
+        self.insert("portal_projectactivity", **{
+            "environment_id": tools.pk, "employee_id": self.e3.pk, "activity_type": "test_run", "source_id": f"raw {sorted(values)}"[:64],
+            "summary": "Raw", "occurred_at": self.WHEN, "task_key": "", "tests_passed": 3, "tests_failed": 1,
+            "collected_at": self.WHEN, **values,
+        })
+
+    def run_row(self, **values):
+        self.insert("portal_collectionrun", **{
+            "started_at": self.WHEN, "finished_at": self.WHEN, "trigger": "command", "outcome": "failed",
+            "read_count": 0, "new_count": 0, "duplicate_count": 0, "invalid_count": 0, "unmatched_count": 0,
+            "skipped_count": 0, "message": "Reason", **values,
+        })
+
+    def test_activity_values(self):
+        for bad in (
+            {"source_id": "x" * 65}, {"summary": "x" * 201}, {"tests_passed": 1.5}, {"tests_failed": "many"},
+            {"tests_passed": 1_000_001}, {"tests_failed": 2**62}, {"tests_passed": -1}, {"occurred_at": "yesterday"},
+            {"occurred_at": "2026-02-30 10:00:00"}, {"occurred_at": 5}, {"occurred_at": self.WHEN + "5"},
+            {"collected_at": "10:00"},
+        ):
+            with self.subTest(bad=str(bad)[:50]), self.assertRaises(IntegrityError):
+                self.activity(**bad)
+        self.assertFalse(ProjectActivity.objects.exists())
+        self.activity(source_id="x" * 64, summary="é" * 200, tests_passed=1_000_000, tests_failed=0,
+                      occurred_at="2026-12-14 05:30:59.999999")
+        self.assertEqual(ProjectActivity.objects.get().tests_passed, 1_000_000)
+
+    def test_commit_task_key_and_source_name(self):
+        commit_row = {
+            "environment_id": self.portal.environments.get(environment_type="github").pk, "employee_id": self.e1.pk,
+            "activity_type": "commit", "tests_passed": None, "tests_failed": None,
+        }
+        for bad in ({"task_key": "x" * 65}, {"source_project_name": "x" * 101}):
+            with self.subTest(bad=str(bad)[:30]), self.assertRaises(IntegrityError):
+                self.activity(**commit_row, **bad)
+        self.activity(**commit_row, task_key="x" * 64)
+        self.assertEqual(ProjectActivity.objects.count(), 1)
+
+    def test_run_values(self):
+        for bad in (
+            {"message": "x" * 201}, {"finished_at": "later"}, {"started_at": "2026-02-30 10:00:00"},
+            {"outcome": "success", "read_count": 1.5, "new_count": 1.5},
+        ):
+            with self.subTest(bad=str(bad)[:50]), self.assertRaises(IntegrityError):
+                self.run_row(**bad)
+        self.run_row(message="x" * 200)
+        for column, value in (("message", "x" * 201), ("finished_at", "later")):
+            with self.subTest(update=column), self.assertRaises(IntegrityError):
+                self.write(f"UPDATE portal_collectionrun SET {column} = %s", [value])
+        self.assertEqual(CollectionRun.objects.get().message, "x" * 200)
 
 
 class F13EmptyProjectTests(ReviewCase):
