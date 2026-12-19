@@ -60,7 +60,7 @@
             {% endfor %}
         </dl>
     {% else %}
-        <p class="section-empty">No tasks yet. Completion is calculated once the project has tasks.</p>
+        <p class="section-empty">No tasks yet. Completion is calculated once the project has tasks.{% if not project.is_read_only %} Collecting activity does not add tasks. <a class="text-link" href="{% url 'portal:project_detail' project.project_id %}#tasks">Add a task or use Load Jira tasks</a>{% endif %}</p>
     {% endif %}
 </section>
 

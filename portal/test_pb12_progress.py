@@ -243,6 +243,23 @@ class ProgressPageTests(ProgressCase):
             with self.subTest(text=text):
                 self.assertContains(page, text)
 
+    def test_page_without_tasks_says_where_tasks_come_from(self):
+        """AC01: tasks come from Load Jira tasks on the project page, not from a collection."""
+        self.collect()
+        page = self.client.get(url())
+        self.assertContains(page, "No tasks yet.")
+        self.assertContains(page, "Collecting activity does not add tasks.")
+        self.assertContains(page, f'{reverse("portal:project_detail", args=["PR001"])}#tasks')
+        self.client.post(reverse("portal:project_load_jira", args=["PR001"]))
+        page = self.client.get(url())
+        self.assertContains(page, "0 of 7 tasks done.")
+        self.assertNotContains(page, "Load Jira tasks")
+        # A completed project has no task controls, so the page does not suggest any.
+        self.complete(self.mobile)
+        page = self.client.get(url(code="PR002"))
+        self.assertContains(page, "No tasks yet.")
+        self.assertNotContains(page, "Load Jira tasks")
+
     def test_page_is_reached_from_the_project_page(self):
         page = self.client.get(url("project_detail"))
         self.assertContains(page, f'href="{url()}"')
