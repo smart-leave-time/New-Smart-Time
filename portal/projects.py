@@ -29,7 +29,7 @@ def write_lock():
 
 
 def renamed_activity_warning(old_name, new_name):
-    """Warn when a rename stops Calendar or Jira activity matching the project (N07)."""
+    """Warn when a rename stops Load Jira tasks from finding the recorded activity (N07)."""
     old_key = project_name_key(old_name)
     if old_key == project_name_key(new_name):
         return ""
@@ -38,9 +38,9 @@ def renamed_activity_warning(old_name, new_name):
     if not any(project_name_key(name) == old_key for name in names):
         return ""
     return (
-        f"Calendar and Jira activity is matched by project name. Activity recorded for "
+        f"Load Jira tasks finds tasks by project name. Activity recorded for "
         f"\u201c{old_name}\u201d no longer matches \u201c{new_name}\u201d, so Load Jira tasks "
-        f"will not find it."
+        f"will not find it. The progress page uses the project ID instead."
     )
 
 

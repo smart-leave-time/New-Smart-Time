@@ -185,3 +185,12 @@ class WholeWorkflowTests(ProjectCase):
         self.manager.post(reverse("portal:project_load_jira", args=["PR500"]))
         self.assertEqual(project.tasks.count(), 10)  # PAY-1 exists already and stays Done.
         self.assertEqual(project.tasks.get(task_key="PAY-1").status, "done")
+
+    def test_rename_message_speaks_only_about_load_jira_tasks(self):
+        """PB-12 finds work by the project ID, so a rename stops only Load Jira tasks."""
+        page = self.manager.post(reverse("portal:project_edit", args=["PR001"]), {
+            "name": "Portal V2", "description": "", "start_date": "2026-12-01", "end_date": "", "status": "active",
+        }, follow=True)
+        self.assertContains(page, "Load Jira tasks finds tasks by project name.")
+        self.assertContains(page, "The progress page uses the project ID instead.")
+        self.assertNotContains(page, "Calendar and Jira activity is matched by project name")
