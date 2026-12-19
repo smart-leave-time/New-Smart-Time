@@ -9,6 +9,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.db import transaction
 from django.db.models import Count, F, Q, Sum, Window
 from django.db.models.functions import Coalesce, RowNumber, TruncDate, TruncTime
+from django.utils import timezone
 
 from .activities import SRI_LANKA, last_runs
 from .models import ACTIVITY_TYPES, ActivityType, MeetingResponse, ProjectActivity, TaskStatus
@@ -49,14 +50,36 @@ def task_progress(project):
     }
 
 
+def same_project(link, project):
+    """The linked PB-02 record still belongs to this project.
+
+    Its ID must fit. Its name must be the one it had when it was linked, so renaming the project
+    hides nothing, or the project's name today. Any other name means the record was corrected.
+    """
+    name = f"{link}__project_name"
+    return Q(**{f"{link}__project_code": project.project_id}) & (
+        Q(**{name: F("source_project_name")}) | Q(**{f"{name}__iexact": project.name})
+    )
+
+
+def finished(now):
+    """The meeting has ended, as in the PB-02 suggestions."""
+    return Q(meeting__meeting_date__lt=now.date()) | Q(
+        meeting__meeting_date=now.date(), meeting__end_time__lte=now.time(),
+    )
+
+
 def visible_activity(project):
     """Collected activity that still counts, with its local day and time.
 
-    Meetings and Jira work show the current PB-02 record. If a meeting was cancelled or the
-    work was removed after collection, PB-02 no longer suggests it and it no longer counts here.
+    Meetings and Jira work show the current PB-02 record. It no longer counts if the meeting was
+    cancelled or moved to a later end, if the work was removed, or if it belongs to another project.
     """
+    now = timezone.localtime(timezone=SRI_LANKA)
     return ProjectActivity.objects.filter(environment__project=project).filter(
-        Q(meeting__isnull=True) | Q(meeting__response_status=MeetingResponse.ACCEPTED),
+        Q(meeting__isnull=True)
+        | Q(meeting__response_status=MeetingResponse.ACCEPTED) & finished(now) & same_project("meeting", project),
+        Q(jira_work__isnull=True) | same_project("jira_work", project),
         Q(jira_work__isnull=True) | Q(jira_work__logged_hours__gt=0) | Q(jira_work__has_activity=True),
     ).annotate(
         day=Coalesce(

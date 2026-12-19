@@ -23,26 +23,30 @@ class Command(BaseCommand):
             raise CommandError("Missing employee profiles: " + ", ".join(sorted(missing)))
 
         # Only identify rows by their unique keys. Defaults preserve manual edits on reload.
-        meetings = tasks = schedules = 0
+        codes = data["project_ids"]
+        meetings = tasks = schedules = completed = 0
         for ref, code, day, start, end, title, project, response in data["meetings"]:
-            _, created = CalendarMeeting.objects.get_or_create(
+            row, created = CalendarMeeting.objects.get_or_create(
                 employee=employees[code], meeting_id=ref, meeting_date=day,
                 defaults={
                     "start_time": start, "end_time": end, "activity_name": title,
-                    "project_name": project, "response_status": response.lower(),
+                    "project_name": project, "project_code": codes[project],
+                    "response_status": response.lower(),
                 },
             )
             meetings += created
+            completed += self.add_project_code(row, project, codes[project])
 
         for ref, code, day, title, project, active, hours in data["tasks"]:
-            _, created = JiraTaskActivity.objects.get_or_create(
+            row, created = JiraTaskActivity.objects.get_or_create(
                 employee=employees[code], task_id=ref, activity_date=day,
                 defaults={
-                    "task_title": title, "project_name": project,
+                    "task_title": title, "project_name": project, "project_code": codes[project],
                     "has_activity": active, "logged_hours": hours,
                 },
             )
             tasks += created
+            completed += self.add_project_code(row, project, codes[project])
 
         for code, week in data["schedules"].items():
             for weekday, hours in enumerate(week):
@@ -54,3 +58,11 @@ class Command(BaseCommand):
         self.stdout.write(
             f"Created {meetings} meetings, {tasks} Jira activities, {schedules} schedules."
         )
+        if completed:
+            self.stdout.write(f"Added the missing project ID to {completed} sample records.")
+
+    def add_project_code(self, row, sample_name, code):
+        """PB-12: complete a sample row from before migration 0012. Edited rows stay as they are."""
+        if row.project_code or row.project_name != sample_name:
+            return 0
+        return type(row).objects.filter(pk=row.pk).update(project_code=code)

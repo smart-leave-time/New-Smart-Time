@@ -59,12 +59,13 @@ class WholeWorkflowTests(ProjectCase):
         day = date(2026, 12, 9)
         JiraTaskActivity.objects.create(
             task_id="PAY-1", employee=self.e1, activity_date=day, task_title="Build payment form",
-            project_name="Payments", has_activity=True, logged_hours=Decimal("3.50"),
+            project_name="Payments", project_code="PR500", has_activity=True, logged_hours=Decimal("3.50"),
         )
         for reference, start, end in (("PM1", "14:00", "15:30"), ("PM2", "16:00", "17:00"), ("PM3", "16:30", "17:30")):
             CalendarMeeting.objects.create(
                 meeting_id=reference, employee=self.e1, meeting_date=day, start_time=start, end_time=end,
-                activity_name=f"Meeting {reference}", project_name="Payments", response_status="accepted",
+                activity_name=f"Meeting {reference}", project_name="Payments", project_code="PR500",
+                response_status="accepted",
             )
         return [
             group([commit("pay1", time="2026-12-09T12:00:00+05:30", task="PAY-1"),

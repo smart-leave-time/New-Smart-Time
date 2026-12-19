@@ -19,7 +19,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         project = None
-        if options["project"]:
+        if options["project"] is not None:  # An empty value must not mean every project.
+            if not options["project"].strip():
+                raise CommandError("--project needs a project ID, for example PR001.")
             project = Project.objects.filter(project_id=options["project"]).first()
             if project is None:
                 raise CommandError(f"There is no project {options['project']}.")

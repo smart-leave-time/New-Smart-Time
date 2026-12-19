@@ -206,11 +206,11 @@ class FileRecordTests(CollectionCase):
 class Pb02RecordTests(CollectionCase):
     """Meetings and Jira work come from the PB-02 tables through a link, not a copy."""
 
-    def meeting(self, reference="M1", employee=None, project="Portal", **values):
+    def meeting(self, reference="M1", employee=None, project="Portal", code="PR001", **values):
         details = {"meeting_date": date(2026, 12, 14), "start_time": time(9), "end_time": time(10),
                    "activity_name": "Planning", "response_status": "accepted", **values}
         return CalendarMeeting.objects.create(
-            meeting_id=reference, employee=employee or self.e1, project_name=project, **details,
+            meeting_id=reference, employee=employee or self.e1, project_name=project, project_code=code, **details,
         )
 
     def outcome(self, source):
@@ -267,13 +267,19 @@ class Pb02RecordTests(CollectionCase):
         self.assertEqual(self.outcome(self.meeting("SHARED")), "new")
         self.assertEqual(self.outcome(self.meeting("SHARED", self.e2)), "new")
 
-    def test_similar_project_names_do_not_match(self):
-        for number, name in enumerate(("Portal 2", "Port", "Portals", "PR001", "Billing")):
-            with self.subTest(name=name):
-                self.assertEqual(self.outcome(self.meeting(f"N{number}", project=name)),
-                                 "No single project has this name")
-        # The same comparison as Load Jira tasks: capitals and outer spaces do not count.
-        self.assertEqual(self.outcome(self.meeting("CASE", project=" PORTAL ")), "new")
+    def test_only_the_exact_project_id_matches(self):
+        """F01: a name, also the right one, never replaces the project ID."""
+        for number, name in enumerate(("Portal", "Portal 2", "Port", "Portals", "PR001", "Billing")):
+            for code in (None, ""):
+                with self.subTest(name=name, code=code):
+                    row = self.meeting(f"N{number}{code}", project=name, code=code)
+                    self.assertEqual(self.outcome(row), "Project ID is missing")
+        for number, code in enumerate(("pr001", " PR001", "PR0011", "PR01", "Portal", "PR099")):
+            with self.subTest(code=code):
+                self.assertEqual(self.outcome(self.meeting(f"C{number}", code=code)), "Unknown project")
+        # The name only has to agree. Capitals, outer spaces and an old name do not matter.
+        for number, name in enumerate((" PORTAL ", "The old portal name")):
+            self.assertEqual(self.outcome(self.meeting(f"OK{number}", project=name)), "new")
 
     def test_two_projects_with_one_name_are_never_guessed(self):
         # SQLite folds ASCII letters only, so older data can hold such a pair.
@@ -283,7 +289,14 @@ class Pb02RecordTests(CollectionCase):
         Project.objects.bulk_create([Project(
             project_id="PR091", name="CAFÉ", manager=self.m1, start_date=date(2026, 12, 1),
         )])
-        self.assertEqual(self.outcome(self.meeting(project="Café")), "No single project has this name")
+        self.assertEqual(self.outcome(self.meeting("M1", project="Café", code=None)), "Project ID is missing")
+        # With an ID there is nothing to guess: both names agree, and only PR090 has a calendar.
+        project = Project.objects.get(project_id="PR090")
+        project.environments.create(environment_type="calendar", name="Café", url="https://c.example.com")
+        project.assignments.create(employee=self.e1, role="Developer", planned_hours=1)
+        self.assertEqual(self.outcome(self.meeting("M2", project="Café", code="PR090")), "new")
+        self.assertEqual(ProjectActivity.objects.get().environment.project, project)
+        self.assertEqual(self.outcome(self.meeting("M3", project="Café", code="PR091")), "Environment is not connected")
 
     def test_renaming_a_project_keeps_its_collected_activity(self):
         """Renames never move or lose history, and never collect it a second time."""

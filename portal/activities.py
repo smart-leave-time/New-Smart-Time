@@ -7,12 +7,13 @@ changes a timesheet, a suggestion or a recorded hour.
 
 import json
 import logging
+import re
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DatabaseError, transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -26,6 +27,9 @@ from .projects import write_lock
 
 SAMPLE_FILE = Path(__file__).resolve().parent / "pb12_data.json"
 SRI_LANKA = ZoneInfo("Asia/Colombo")
+
+# Z, +05:30, +0530 or +05 at the end. Python also accepts +05:90, which is not a real offset.
+UTC_OFFSET = re.compile(r"(Z|[+-]\d\d(:?[0-5]\d)?)$")
 
 NEW, DUPLICATE, INVALID, UNMATCHED, SKIPPED = "new", "duplicate", "invalid", "unmatched", "skipped"
 
@@ -44,12 +48,14 @@ def read_sample_file():
     """Return the environment groups. One bad record is handled later, one bad file stops here."""
     try:
         groups = json.loads(SAMPLE_FILE.read_text(encoding="utf-8"))["environments"]
+        if not isinstance(groups, list) or not groups:
+            raise TypeError
         for group in groups:
             if not all(isinstance(group[key], str) for key in ("project", "type", "name")):
                 raise TypeError
             if not isinstance(group["activities"], list):
                 raise TypeError
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, RecursionError) as error:
         raise SampleFileError("The sample activity file is missing or not readable.") from error
     return groups
 
@@ -64,9 +70,9 @@ class Lookups:
             (project, employee): active for project, employee, active in
             ProjectAssignment.objects.values_list("project_id", "employee_id", "is_active")
         }
-        self.by_name = {}
+        self.names = {}  # Which projects use a name today.
         for project in self.projects.values():
-            self.by_name.setdefault(project_name_key(project.name), []).append(project)
+            self.names.setdefault(project_name_key(project.name), set()).add(project.pk)
         self.environments, self.first_of_type = {}, {}
         for environment in WorkEnvironment.objects.order_by("pk"):
             key = (environment.project_id, environment.environment_type)
@@ -90,6 +96,10 @@ def text(record, field):
     value = record.get(field)
     if not isinstance(value, str) or not value.strip():
         raise LeftOut(INVALID, f"Missing {field}")
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:  # Half of a two-part character, such as \ud800, cannot be saved.
+        raise LeftOut(INVALID, f"Unreadable text in {field}")
     return value.strip()
 
 
@@ -100,6 +110,8 @@ def event_time(record):
         raise LeftOut(INVALID, "Date or time is not valid")
     if timezone.is_naive(when):
         raise LeftOut(INVALID, "Time zone is missing")
+    if not UTC_OFFSET.search(text(record, "time")):
+        raise LeftOut(INVALID, "Date or time is not valid")
     try:
         return when.astimezone(UTC)
     except OverflowError:  # The first or last day Python can represent.
@@ -133,7 +145,8 @@ def file_activity(lookups, group, record, now):
     )
     if group["type"] == EnvironmentType.GITHUB:
         activity.activity_type = ActivityType.COMMIT
-        activity.task_key = text(record, "task") if record.get("task") else ""
+        # A commit without a task is fine. False, 0 or a list is a wrong value.
+        activity.task_key = "" if record.get("task") in (None, "") else text(record, "task")
     elif group["type"] == EnvironmentType.TESTS:
         activity.activity_type = ActivityType.TEST_RUN
         activity.tests_passed = whole_number(record, "passed")
@@ -141,7 +154,10 @@ def file_activity(lookups, group, record, now):
     else:
         # A second copy of a meeting or worklog could disagree with the PB-02 record.
         raise LeftOut(INVALID, "The file may only hold commits and test runs")
-    activity.employee_id = lookups.employees.get(text(record, "employee"))
+    employee = record.get("employee")
+    if not isinstance(employee, str) or not employee:
+        raise LeftOut(INVALID, "Missing employee")
+    activity.employee_id = lookups.employees.get(employee)  # Exactly, also with its spaces.
     if activity.employee_id is None:
         raise LeftOut(UNMATCHED, "Unknown employee")
     lookups.check_team(project, activity.employee_id)
@@ -153,16 +169,19 @@ def file_activity(lookups, group, record, now):
 def pb02_activity(lookups, source, now):
     """Link one PB-02 meeting or Jira record to its project, or raise LeftOut.
 
-    The PB-02 tables hold a project name, not a project ID. The name is compared with
-    the same rule as Load Jira tasks, and only until the record is linked. After that
-    the saved link decides, so renaming the project does not matter.
+    Only the project ID decides. A name can be changed and then used by another project, so
+    matching by name could show old work to the wrong manager. When the ID is unknown, or the
+    name belongs to a different project today, the origin is unclear and nothing is linked.
     """
     if hasattr(source, "project_activity"):
         raise LeftOut(DUPLICATE, "Already collected")
-    matches = lookups.by_name.get(project_name_key(source.project_name), [])
-    if len(matches) != 1:
-        raise LeftOut(UNMATCHED, "No single project has this name")
-    project = matches[0]
+    if not source.project_code:
+        raise LeftOut(UNMATCHED, "Project ID is missing")
+    project = lookups.projects.get(source.project_code)
+    if project is None:
+        raise LeftOut(UNMATCHED, "Unknown project")
+    if project.pk not in lookups.names.get(project_name_key(source.project_name), {project.pk}):
+        raise LeftOut(UNMATCHED, "Project ID and name do not agree")
     meeting = isinstance(source, CalendarMeeting)
     kind = EnvironmentType.CALENDAR if meeting else EnvironmentType.JIRA
     # PB-02 does not say which board or calendar was used. The first connected one is recorded.
@@ -189,16 +208,12 @@ def pb02_activity(lookups, source, now):
 
 
 def pb02_records(project):
-    """All PB-02 records, or only those that name the project or are already linked to it."""
+    """All PB-02 records, or only those that came from the project or are linked to it."""
     for model in (CalendarMeeting, JiraTaskActivity):
         rows = model.objects.select_related("project_activity").order_by("pk")
         if project:
-            key = project_name_key(project.name)
-            names = [name for name in model.objects.values_list("project_name", flat=True).distinct()
-                     if project_name_key(name) == key]
             rows = rows.filter(
-                Q(project_activity__isnull=True, project_name__in=names)
-                | Q(project_activity__environment__project=project)
+                Q(project_code=project.project_id) | Q(project_activity__environment__project=project)
             )
         yield from rows
 
@@ -243,6 +258,8 @@ def collect_activities(project=None, trigger=RunTrigger.COMMAND, started_by=None
     first, so a second run waits, then finds everything already collected. A failed run
     is recorded separately, after the rollback, and the error is raised again.
     """
+    if trigger == RunTrigger.MANAGER:
+        check_manager(project, started_by)
     run = CollectionRun(
         started_at=timezone.now(), trigger=trigger, started_by=started_by, project=project,
     )
@@ -264,6 +281,14 @@ def collect_activities(project=None, trigger=RunTrigger.COMMAND, started_by=None
         raise
     run.reasons = results
     return run
+
+
+def check_manager(project, user):
+    """The pages check this too. The service must not depend on its caller for it."""
+    if project is None or user is None or not Project.objects.filter(
+        pk=project.pk, manager__user=user, manager__user__is_active=True,
+    ).exists():
+        raise PermissionDenied("Only the active manager of the project can start this collection.")
 
 
 def record_failure(run, error):

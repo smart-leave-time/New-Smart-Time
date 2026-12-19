@@ -133,6 +133,9 @@ class CalendarMeeting(ValidatedRecord):
     end_time = models.TimeField()
     activity_name = models.CharField(max_length=200)
     project_name = models.CharField(max_length=100)
+    # PB-12: the project ID in the source tool. A name can change or be used again, an ID cannot.
+    # It stays empty for older records, and then the origin is unknown.
+    project_code = models.CharField(max_length=16, null=True, blank=True, help_text="For example PR001.")
     response_status = models.CharField(max_length=12, choices=MeetingResponse)
 
     def clean(self):
@@ -163,6 +166,7 @@ class JiraTaskActivity(ValidatedRecord):
     activity_date = models.DateField()
     task_title = models.CharField(max_length=200)
     project_name = models.CharField(max_length=100)
+    project_code = models.CharField(max_length=16, null=True, blank=True, help_text="For example PR001.")  # As above.
     has_activity = models.BooleanField()
     # An unknown worklog is different from a recorded zero.
     logged_hours = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
@@ -682,6 +686,9 @@ class ProjectActivity(ValidatedRecord):
     jira_work = models.OneToOneField(
         JiraTaskActivity, on_delete=models.PROTECT, null=True, blank=True, related_name="project_activity",
     )
+    # The project name in that record when it was linked. A later difference means the record was
+    # corrected, so progress.py can hide it. Empty for commits and test runs.
+    source_project_name = models.CharField(max_length=100, null=True, blank=True)
     # Commits and test runs have no PB-02 table, so their details are stored here.
     source_id = models.CharField(max_length=64, blank=True, help_text="Commit or test run ID in the source.")
     summary = models.CharField(max_length=200, blank=True)
@@ -732,7 +739,7 @@ class ProjectActivity(ValidatedRecord):
         super().clean()
         if not self._state.adding:
             raise ValidationError("Collected activity cannot be changed.")
-        environment = WorkEnvironment.objects.filter(pk=self.environment_id).first()
+        environment = WorkEnvironment.objects.select_related("project").filter(pk=self.environment_id).first()
         if environment is None or not self.employee_id:
             return  # Field validation reports missing values.
         validate_open_project(environment.project_id)
@@ -745,6 +752,9 @@ class ProjectActivity(ValidatedRecord):
         source = self.meeting or self.jira_work
         if source and source.employee_id != self.employee_id:
             raise ValidationError({"employee": "The source record belongs to another employee."})
+        if source and source.project_code != environment.project.project_id:
+            raise ValidationError({"environment": "The source record belongs to another project."})
+        self.source_project_name = source.project_name if source else None
 
     def __str__(self):
         return f"{self.get_activity_type_display()} {self.source_id or self.meeting_id or self.jira_work_id}"

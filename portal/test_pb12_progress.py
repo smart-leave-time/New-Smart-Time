@@ -66,14 +66,14 @@ class FigureTests(ProgressCase):
         )):
             JiraTaskActivity.objects.create(
                 task_id=f"T{number}", employee=employee, activity_date=date(2026, 12, 14), task_title="Work",
-                project_name="Portal", has_activity=True, logged_hours=Decimal(hours),
+                project_name="Portal", project_code="PR001", has_activity=True, logged_hours=Decimal(hours),
             )
         for reference, people in (("M1", (self.e1, self.e2)), ("M2", (self.e1,))):
             for employee in people:
                 CalendarMeeting.objects.create(
                     meeting_id=reference, employee=employee, meeting_date=date(2026, 12, 15),
                     start_time="09:00", end_time="10:00", activity_name="Review", project_name="Portal",
-                    response_status="accepted",
+                    project_code="PR001", response_status="accepted",
                 )
         groups = [
             group([commit(f"c{n}") for n in range(5)] + [commit("c0")]),

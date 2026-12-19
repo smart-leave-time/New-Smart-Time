@@ -1,4 +1,4 @@
-"""PB-12 storage: constraints, triggers, the 0010 to 0011 upgrade, overlapping runs and the admin."""
+"""PB-12 storage: constraints, triggers, the upgrades 0010 to 0012, overlapping runs and the admin."""
 
 import logging
 from concurrent.futures import ThreadPoolExecutor
@@ -21,6 +21,7 @@ from .activities import collect_activities
 from .models import (
     ActivityType, CalendarMeeting, CollectionRun, JiraTaskActivity, Project, ProjectActivity,
 )
+from .progress import progress_figures
 from .test_pb12_collection import NOW, CollectionCase
 
 LOCK_ATTEMPTS = 100
@@ -243,7 +244,49 @@ class UpgradeTests(TransactionTestCase):
         self.assertEqual(new_triggers.keys() - old_triggers.keys(), NEW_TRIGGERS)
         self.assertTrue(old_triggers.items() <= new_triggers.items())
         self.restore()
-        self.assertEqual(collect_activities(now=NOW).new_count, 26)
+        # The PB-02 rows are older than 0012, so their project is unknown and nothing is guessed.
+        self.assertEqual(collect_activities(now=NOW).new_count, 10)
+        out = StringIO()
+        call_command("load_pb02_data", stdout=out)
+        self.assertIn("Added the missing project ID to 23 sample records.", out.getvalue())
+        self.assertEqual(collect_activities(now=NOW).new_count, 16)
+
+    def test_upgrade_0012_only_adds_columns_and_one_trigger(self):
+        """The corrections after the review: 0011 to 0012 and back, with collected activity."""
+        for command in ("load_demo_data", "load_pb02_data"):
+            call_command(command, stdout=StringIO())
+        collect_activities(now=NOW)
+        self.addCleanup(self.restore)
+        MigrationExecutor(connection).migrate([("portal", "0011_pb12_activity")])
+        old_triggers = triggers()
+        self.assertEqual(len(old_triggers), 52)
+        added = {"project_code", "source_project_name"}
+        tables = [table for table in connection.introspection.table_names() if table.startswith("portal_")]
+
+        def contents():
+            rows = {}
+            with connection.cursor() as cursor:
+                for table in tables:
+                    names = [column.name for column in connection.introspection.get_table_description(cursor, table)]
+                    names = ", ".join(f'"{name}"' for name in names if name not in added)
+                    rows[table] = cursor.execute(f"SELECT {names} FROM {table} ORDER BY rowid").fetchall()
+            return rows
+
+        old_rows = contents()
+        self.assertEqual(len(old_rows["portal_projectactivity"]), 26)
+        self.restore()
+        self.assertEqual(contents(), old_rows)
+        self.assertEqual(triggers().keys() - old_triggers.keys(), {"pb12_activity_source"})
+        self.assertTrue(old_triggers.items() <= triggers().items())
+        # Older links have no known origin. Their records are hidden until the project ID is known again.
+        portal = Project.objects.get(project_id="PR001")
+        self.assertEqual(progress_figures(portal)["activity"]["worklogs"], 0)
+        call_command("load_pb02_data", stdout=StringIO())
+        self.assertEqual(progress_figures(portal)["activity"]["worklogs"], 5)
+        self.assertEqual(collect_activities(now=NOW).new_count, 0)
+        MigrationExecutor(connection).migrate([("portal", "0011_pb12_activity")])
+        self.assertEqual((contents()["portal_projectactivity"], triggers()),
+                         (old_rows["portal_projectactivity"], old_triggers))
 
     def restore(self):
         # Later migrations must be in place for the tests that follow.
