@@ -1,5 +1,7 @@
 PB12 TESTS OF THE INDEPENDENT REVIEW ON THE OLD CODE
-19 December 2026. portal/test_pb12_review.py was run on commit afc5be8, before the corrections. The tests should fail there.
+19 December 2026. The tests of portal/test_pb12_review.py were run on the code from before each correction. They should fail there.
+
+PART 1. The first 19 tests on commit afc5be8
 
 19 tests: 16 fail, 3 pass. One test can report several cases, so there are 37 lines.
 13 fail because of the findings. 3 fail only because the new columns do not exist there:
@@ -85,4 +87,55 @@ F13  FAIL   test_empty_project_argument_is_an_error
 
 Ran 19 tests. FAILED (failures=28, errors=9)
 
-The same 19 tests pass on the corrected code, see automated-tests.txt.
+
+PART 2. All 27 tests on commit ea4ca03, before F10, F11 and the loader were corrected
+
+The first 19 tests pass. Of the 8 newer tests 7 fail, with 21 lines. 1 passes, because it protects behaviour that was already correct:
+  test_loader_changes_only_the_missing_id
+
+F11  ERROR  test_commit_task_key_and_source_name
+           sqlite3.IntegrityError: UNIQUE constraint failed: portal_projectactivity.environment_id, portal_projectactivity.source_id
+F11  ERROR  test_run_values
+           ValueError: day 30 must be in range 1..28 for month 2 in year 2026
+Loader  FAIL   test_loader_gives_new_records_no_unclear_id
+           AssertionError: True is not false
+Loader  FAIL   test_loader_gives_no_id_when_another_project_uses_the_name
+           AssertionError: Tuples differ: ({'PR001'}, {'PR003'}) != ({None}, {None})
+Loader  FAIL   test_loader_gives_no_id_when_the_project_has_another_name
+           AssertionError: {'Portal': {'PR001'}, 'Internal': {'PR004'}, 'Mobile'[31 chars]03'}} != {'Portal': {None}, 'Mobile': {'PR002'}, 'Analytics': [28 chars
+F10  FAIL   test_extreme_test_counts_do_not_stop_the_page
+           AssertionError: Tuples differ: (RunOutcome.SUCCESS, 1) != ('success', 4)
+F11  FAIL   test_activity_values (bad="{'source_id': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+           AssertionError: IntegrityError not raised
+F11  FAIL   test_activity_values (bad="{'summary': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+           AssertionError: IntegrityError not raised
+F11  FAIL   test_activity_values (bad="{'tests_passed': 1.5}")
+           AssertionError: IntegrityError not raised
+F11  FAIL   test_activity_values (bad="{'tests_failed': 'many'}")
+           AssertionError: IntegrityError not raised
+F11  FAIL   test_activity_values (bad="{'occurred_at': 'yesterday'}")
+           AssertionError: IntegrityError not raised
+F11  FAIL   test_activity_values (bad="{'collected_at': '10:00'}")
+           AssertionError: IntegrityError not raised
+F11  FAIL   test_activity_values
+           AssertionError: True is not false
+F11  FAIL   test_commit_task_key_and_source_name (bad="{'task_key': 'xxxxxxxxxxxxxxxx")
+           AssertionError: IntegrityError not raised
+F11  FAIL   test_commit_task_key_and_source_name (bad="{'source_project_name': 'xxxxx")
+           AssertionError: IntegrityError not raised
+F11  FAIL   test_run_values (bad="{'message': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+           AssertionError: IntegrityError not raised
+F11  FAIL   test_run_values (bad="{'finished_at': 'later'}")
+           AssertionError: IntegrityError not raised
+F11  FAIL   test_run_values (bad="{'started_at': '2026-02-30 10:00:00'}")
+           AssertionError: IntegrityError not raised
+F11  FAIL   test_run_values (bad="{'outcome': 'success', 'read_count': 1.5, 'new_cou")
+           AssertionError: IntegrityError not raised
+F11  FAIL   test_run_values (update='message')
+           AssertionError: IntegrityError not raised
+F11  FAIL   test_run_values (update='finished_at')
+           AssertionError: IntegrityError not raised
+
+Ran 27 tests. FAILED (failures=19, errors=2)
+
+All 27 tests pass on the corrected code, see automated-tests.txt.

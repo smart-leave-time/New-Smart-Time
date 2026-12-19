@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-For the whole team · v2.1 · 19 December 2026
+For the whole team · v2.2 · 19 December 2026
 
 > **No open contradiction is known after the corrections.** Version 2.0 of this report said the same, and the independent review then found 29 wrong or too strong statements (D01 to D29). So this comparison can miss something. Each role still has to review its own documents.
 
@@ -25,9 +25,9 @@ For the whole team · v2.1 · 19 December 2026
 | Numbering | 17 FR, 6 NFR, 24 AC, 25 BR, 11 decisions and 34 test cases, none missing |
 | Editable diagrams and PDFs | 5 of 5 equal, 13 sheets |
 | Requirements with at least one test case | 23 of 23 |
-| PB12 tests linked to a test case | 103 of 103 |
+| PB12 tests linked to a test case | 112 of 112 |
 | Sample records | 46 in the workbook, in the calculation and in the portal |
-| Code blocks in the study guide | 29 of 29 equal to the code |
+| Code blocks in the study guide | 30 of 30 equal to the code |
 
 ## 3. The same facts everywhere
 
@@ -38,12 +38,15 @@ For the whole team · v2.1 · 19 December 2026
 | Viewing a page | Never changes business data | Rules, design, sequence diagram, test cases |
 | Matching | By project ID and exact employee ID, never by name | Requirements, rules, logic, design, study guide, test cases |
 | Source of meetings and Jira work | PB02 tables only | Requirements, ER diagram, data dictionary, sample data |
-| New tables and triggers | 2 tables and 7 triggers in migrations 0011 and 0012, 53 triggers in total | Design, database design, ER diagram, implementation notes |
+| New tables and triggers | 2 tables and 10 triggers in migrations 0011 to 0013, 56 triggers in total | Design, database design, ER diagram, implementation notes |
 | First and second collection | 26 new, then 0 | Sample data, test cases, handover, test report |
-| Tests | 346 existing, 103 new, 449 in total | Test reports, Definition of Done, final report |
+| Tests | 346 existing, 112 new, 458 in total | Test reports, Definition of Done, final report |
 | Browser results | 40 of 40 in Chrome | Test reports, handover, final report |
 | D-04 | Waiting for the BA, not built | Requirements, risks, sprint review, handover |
 | Independent review | Done on the first version. Corrections not reviewed | README, handover, Definition of Done, final report |
+| Test counts | Whole numbers from 0 to 1,000,000 | Requirements, rules, data dictionary, validation rules |
+| Sample loader | Fills an ID only if ID and name belong together | Database design, logic, data dictionary, README |
+| Findings | 10 corrected, 3 limitations (F05, F07, F12) | README, notes, handover, final report |
 | Manual QA | Not done | Checklist, execution report, handover, Definition of Done |
 
 ## 4. Corrected during development
@@ -52,7 +55,7 @@ For the whole team · v2.1 · 19 December 2026
 | --- | --- | --- |
 | Collection happened when a page was opened | First use case diagram | Schedule, command and button |
 | Meetings and Jira work were copied | First design, ER diagram and sample data | Links to the PB02 records |
-| 50 triggers expected | First design | 52, and 53 after the review |
+| 50 triggers expected | First design | 52, then 53 and 56 after the review |
 | 23 new records expected | First sample data | 26, because the 46 records are different |
 | Three wrong line references | Study guide | Corrected and checked by script |
 | Wrong name of one test | Activity collection logic | Corrected |
@@ -65,7 +68,7 @@ For the whole team · v2.1 · 19 December 2026
 | --- | --- | --- |
 | D01 to D03 | Correct matching, privacy between projects and equal values were promised without limits | Code corrected (F01 to F04, F08). Confirmed hours can differ after a later correction, and the documents say so |
 | D04 | Every failed run was promised in the history | The exception with a locked database is named (F07) |
-| D05 | The database was said to refuse every wrong value | Trigger added (F03). Text length and whole numbers are named as a limit (F11) |
+| D05 | The database was said to refuse every wrong value | Trigger added (F03). Text length and whole numbers were first named as a limit, then checked by migration 0013 (F11) |
 | D06, D07, D10 | Safe handling of bad records, finished meetings and ownership were only partly true | Code corrected (F06, F08, F09) |
 | D08 | The steady number of queries was promised in general | It applies to the progress page only |
 | D09 | "Viewing never changes data" | Business data. The session is named (F05) |

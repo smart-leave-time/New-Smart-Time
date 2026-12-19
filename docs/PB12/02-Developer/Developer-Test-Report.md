@@ -2,9 +2,9 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.1 · 19 December 2026
+Review owner: Sanjay, Developer · v2.2 · 19 December 2026
 
-> **Automated and browser checks passed on the corrected version. Manual QA and a review of the corrections are open.** Every result here was really produced on 19 December 2026. The outputs are in [Evidence](../Evidence/).
+> **Automated and browser checks passed on the corrected version. Manual QA and a second independent review are open.** Every result here was really produced on 19 December 2026. The outputs are in [Evidence](../Evidence/).
 
 ## 1. Environment
 
@@ -17,25 +17,26 @@ Windows 11, Python 3.14.6, Django 6.0.11, SQLite 3.50.4, Chrome 159. Tests use D
 | `manage.py check` | No issues | `automated-tests.txt` |
 | `makemigrations --check --dry-run` | No changes detected | `automated-tests.txt` |
 | `migrate --check` | Nothing pending | `automated-tests.txt` |
-| `check_records` on a copy of the real database after migration 0012 | 11 timesheets, 4 projects, no differences | `migration-0012-check.txt` |
-| Complete test suite | **449 passed, 0 failed** | `automated-tests.txt` |
+| Migrations 0012 and 0013 and the sample loader on a fresh copy of the real database | All older records identical. 23 missing project IDs filled. `check_records` finds no differences | `database-copy-check.txt` |
+| Complete test suite | **458 passed, 0 failed** | `automated-tests.txt` |
 | Browser checks | **40 passed, 0 failed** | `browser-checks.txt`, screenshots |
 | Sample data against a separate calculation | 6 runs, 7 sets of figures and all 26 saved records equal | `sample-data-comparison.txt` |
-| Deliberate faults | 30 of 30 noticed. One only after its test was corrected | `fault-check.txt` |
-| Review tests on the old code | 16 of 19 fail: 13 because of the findings, 3 because the new column is missing there. 3 check behaviour that was already correct | `review-tests-before-fix.txt` |
+| Deliberate faults | 42 of 42 noticed | `fault-check.txt` |
+| First 19 review tests on the first version, `afc5be8` | 16 fail: 13 because of the findings, 3 because the new column is missing there. 3 check behaviour that was already correct | `review-tests-before-fix.txt` |
+| 8 newer review tests on the version before them, `ea4ca03` | 7 fail. 1 checks behaviour that was already correct | `review-tests-before-fix.txt` |
 
 ## 3. New tests
 
 | File | Tests | Checks |
 | --- | ---: | --- |
 | `test_pb12_collection.py` | 39 | Matching, duplicates, left-out records, run history, command |
-| `test_pb12_database.py` | 15 | Constraints, triggers, admin, both upgrades, overlapping runs |
+| `test_pb12_database.py` | 16 | Constraints, triggers, admin, all three upgrades, overlapping runs |
 | `test_pb12_progress.py` | 27 | Figures, page, button, access, privacy |
 | `test_pb12_workflow.py` | 3 | The complete workflow and independence of timesheets |
-| `test_pb12_review.py` | 19 | The eight fixed findings of the independent review |
-| **Total** | **103** | |
+| `test_pb12_review.py` | 27 | The ten fixed findings of the independent review, and the sample loader |
+| **Total** | **112** | |
 
-Eight PB12 tests of the first version were adapted, because PB02 records now match by project ID and no longer by name. No check was removed. The 346 tests of earlier stories were not changed.
+Eight PB12 tests of the first version were adapted, because PB02 records now match by project ID and no longer by name. No check was removed. The upgrade test for migration 0012 now names 0012 as its goal, because 0013 is newer. The 346 tests of earlier stories were not changed.
 
 ## 4. Sample data
 
@@ -50,7 +51,22 @@ Eight PB12 tests of the first version were adapted, because PB02 records now mat
 
 The first draft expected 23 new and 11 unmatched, because it used 46 other records. The number of records is still 46: 23 from PB02 and 23 from the new file. These numbers are valid until 15 January 2030, the date of one sample commit in the future.
 
-## 5. Browser checks
+## 5. Check on a copy of the real database
+
+| Check | Result |
+| --- | --- |
+| Migration 0012, then 0013 | No old value changed. 52 to 56 triggers, the old ones identical |
+| Sample loader | 23 of 23 missing project IDs filled. Only the column `project_code` changed |
+| Loader again | No change |
+| Employees, projects, assignments, tasks, confirmed hours (5.00 h), drafts (19.25 h), submitted timesheets (17.00 h), older sheets | Identical |
+| Links and integrity | No broken link, integrity check OK |
+| First collection | 27 new. The fresh demo gives 26, because E02 is already on PR001 in this database |
+| Back to 0011 | Clean |
+| Activity collected before 0012 | All 27 rows kept. Hidden until the loader fills the project IDs, then visible |
+
+Six unclear cases were tried on further copies: another ID already saved, an edited project name, a renamed project, a project that took the old name, a record added by hand, and other capital letters. No existing ID was replaced, and no unclear ID was filled.
+
+## 6. Browser checks
 
 | Area | Checks | Examples |
 | --- | --- | --- |
@@ -63,18 +79,17 @@ The first draft expected 23 new and 11 unmatched, because it used 46 other recor
 | Failed and completed states | B29, B31 | Old figures stay |
 | Script errors | B32 | None |
 
-## 6. Simultaneous runs
+## 7. Simultaneous runs
 
 | Test | Result |
 | --- | --- |
 | Two threads in the automated test | 26 and 0 new, 26 saved, two successful runs |
 | Four separate processes on a file database | 26, 0, 0 and 0 new, 26 saved, four successful runs |
 
-## 7. Not tested
+## 8. Not tested
 
 - Firefox, Safari, real phones and screen readers.
 - A registered Windows or Linux schedule. The task definition was only built in memory.
 - Very large amounts of data.
-- Extreme test counts (F10). The page is known to stop with an error.
-- Migration 0012 on the real database. It was tested on a copy only.
+- Migrations 0012 and 0013 on the real database. They were tested on copies only.
 - Anything by QA. See the [QA handover](QA-Handover.md).

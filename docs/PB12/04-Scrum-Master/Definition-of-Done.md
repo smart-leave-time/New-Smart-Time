@@ -2,23 +2,23 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Miyashi, Scrum Master · v2.1 · 19 December 2026
+Review owner: Miyashi, Scrum Master · v2.2 · 19 December 2026
 
 > **PB12 is not Done yet.** Automated checks pass on the corrected version. Version 2.0 of this list counted 8 of 14 conditions. After the independent review two of them are only partly met.
 
 | No. | Condition | State on 19 December 2026 |
 | ---: | --- | --- |
 | 1 | All three criteria are implemented | Yes, with sample data. Known limits are in the [Final verification report](../Final-Verification-Report.md), section 7 |
-| 2 | New code has automated tests | Yes, 103 new tests |
+| 2 | New code has automated tests | Yes, 112 new tests |
 | 3 | All existing tests pass | Yes, 346 |
-| 4 | The database change is tested and has a backup | **Partly.** 0011: yes. 0012: tested on a copy. The real database still needs a backup and the migration, Sanjay |
+| 4 | The database change is tested and has a backup | **Partly.** 0011: yes. 0012 and 0013: tested on fresh copies together with the sample loader. The real database still needs a backup and the migrations, Sanjay |
 | 5 | The page works from 320 to 1366 px | Yes, in Chrome |
 | 6 | Access and privacy are tested | Yes, automatically. The review found two faults here (F01, F02). They are corrected and have tests |
 | 7 | Documents for all roles exist and agree | **Partly.** Drafts exist and 29 points of the review are corrected. No role has reviewed them |
 | 8 | Work is committed on a feature branch | Yes, locally |
 | 9 | BA confirms the open decisions and documents | **Open, Warun** |
 | 10 | QA has done the manual checks and signed | **Open, Nusaiba** |
-| 11 | Another person or tool has reviewed the code independently | **Partly.** First version reviewed, 13 findings. The corrections are not reviewed |
+| 11 | Another person or tool has reviewed the code independently | **Partly.** First version reviewed, 13 findings. The second review is prepared, not done |
 | 12 | Branch is pushed, pull request approved and merged | **Open, needs Sanjay's approval** |
 | 13 | The 15-minute schedule is registered, or the team agrees to show it by hand | **Open** |
 | 14 | Jira MPMT-57 is updated | **Open, Miyashi** |

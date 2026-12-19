@@ -1,8 +1,8 @@
 PB12 OVERLAPPING RUNS
-19 December 2026, after the corrections of the independent review. Four separate processes started at the same moment on one test database file.
+19 December 2026, code of commit dafd63c. Four separate processes started at the same moment on one test database file.
 
-Process 1: Read 46 records for all projects: 0 new, 28 already collected, 4 invalid, 9 unmatched, 5 skipped.
-Process 2: Read 46 records for all projects: 26 new, 2 already collected, 4 invalid, 9 unmatched, 5 skipped.
+Process 1: Read 46 records for all projects: 26 new, 2 already collected, 4 invalid, 9 unmatched, 5 skipped.
+Process 2: Read 46 records for all projects: 0 new, 28 already collected, 4 invalid, 9 unmatched, 5 skipped.
 Process 3: Read 46 records for all projects: 0 new, 28 already collected, 4 invalid, 9 unmatched, 5 skipped.
 Process 4: Read 46 records for all projects: 0 new, 28 already collected, 4 invalid, 9 unmatched, 5 skipped.
 

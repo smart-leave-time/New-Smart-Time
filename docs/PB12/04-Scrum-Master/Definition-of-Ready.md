@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Miyashi, Scrum Master · v2.1 · 19 December 2026
+Review owner: Miyashi, Scrum Master · v2.2 · 19 December 2026
 
 > **Draft for the team.** The last column shows what the documents prove. The team decides whether the story was ready.
 
@@ -13,7 +13,7 @@ Review owner: Miyashi, Scrum Master · v2.1 · 19 December 2026
 | 3 | Is the priority known? | Medium | Yes |
 | 4 | Are the stories it depends on finished? | PB01, PB02 and PB11 are merged into `main` | Yes |
 | 5 | Is sample data available? | Workbook and `pb12_data.json` | Yes |
-| 6 | Are the rules clear? | Business rules v2.1 | Yes, except the open decisions |
+| 6 | Are the rules clear? | Business rules v2.2 | Yes, except the open decisions |
 | 7 | Are all decisions confirmed? | D-02, D-03 and D-05 are approved | **No.** D-01, D-04 and D-06 to D-11 are open |
 | 8 | Is the story estimated? | No story points in the sources | **Not recorded** |
 | 9 | Does it fit into the sprint? | Nobody has recorded this | **Not recorded** |

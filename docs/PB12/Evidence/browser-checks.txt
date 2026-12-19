@@ -1,5 +1,5 @@
 PB12 BROWSER CHECKS
-19 December 2026, after the corrections of the independent review. Chrome, controlled by a script. Separate test database and sample file. Fictional data.
+19 December 2026, code of commit dafd63c. Chrome, controlled by a script. Separate test database and sample file. Fictional data.
 B14, B15, B17 and B30 ran once for each listed screen width, so 32 check numbers give 40 results.
 
 Chrome 159.0.8154.108
@@ -33,7 +33,7 @@ PASS B20 An employee is refused
 PASS B21 The employee sees the project and own tasks, no progress link
 PASS B22 Employee menu is unchanged ['Dashboard', 'My Timesheet', 'My Projects']
 PASS B23 Suggestions come from the same meetings and Jira work Calendar / PM1 Payment design review Payments 1.00 Estimated | Jira / PAY-1 Payment step 1 Payments 3.00 Logged No warning  | Jira / PAY-2 Payment step 2 Payments 2.00 Logged No warning  | Calendar / PM2 Client question Payments 0.50 Estimated No wa
-PASS B24 The employee confirms 3.00 h ('TS6B80AF5B60BD491D', 3, 'draft')
+PASS B24 The employee confirms 3.00 h ('TSF4F5EB448CB9496D', 3, 'draft')
 PASS B25 The draft is not on the progress page
 PASS B26 The draft is refused to the manager
 PASS B27 Collecting does not change the confirmed hours

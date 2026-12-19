@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.1 · 19 December 2026
+Review owner: Sanjay, Developer · v2.2 · 19 December 2026
 
 All of this is in `portal/progress.py`. The function `progress_figures(project)` returns every figure for the page. It only reads.
 
@@ -65,7 +65,7 @@ The database counts and adds. Python does not load every activity. The page uses
 
 This example is an automated test, with two participants in the first meeting. The browser check used three.
 
-**Limit (F10).** SQLite adds whole numbers up to about 9 quintillion. Two test runs with unreal counts near that size would stop the page. Real test counts are far smaller.
+**Largest count.** One test run can have at most 1,000,000 passed and 1,000,000 failed tests. A larger number is invalid. SQLite adds whole numbers up to about 9 quintillion, so the totals are always safe (F10).
 
 ## 8. What the figures do not mean
 

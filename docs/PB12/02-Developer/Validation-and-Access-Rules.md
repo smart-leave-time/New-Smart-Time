@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.1 · 19 December 2026
+Review owner: Sanjay, Developer · v2.2 · 19 December 2026
 
 This document shows where each rule is enforced. The rules themselves are in [Business rules](../01-Business-Analyst/Business-Rules.md) and [Access rules](../01-Business-Analyst/Access-Rules.md).
 
@@ -15,7 +15,7 @@ This document shows where each rule is enforced. The rules themselves are in [Bu
 | The employee ID is text and not empty | `file_activity` | Invalid. It is then compared exactly, so `" E01"` is unmatched |
 | The task is text, empty or missing | `file_activity` | Invalid for `false`, `0` or a list |
 | The time is real and has a real time zone | `event_time` | Invalid. `+05:90` is refused |
-| Test counts are whole numbers, 0 or more | `whole_number` | Invalid. `true`, `"12"` and `1.5` are refused |
+| Test counts are whole numbers from 0 to 1,000,000 | `test_count` | Invalid. `true`, `"12"`, `1.5` and 1,000,001 are refused |
 | ID at most 64 and summary at most 200 characters | Model field, checked by `full_clean` | Invalid |
 | The file holds only commits and test runs | `file_activity` | Invalid, if that tool is connected. Otherwise the record is unmatched first |
 
@@ -32,8 +32,12 @@ This document shows where each rule is enforced. The rules themselves are in [Bu
 | Saved activity never changes | Never updates | Yes | `pb12_activity_update` |
 | Environment keeps its identity | Not needed | `WorkEnvironment.clean` | `pb12_environment_update` |
 | Run counts add up | Counts each record once | Yes | `run_counts_add_up` |
+| Text length, whole numbers and valid times of activity | `text`, `test_count`, `event_time` | Yes | `pb12_activity_values` |
+| The same for a collection run | By design | Yes | `pb12_run_insert`, `pb12_run_update` |
 
-The model gives a clear message. The database is the last protection. It does not repeat every check: text length and whole numbers are checked by Django only (F11).
+The model gives a clear message. The database is the last protection, also for direct SQL.
+
+One difference is known: if Python code gives the model 1.5 tests, Django saves 1. The collection refuses 1.5 before that, and the database refuses it in direct SQL. The limit of 1,000,000 was chosen by the developer's side, because SQLite could not add up unlimited numbers (F10). The BA can change it.
 
 ## 3. Access checks for each request
 

@@ -2,26 +2,26 @@
 
 Collect work activities and monitor project progress · Jira MPMT-57 · 19 December 2026
 
-Version 2.1, after the independent review. Tested version: commit `c207c09` on `feature/pb12-activity-monitoring`. The next commit changes documents only.
+Version 2.2, after the independent review and the corrections of F10 and F11. Tested version: commit `dafd63c` on `feature/pb12-activity-monitoring`. The next commit changes documents only.
 
 **What VERIFIED PASS means here.** Automated or browser checks of the developer's side passed for the cases they contain, with sample data. It does not mean that every possible case was tried, that QA has accepted it, or that another person has checked it.
 
 ## 1. Conclusion
 
-The PB12 software is built and all its automated and browser checks pass. **PB12 as a whole is not complete.** Manual QA, BA confirmation, a review of the corrections and GitHub delivery are open.
+The PB12 software is built and all its automated and browser checks pass. **PB12 as a whole is not complete.** Manual QA, BA confirmation, a second independent review, the update of the real database and GitHub delivery are open.
 
 The first version also passed all its tests, and version 2.0 of this report called it verified. The independent review then found three serious faults and said the version was **not ready for manual QA**. Version 2.0 claimed more than its tests had shown. Section 9 lists the findings.
 
 | Area | Status | Basis |
 | --- | --- | --- |
 | Technical development | VERIFIED PASS for the checked cases, except the running schedule | Sections 2 and 3. FR-16 is partial. Limits in section 7 |
-| Automated testing | VERIFIED PASS | 449 of 449 tests in a clean clone |
+| Automated testing | VERIFIED PASS | 458 of 458 tests in a clean clone |
 | Browser testing | VERIFIED PASS in Chrome | 40 of 40 results. Other browsers NOT VERIFIED |
-| Database integrity | VERIFIED PASS for links, duplicates, activity types and changes | Upgrade tests, a rehearsal on a copy, 46 old triggers unchanged. Text length and whole numbers are not checked by the database (F11) |
-| Real database on Sanjay's computer | PENDING HUMAN APPROVAL | Has migration 0011. Migration 0012 was tested on a copy only |
+| Database integrity | VERIFIED PASS for links, duplicates, activity types, changes, text length, whole numbers and times | Upgrade tests, a check on fresh copies, 46 old triggers unchanged, 56 in total |
+| Real database on Sanjay's computer | PENDING HUMAN APPROVAL | Has migration 0011. Migrations 0012 and 0013 and the sample loader were tested together on fresh copies only |
 | Documentation | PENDING HUMAN APPROVAL | The review found 29 wrong or too strong statements. They are corrected. No role has reviewed the documents |
 | Manual QA | PENDING HUMAN APPROVAL | 0 of 26 checks done |
-| Independent review | Done on `afc5be8`. Corrections NOT VERIFIED | Another AI tool. 13 findings, 8 corrected, 5 accepted as limitations by Sanjay |
+| Independent review | Done on `afc5be8`. Corrections NOT VERIFIED | Another AI tool. 13 findings, 10 corrected, 3 accepted as limitations by Sanjay. Sanjay approved the first eight corrections. A [second review](Independent-Reassessment-Brief.md) is prepared |
 | GitHub delivery | PENDING HUMAN APPROVAL | Nothing pushed |
 
 Status words: VERIFIED PASS, FAIL, PARTIALLY IMPLEMENTED, NOT VERIFIED, BLOCKED, PENDING HUMAN APPROVAL. Nothing has the status FAIL in the checks of the corrected version.
@@ -47,7 +47,7 @@ Status words: VERIFIED PASS, FAIL, PARTIALLY IMPLEMENTED, NOT VERIFIED, BLOCKED,
 | FR-07 | Project overview | `project_progress.html` | TC-12, B07 | VERIFIED PASS | None known |
 | FR-08 | Tasks by status and completion | `task_progress` | TC-13, B04 | VERIFIED PASS | Completion stays low in normal use until D-04 is decided |
 | FR-09 | Activity totals | `progress.py` | TC-14 | VERIFIED PASS | None known |
-| FR-10 | Test results and pass rate | `progress.py` | TC-15 | VERIFIED PASS | Extreme counts stop the page (F10) |
+| FR-10 | Test results and pass rate | `progress.py` | TC-15 | VERIFIED PASS | Corrected after F10. At most 1,000,000 passed and 1,000,000 failed tests in one run |
 | FR-11 | Activity of each team member | `team_activity` | TC-16, B12 | VERIFIED PASS | None known |
 | FR-12 | 10 most recent activities | `visible_activity` | TC-17, B13 | VERIFIED PASS | The number 10 is D-08. Corrected after F02 and F08 |
 | FR-13 | Only the project's own manager | `managed_project`, `role_required` | TC-18, TC-19, B18 to B20 | VERIFIED PASS | None known |
@@ -56,7 +56,7 @@ Status words: VERIFIED PASS, FAIL, PARTIALLY IMPLEMENTED, NOT VERIFIED, BLOCKED,
 | FR-16 | Every 15 minutes, nobody signed in | `collect_project_activities --scheduled` | TC-32, clean clone run | **PARTIALLY IMPLEMENTED** | The command works. A run started by Windows or Linux is NOT VERIFIED, because no schedule is registered |
 | FR-17 | Every collection recorded | `CollectionRun` | TC-07, TC-33, B29 | **PARTIALLY IMPLEMENTED** | Works for successful and normal failed runs. If the database stays locked, the failed run is only in the log (F07). The history can look different from the figures (F12). No clean-up, about 96 rows a day (D-11) |
 | NFR-01 | Safe requests | CSRF, POST, escaping | TC-19, TC-23 | VERIFIED PASS | None known |
-| NFR-02 | Database refuses wrong data | Constraints, 7 triggers | TC-07, TC-21, TC-22, TC-30 | **PARTIALLY IMPLEMENTED** | Duplicates, wrong links, wrong activity types and changes are refused. Text length and whole numbers are checked by Django only (F11). Triggers work in SQLite only |
+| NFR-02 | Database refuses wrong data | Constraints, 10 triggers | TC-07, TC-21, TC-22, TC-30 | VERIFIED PASS | Corrected after F11. Rows saved before migration 0013 are not checked again. `project_code` has no length check in the database. Triggers work in SQLite only |
 | NFR-03 | 320 to 1366 px, keyboard | `portal.css` | TC-27, B09, B14, B15, B17, B30 | VERIFIED PASS | Chrome only. Screen readers, real phones, Firefox and Safari are NOT VERIFIED |
 | NFR-04 | Steady number of queries of the progress page | `progress.py` | TC-24 | VERIFIED PASS | The page only. A collection needs more queries when it saves more. Very large data is NOT VERIFIED |
 | NFR-05 | Sri Lanka time | `activity_time.html` | TC-25 | VERIFIED PASS | None known |
@@ -154,32 +154,31 @@ The Checkpoint 01 draft expected 23 new records. The 46 records changed when PB0
 - The status of an existing task can only be changed in Django admin (D-04). Adding any task changes completion, because the total grows.
 - There is no "inactive since" date. If a person is made active again, sample work from the gap can be collected.
 - PB02 records name no board or calendar. The first connected one is recorded (D-09).
-- PB02 records without a project ID are never matched. After migration 0012, `load_pb02_data` must run once to complete the sample records.
+- PB02 records without a project ID are never matched. After `migrate`, `load_pb02_data` must run once to complete the sample records. It leaves unclear records empty.
 - If a PB02 record is corrected to another project after collection, it is hidden and not moved to the other project.
 - **F05.** If many messages are waiting, viewing a page can save the sign-in session. Business data does not change.
 - **F07.** If the database stays locked during the whole run, the failed run is only in the log.
-- **F10.** Two test runs with counts near 2 to the power of 62 are too large for SQLite to add, and the page stops with an error.
-- **F11.** The database itself does not check text length or whole numbers. Direct SQL could save such values.
+- The limit of 1,000,000 tests for one run was chosen by the developer's side. The BA has not confirmed it.
 - **F12.** A project created during a run, or a project whose activity is all hidden, can show a successful run next to "no activity collected yet".
 - All records are read on every run. This is fine for the sample and slow for hundreds of thousands.
 - The `.drawio` files passed a structure check but were not opened in draw.io.
-- The real database has migration 0011 but not 0012, and no activity has been collected in it. With the new code, pages that read meetings or Jira work fail until 0012 is applied.
+- The real database has migration 0011 but not 0012 and 0013, and no activity has been collected in it. With the new code, pages that read meetings or Jira work fail until `migrate` is run.
 - The same AI tool wrote the code, the corrections, the tests and the separate calculation.
-- **Load Jira tasks** of PB11 still compares project names. A reused name has the same risk there. It is outside PB12 and was not changed.
+- **Load Jira tasks** of PB11 still compares project names. If a name is used again after a rename, another manager can load the task titles of the first project, and completion becomes wrong. Timesheets, hours and PB12 activity are not affected. No such case exists in the current database. It was investigated but not changed, see the [Implementation notes](02-Developer/Implementation-Notes.md), section 8.
 
 ## 8. What must happen next
 
 | Who | Action |
 | --- | --- |
-| Sanjay | Review and approve the corrections. Apply migration 0012 to the real database after a backup. Decide about push, pull request and schedule |
+| Sanjay | Approve migrations 0012 and 0013 and the sample loader for the real database. Decide about the PB11 correction, push, pull request and schedule |
 | Warun | Decide D-04. Confirm D-01 and D-06 to D-11 |
 | Nusaiba | Do the 26 [manual checks](03-QA/Manual-Testing-Checklist.xlsx) and sign |
-| Another person or tool | Review the corrections |
+| Another person or tool | Do the second review with the [brief](Independent-Reassessment-Brief.md) |
 | Miyashi | Close the Definition of Done and update Jira |
 
 ## 9. Independent review
 
-Another AI tool reviewed commit `afc5be8` on 19 December 2026 in its own clones. It confirmed the 429 and 346 test results, the sample figures and that D-04 and PB05 are not built. It also reported 13 findings. Sanjay decided which ones to correct.
+Another AI tool reviewed commit `afc5be8` on 19 December 2026 in its own clones. It confirmed the 429 and 346 test results, the sample figures and that D-04 and PB05 are not built. It also reported 13 findings. Sanjay decided which ones to correct. On 19 December 2026 Sanjay approved the first eight corrections and asked for F10 and F11 too.
 
 | ID | Severity | Finding | Result |
 | --- | --- | --- | --- |
@@ -192,16 +191,18 @@ Another AI tool reviewed commit `afc5be8` on 19 December 2026 in its own clones.
 | F07 | Medium | A locked database loses the failed run | Known limitation |
 | F08 | Medium | An unfinished meeting could count after a correction | Corrected |
 | F09 | Medium | Malformed content was not handled safely | Corrected |
-| F10 | Medium | Extreme test counts stop the page | Known limitation |
-| F11 | Medium | The database does not check every value | Known limitation |
+| F10 | Medium | Extreme test counts stop the page | Corrected |
+| F11 | Medium | The database does not check every value | Corrected |
 | F12 | Low | History and figures can look different | Known limitation |
 | F13 | Low | An empty `--project` collected everything | Corrected |
 
 **How the corrections were checked**
 
 - 19 new tests for the eight findings. On the old code 16 of them fail: 13 because of the findings and 3 only because the new columns are missing there. The other 3 protect behaviour that was already correct. See `Evidence/review-tests-before-fix.txt`.
-- One more test for the upgrade to migration 0012, and a rehearsal on a copy of the real database. See `Evidence/migration-0012-check.txt`.
-- 30 deliberate faults. The first run missed one, so one test was corrected. Then all 30 were noticed.
+- 8 newer tests for F10, F11 and the sample loader. On the version before them 7 fail, and 1 protects behaviour that was already correct.
+- Two more tests for the upgrades to migrations 0012 and 0013.
+- A check of both migrations and the sample loader on fresh copies of the real database. All older records stayed identical. See `Evidence/database-copy-check.txt`.
+- 42 deliberate faults, all noticed.
 - The complete suite, the 40 browser checks, the separate calculation and the overlap check were repeated on the corrected code.
 
 The reviewer could not confirm the browser checks, the fault check, a running schedule or human decisions, because only their written results were available.

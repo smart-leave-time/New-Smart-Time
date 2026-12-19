@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Nusaiba, QA · v2.1 · 19 December 2026
+Review owner: Nusaiba, QA · v2.2 · 19 December 2026
 
 > **Draft prepared by the developer's side. Nusaiba decides about the final plan.**
 
@@ -18,14 +18,14 @@ Show that the three backlog criteria are met, that draft timesheets stay private
 | Matching, duplicates, left-out records, run history | Windows Task Scheduler itself |
 | Progress figures and all page states | Load tests with very large data |
 | Access, CSRF and draft privacy | PB05 approval and leave features |
-| Migrations 0011 and 0012 and database rules | Changing the status of an existing task (D-04) |
-| Regression of earlier stories | The known limitations F05, F07, F10, F11 and F12 |
+| Migrations 0011 to 0013 and database rules | Changing the status of an existing task (D-04) |
+| Regression of earlier stories | The known limitations F05, F07 and F12 |
 
 ## 3. Types of testing
 
 | Type | Who | Tool | State |
 | --- | --- | --- | --- |
-| Unit, database, view and integration tests | Developer | Django test runner | Done, 449 passed |
+| Unit, database, view and integration tests | Developer | Django test runner | Done, 458 passed |
 | Browser checks | Developer | Chrome, controlled by a script | Done, 40 passed |
 | Sample data check | Developer | Separate calculation | Done, all equal |
 | Manual functional tests | QA | [Checklist](Manual-Testing-Checklist.xlsx), 26 checks | **Open** |

@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Written for the team members who present PB12 · v2.1 · 19 December 2026
+Written for the team members who present PB12 · v2.2 · 19 December 2026
 
 The demonstration takes about 8 minutes. The full list of 38 viva questions is in the [Technical study guide](Technical-Study-Guide.md), chapter 27.
 
@@ -61,12 +61,12 @@ Without step 5, completion shows 0%. That is correct, but less interesting.
 | Why does the employee not need the manager to collect first? | PB02 reads the same tables directly |
 | How is completion calculated? | Done tasks ÷ all tasks × 100 |
 | What happens if a project is renamed? | Nothing changes. Everything matches by project ID, and an ID never changes |
-| What did the independent review find? | 13 points. The most serious one: a reused project name could show old work to another manager. 8 are corrected, 5 are known limitations |
+| What did the independent review find? | 13 points. The most serious one: a reused project name could show old work to another manager. 10 are corrected, 3 are known limitations |
 | Why is it not 100% finished? | Manual QA, BA decisions and a review of the corrections are still open |
 
 ## 6. Say only what is true
 
-- "449 automated tests pass" is true for the code of 19 December 2026. Run them again if the code has changed.
+- "458 automated tests pass" is true for the code of 19 December 2026. Run them again if the code has changed.
 - "An independent review was done" is true for the first version only. The corrections have not been reviewed.
 - "QA approved it" is **not** true until Nusaiba has signed the template.
 - "It runs every 15 minutes" is true only on a computer where the schedule is registered. Otherwise say "It is prepared to run every 15 minutes."

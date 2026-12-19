@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Warun, Business Analyst · v2.1 · 19 December 2026
+Review owner: Warun, Business Analyst · v2.2 · 19 December 2026
 
 > **Status: built, waiting for BA review.** Decision numbers refer to section 22 of [Requirements](Requirements.md). Rules marked **not confirmed** are built with the proposed answer.
 
@@ -14,7 +14,7 @@ Review owner: Warun, Business Analyst · v2.1 · 19 December 2026
 | PB12-BR-02 Commits | Saves the commit ID, employee, message, time and the Jira task it names. Never saves source code and never gives a commit any hours. | Brief |
 | PB12-BR-03 Jira work | Uses the PB02 rule: a record counts if it has logged hours above 0 or activity on that day. Only hours above 0 are a worklog. A record without hours is shown as "No hours logged". | Brief |
 | PB12-BR-04 Meetings | Uses the PB02 rule: only meetings the employee **accepted** that have **finished**. Overlapping meetings are both counted, but no meeting hours are added up. | Brief |
-| PB12-BR-05 Test runs | Saves the run ID, tester, name, time and the passed and failed counts. A run with 0 tests is valid. Test time is never working time. | Brief |
+| PB12-BR-05 Test runs | Saves the run ID, tester, name, time and the passed and failed counts, each from 0 to 1,000,000. A run with 0 tests is valid. Test time is never working time. | Brief |
 | PB12-BR-06 Connected tools only | Collects only from a type of environment that the project has connected. | Backlog |
 | PB12-BR-20 Starting it | Runs every 15 minutes by schedule, by command, or with the manager's Collect activity button. All three use the same service. Viewing a page never collects. | D-02, approved |
 | PB12-BR-24 Run history | Saves one row for every collection: start, end, starter, counts and result. A run with 0 new records and a failed run are saved too. Only a failure while the database stays locked is logged and not saved. The page shows the last successful run that covered the project. | D-02, approved. D-11 not confirmed |

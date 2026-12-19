@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Warun, Business Analyst · v2.1 · 19 December 2026
+Review owner: Warun, Business Analyst · v2.2 · 19 December 2026
 
 > **Status: built, waiting for BA and QA review.** The backlog criteria are agreed text. The scenarios explain how each one is checked. This document states what is expected. Test results are in the [Developer test report](../02-Developer/Developer-Test-Report.md).
 
@@ -132,7 +132,7 @@ The same rules apply to Collect activity, and a refused request saves nothing.
 | ID | Given / when | Then |
 | --- | --- | --- |
 | PB12-AC-16 (NFR-01) | Collect is requested with GET, or with POST but no CSRF token | 405 or 403. Nothing is saved |
-| PB12-AC-17 (NFR-02) | A duplicate, a link to another employee or project, or details of the wrong type are written straight to the database | The database refuses them |
+| PB12-AC-17 (NFR-02) | A duplicate, a link to another employee or project, details of the wrong type, a text that is too long, a number that is not whole or an impossible time is written straight to the database | The database refuses them |
 | PB12-AC-18 (NFR-03) | The page is used at 320, 375, 390, 768, 1024 and 1366 px, and by keyboard | No sideways scrolling, split words or unreachable controls |
 | PB12-AC-19 (NFR-04) | A project has 1 or 81 commits and one or two employees | The same number of queries |
 | PB12-AC-20 (NFR-05) | An activity is stored at 20:00 UTC on 14 December | It is shown at 01:30 on 15 December, Sri Lanka time |

@@ -2,7 +2,7 @@
 
 Smart Time and Leave Assistance · Jira MPMT-57 · Epic E1 · Sprint 1 · Medium priority
 
-Version 2.1 · 19 December 2026 · Branch `feature/pb12-activity-monitoring`
+Version 2.2 · 19 December 2026 · Branch `feature/pb12-activity-monitoring`. Documents marked v2.1 did not need a change
 
 PB12 collects commits, Jira work, meetings and test runs from sample data. Each project manager sees one progress page with task completion, activity, test results and the latest work of each team member.
 
@@ -10,13 +10,13 @@ PB12 collects commits, Jira work, meetings and test runs from sample data. Each 
 
 | Area | State |
 | --- | --- |
-| Development | Built, and corrected after an independent review. Local commits only |
-| Automated tests | 449 of 449 passed, including all 346 existing tests |
+| Development | Built, and corrected after an independent review. Sanjay approved the first eight corrections. Local commits only |
+| Automated tests | 458 of 458 passed, including all 346 existing tests |
 | Browser checks in Chrome | 40 of 40 passed |
 | Manual QA | **Not done.** 26 checks are ready for Nusaiba |
 | BA confirmation | **Open.** D-04 and seven smaller decisions |
-| Independent review | Done once, on the first version: not ready, 13 findings. 8 are corrected, 5 are documented as limitations. **The corrections have not been reviewed** |
-| Database on Sanjay's computer | Migration 0011 applied. **Migration 0012 not applied yet** |
+| Independent review | Done once, on the first version: not ready, 13 findings. 10 are corrected, 3 are documented as limitations. **The corrections have not been reviewed.** The [brief for the second review](Independent-Reassessment-Brief.md) is ready |
+| Database on Sanjay's computer | Migration 0011 applied. **0012 and 0013 not applied yet.** They were checked on fresh copies together with the sample loader |
 | GitHub and Jira | **Not pushed, no pull request, Jira not changed** |
 
 Details and limitations are in the [Final verification report](Final-Verification-Report.md).
@@ -67,11 +67,12 @@ New-Item -ItemType Directory -Force backups
 Copy-Item db.sqlite3 backups\db-before-0012.sqlite3
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py load_pb02_data
+.\.venv\Scripts\python.exe manage.py check_records
 .\.venv\Scripts\python.exe manage.py collect_project_activities
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-`load_pb02_data` adds the missing project ID to existing sample records and does not change records that somebody edited.
+`load_pb02_data` adds the missing project ID to existing sample records, if the project has the same ID and name as in the sample. It never replaces an ID and does not change records that somebody edited.
 
 ### See the page
 
@@ -91,5 +92,6 @@ To collect every 15 minutes, follow the [Scheduling guide](02-Developer/Scheduli
 | [Development progress](Development-Progress.md) | Stages 00 to 18 |
 | [Documentation consistency report](Documentation-Consistency-Report.pdf) | How the documents were compared |
 | [Final verification report](Final-Verification-Report.md) | Every requirement with evidence and status |
+| [Independent reassessment brief](Independent-Reassessment-Brief.md) | Task for the second independent review |
 
 Edit the `.md`, `.drawio` and `.xlsx` files. The PDFs are made from them.

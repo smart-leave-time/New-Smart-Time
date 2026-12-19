@@ -2,9 +2,9 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-From Sanjay, Developer, to Nusaiba, QA · v2.1 · 19 December 2026
+From Sanjay, Developer, to Nusaiba, QA · v2.2 · 19 December 2026
 
-> **Waiting for Sanjay's approval of the corrected version. No manual test has been done yet.** An independent review said on 19 December 2026 that the first version was not ready. The findings chosen by Sanjay are corrected. All results below come from automated checks by the developer's side.
+> **Wait for Sanjay's start. No manual test has been done yet.** An independent review said on 19 December 2026 that the first version was not ready. Ten of its 13 findings are corrected. A second independent review is prepared. All results below come from automated checks by the developer's side.
 
 ## 1. What to test
 
@@ -65,17 +65,18 @@ The numbers are valid until 15 January 2030. One sample commit is dated then, to
 | No approved hours, chart or month filter | Left out by decision D-05 |
 | After M07 the time of the last collection looks the same | The page shows hours and minutes. Wait one minute before you collect again |
 | A cancelled or corrected meeting disappears from the page | The page follows the PB02 record |
-| Five limits of the independent review, F05, F07, F10, F11 and F12 | Known. See the [Implementation notes](Implementation-Notes.md), section 7 |
+| Three limits of the independent review, F05, F07 and F12 | Known. See the [Implementation notes](Implementation-Notes.md), section 7 |
+| Load Jira tasks finds tasks by project name | This is PB11. Its risk with reused names is described in the [Implementation notes](Implementation-Notes.md), section 8 |
 | `/favicon.ico` gives 404 | It existed before PB12 and has no effect |
 
 ## 5. Automated results
 
 | Check | Result on 19 December 2026 |
 | --- | --- |
-| Automated tests | 449 passed, 0 failed (346 existing and 103 new) |
+| Automated tests | 458 passed, 0 failed (346 existing and 112 new) |
 | Browser checks in Chrome | 40 passed, 0 failed, at six screen widths |
-| Deliberate faults in copies of the code | 30 of 30 noticed by the tests, after one test was corrected |
-| Independent review | 13 findings in the first version. 8 fixed, 5 known limitations. The corrections were not reviewed again |
+| Deliberate faults in copies of the code | 42 of 42 noticed by the tests |
+| Independent review | 13 findings in the first version. 10 fixed, 3 known limitations. The corrections were not reviewed again |
 | Firefox, Safari, real phones, screen readers | **Not tested** |
 
 Please repeat the important checks yourself. The sign-off in [QA-Sign-Off-Template.pdf](../03-QA/QA-Sign-Off-Template.pdf) is yours alone.

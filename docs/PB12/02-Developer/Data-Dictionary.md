@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.1 · 19 December 2026
+Review owner: Sanjay, Developer · v2.2 · 19 December 2026
 
 ## 1. portal_projectactivity
 
@@ -19,8 +19,8 @@ Review owner: Sanjay, Developer · v2.1 · 19 December 2026
 | `summary` | Text, 200 | Commits and test runs | Commit message or test run name |
 | `occurred_at` | Date and time | Commits and test runs | When it happened. Stored in UTC |
 | `task_key` | Text, 64 | No | Jira task named in a commit. Information only |
-| `tests_passed` | Whole number | Test runs only | 0 or more |
-| `tests_failed` | Whole number | Test runs only | 0 or more |
+| `tests_passed` | Whole number | Test runs only | 0 to 1,000,000 |
+| `tests_failed` | Whole number | Test runs only | 0 to 1,000,000 |
 | `collected_at` | Date and time | Yes | When the portal saved it. Set automatically |
 
 ## 2. portal_collectionrun
@@ -40,6 +40,8 @@ Review owner: Sanjay, Developer · v2.1 · 19 December 2026
 | `unmatched_count` | Whole number | Yes | No certain project, environment or team member |
 | `skipped_count` | Whole number | Yes | Left out by a business rule |
 | `message` | Text, 200 | Failed runs only | Reason for the failure |
+
+Since migration 0013 the database itself checks the lengths, whole numbers and times of both tables. A run count can be at most 1,000,000,000.
 
 ## 3. Existing tables that PB12 reads
 
@@ -71,9 +73,9 @@ PB12 never reads `portal_timesheet`, its entries, suggestions, submissions or ma
 | `time` | Text | `2026-12-07T15:40:00+05:30` | Required, with a real time zone |
 | `summary` | Text | `Add sign-in form` | Required, at most 200 characters |
 | `task` | Text | `JT01` | Optional. Commits only |
-| `passed`, `failed` | Whole number | `44`, `4` | Required for test runs, 0 or more |
+| `passed`, `failed` | Whole number | `44`, `4` | Required for test runs, 0 to 1,000,000 |
 
-`portal/pb02_data.json` has one new key, `project_ids`. It gives the project ID for each project name of the PB02 sample.
+`portal/pb02_data.json` has one new key, `project_ids`. It gives the project ID for each project name of the PB02 sample. The loader uses an ID only if the project with this ID has the same name in the database.
 
 ## 5. Calculated values, never stored
 

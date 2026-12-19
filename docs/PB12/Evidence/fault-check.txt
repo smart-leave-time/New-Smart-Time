@@ -1,8 +1,8 @@
 PB12 FAULT CHECK
-19 December 2026, after the corrections of the independent review. Each fault was put into a separate copy of the code.
+19 December 2026, code of commit dafd63c. Each fault was put into a separate copy of the code.
 CAUGHT means that the PB12 tests failed, as they should. MISSED means that no test noticed the fault.
 
-FIRST RUN, 30 faults: 29 caught, 1 missed
+42 faults: 42 caught, 0 missed
 CAUGHT duplicate check removed | FAIL: test_command_reports_counts_and_reasons
 CAUGHT PB-02 link check removed | FAIL: test_command_reports_counts_and_reasons
 CAUGHT inactive assignment allowed | FAIL: test_employee_who_moves_to_another_manager
@@ -10,7 +10,7 @@ CAUGHT unaccepted meetings allowed | FAIL: test_command_reports_counts_and_reaso
 CAUGHT future activity allowed | FAIL: test_command_reports_counts_and_reasons
 CAUGHT F01 missing project ID matched by name | FAIL: test_only_the_exact_project_id_matches
 CAUGHT F01 missing project ID not refused | ERROR: test_only_the_exact_project_id_matches
-MISSED F01 name of another project ignored | Ran 103 tests in 61.215s
+CAUGHT F01 name of another project ignored | FAIL: test_name_of_another_project_makes_the_origin_unclear
 CAUGHT F02 corrected name still shown | FAIL: test_meeting_corrected_to_another_project_is_hidden
 CAUGHT F02 corrected project ID still shown | FAIL: test_work_with_another_project_id_is_hidden
 CAUGHT F02 renaming a project hides its work | FAIL: test_renaming_projects_hides_nothing
@@ -33,10 +33,18 @@ CAUGHT cancelled meetings still counted | FAIL: test_page_follows_corrections_in
 CAUGHT any manager may collect | FAIL: test_managers_open_only_their_own_projects
 CAUGHT activity may be edited in the database | FAIL: test_saved_activity_cannot_be_changed
 CAUGHT completed project loses activity | FAIL: test_completed_project_keeps_its_activity
+CAUGHT F10 collector accepts very large counts | FAIL: test_extreme_test_counts_do_not_stop_the_page
+CAUGHT F10 no limit in the code | ERROR: test_extreme_test_counts_do_not_stop_the_page
+CAUGHT F10 model accepts a very large failed count | FAIL: test_extreme_test_counts_do_not_stop_the_page
+CAUGHT F11 database accepts long text | FAIL: test_activity_values
+CAUGHT F11 database accepts fractions | FAIL: test_activity_values
+CAUGHT F11 database accepts very large numbers | FAIL: test_activity_values
+CAUGHT F11 database accepts impossible times | FAIL: test_activity_values
+CAUGHT F11 database accepts text after the time | FAIL: test_activity_values
+CAUGHT F11 saved run can get a bad value | FAIL: test_run_values
+CAUGHT Loader does not check the project name | FAIL: test_loader_gives_new_records_no_unclear_id
+CAUGHT Loader replaces an existing project ID | FAIL: test_loading_the_sample_again_completes_only_unedited_records
+CAUGHT Loader completes records with an edited name | FAIL: test_loading_the_sample_again_completes_only_unedited_records
 
-The test test_name_of_another_project_makes_the_origin_unclear did not really check its rule. It was corrected.
-
-SECOND RUN, the three F01 faults with the corrected test: 3 caught
-CAUGHT F01 missing project ID matched by name | FAIL: test_only_the_exact_project_id_matches
-CAUGHT F01 missing project ID not refused | ERROR: test_only_the_exact_project_id_matches
-CAUGHT F01 name of another project ignored | FAIL: test_name_of_another_project_makes_the_origin_unclear
+An earlier run on commit c207c09 had 30 faults. 29 were caught and 1 was missed: F01 name of another project ignored.
+Its test test_name_of_another_project_makes_the_origin_unclear was corrected then.

@@ -1,5 +1,5 @@
 PB12 SAMPLE DATA COMPARISON
-19 December 2026, after the corrections of the independent review. Left: the portal. Right: a separate calculation that uses no portal code.
+19 December 2026, code of commit dafd63c. Left: the portal. Right: a separate calculation that uses no portal code.
 Numbers: read, new, already collected, invalid, unmatched, skipped
 
 Run 1 [46, 26, 2, 4, 9, 5] counts and reasons equal

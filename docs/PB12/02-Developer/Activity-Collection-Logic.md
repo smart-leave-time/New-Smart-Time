@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.1 · 19 December 2026
+Review owner: Sanjay, Developer · v2.2 · 19 December 2026
 
 All of this is in `portal/activities.py`. The flow is drawn in the [Activity diagram](../01-Business-Analyst/Activity-Diagram.pdf), sheet 2.
 
@@ -72,7 +72,7 @@ A test started four separate processes at the same moment. The result was 26 new
 | --- | --- | --- |
 | Project renamed | No effect. The ID is used | No effect. The project ID in the PB02 record is used (D-10) |
 | Another project takes the old name | No effect | Saved links stay with the first project. New records with the old name and the first project's ID are unmatched, because the two do not agree |
-| PB02 record has no project ID | Not possible | Unmatched. `load_pb02_data` fills it for unedited sample records |
+| PB02 record has no project ID | Not possible | Unmatched. `load_pb02_data` fills it for unedited sample records, if the project still has the name from the sample |
 | Similar names, such as Portal and Portal 2 | No effect | Never match |
 | Environment renamed | Refused once it has activity | Refused once it has activity |
 

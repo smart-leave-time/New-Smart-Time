@@ -8,16 +8,16 @@ Last updated: 19 December 2026
 
 | Item | State |
 | --- | --- |
-| Current point | **Corrections after the independent review. Waiting for Sanjay** |
+| Current point | **F10, F11 and the sample loader corrected. Second review prepared. Waiting for Sanjay** |
 | Finished | Stages 00 to 18 |
 | Not started | Stage 19, GitHub delivery. It needs approval |
-| Application code | Corrected after the review, committed locally |
-| Database on Sanjay's computer | Migration 0011 applied, backup in `backups/db-before-0011-2026-12-19.sqlite3`. **Migration 0012 not applied.** The steps are in the [README](README.md) |
+| Application code | Corrected after the review, committed locally. Sanjay approved the first eight corrections on 19 December 2026 |
+| Database on Sanjay's computer | Migration 0011 applied, backup in `backups/db-before-0011-2026-12-19.sqlite3`. **Migrations 0012 and 0013 not applied.** They were checked on fresh copies. The steps are in the [README](README.md) |
 | Activity in that database | Nothing collected yet |
-| Git | Eight local commits. Nothing pushed or merged |
+| Git | Ten local commits. Nothing pushed or merged |
 | Jira | Not changed |
 
-PB12 is **not completely done**. Manual QA, BA confirmation, a review of the corrections and GitHub delivery are open.
+PB12 is **not completely done**. Manual QA, BA confirmation, a second independent review, the update of the real database and GitHub delivery are open.
 
 ## Stages
 
@@ -36,15 +36,17 @@ PB12 is **not completely done**. Manual QA, BA confirmation, a review of the cor
 | 09 Access and views | Two addresses, only for the project's manager | Done |
 | 10 Page | `project_progress.html`, one new button on the project page | Done |
 | 11 Connection with other stories | Suggestions, drafts and submission unchanged | Done |
-| 12 Automated tests | 83 new tests, and 20 more after the review | Done |
+| 12 Automated tests | 83 new tests, and 29 more after the review | Done |
 | 13 Regression | All 346 existing tests pass | Done |
 | 14 Browser checks | 40 of 40 passed in Chrome | Done |
 | 15 Role documents | Four role folders, in Markdown, PDF, Excel and draw.io | Done, team review open |
-| 16 Study guide | 42 pages, 27 chapters, 38 viva questions | Done |
+| 16 Study guide | 43 pages, 27 chapters, 38 viva questions | Done |
 | 17 Final verification | [Report](Final-Verification-Report.md) with the workflow check | Done |
 | 18 Local commits | See [Git version history](02-Developer/Git-Version-History.md) | Done |
 | **Checkpoint 02** | Sanjay asked for an independent review. Result: not ready, 13 findings | Passed back for corrections |
-| Corrections | F01 to F04, F06, F08, F09 and F13 fixed with tests. F05, F07, F10, F11 and F12 documented. D01 to D29 corrected. 449 tests pass | **Waiting for approval** |
+| Corrections | F01 to F04, F06, F08, F09 and F13 fixed with tests. D01 to D29 corrected. 449 tests pass | Approved by Sanjay on 19 December 2026 |
+| Before the real database | F10 and F11 fixed with migration 0013. The sample loader no longer guesses. Both migrations and the loader checked on fresh copies. PB11 risk investigated, not changed. 458 tests pass | **Waiting for approval** |
+| Second review | [Brief for the independent reassessment](Independent-Reassessment-Brief.md) | Prepared, **not done** |
 | 19 GitHub delivery | Push, pull request, Jira | **Not started** |
 
 ## What changed after Checkpoint 01
@@ -63,6 +65,8 @@ PB12 is **not completely done**. Manual QA, BA confirmation, a review of the cor
 | CR-01 | A completed project showed an old failure warning forever | Low | Fixed |
 | CR-02 | The failure warning touched the next line on the page | Low | Fixed |
 | CR-03 | The upgrade test would have failed as soon as a later story added a migration | Medium | Fixed |
+| Loader | The sample loader gave project IDs without looking at the projects of the database | Medium | Fixed |
+| PB11 | Load Jira tasks finds tasks by project name, so a reused name can load the wrong tasks | Medium | Not changed. Sanjay decides |
 | CR-04 | The portal has no `favicon.ico`. It had none before PB12 | Low | Not changed |
 
 The details, and the 13 findings of the independent review, are in the [Implementation notes](02-Developer/Implementation-Notes.md).
@@ -71,8 +75,8 @@ The details, and the 13 findings of the independent review, are in the [Implemen
 
 | Who | What |
 | --- | --- |
-| Sanjay | Approve the corrections. Apply migration 0012 after a backup. Decide about push, pull request and the schedule |
+| Sanjay | Approve the update of the real database. Decide about the PB11 correction, push, pull request and the schedule |
 | Warun | Decide D-04. Confirm D-01 and D-06 to D-11 |
 | Nusaiba | 26 manual checks and the sign-off |
 | Miyashi | Definition of Done, Jira MPMT-57 |
-| Another person or tool | Review the corrections |
+| Another person or tool | Second independent review |

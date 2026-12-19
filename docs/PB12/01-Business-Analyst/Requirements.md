@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57 · Epic E1 · Sprint 1 · Medium priority
 
-Review owner: Warun, Business Analyst · v2.1 · 19 December 2026
+Review owner: Warun, Business Analyst · v2.2 · 19 December 2026
 
 > **Status: built, waiting for BA and QA review.** Sanjay approved decisions D-02, D-03 and D-05 with changes at Checkpoint 01. Decision D-04 waits for BA confirmation and is not built. Section 22 lists every decision. Six more (D-06 to D-11) are built as proposed but not confirmed, and D-01 needs a yes for its new sample file. Version 2.1 contains the corrections after the independent review of 19 December 2026.
 
@@ -105,7 +105,7 @@ The last column gives the backlog criterion (AC01, AC02 or AC03) that each requi
 | ID | Requirement | How it is measured |
 | --- | --- | --- |
 | PB12-NFR-01 | Safe requests | Collection accepts only POST with a CSRF token. Pages are not cached. Text from the sample data is escaped. |
-| PB12-NFR-02 | Data integrity | The database refuses duplicates, links to another employee or project, and details that do not fit the activity type, even when Django validation is skipped. A failed collection saves no activity. Known gap: text length and whole numbers are checked by Django only. |
+| PB12-NFR-02 | Data integrity | The database refuses duplicates, links to another employee or project, details that do not fit the activity type, texts that are too long, numbers that are not whole and impossible times, even when Django validation is skipped. A failed collection saves no activity. |
 | PB12-NFR-03 | Usable on every screen | No sideways scrolling or split words from 320 to 1366 px. Controls work by keyboard. Colour always has text beside it. |
 | PB12-NFR-04 | Steady performance | The number of database queries of the **progress page** does not grow with the number of employees or activities. A collection needs more queries when it saves more. |
 | PB12-NFR-05 | Consistent time | Every activity time has a time zone. Pages show Sri Lanka time, like the PB04 submission time. |
@@ -169,7 +169,7 @@ After a successful collection, each new activity is saved once and the run is re
 | Date and time | A real date and time with a real time zone, such as `+05:30`. `+05:90` is refused |
 | Employee ID | Compared exactly, also capitals and spaces |
 | Project of a meeting or Jira record | The project ID in the PB02 record. Without it the record is unmatched |
-| Passed and failed tests | Whole numbers, 0 or more. Both can be 0 |
+| Passed and failed tests | Whole numbers from 0 to 1,000,000. Both can be 0. The upper limit was added after the independent review. The BA has not confirmed it |
 | Meeting times and logged hours | Already checked by the PB02 tables. PB12 does not store them again |
 
 ## 20. Dependencies

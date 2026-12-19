@@ -1,9 +1,9 @@
 PB12 AUTOMATED TESTS AND CHECKS
-Date: 19 December 2026, 14:10 (time of this computer)
+Date: 19 December 2026, 16:40 (time of this computer)
 Python 3.14.6
 Django 6.0.11 / SQLite 3.50.4
 
-PART 1. A clean clone of commit c207c09 with a new, empty database
+PART 1. A clean clone of commit dafd63c with a new, empty database
 
 > python manage.py check
 System check identified no issues (0 silenced).
@@ -71,7 +71,7 @@ exit code 1
 PART 2. The complete suite in the same clean clone
 
 > python manage.py test --verbosity 2 (test names and result, setup lines left out)
-Found 449 test(s).
+Found 458 test(s).
 test_admin_account_creation_and_no_public_signup (portal.test_acceptance.PortalAcceptanceTests.test_admin_account_creation_and_no_public_signup) ... ok
 test_saved_link_after_account_switch (portal.test_acceptance.PortalAcceptanceTests.test_saved_link_after_account_switch) ... ok
 test_shared_error_for_both_inputs (portal.test_acceptance.PortalAcceptanceTests.test_shared_error_for_both_inputs) ... ok
@@ -510,6 +510,11 @@ test_source_text_is_escaped (portal.test_pb12_progress.ProgressPageTests.test_so
 NFR-01 ... ok
 test_viewing_never_changes_data (portal.test_pb12_progress.ProgressPageTests.test_viewing_never_changes_data)
 D-02: opening the page is not a collection. ... ok
+test_loader_changes_only_the_missing_id (portal.test_pb12_review.F01OriginTests.test_loader_changes_only_the_missing_id) ... ok
+test_loader_gives_new_records_no_unclear_id (portal.test_pb12_review.F01OriginTests.test_loader_gives_new_records_no_unclear_id) ... ok
+test_loader_gives_no_id_when_another_project_uses_the_name (portal.test_pb12_review.F01OriginTests.test_loader_gives_no_id_when_another_project_uses_the_name) ... ok
+test_loader_gives_no_id_when_the_project_has_another_name (portal.test_pb12_review.F01OriginTests.test_loader_gives_no_id_when_the_project_has_another_name)
+PR001 can be another project in this database. The sample file cannot know that. ... ok
 test_loading_the_sample_again_completes_only_unedited_records (portal.test_pb12_review.F01OriginTests.test_loading_the_sample_again_completes_only_unedited_records)
 Records from before migration 0012 have no project ID. ... ok
 test_name_of_another_project_makes_the_origin_unclear (portal.test_pb12_review.F01OriginTests.test_name_of_another_project_makes_the_origin_unclear) ... ok
@@ -531,6 +536,10 @@ test_one_unreadable_record_does_not_stop_the_others (portal.test_pb12_review.F09
 The records go through a real file, and the manager's button answers normally. ... ok
 test_unreadable_employee_and_project_text_is_unmatched (portal.test_pb12_review.F09SampleFileTests.test_unreadable_employee_and_project_text_is_unmatched) ... ok
 test_valid_offsets_are_still_accepted (portal.test_pb12_review.F09SampleFileTests.test_valid_offsets_are_still_accepted) ... ok
+test_counts_do_not_stop_the_page (portal.test_pb12_review.F10TestCountTests.test_extreme_test_counts_do_not_stop_the_page) ... ok
+test_activity_values (portal.test_pb12_review.F11DatabaseValueTests.test_activity_values) ... ok
+test_commit_task_key_and_source_name (portal.test_pb12_review.F11DatabaseValueTests.test_commit_task_key_and_source_name) ... ok
+test_run_values (portal.test_pb12_review.F11DatabaseValueTests.test_run_values) ... ok
 test_empty_project_argument_is_an_error (portal.test_pb12_review.F13EmptyProjectTests.test_empty_project_argument_is_an_error) ... ok
 test_complete_scenario (portal.test_pb12_workflow.WholeWorkflowTests.test_complete_scenario) ... ok
 test_load_jira_tasks_still_works_and_keeps_manager_decisions (portal.test_pb12_workflow.WholeWorkflowTests.test_load_jira_tasks_still_works_and_keeps_manager_decisions)
@@ -598,12 +607,14 @@ test_file_is_plain_json_with_fictional_data (portal.test_pb12_collection.SampleF
 test_two_runs_at_once_save_each_activity_once (portal.test_pb12_database.OverlappingRunTests.test_two_runs_at_once_save_each_activity_once) ... ok
 test_upgrade_0012_only_adds_columns_and_one_trigger (portal.test_pb12_database.UpgradeTests.test_upgrade_0012_only_adds_columns_and_one_trigger)
 The corrections after the review: 0011 to 0012 and back, with collected activity. ... ok
+test_upgrade_0013_only_adds_three_triggers (portal.test_pb12_database.UpgradeTests.test_upgrade_0013_only_adds_three_triggers)
+The value checks: 0012 to 0013 and back. No table is rebuilt. ... ok
 test_upgrade_keeps_every_record_and_trigger (portal.test_pb12_database.UpgradeTests.test_upgrade_keeps_every_record_and_trigger)
 Stage 06: 0010 to 0011 and back, with existing PB-01 to PB-11 records. ... ok
 test_percentages (portal.test_pb12_progress.PercentageTests.test_percentages)
 AC02 ... ok
 test_two_requests_for_one_week_after_a_reference_collision (portal.test_pre_pb04_week.ConcurrentCollisionTests.test_two_requests_for_one_week_after_a_reference_collision) ... ok
-Ran 449 tests in 120.841s
+Ran 458 tests in 239.583s
 OK
 System check identified no issues (0 silenced).
 exit code 0

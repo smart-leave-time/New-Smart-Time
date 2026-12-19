@@ -2,19 +2,19 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.1 · 19 December 2026
+Review owner: Sanjay, Developer · v2.2 · 19 December 2026
 
 ## 1. What was built
 
 | Part | Result |
 | --- | --- |
-| Storage | `ProjectActivity` and `CollectionRun`, migration 0011. Project ID for PB02 records, migration 0012 |
+| Storage | `ProjectActivity` and `CollectionRun`, migration 0011. Project ID for PB02 records, migration 0012. Value checks, migration 0013 |
 | Collection | One service for the schedule, the command and the button |
 | Progress page | Overview, task progress, work activity, testing, team activity, recent activity |
 | Entry point | View progress button on the existing project page |
 | Admin | Two lists that staff can only read |
 | Sample data | 46 records: 23 in the new file and 23 existing PB02 records. The first collection of a fresh demo saves 26: 10 from the file and 16 links to PB02 records |
-| Tests | 103 new. All 346 existing tests are unchanged and pass |
+| Tests | 112 new. All 346 existing tests are unchanged and pass |
 
 ## 2. Files
 
@@ -22,7 +22,7 @@ Review owner: Sanjay, Developer · v2.1 · 19 December 2026
 
 - `portal/activities.py`, `portal/progress.py`, `portal/pb12_data.json`
 - `portal/management/commands/collect_project_activities.py`
-- `portal/migrations/0011_pb12_activity.py`, `0012_pb12_project_origin.py`
+- `portal/migrations/0011_pb12_activity.py`, `0012_pb12_project_origin.py`, `0013_pb12_value_checks.py`
 - `portal/templates/portal/project_progress.html`, `activity_time.html`, `run_time.html`
 - `portal/test_pb12_collection.py`, `test_pb12_database.py`, `test_pb12_progress.py`, `test_pb12_workflow.py`, `test_pb12_review.py`
 
@@ -31,7 +31,7 @@ Review owner: Sanjay, Developer · v2.1 · 19 December 2026
 | File | Change |
 | --- | --- |
 | `portal/models.py` | New models and choices at the end. One new check in `WorkEnvironment.clean`. One new empty field, `project_code`, in the two PB02 models |
-| `load_pb02_data.py`, `pb02_data.json` | The PB02 sample loader also saves the project ID. It completes older sample records that nobody edited |
+| `load_pb02_data.py`, `pb02_data.json` | The PB02 sample loader also saves the project ID. It completes older sample records that nobody edited, if the project has the same ID and name in this database |
 | `portal/views.py` | Two new views, two helpers, imports |
 | `portal/urls.py` | Two new addresses |
 | `portal/admin.py` | Two view-only lists |
@@ -73,11 +73,13 @@ The code was reviewed after the first complete version. This is a self-review by
 
 ### Fault check
 
-The assistant also put 30 deliberate faults into separate copies of the code and ran the PB12 tests on each copy. 13 are from the first version, 17 test the corrections of section 6. In the first run one fault was **not** noticed: ignoring a name that belongs to another project. Its test was corrected, and now the tests notice all 30.
+The assistant also put 42 deliberate faults into separate copies of the code and ran the PB12 tests on each copy. 13 are from the first version, 17 test the first corrections of section 6, and 12 test the limits, the value checks and the sample loader. The PB12 tests notice all 42.
+
+In an earlier run with 30 faults one was **not** noticed: ignoring a name that belongs to another project. Its test was corrected then.
 
 ## 6. Independent review
 
-Another AI tool reviewed commit `afc5be8` on 19 December 2026. Its result was **not ready for manual QA**, with 13 findings. Sanjay decided which ones to fix. Each fixed finding has a test that failed before the correction. The outputs are in `Evidence/review-tests-before-fix.txt` and `automated-tests.txt`.
+Another AI tool reviewed commit `afc5be8` on 19 December 2026. Its result was **not ready for manual QA**, with 13 findings. Sanjay decided which ones to fix, approved the first eight corrections on 19 December 2026, and then also asked for F10 and F11. Each fixed finding has a test that failed before the correction. The outputs are in `Evidence/review-tests-before-fix.txt` and `automated-tests.txt`.
 
 | ID | Severity | Finding | State |
 | --- | --- | --- | --- |
@@ -90,14 +92,16 @@ Another AI tool reviewed commit `afc5be8` on 19 December 2026. Its result was **
 | F07 | Medium | A database that stays locked loses the failed run | Known limitation |
 | F08 | Medium | A meeting moved to a later end still counted | Fixed. The end is checked again |
 | F09 | Medium | Malformed content could pass, stop the run or give an error 500 | Fixed. Bad structure fails the run, a bad record is invalid |
-| F10 | Medium | Extreme test counts stop the page | Known limitation |
-| F11 | Medium | The database does not check text length and whole numbers | Known limitation |
+| F10 | Medium | Extreme test counts stop the page | Fixed. At most 1,000,000 |
+| F11 | Medium | The database does not check text length and whole numbers | Fixed. Three triggers in migration 0013 |
 | F12 | Low | Run history can look different from the figures | Known limitation |
 | F13 | Low | An empty `--project` collected all projects | Fixed. It is an error |
 
 **The corrections themselves have not been reviewed independently.** The same AI assistant wrote the code, the corrections and their tests.
 
-The same weakness with reused names exists in **Load Jira tasks** of PB11, which compares project names. It is outside this story and was not changed.
+### The sample loader
+
+Before the real database is changed, the loader was checked once more. It gave `PR001` to every Portal record from the sample file, without looking at the projects in the database. If PR001 is another project there, or Portal was renamed, that is a guess. Now the ID is used only if ID and name belong together in this database. Section 1 of the [Database design](Database-Design.md) lists the rules.
 
 ## 7. Known limitations
 
@@ -106,13 +110,39 @@ The same weakness with reused names exists in **Load Jira tasks** of PB11, which
 | D-04 is not built | A manager cannot change the status of an existing task on the page. Only admin can do this. Adding a task changes completion too, because the total grows |
 | No date for "inactive since" | Work from an inactive period could be collected after the assignment is active again |
 | PB02 records name no environment | The project is certain, but the first connected calendar or Jira board is recorded |
-| PB02 records without a project ID | They are unmatched. After migration 0012, run `load_pb02_data` once to complete the sample records |
+| PB02 records without a project ID | They are unmatched. After `migrate`, run `load_pb02_data` once to complete the sample records |
 | A PB02 record corrected to another project after collection | It is hidden and not moved to the new project. No portal screen can cause this today |
 | All records are checked each time | Fine for sample data, slow for very large data |
 | No clean-up of the run history | About 96 short rows a day |
 | No scheduled task is registered | Collection starts by hand until the owner registers it |
 | F05 Session | If many messages are waiting, showing a page can save the sign-in session. Business data does not change |
 | F07 Long lock | If the database stays locked for the whole run and the second attempt, the failed run is only in the log. Page and history do not show it |
-| F10 Extreme counts | Two test runs with counts near 4.6 quintillion (2 to the power of 62) are more than SQLite can add, and the page stops with an error |
-| F11 Database checks | Direct SQL can save an ID of 65 characters or 1.5 passed tests. Django refuses both |
 | F12 History and figures | A project created during a run, or a project whose only meeting was cancelled, can show a successful run next to "no activity collected yet" |
+
+## 8. Related risk in PB11: Load Jira tasks
+
+Sanjay asked for an investigation before anything is changed. **PB11 was not changed.** The steps were repeated with the real pages on a copy of the current database. The output is in `Evidence/pb11-name-matching.txt`.
+
+**Cause.** `load_jira_tasks` in `portal/projects.py` finds the Jira records of a project by its name. A name can be used again after a rename.
+
+**What has to happen.** One manager renames a project. Another manager gives the old name to a project and selects **Load Jira tasks**. The portal warns after a rename, but it does not stop the second manager.
+
+| Question | Result on the copy |
+| --- | --- |
+| What goes wrong? | M01 renamed Portal. M02 renamed Analytics to Portal and loaded 7 tasks of PR001 into PR003 |
+| What can the second manager see? | IDs, titles and a simple status (To do or In progress) of the first project's tasks. No hours and no dates. A name of an employee only if that person is also on the second team |
+| What else is wrong? | Completion becomes wrong, also on the PB12 page. With one finished task, added to PR003 for this test, it fell from 100% to 12.5% |
+| What happens to the first project? | Nothing is lost. But after its own rename, Load Jira tasks finds no new tasks |
+| Are timesheets, suggestions or hours affected? | No. They were identical before and after |
+| Is PB12 activity affected? | No. PB12 matches by project ID. PR003 got 0 worklogs of PR001 |
+| Can it be undone? | Only in Django admin. The portal has no page to delete a task |
+| Is it in the current database? | **No.** All 7 loaded tasks belong to their project, and all 23 records have the right name |
+
+**Rating: medium, not urgent.** It needs a rename, the reuse of the name by another manager, and a click. But it can show task titles to the wrong manager.
+
+| Possible correction | Size | Older tests that fail |
+| --- | --- | --- |
+| A. Keep the name, and also refuse records with the ID of another project | One filter | 0 of 346 |
+| B. Match only by project ID, as PB12 does | One filter, and the name code can go | 2 of 346. They use records without a project ID |
+
+**Recommendation: A, as a small correction of PB11 with its own test.** It closes the case above for all records with an ID, and changes nothing else. Records without an ID would still match by name. Sanjay decides.

@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Prepared for Miyashi, Scrum Master · v2.1 · 19 December 2026
+Prepared for Miyashi, Scrum Master · v2.2 · 19 December 2026
 
 > **Observations from the development files. They are not the opinions of team members.** The team adds its own points in the meeting.
 
@@ -23,7 +23,7 @@ Prepared for Miyashi, Scrum Master · v2.1 · 19 December 2026
 | The first design stored meetings twice | Corrected at Checkpoint 01 |
 | The first use case diagram collected activity on each page view | Corrected at Checkpoint 01 |
 | A task's status cannot be changed on the page, so completion stays low | Decision D-04 is open |
-| PB02 stored a project name and no project ID | A reused name could show old work to another manager (F01). Corrected with migration 0012 |
+| PB02 stored a project name and no project ID | A reused name could show old work to another manager (F01). Corrected with migration 0012. PB11 has the same weakness in Load Jira tasks |
 | Reports said "verified" for more than the tests had checked | 29 corrections in the documents (D01 to D29) |
 
 ## 3. Ideas to discuss
@@ -34,6 +34,7 @@ Prepared for Miyashi, Scrum Master · v2.1 · 19 December 2026
 4. Give QA a fresh test copy as soon as a story is built.
 5. Store the ID of a record from another tool, never only its name.
 6. Plan an independent review before writing the final report.
+7. Try every change on a copy of the real database first. This showed that the sample loader still guessed.
 
 ## 4. To fill in by the team
 
