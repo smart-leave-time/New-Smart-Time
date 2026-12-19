@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.2 · 19 December 2026
+Review owner: Sanjay, Developer · v2.3 · 19 December 2026
 
 ## 1. What was built
 
@@ -14,7 +14,7 @@ Review owner: Sanjay, Developer · v2.2 · 19 December 2026
 | Entry point | View progress button on the existing project page |
 | Admin | Two lists that staff can only read |
 | Sample data | 46 records: 23 in the new file and 23 existing PB02 records. The first collection of a fresh demo saves 26: 10 from the file and 16 links to PB02 records |
-| Tests | 112 new. All 346 existing tests are unchanged and pass |
+| Tests | 113 new, and 3 for the correction in PB11. All 346 existing tests are unchanged and pass |
 
 ## 2. Files
 
@@ -24,7 +24,7 @@ Review owner: Sanjay, Developer · v2.2 · 19 December 2026
 - `portal/management/commands/collect_project_activities.py`
 - `portal/migrations/0011_pb12_activity.py`, `0012_pb12_project_origin.py`, `0013_pb12_value_checks.py`
 - `portal/templates/portal/project_progress.html`, `activity_time.html`, `run_time.html`
-- `portal/test_pb12_collection.py`, `test_pb12_database.py`, `test_pb12_progress.py`, `test_pb12_workflow.py`, `test_pb12_review.py`
+- `portal/test_pb12_collection.py`, `test_pb12_database.py`, `test_pb12_progress.py`, `test_pb12_workflow.py`, `test_pb12_review.py`, `test_pb11_name_reuse.py`
 
 **Changed application files**
 
@@ -33,14 +33,17 @@ Review owner: Sanjay, Developer · v2.2 · 19 December 2026
 | `portal/models.py` | New models and choices at the end. One new check in `WorkEnvironment.clean`. One new empty field, `project_code`, in the two PB02 models |
 | `load_pb02_data.py`, `pb02_data.json` | The PB02 sample loader also saves the project ID. It completes older sample records that nobody edited, if the project has the same ID and name in this database |
 | `portal/views.py` | Two new views, two helpers, imports |
+| `portal/projects.py` | PB11. The message after a rename (N03) and one filter in Load Jira tasks, see section 8 |
 | `portal/urls.py` | Two new addresses |
 | `portal/admin.py` | Two view-only lists |
 | `portal/static/portal/portal.css` | One new section at the end |
 | `portal/templates/portal/project_detail.html` | One new line, the View progress button |
 
-The behaviour of PB01, PB03 and PB04 was not changed. In PB02 only the stored project ID and its sample loader are new. Suggestions do not use it. `suggestions.py`, `entries.py`, `submission.py`, `projects.py`, `permissions.py` and `forms.py` are untouched.
+The behaviour of PB01, PB03 and PB04 was not changed. In PB02 only the stored project ID and its sample loader are new. Suggestions do not use it. `suggestions.py`, `entries.py`, `submission.py`, `permissions.py` and `forms.py` are untouched.
 
-## 3. One change to PB11 behaviour
+## 3. Changes to PB11 behaviour
+
+Load Jira tasks leaves out records of other projects, see section 8. The other change concerns work environments:
 
 A work environment with collected activity can no longer change its project, type or name. Without this rule, renaming *portal repository* would make its later records unmatched, because the file still uses the old name. A second environment with the old name could then collect the same commits again. The web link can still be changed. Environments without activity behave as before. The change is only reachable in Django admin, because the project page has no environment editing.
 
@@ -99,6 +102,16 @@ Another AI tool reviewed commit `afc5be8` on 19 December 2026. Its result was **
 
 **The corrections themselves have not been reviewed independently.** The same AI assistant wrote the code, the corrections and their tests.
 
+### Re-check by the same AI tool
+
+The AI tool that wrote PB12 repeated the review with new scripts, without a browser. **This is not the second independent review.** It found three more points. Sanjay decided about them on 19 December 2026. PB11 has older findings of its own with the numbers N01 to N07. They are not meant here.
+
+| ID | Severity | Finding | State |
+| --- | --- | --- | --- |
+| N01 | Medium | The SQL command `INSERT OR REPLACE` gets around the protection of saved activity | Known limitation, section 7 |
+| N02 | Low | Three unusual values can be saved with direct SQL | Known limitation, section 7 |
+| N03 | Low | The message after a rename said that calendar and Jira activity is matched by project name. PB12 uses the project ID | Fixed. The message speaks only about Load Jira tasks |
+
 ### The sample loader
 
 Before the real database is changed, the loader was checked once more. It gave `PR001` to every Portal record from the sample file, without looking at the projects in the database. If PR001 is another project there, or Portal was renamed, that is a guess. Now the ID is used only if ID and name belong together in this database. Section 1 of the [Database design](Database-Design.md) lists the rules.
@@ -118,31 +131,33 @@ Before the real database is changed, the loader was checked once more. It gave `
 | F05 Session | If many messages are waiting, showing a page can save the sign-in session. Business data does not change |
 | F07 Long lock | If the database stays locked for the whole run and the second attempt, the failed run is only in the log. Page and history do not show it |
 | F12 History and figures | A project created during a run, or a project whose only meeting was cancelled, can show a successful run next to "no activity collected yet" |
+| N01 `INSERT OR REPLACE` | SQLite then deletes the old row without starting the triggers for changing and deleting. Somebody with write access to the database file can replace saved activity, a linked PB02 record or a work environment, also in a completed project. Activity can then belong to another employee or project. No page and no command of the portal uses this SQL command |
+| N02 Unusual values with direct SQL | The database accepts a text over the limit if it contains a NUL character, the time `24:00:00`, and a source project name on a commit. A collection never saves such values |
 
-## 8. Related risk in PB11: Load Jira tasks
+## 8. Corrected risk in PB11: Load Jira tasks
 
-Sanjay asked for an investigation before anything is changed. **PB11 was not changed.** The steps were repeated with the real pages on a copy of the current database. The output is in `Evidence/pb11-name-matching.txt`.
+Sanjay first asked for an investigation, and decided on 19 December 2026 to correct PB11. The steps were repeated with the real pages on a copy of the current database. The outputs are in `Evidence/pb11-name-matching.txt` and `Evidence/decisions-check.txt`.
 
-**Cause.** `load_jira_tasks` in `portal/projects.py` finds the Jira records of a project by its name. A name can be used again after a rename.
+**Cause.** `load_jira_tasks` in `portal/projects.py` found the Jira records of a project only by its name. A name can be used again after a rename.
 
-**What has to happen.** One manager renames a project. Another manager gives the old name to a project and selects **Load Jira tasks**. The portal warns after a rename, but it does not stop the second manager.
+**What had to happen.** One manager renames a project. Another manager gives the old name to a project, or creates a new project with it, and selects **Load Jira tasks**. Other capital letters make no difference.
 
-| Question | Result on the copy |
+| Question | Result on the copy, before the correction |
 | --- | --- |
-| What goes wrong? | M01 renamed Portal. M02 renamed Analytics to Portal and loaded 7 tasks of PR001 into PR003 |
-| What can the second manager see? | IDs, titles and a simple status (To do or In progress) of the first project's tasks. No hours and no dates. A name of an employee only if that person is also on the second team |
-| What else is wrong? | Completion becomes wrong, also on the PB12 page. With one finished task, added to PR003 for this test, it fell from 100% to 12.5% |
-| What happens to the first project? | Nothing is lost. But after its own rename, Load Jira tasks finds no new tasks |
-| Are timesheets, suggestions or hours affected? | No. They were identical before and after |
-| Is PB12 activity affected? | No. PB12 matches by project ID. PR003 got 0 worklogs of PR001 |
-| Can it be undone? | Only in Django admin. The portal has no page to delete a task |
-| Is it in the current database? | **No.** All 7 loaded tasks belong to their project, and all 23 records have the right name |
+| What went wrong? | M01 renamed Portal. M02 renamed Analytics to Portal and loaded 7 tasks of PR001 into PR003 |
+| What could the second manager see? | IDs, titles and a simple status (To do or In progress) of the first project's tasks. No hours and no dates |
+| What if the employee had moved to the second team? | The 7 tasks were assigned to this employee and appeared in My projects |
+| What else was wrong? | Completion, also on the PB12 page. With one finished task, added to PR003 for this test, it fell from 100% to 12.5% |
+| Were timesheets, suggestions or hours affected? | No. They were identical before and after |
+| Was PB12 activity affected? | No. PB12 matches by project ID. PR003 got 0 worklogs of PR001 |
+| Did it happen in the current database? | **No.** All 7 loaded tasks belong to their project, and all 23 records have the right name |
 
-**Rating: medium, not urgent.** It needs a rename, the reuse of the name by another manager, and a click. But it can show task titles to the wrong manager.
+**Rating: medium.** It needs a rename, the reuse of the name by another manager, and a click. But it could show task titles to the wrong manager.
 
-| Possible correction | Size | Older tests that fail |
-| --- | --- | --- |
-| A. Keep the name, and also refuse records with the ID of another project | One filter | 0 of 346 |
-| B. Match only by project ID, as PB12 does | One filter, and the name code can go | 2 of 346. They use records without a project ID |
+**Correction.** Load Jira tasks still compares names, but leaves out every record that has the ID of another project. Three tests in `test_pb11_name_reuse.py` protect this. Two of them fail on the old code. The third checks that own records and records without an ID are still loaded. Matching only by ID was not chosen, because 2 of the 346 older tests use records without an ID.
 
-**Recommendation: A, as a small correction of PB11 with its own test.** It closes the case above for all records with an ID, and changes nothing else. Records without an ID would still match by name. Sanjay decides.
+**What stays as it was**
+
+- A record without a project ID is found by its name only. So the correction protects a database only after migration 0012 and `load_pb02_data`.
+- After its own rename, a project finds no new tasks. The portal shows a message about this.
+- The portal has no page to delete a task. Only Django admin can do it.

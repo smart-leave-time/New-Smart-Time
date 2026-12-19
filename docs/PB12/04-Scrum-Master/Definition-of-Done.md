@@ -2,14 +2,14 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Miyashi, Scrum Master · v2.2 · 19 December 2026
+Review owner: Miyashi, Scrum Master · v2.3 · 19 December 2026
 
 > **PB12 is not Done yet.** Automated checks pass on the corrected version. Version 2.0 of this list counted 8 of 14 conditions. After the independent review two of them are only partly met.
 
 | No. | Condition | State on 19 December 2026 |
 | ---: | --- | --- |
 | 1 | All three criteria are implemented | Yes, with sample data. Known limits are in the [Final verification report](../Final-Verification-Report.md), section 7 |
-| 2 | New code has automated tests | Yes, 112 new tests |
+| 2 | New code has automated tests | Yes, 113 new tests for PB12 and 3 for the correction in PB11 |
 | 3 | All existing tests pass | Yes, 346 |
 | 4 | The database change is tested and has a backup | **Partly.** 0011: yes. 0012 and 0013: tested on fresh copies together with the sample loader. The real database still needs a backup and the migrations, Sanjay |
 | 5 | The page works from 320 to 1366 px | Yes, in Chrome |

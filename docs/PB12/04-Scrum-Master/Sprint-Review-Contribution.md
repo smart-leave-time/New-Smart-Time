@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Prepared for Miyashi, Scrum Master · v2.2 · 19 December 2026
+Prepared for Miyashi, Scrum Master · v2.3 · 19 December 2026
 
 > **Input for the meeting. The meeting has not been recorded here.** Feedback and decisions are empty until the team writes them.
 
@@ -24,8 +24,9 @@ The steps are in the [Demo and viva guide](../02-Developer/Demo-and-Viva-Guide.m
 
 | Part | State |
 | --- | --- |
-| Development and automated tests | Corrected after the independent review. 458 tests pass |
+| Development and automated tests | Corrected after the independent review. 462 tests pass |
 | Independent review | Done on the first version, 13 findings. 10 corrected, 3 known limitations. The second review is prepared, not done |
+| Re-check by the same AI tool | 3 more points. 1 corrected, 2 known limitations (N01, N02). Load Jira tasks of PB11 is corrected too |
 | BA confirmation | Open |
 | Manual QA | Open |
 | Migrations on the real database, push and merge | Open, need Sanjay's approval |
@@ -36,7 +37,6 @@ The steps are in the [Demo and viva guide](../02-Developer/Demo-and-Viva-Guide.m
 2. Is one decimal place for percentages right (D-06)?
 3. Are 10 recent activities enough (D-08)?
 4. How long should the run history be kept (D-11)?
-5. Should Load Jira tasks of PB11 be corrected, so that a reused project name cannot load the wrong tasks?
 
 ## 5. To fill in during the meeting
 

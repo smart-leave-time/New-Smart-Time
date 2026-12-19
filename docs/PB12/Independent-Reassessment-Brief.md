@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-For the independent reviewer · v2.2 · 19 December 2026
+For the independent reviewer · v2.3 · 19 December 2026
 
 > **This is a task, not a result.** The second review has not been done. Everything in section 5 is a claim of the developer's side. Try to disprove it.
 
@@ -50,7 +50,10 @@ The settings use the `db.sqlite3` next to `manage.py`. A command started with th
 | `afc5be8..c207c09` | Corrections of F01 to F04, F06, F08, F09 and F13, with migration 0012 |
 | `c207c09..ea4ca03` | Documents |
 | `ea4ca03..dafd63c` | Corrections of F10 and F11 with migration 0013, and the sample loader |
-| `dafd63c..HEAD` | Documents and this brief |
+| `dafd63c..f42cf15` | Documents and the first version of this brief |
+| `f42cf15..2238f76` | N03: new text of the message after a project rename |
+| `2238f76..e8600c9` | Load Jira tasks of PB11 leaves out records with the ID of another project |
+| `e8600c9..HEAD` | Documents and this brief |
 
 `git diff afc5be8 HEAD -- portal` shows all code changes since your first review.
 
@@ -88,16 +91,16 @@ Questions:
 - Did the loader replace a value that was already there?
 - Can you make the loader give a record the ID of the wrong project? Try renamed projects, exchanged names, edited records, records added by hand and a database where PR001 is another project.
 - Are the triggers of earlier stories still exactly the same?
-- Can wrong values still be written with direct SQL? Try `INSERT`, `INSERT OR REPLACE` and `UPDATE` on both PB12 tables.
+- Can wrong values still be written with direct SQL? Try `INSERT`, `INSERT OR REPLACE` and `UPDATE` on both PB12 tables. Two gaps are already known, N01 and N02 in section 7. Are there more?
 - Is there valid data that migration 0013 refuses by mistake?
 
 ### 5.3 Load Jira tasks in PB11
 
-This part was investigated but **not changed**. The description is in the Implementation notes, section 8.
+This part is corrected in commit `e8600c9`. The description is in the Implementation notes, section 8.
 
-- Repeat the case. Is the described effect correct and complete?
-- Is the rating right?
-- Would the recommended correction close the case without harming PB11?
+- Repeat the case on `f42cf15` and on the current version. Is the described effect correct and complete?
+- Can a project still get tasks of another project, for example with a renamed or a new project?
+- Does the correction harm normal use of PB11?
 
 ### 5.4 Earlier stories
 
@@ -117,13 +120,13 @@ Read this only after your own runs.
 
 | Claim | Value |
 | --- | --- |
-| Complete suite | 458 tests pass, 112 of them for PB12 |
+| Complete suite | 462 tests pass: 346 older, 113 for PB12 and 3 for the PB11 correction |
 | Triggers | 46 before PB12, 56 now |
 | Fresh demo, first collection | 46 read: 26 new, 2 already collected, 4 invalid, 9 unmatched, 5 skipped |
 | Fresh demo, second collection | 0 new, 28 already collected |
 | Copy of the real data, loader | 23 project IDs added, nothing else changed |
 | Copy of the real data, first collection | 27 new, 8 unmatched |
-| Older tests that fail with the recommended PB11 correction | 0 of 346. The complete suite with 458 tests also passed |
+| Foreign tasks that Load Jira tasks loads after a name is used again | 7 before the correction, 0 after it |
 
 ## 7. Already known as open
 
@@ -133,7 +136,9 @@ These points are not new findings. Say so if you think that one of them is rated
 - Manual QA has not started. Other browsers, real phones and screen readers are not tested.
 - The 15-minute schedule is not registered.
 - The real database does not have migrations 0012 and 0013 yet.
-- The same AI tool wrote the code, the corrections, the tests and the evidence.
+- The same AI tool wrote the code, the corrections, the tests and the evidence. It also did a re-check, which does not replace your review.
+- **N01.** `INSERT OR REPLACE` with direct SQL gets around the protection of saved activity. Sanjay decided to document it and not to correct it.
+- **N02.** Three unusual values can be saved with direct SQL. Also documented only. Both are described in the Implementation notes, section 7.
 
 ## 8. Your report
 

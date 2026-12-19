@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.2 · 19 December 2026
+Review owner: Sanjay, Developer · v2.3 · 19 December 2026
 
 > **Everything is local.** Nothing has been pushed. There is no pull request, and Jira has not been changed. Both need Sanjay's approval.
 
@@ -16,7 +16,7 @@ Review owner: Sanjay, Developer · v2.2 · 19 December 2026
 
 ## 2. Commits
 
-All commits were made on 19 December 2026 after development had finished. They group the work by topic. They do not show the order in which it was written. Commits 7 to 10 were made later on the same day, after the independent review.
+All commits were made on 19 December 2026 after development had finished. They group the work by topic. They do not show the order in which it was written. Commits 7 to 13 were made later on the same day, after the independent review.
 
 | No. | Commit | Message | Files | Lines added | Lines removed |
 | ---: | --- | --- | ---: | ---: | ---: |
@@ -29,15 +29,18 @@ All commits were made on 19 December 2026 after development had finished. They g
 | 7 | `c207c09` | PB-12: Fix the findings of the independent review (MPMT-57) | 12 | 513 | 45 |
 | 8 | `ea4ca03` | PB-12: Update the documentation after the independent review (MPMT-57) | 96 | 1,345 | 844 |
 | 9 | `dafd63c` | PB-12: Limit test counts, check values in the database and confirm project IDs (MPMT-57) | 6 | 294 | 17 |
-| 10 | See below | PB-12: Update the documentation and prepare the second review (MPMT-57) | | | |
+| 10 | `f42cf15` | PB-12: Update the documentation and prepare the second review (MPMT-57) | 88 | 1,062 | 501 |
+| 11 | `2238f76` | PB-12: Correct the message after a project rename (MPMT-57) | 2 | 12 | 3 |
+| 12 | `e8600c9` | PB-11: Load Jira tasks leaves out work of other projects (MPMT-57) | 3 | 70 | 5 |
+| 13 | See below | PB-12: Document the known limitations N01 and N02 (MPMT-57) | | | |
 
-Commit 10 contains this document, so its own number cannot be written here. Show it with:
+Commit 13 contains this document, so its own number cannot be written here. Show it with:
 
 ```powershell
 git log --oneline 2ea1c87..feature/pb12-activity-monitoring
 ```
 
-The complete test suite was run on a clean clone of commit 5 commit 7 and commit 9. Commits 6, 8 and 10 contain documents only.
+The complete test suite was run on a clean clone of commits 5, 7 and 9, and on a separate copy of the code of commit 12. Commits 6, 8, 10 and 13 contain documents only.
 
 ## 3. What is not in Git
 
@@ -92,19 +95,27 @@ changed. Back up db.sqlite3, run migrate, then run load_pb02_data once. The
 loader fills an ID only if the project has the same ID and name.
 
 ## Tests
-458 tests pass: 346 existing and 112 new.
-40 browser checks pass in Chrome from 320 to 1366 px.
+462 tests pass: 346 existing, 113 new for PB-12 and 3 for PB-11.
+40 browser checks passed in Chrome from 320 to 1366 px, before the last two
+small corrections.
 
 ## Independent review
 Another AI tool reported 13 findings on afc5be8. 10 are fixed, each with a test
 that failed before. F05, F07 and F12 are documented limitations.
+A re-check by the same AI tool that wrote PB-12 found N01 to N03. N03 is fixed.
+N01 and N02 are documented limitations: direct SQL with INSERT OR REPLACE gets
+around the protection of saved activity, and three unusual values are accepted.
 The corrections have not been reviewed independently.
+
+## PB-11
+Load Jira tasks leaves out records with the ID of another project, so a project
+name that is used again brings in no foreign tasks. It needs migration 0012 and
+load_pb02_data, because records without an ID are still found by name.
 
 ## Still open
 - D-04: changing a task's status needs the BA's decision and is not included
 - BA confirmation of D-01 (new sample file) and D-06 to D-11
 - Manual QA (26 checks) and a review of the corrections
-- PB-11: Load Jira tasks still compares project names. Described, not changed
 - The 15-minute schedule is documented but not registered
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
@@ -116,9 +127,10 @@ The corrections have not been reviewed independently.
 Development of PB-12 is finished on the local branch
 feature/pb12-activity-monitoring. It is not pushed yet.
 
-Automated tests: 458 passed, 0 failed (346 existing, 112 new).
+Automated tests: 462 passed, 0 failed (346 existing, 113 new, 3 for PB-11).
 Browser checks in Chrome: 40 passed, 0 failed.
 Independent review: 13 findings, 10 fixed, 3 documented as limitations.
+Re-check by the same AI tool: 3 more points, 1 fixed, 2 documented (N01, N02).
 
 Next steps:
 - Warun: decide D-04 and confirm D-01 and D-06 to D-11

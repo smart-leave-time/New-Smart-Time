@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Owner: Sanjay, Developer · v2.2 · 19 December 2026
+Owner: Sanjay, Developer · v2.3 · 19 December 2026
 
 ## 1. Tool
 
@@ -17,6 +17,7 @@ Claude Code with the model Claude Opus 5.5, used inside VS Code on Sanjay's comp
 | 12 to 14 | Wrote and ran automated tests, browser checks, a fault check and a self-review | Independent review by another AI tool, see the next row |
 | After 18 | Corrected eight findings of that review and updated the documents | Sanjay ordered the review and decided what to fix and what to document. Sanjay approved the eight corrections on 19 December 2026 |
 | After 18 | Corrected F10 and F11, checked migrations and sample loader on copies of the database, investigated a risk in PB11, prepared a second review | Sanjay ordered this. Open: approval of the result and of the change to the real database |
+| After 18 | Repeated the checks with new scripts, as the author and not as an independent reviewer. Found N01 to N03. Corrected N03 and Load Jira tasks in PB11 | Sanjay decided on 19 December 2026: N01 and N02 are known limitations, correct N03 and PB11. Open: second independent review |
 | 15 to 17 | Wrote the role documents, study guide and reports | Open: review by each role |
 | 18 | Made local commits on the feature branch | Open: approval to push |
 
@@ -39,6 +40,8 @@ Claude Code with the model Claude Opus 5.5, used inside VS Code on Sanjay's comp
 | Documents claimed more than the tests proved, D01 to D29 | Independent review | Corrected. See the [Consistency report](../Documentation-Consistency-Report.md) |
 | The sample loader gave project IDs without checking that the project is the same in this database | Check before changing the real database | ID and name must belong together |
 | Two more weak points, F10 and F11, first documented only | Independent review | Fixed with a limit and migration 0013 |
+| Five statements said that the database protects saved activity without exception | Re-check with `INSERT OR REPLACE` | N01 and N02 are documented as known limitations |
+| An old PB11 message was not adapted when PB12 changed to project IDs | Re-check | Message corrected (N03) |
 | One new test did not protect its rule | Fault check | Test corrected |
 | Three faults in the first code version, CR-01 to CR-03 | Self-review and browser checks | Fixed and checked again. See [Implementation notes](Implementation-Notes.md) |
 

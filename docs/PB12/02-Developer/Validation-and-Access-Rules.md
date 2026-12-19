@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.2 · 19 December 2026
+Review owner: Sanjay, Developer · v2.3 · 19 December 2026
 
 This document shows where each rule is enforced. The rules themselves are in [Business rules](../01-Business-Analyst/Business-Rules.md) and [Access rules](../01-Business-Analyst/Access-Rules.md).
 
@@ -35,7 +35,7 @@ This document shows where each rule is enforced. The rules themselves are in [Bu
 | Text length, whole numbers and valid times of activity | `text`, `test_count`, `event_time` | Yes | `pb12_activity_values` |
 | The same for a collection run | By design | Yes | `pb12_run_insert`, `pb12_run_update` |
 
-The model gives a clear message. The database is the last protection, also for direct SQL.
+The model gives a clear message. The database is the last protection, also for direct SQL with `INSERT`, `UPDATE` and `DELETE`. `INSERT OR REPLACE` gets around it (N01), and three unusual values are accepted (N02). Both are known limitations, see the [Implementation notes](Implementation-Notes.md), section 7.
 
 One difference is known: if Python code gives the model 1.5 tests, Django saves 1. The collection refuses 1.5 before that, and the database refuses it in direct SQL. The limit of 1,000,000 was chosen by the developer's side, because SQLite could not add up unlimited numbers (F10). The BA can change it.
 

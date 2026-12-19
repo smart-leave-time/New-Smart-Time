@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-For the whole team · v2.2 · 19 December 2026
+For the whole team · v2.3 · 19 December 2026
 
 > **No open contradiction is known after the corrections.** Version 2.0 of this report said the same, and the independent review then found 29 wrong or too strong statements (D01 to D29). So this comparison can miss something. Each role still has to review its own documents.
 
@@ -25,7 +25,7 @@ For the whole team · v2.2 · 19 December 2026
 | Numbering | 17 FR, 6 NFR, 24 AC, 25 BR, 11 decisions and 34 test cases, none missing |
 | Editable diagrams and PDFs | 5 of 5 equal, 13 sheets |
 | Requirements with at least one test case | 23 of 23 |
-| PB12 tests linked to a test case | 112 of 112 |
+| PB12 tests linked to a test case | 113 of 113 |
 | Sample records | 46 in the workbook, in the calculation and in the portal |
 | Code blocks in the study guide | 30 of 30 equal to the code |
 
@@ -40,13 +40,15 @@ For the whole team · v2.2 · 19 December 2026
 | Source of meetings and Jira work | PB02 tables only | Requirements, ER diagram, data dictionary, sample data |
 | New tables and triggers | 2 tables and 10 triggers in migrations 0011 to 0013, 56 triggers in total | Design, database design, ER diagram, implementation notes |
 | First and second collection | 26 new, then 0 | Sample data, test cases, handover, test report |
-| Tests | 346 existing, 112 new, 458 in total | Test reports, Definition of Done, final report |
+| Tests | 346 existing, 113 new for PB12, 3 for PB11, 462 in total | Test reports, Definition of Done, final report |
 | Browser results | 40 of 40 in Chrome | Test reports, handover, final report |
 | D-04 | Waiting for the BA, not built | Requirements, risks, sprint review, handover |
 | Independent review | Done on the first version. Corrections not reviewed | README, handover, Definition of Done, final report |
 | Test counts | Whole numbers from 0 to 1,000,000 | Requirements, rules, data dictionary, validation rules |
 | Sample loader | Fills an ID only if ID and name belong together | Database design, logic, data dictionary, README |
-| Findings | 10 corrected, 3 limitations (F05, F07, F12) | README, notes, handover, final report |
+| Findings of the independent review | 10 corrected, 3 limitations (F05, F07, F12) | README, notes, handover, final report |
+| Points of the re-check | N01 and N02 are limitations, N03 is corrected | README, notes, database design, validation rules, final report |
+| Load Jira tasks (PB11) | By name, but never with the ID of another project | Notes, handover, regression report, final report |
 | Manual QA | Not done | Checklist, execution report, handover, Definition of Done |
 
 ## 4. Corrected during development
@@ -61,6 +63,7 @@ For the whole team · v2.2 · 19 December 2026
 | Wrong name of one test | Activity collection logic | Corrected |
 | 6 sets of figures instead of 7 | Developer test report | Corrected |
 | Number of unconfirmed decisions | Requirements, status box | D-06 to D-11, and D-01 for its new file |
+| Protection by the database described without exceptions | Requirements, rules, database design, validation rules, final report | The known limitations N01 and N02 are named |
 
 ## 5. Corrected after the independent review
 

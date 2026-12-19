@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Written for Sanjay, Developer · v2.2 · 19 December 2026
+Written for Sanjay, Developer · v2.3 · 19 December 2026
 
 This guide teaches the PB12 code from the beginning. You only need basic Python, HTML and CSS. Every code excerpt is copied from the real files. The line numbers are correct for the PB12 code of 19 December 2026, after the corrections of the independent review.
 
@@ -97,7 +97,7 @@ The waiter does not cook. In the same way, the view does not calculate. It check
 | `portal/static/portal/portal.css` | The look | 17 |
 | `portal/permissions.py` | Who may see what | 18 |
 | `portal/management/commands/collect_project_activities.py` | The command | 8 |
-| `portal/test_pb12_*.py` | 112 tests | 22 |
+| `portal/test_pb12_*.py` | 113 tests | 22 |
 
 # Part 2: The data
 
@@ -412,7 +412,7 @@ SQLite is relaxed. A column of the type `varchar(64)` accepts 65 characters, and
 | Business rule | NFR-02, findings F10 and F11 |
 | Example | A run with 1.5 passed tests is refused |
 | If removed | Direct SQL could save 1.5 tests, or counts so large that the progress page stops |
-| Common mistakes | Using a check constraint here. Django must rebuild the table for it, and SQLite stops, because other triggers use the table |
+| Common mistakes | Using a check constraint here. Django must rebuild the table for it, and SQLite stops, because other triggers use the table. Thinking that triggers stop everything: `INSERT OR REPLACE` gets around them (N01), and three unusual values are accepted (N02) |
 
 ## Chapter 7. JSON data
 
@@ -1503,7 +1503,7 @@ You select **View progress** for PR001. This happens:
 
 **Commit and Jira task.** Commit `9f2c41a` names JT01. It is evidence that something was done. It adds no hours, so the 3.00 h are not counted twice.
 
-**One small PB11 change.** An environment with collected activity keeps its project, type and name. Otherwise later records would no longer match, because the file uses the old name. A second environment with the old name could even collect the same commits again.
+**Two small PB11 changes.** Load Jira tasks leaves out records with the ID of another project, so a name that is used again brings in no foreign tasks. And an environment with collected activity keeps its project, type and name. Otherwise later records would no longer match, because the file uses the old name. A second environment with the old name could even collect the same commits again.
 
 ## Chapter 22. Automated testing
 
@@ -1589,7 +1589,7 @@ Django creates a separate empty database for tests and removes it afterwards. Yo
 ### 22.3 Running the tests
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py test                            # all 458
+.\.venv\Scripts\python.exe manage.py test                            # all 462
 .\.venv\Scripts\python.exe manage.py test portal.test_pb12_progress  # one file
 .\.venv\Scripts\python.exe manage.py test --verbosity 2              # with names
 ```
@@ -1801,16 +1801,16 @@ No. Counts describe project work. The page lists people by ID and has no ranking
 ### Quality
 
 **34. How many tests are there?**
-458. 346 existed before and all still pass. 112 are new.
+462. 346 existed before and all still pass. 113 are new for PB12, and 3 protect the correction in PB11.
 
 **35. What is a trigger and why do you need it?**
-A rule inside the database. Bulk updates skip Django's validation, but not a trigger.
+A rule inside the database. Bulk updates skip Django's validation, but not a trigger. One gap is known: the SQL command `INSERT OR REPLACE` gets around the PB12 triggers. The portal never uses it.
 
 **36. Did you change old migrations?**
 No. I added 0011, and 0012 and 0013 for the corrections after the review. Tests upgrade from 0010, 0011 and 0012 and check that every old row and trigger is unchanged.
 
 **37. What are the limitations?**
-A manager cannot change the status of an existing task yet. The portal does not know when an assignment became inactive. The data is sample data. Load Jira tasks of PB11 still finds tasks by project name. If the database stays locked, a failed run is only in the log. Manual QA is still open.
+A manager cannot change the status of an existing task yet. The portal does not know when an assignment became inactive. The data is sample data. Somebody who can write to the database file can replace saved activity with `INSERT OR REPLACE`. If the database stays locked, a failed run is only in the log. Manual QA is still open.
 
 **38. Did you use AI?**
 Yes, Claude Code helped with analysis, code, tests and documents. Another AI tool reviewed the code and found 13 points. I decided which ones to fix. The AI use log says what was done. I reviewed the code and can explain it.

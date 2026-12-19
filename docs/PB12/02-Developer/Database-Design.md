@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.2 · 19 December 2026
+Review owner: Sanjay, Developer · v2.3 · 19 December 2026
 
 Migration `0011_pb12_activity` adds two tables, one index of its own and six triggers. Django adds indexes for the foreign keys and SQLite for the unique rules. It changes no existing table, row or trigger.
 
@@ -66,7 +66,7 @@ A trigger is a small rule inside the database. It also works when code skips Dja
 | --- | --- |
 | `pb12_activity_insert` | Activity for a completed project, an employee who is not active on the team, a wrong environment type, or a PB02 record of another employee |
 | `pb12_activity_source` | A PB02 record of another project, or a wrong saved project name |
-| `pb12_activity_update` | Every change to saved activity |
+| `pb12_activity_update` | Every UPDATE of saved activity |
 | `pb12_activity_delete` | Deleting activity of a completed project |
 | `pb12_environment_update` | Changing the project, type or name of an environment that has activity |
 | `pb12_calendar_update` | Changing the employee, ID or date of a linked meeting |
@@ -83,6 +83,10 @@ Corrections to a linked meeting's title, time or response, or to logged hours, a
 SQLite checks neither the length of a text nor that a number is whole. A normal check constraint could do it, but Django must rebuild the table to add one. This was tried in a separate copy of the code. The migration stopped with "error in trigger pb12_environment_update: no such table", because that trigger uses the activity table. Triggers need no rebuild, and earlier stories already use them.
 
 **Not covered.** The triggers check new rows. Rows saved before migration 0013 are not checked again. The text in `project_code` has no length check in the database. A wrong value there only means that the record matches no project.
+
+**Known limitation N01.** With `INSERT OR REPLACE`, SQLite deletes the old row without starting the triggers for UPDATE and DELETE. This command can replace saved activity, a linked PB02 record or a work environment. The portal never uses it. PB04 has its own insert trigger against this, PB12 does not.
+
+**Known limitation N02.** Direct SQL can still save a text over the limit if it contains a NUL character, the time `24:00:00`, and a source project name on a commit.
 
 ## 4. Transactions and simultaneous runs
 

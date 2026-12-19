@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-From Sanjay, Developer, to Nusaiba, QA · v2.2 · 19 December 2026
+From Sanjay, Developer, to Nusaiba, QA · v2.3 · 19 December 2026
 
 > **Wait for Sanjay's start. No manual test has been done yet.** An independent review said on 19 December 2026 that the first version was not ready. Ten of its 13 findings are corrected. A second independent review is prepared. All results below come from automated checks by the developer's side.
 
@@ -65,16 +65,16 @@ The numbers are valid until 15 January 2030. One sample commit is dated then, to
 | No approved hours, chart or month filter | Left out by decision D-05 |
 | After M07 the time of the last collection looks the same | The page shows hours and minutes. Wait one minute before you collect again |
 | A cancelled or corrected meeting disappears from the page | The page follows the PB02 record |
-| Three limits of the independent review, F05, F07 and F12 | Known. See the [Implementation notes](Implementation-Notes.md), section 7 |
-| Load Jira tasks finds tasks by project name | This is PB11. Its risk with reused names is described in the [Implementation notes](Implementation-Notes.md), section 8 |
+| The limits F05, F07, F12, N01 and N02 | Known. See the [Implementation notes](Implementation-Notes.md), section 7 |
+| After a project is renamed, Load Jira tasks finds no new tasks and a message says so | This is PB11. It finds tasks by project name and leaves out records with the ID of another project. See the [Implementation notes](Implementation-Notes.md), section 8 |
 | `/favicon.ico` gives 404 | It existed before PB12 and has no effect |
 
 ## 5. Automated results
 
 | Check | Result on 19 December 2026 |
 | --- | --- |
-| Automated tests | 458 passed, 0 failed (346 existing and 112 new) |
-| Browser checks in Chrome | 40 passed, 0 failed, at six screen widths |
+| Automated tests | 462 passed, 0 failed (346 existing, 113 new for PB12, 3 for a correction in PB11) |
+| Browser checks in Chrome | 40 passed, 0 failed, at six screen widths. Done before the last two small corrections (N03 and PB11) |
 | Deliberate faults in copies of the code | 42 of 42 noticed by the tests |
 | Independent review | 13 findings in the first version. 10 fixed, 3 known limitations. The corrections were not reviewed again |
 | Firefox, Safari, real phones, screen readers | **Not tested** |

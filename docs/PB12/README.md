@@ -2,7 +2,7 @@
 
 Smart Time and Leave Assistance · Jira MPMT-57 · Epic E1 · Sprint 1 · Medium priority
 
-Version 2.2 · 19 December 2026 · Branch `feature/pb12-activity-monitoring`. Documents marked v2.1 did not need a change
+Version 2.3 · 19 December 2026 · Branch `feature/pb12-activity-monitoring`. Documents marked v2.1 or v2.2 did not need a change
 
 PB12 collects commits, Jira work, meetings and test runs from sample data. Each project manager sees one progress page with task completion, activity, test results and the latest work of each team member.
 
@@ -11,11 +11,12 @@ PB12 collects commits, Jira work, meetings and test runs from sample data. Each 
 | Area | State |
 | --- | --- |
 | Development | Built, and corrected after an independent review. Sanjay approved the first eight corrections. Local commits only |
-| Automated tests | 458 of 458 passed, including all 346 existing tests |
+| Automated tests | 462 of 462 passed, including all 346 existing tests |
 | Browser checks in Chrome | 40 of 40 passed |
 | Manual QA | **Not done.** 26 checks are ready for Nusaiba |
 | BA confirmation | **Open.** D-04 and seven smaller decisions |
 | Independent review | Done once, on the first version: not ready, 13 findings. 10 are corrected, 3 are documented as limitations. **The corrections have not been reviewed.** The [brief for the second review](Independent-Reassessment-Brief.md) is ready |
+| Known limitations | F05, F07, F12, N01 and N02, see the [Implementation notes](02-Developer/Implementation-Notes.md), section 7 |
 | Database on Sanjay's computer | Migration 0011 applied. **0012 and 0013 not applied yet.** They were checked on fresh copies together with the sample loader |
 | GitHub and Jira | **Not pushed, no pull request, Jira not changed** |
 

@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Prepared for Miyashi, Scrum Master · v2.2 · 19 December 2026
+Prepared for Miyashi, Scrum Master · v2.3 · 19 December 2026
 
 > **Observations from the development files. They are not the opinions of team members.** The team adds its own points in the meeting.
 
@@ -23,7 +23,7 @@ Prepared for Miyashi, Scrum Master · v2.2 · 19 December 2026
 | The first design stored meetings twice | Corrected at Checkpoint 01 |
 | The first use case diagram collected activity on each page view | Corrected at Checkpoint 01 |
 | A task's status cannot be changed on the page, so completion stays low | Decision D-04 is open |
-| PB02 stored a project name and no project ID | A reused name could show old work to another manager (F01). Corrected with migration 0012. PB11 has the same weakness in Load Jira tasks |
+| PB02 stored a project name and no project ID | A reused name could show old work to another manager (F01). Corrected with migration 0012. Load Jira tasks of PB11 had the same weakness and is corrected too |
 | Reports said "verified" for more than the tests had checked | 29 corrections in the documents (D01 to D29) |
 
 ## 3. Ideas to discuss

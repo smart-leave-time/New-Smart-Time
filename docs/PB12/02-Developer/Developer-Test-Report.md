@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.2 · 19 December 2026
+Review owner: Sanjay, Developer · v2.3 · 19 December 2026
 
 > **Automated and browser checks passed on the corrected version. Manual QA and a second independent review are open.** Every result here was really produced on 19 December 2026. The outputs are in [Evidence](../Evidence/).
 
@@ -18,12 +18,16 @@ Windows 11, Python 3.14.6, Django 6.0.11, SQLite 3.50.4, Chrome 159. Tests use D
 | `makemigrations --check --dry-run` | No changes detected | `automated-tests.txt` |
 | `migrate --check` | Nothing pending | `automated-tests.txt` |
 | Migrations 0012 and 0013 and the sample loader on a fresh copy of the real database | All older records identical. 23 missing project IDs filled. `check_records` finds no differences | `database-copy-check.txt` |
-| Complete test suite | **458 passed, 0 failed** | `automated-tests.txt` |
+| Complete test suite | **462 passed, 0 failed** | `decisions-check.txt` |
+| Complete test suite on the version before, `dafd63c` | 458 passed, 0 failed | `automated-tests.txt` |
 | Browser checks | **40 passed, 0 failed** | `browser-checks.txt`, screenshots |
 | Sample data against a separate calculation | 6 runs, 7 sets of figures and all 26 saved records equal | `sample-data-comparison.txt` |
 | Deliberate faults | 42 of 42 noticed | `fault-check.txt` |
 | First 19 review tests on the first version, `afc5be8` | 16 fail: 13 because of the findings, 3 because the new column is missing there. 3 check behaviour that was already correct | `review-tests-before-fix.txt` |
 | 8 newer review tests on the version before them, `ea4ca03` | 7 fail. 1 checks behaviour that was already correct | `review-tests-before-fix.txt` |
+| 4 tests for N03 and PB11 on the version before them, `f42cf15` | 3 fail. 1 checks behaviour that was already correct | `decisions-check.txt` |
+
+After N03 and the PB11 correction, only the complete test suite, the check for missing migrations and the PB11 steps on a copy of the database were run again. The other results are from `dafd63c`.
 
 ## 3. New tests
 
@@ -32,9 +36,10 @@ Windows 11, Python 3.14.6, Django 6.0.11, SQLite 3.50.4, Chrome 159. Tests use D
 | `test_pb12_collection.py` | 39 | Matching, duplicates, left-out records, run history, command |
 | `test_pb12_database.py` | 16 | Constraints, triggers, admin, all three upgrades, overlapping runs |
 | `test_pb12_progress.py` | 27 | Figures, page, button, access, privacy |
-| `test_pb12_workflow.py` | 3 | The complete workflow and independence of timesheets |
+| `test_pb12_workflow.py` | 4 | The complete workflow, independence of timesheets, the message after a rename |
 | `test_pb12_review.py` | 27 | The ten fixed findings of the independent review, and the sample loader |
-| **Total** | **112** | |
+| **Total for PB12** | **113** | |
+| `test_pb11_name_reuse.py` | 3 | PB11: Load Jira tasks when a project name is used again |
 
 Eight PB12 tests of the first version were adapted, because PB02 records now match by project ID and no longer by name. No check was removed. The upgrade test for migration 0012 now names 0012 as its goal, because 0013 is newer. The 346 tests of earlier stories were not changed.
 

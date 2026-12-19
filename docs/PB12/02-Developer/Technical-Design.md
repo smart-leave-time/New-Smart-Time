@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.2 · 19 December 2026
+Review owner: Sanjay, Developer · v2.3 · 19 December 2026
 
 > **Status: built as described here.** Version 1 proposed copying meetings and worklogs into one new table, and four triggers. The Checkpoint 01 review changed that. This document explains the final design and why.
 
@@ -58,9 +58,10 @@ Review owner: Sanjay, Developer · v2.2 · 19 December 2026
 | `portal/templates/portal/project_detail.html` | One View progress button |
 | `portal/static/portal/portal.css` | One new PB12 section |
 | `portal/admin.py` | Two view-only lists |
-| `portal/test_pb12_*.py` | 112 new tests |
+| `portal/test_pb12_*.py` | 113 new tests |
+| `portal/projects.py`, `portal/test_pb11_name_reuse.py` | PB11: the message after a rename, and Load Jira tasks leaves out records of other projects. 3 tests |
 
-`suggestions.py`, `entries.py`, `submission.py`, `projects.py`, `permissions.py` and `forms.py` are not changed.
+`suggestions.py`, `entries.py`, `submission.py`, `permissions.py` and `forms.py` are not changed.
 
 ## 5. Database design
 
@@ -171,5 +172,7 @@ See [Activity collection logic](Activity-Collection-Logic.md) and [Progress calc
 | D-04 not built | The status of an existing task can only be changed in admin. Adding a task changes completion too, because the total grows | BA decision |
 | F05: a page view can clean up old messages in the sign-in session | No business data changes | None needed |
 | F07: a database that stays locked for the whole run | The failed run is only in the log, not in the history | A separate log view |
+| N01: `INSERT OR REPLACE` with direct SQL | Saved activity and linked records can be replaced. The portal never uses this command | Insert triggers as in PB04, in a new migration |
+| N02: unusual values with direct SQL | A text with a NUL character can be too long, `24:00:00` is accepted, a commit can have a source project name | Stricter checks in a new migration |
 | The limit of 1,000,000 tests for one run | Chosen by the developer's side | BA can change it |
 | F12: history and figures can look different | A project created during a run, or a page where all activity is hidden, can show "No activity collected yet" next to a successful run | Clearer text |
