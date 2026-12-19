@@ -1,0 +1,53 @@
+# Access rules
+
+PB12 · Collect work activities and monitor project progress · Jira MPMT-57
+
+Review owner: Warun, Business Analyst · v2.0 · 19 December 2026
+
+> **Status: built, waiting for BA review.** PB12 reuses the PB01 roles and the PB11 project ownership check. It adds no new role.
+
+## Who can do what
+
+| Action | Project's own manager | Other manager | Employee on the project | Signed out |
+| --- | --- | --- | --- | --- |
+| Open View progress | Yes | Access denied (403) | Access denied (403) | Sign-in page |
+| Select Collect activity | Yes, if the project is open | Access denied (403) | Access denied (403) | Sign-in page |
+| Collect on a completed project | Refused with a message | Access denied (403) | Access denied (403) | Sign-in page |
+| Open My Projects and My Timesheet | No | No | Yes, unchanged | Sign-in page |
+
+The **schedule** has no account. It runs as a command on the computer, never through a web page. Staff with Django admin rights can look up collected activity and runs but cannot add, change or delete them.
+
+## What a manager sees on the progress page
+
+| Information | Shown | Reason |
+| --- | --- | --- |
+| Tasks, completion and test results of own projects | Yes | AC02 |
+| Commits, Jira work, meetings and test runs of own projects | Yes | AC01 and AC02 |
+| Work of the same employee on another manager's project | No | BR-16 |
+| Meetings that match no project | No | They may be personal |
+| Reasons why records were left out | Only as counts | A name or code could belong to another manager's team |
+| Draft, pending or approved timesheets | No | AC03. The existing dashboard still lists submitted weeks |
+| Timesheet suggestions, manual entries and draft totals | No | AC03 and BR-18 |
+
+After an employee moves to another manager, the old manager keeps seeing the activity already collected for the old project, and nothing newer. The new manager does not see the old project.
+
+## How the rules are enforced
+
+1. **The server decides.** Each request checks the role, then looks for the project among the manager's own projects. Hiding a button is never the only protection.
+2. **Same answer for unknown and forbidden.** PR999 and another manager's PR003 return an identical page, so nobody can test which project IDs exist.
+3. **Viewing never changes data.** Collecting needs a POST request with a CSRF token.
+4. **Private pages are not cached,** so the Back button after signing out does not show them.
+5. **No timesheet queries.** An automated test records every database query of the progress page and fails if one touches a timesheet table.
+
+## Checks for QA
+
+| Check | Expected |
+| --- | --- |
+| M01 opens `/manager/projects/PR001/progress/` | 200 |
+| M01 opens PR003, then PR999 | 403 twice, with identical pages |
+| M02 opens PR001 | 403 |
+| E01 opens PR001 | 403 |
+| A signed-out visitor opens PR001 | Redirect to sign-in |
+| E01 or M02 sends a POST to collect PR001 | 403 and no new records |
+| M01 sends a GET to the collect address | 405 |
+| M01 opens PR001 while E01 has a draft | No draft reference, hours or status on the page |

@@ -1,0 +1,218 @@
+# Requirements
+
+PB12 · Collect work activities and monitor project progress · Jira MPMT-57 · Epic E1 · Sprint 1 · Medium priority
+
+Review owner: Warun, Business Analyst · v2.0 · 19 December 2026
+
+> **Status: built, waiting for BA and QA review.** Sanjay approved decisions D-02, D-03 and D-05 with changes at Checkpoint 01. Decision D-04 waits for BA confirmation and is not built. Section 22 lists every decision. Six more (D-06 to D-11) are built as proposed but not confirmed, and D-01 needs a yes for its new sample file.
+
+## 1. Feature overview
+
+PB12 collects commits, Jira work, meetings and test runs from the sample data of each project's connected tools. It links every activity to the right employee and project once. The project's manager then sees one progress page with task completion, work activity, test results and the latest work of each team member.
+
+## 2. Business problem
+
+After PB11 a manager can set up a project, connect its tools and assign people. The project page shows what was planned, but not what has happened. The manager would have to open GitHub, Jira, the calendar and the test runner separately, so a delay may be noticed late.
+
+## 3. Business objective
+
+Give each manager one page per project that shows what has happened and how much is finished, without exposing any employee's private timesheet.
+
+## 4. Solution
+
+- A **collection service** checks each sample record and saves the valid new ones. It runs on a schedule every 15 minutes, from a command, or from the manager's button.
+- A **run history** records every collection, also when nothing new was found or the run failed.
+- A **progress page** calculates its figures from saved tasks and activity. Opening it never changes data.
+
+## 5. The whole business workflow
+
+| Step | Who | What happens | Story |
+| ---: | --- | --- | --- |
+| 1 | Manager | Signs in | PB01 |
+| 2 to 4 | Manager | Creates the project, connects work environments, assigns employees and tasks | PB11 |
+| 5 to 6 | Employee | Signs in and sees assigned projects and tasks | PB01, PB11 |
+| 7 to 8 | Employee | Works in GitHub, Jira, Calendar and the test runner (sample data) | Sample data |
+| 9 to 10 | Schedule | Collects, checks and stores eligible activity every 15 minutes | **PB12** |
+| 11 | Manager | Monitors project progress | **PB12** |
+| 12 | Portal | Offers the same meetings and Jira work as timesheet suggestions | PB02 |
+| 13 to 14 | Employee | Confirms, edits, rejects or adds work | PB03 |
+| 15 | Employee | Submits the timesheet | PB04 |
+| 16 | Manager | Reviews the submitted timesheet | PB05, not built |
+
+**Steps 11 and 12 are independent.** Both read the same meeting and Jira records. The employee can prepare a timesheet even if nothing was ever collected and no manager ever opened the progress page.
+
+## 6. One source for each piece of data
+
+| Business data | Only place it is stored | Used by |
+| --- | --- | --- |
+| Managers, employees, reporting lines | `ManagerProfile`, `EmployeeProfile` | All stories |
+| Projects, environments, team, tasks | `Project`, `WorkEnvironment`, `ProjectAssignment`, `ProjectTask` | PB11, PB12 |
+| **Meetings** | `CalendarMeeting` | PB02 suggestions and PB12 |
+| **Jira work and logged hours** | `JiraTaskActivity` | PB02 suggestions, PB11 Load Jira tasks and PB12 |
+| Commits and test runs | `ProjectActivity`, collected from `pb12_data.json` | PB12 |
+| Which project a meeting or Jira record belongs to | `ProjectActivity` link | PB12 |
+| Collection results | `CollectionRun` | PB12 |
+| Recorded working hours | `Timesheet` and its entries | PB01 to PB04. **PB12 never reads or changes them** |
+
+For a meeting or Jira record PB12 stores only a link, never its title, time or hours. If the source record is corrected, both the suggestion and the progress page show the corrected value.
+
+## 7. Scope
+
+**Included:** scheduled and manual collection of four activity types, matching, duplicate prevention, run history, the progress page, access rules and timesheet privacy.
+
+**Not included:**
+
+- Real connections to GitHub, Jira, calendars or test tools, and live updates.
+- Screenshots, keystrokes, browser history or any other employee surveillance.
+- Productivity scores or rankings.
+- Turning activity into timesheet hours, or showing timesheet hours on the progress page.
+- Approved hours, weekly commit chart, month filter and an In review status (D-05).
+- Changing the status of an existing task (D-04, waiting for the BA).
+- Approving timesheets (PB05) and leave features.
+
+## 8. User stories
+
+**PB12-US-01.** As a manager, I want work activities from the connected environments collected for each project and shown as project progress, so that I can see what is happening and spot delays early.
+
+**PB12-US-02.** As an employee, I want my draft timesheet to stay private while my project activity is shown, so that nobody judges hours I have not submitted. *(Derived from the third backlog criterion.)*
+
+## 9. Functional requirements
+
+The last column gives the backlog criterion (AC01, AC02 or AC03) that each requirement supports.
+
+| ID | Requirement | Backlog |
+| --- | --- | --- |
+| PB12-FR-01 | Read commits and test runs from the sample file, and meetings and Jira work from the existing PB02 records, for each connected environment. | AC01 |
+| PB12-FR-02 | Link each activity to the correct project. Never guess when the match is not certain. | AC01 |
+| PB12-FR-03 | Link each activity to an employee by employee ID, and only if that employee is on the project team. | AC01 |
+| PB12-FR-04 | Save the same activity once, however often collection runs, also when two runs overlap. | AC01 |
+| PB12-FR-05 | Leave out records that are invalid, unmatched or not allowed by a rule, and report how many and why. | AC01 |
+| PB12-FR-06 | Let the project's manager start a collection with a button. Viewing the page never starts one. | AC01 |
+| PB12-FR-07 | Show the overview: ID, name, client, type, status, dates, estimated hours, assigned employees and most recent activity. | AC02 |
+| PB12-FR-08 | Show tasks by status and the completion percentage. | AC02 |
+| PB12-FR-09 | Show commits, Jira worklogs with logged hours, meetings and test runs. | AC02 |
+| PB12-FR-10 | Show tests executed, passed and failed, and the pass rate. | AC02 |
+| PB12-FR-11 | Show each team member's role, activity counts and latest activity. | AC02 |
+| PB12-FR-12 | Show the 10 most recent activities, newest first. | AC02 |
+| PB12-FR-13 | Allow only the project's own manager to view progress or collect activity. | AC02, AC03 |
+| PB12-FR-14 | Never read or show timesheets, suggestions, manual entries or their totals. | AC03 |
+| PB12-FR-15 | Keep collected activity when a project is renamed or completed, or an employee leaves the team. | AC01, AC02 |
+| PB12-FR-16 | Collect every open project on a schedule every 15 minutes, with nobody signed in and the web server stopped. | AC01 |
+| PB12-FR-17 | Record every collection with its time, starter, counts and result. Show the last successful one on the page. | AC01, AC02 |
+
+## 10. Non-functional requirements
+
+| ID | Requirement | How it is measured |
+| --- | --- | --- |
+| PB12-NFR-01 | Safe requests | Collection accepts only POST with a CSRF token. Pages are not cached. Text from the sample data is escaped. |
+| PB12-NFR-02 | Data integrity | The database refuses duplicates and bad values even when Django validation is skipped. A failed collection saves no activity. |
+| PB12-NFR-03 | Usable on every screen | No sideways scrolling or split words from 320 to 1366 px. Controls work by keyboard. Colour always has text beside it. |
+| PB12-NFR-04 | Steady performance | The number of database queries does not grow with the number of employees or activities. |
+| PB12-NFR-05 | Consistent time | Every activity time has a time zone. Pages show Sri Lanka time, like the PB04 submission time. |
+| PB12-NFR-06 | No regression | The 346 existing tests still pass, no applied migration is edited and no new dependency is added. |
+
+## 11. Acceptance criteria
+
+The three backlog criteria are kept word for word in [User stories and acceptance criteria](User-Stories-and-Acceptance-Criteria.md), with a scenario for every requirement above.
+
+## 12. Business rules
+
+See [Business rules](Business-Rules.md), PB12-BR-01 to PB12-BR-25.
+
+## 13. Access rules
+
+See [Access rules](Access-Rules.md).
+
+## 14. Preconditions
+
+The migrations are applied. The manager has an active account and manages the project. To collect anything, the project must be open, have a connected GitHub, Jira, Calendar or Test runner environment and have an active team member with sample activity.
+
+## 15. Postconditions
+
+After a successful collection, each new activity is saved once and the run is recorded. After a failed collection, no activity has changed and the failed run is recorded. Viewing progress never changes any data.
+
+## 16. Main workflow
+
+1. Every 15 minutes the schedule collects all open projects.
+2. The manager signs in, opens **Projects**, then the project, then **View progress**.
+3. The portal checks that the manager owns the project and shows the saved figures with the last collection time.
+4. If the manager wants newer data immediately, they select **Collect activity**.
+5. The page reloads with the updated figures and the counts.
+
+## 17. Alternative workflows
+
+| ID | Situation | Result |
+| --- | --- | --- |
+| A1 | The operator runs `collect_project_activities` | Every project is collected and the command prints the counts and reasons |
+| A2 | Nothing is new | "No new activity found." The run is still recorded |
+| A3 | The project has no tasks | "No tasks yet" instead of a percentage |
+| A4 | The project has no supported environment | The page explains this and links to Add environment |
+| A5 | The project is completed | History is shown and the Collect button is hidden |
+| A6 | The employee opens My Timesheet before any collection | PB02 suggestions work as before |
+
+## 18. Exception workflows
+
+| ID | Situation | Result |
+| --- | --- | --- |
+| E1 | Signed out | Sent to the sign-in page |
+| E2 | Employee, unknown project or another manager's project | Access denied (403). The last two look identical |
+| E3 | A record has a missing ID or summary, a bad time or bad test counts | Counted as invalid and not saved. The other records continue |
+| E4 | Unknown employee, project or environment | Counted as unmatched. It is never given to someone else |
+| E5 | The sample file is unusable, or the database stays busy | Nothing is saved. The failed run is recorded and the page shows it with the earlier figures |
+| E6 | Two collections overlap | The second waits, then finds everything already collected |
+
+## 19. Validation requirements
+
+| Field | Rule |
+| --- | --- |
+| Commit or test run ID, and summary | Required, not blank. At most 64 and 200 characters |
+| Date and time | A real date and time that includes a time zone |
+| Passed and failed tests | Whole numbers, 0 or more. Both can be 0 |
+| Meeting times and logged hours | Already checked by the PB02 tables. PB12 does not store them again |
+
+## 20. Dependencies
+
+PB01 supplies accounts, roles and reporting lines. PB02 supplies meetings and Jira work. PB11 supplies projects, environments, assignments and tasks. No new package is needed. The 15-minute schedule needs Windows Task Scheduler or cron, described in the [Scheduling guide](../02-Developer/Scheduling-Guide.md).
+
+## 21. Assumptions
+
+- **A-01.** Employee IDs such as E01 identify people in the sample data. Display names are never used for matching.
+- **A-02.** The environment name identifies the tool's data, so it must match the sample file exactly (for example *portal repository*). The web link is not proof of a match.
+- **A-03.** Activity dated before the project start is kept, because project dates are plans that can change.
+- **A-04.** Tests executed means passed plus failed.
+
+## 22. Decisions
+
+| ID | Question | Answer | Status |
+| --- | --- | --- | --- |
+| D-01 | Where does the activity come from? | Meetings and Jira work: the existing PB02 tables, through links. Commits and test runs: the new file `pb12_data.json`, because no table held them. This replaces the first proposal, which would have copied PB02 records. | Follows the "single source" instruction. **The new file still needs a yes** |
+| D-02 | When is activity collected? | Every 15 minutes by a schedule, by command, or with the manager's button. Opening the page only reads. | **Approved** 19 December, with changes |
+| D-03 | What happens when an employee becomes inactive or changes manager? | Keep collected activity. Collect nothing new while the assignment is inactive. | **Approved** 19 December |
+| D-04 | How does a task become Done? | See the proposal below. | **Waiting for BA confirmation. Not built** |
+| D-05 | Which parts of UI mockup 9 are left out? | Approved hours, the weekly commit chart, the month filter and the In review status. | **Approved** 19 December |
+| D-06 | How are percentages rounded? | One decimal place, half up, without a trailing .0: 60%, 33.3%. | **Not confirmed.** Built as proposed |
+| D-07 | What if a saved commit or test run changes later in the source? | Keep the first version. Meetings and Jira work always show the current PB02 record. | **Not confirmed.** Built as proposed |
+| D-08 | How many recent activities are shown? | 10 for the project, and the latest one of each team member. | **Not confirmed.** Built as proposed |
+| D-09 | PB02 records do not say which board or calendar they came from. Which environment is recorded? | The first connected one of that type. The project itself is always certain. | **New, not confirmed.** Built as proposed |
+| D-10 | What happens to new meetings and Jira work after a project is renamed? | Saved activity stays with the project. New PB02 records match only the current name, exactly like PB11 Load Jira tasks, which already warns about this. | **New, not confirmed.** Built as proposed |
+| D-11 | How long is the run history kept? | No automatic clean-up. The schedule adds about 96 short rows a day. | **New, not confirmed.** Built as proposed |
+
+Decisions D-06 to D-11 can each be changed in one place in the code without a new design.
+
+### D-04: proposed PB11 supporting enhancement, for Warun to confirm
+
+**The gap.** A manager can choose a status only when adding a task. Load Jira tasks creates To do or In progress, never Done. Today an existing task can only be changed in Django admin, so completion stays low in normal use.
+
+**The proposal.** Add a small status selector for each task on the existing project page. It would reuse `ProjectTask`, allow only the responsible manager, refuse completed projects, check the value on the server and use POST with a CSRF token. Load Jira tasks already skips tasks that exist, so it would never overwrite the manager's choice. Commits, meetings and tests would never complete a task.
+
+**What we need from the BA.** A yes or no, and whether it belongs to PB11 or a new backlog item. Until then, demonstrations use tasks added with the status Done.
+
+## Sources and evidence
+
+| Source | What it settles |
+| --- | --- |
+| Sprint 1 backlog workbook *Finallized one.xlsx*, 17 December 2026, row PB-12 | Story, three criteria, E1, Medium, Sprint 1 |
+| *Product backlog template.xlsx*, 18 December 2026, row PB-12 | The same story in plainer words. No conflict found |
+| *Sprint-1-UC-PB-12-Activities-and-monitoring.png* | Actors and use cases. It drew collection inside every page view. D-02 replaces that, and the new [Use-Case](Use-Case.pdf) diagram shows the schedule |
+| *Smart-Time-UI-Mockups.pdf*, screens 5, 7 and 9 | The View progress button and the progress page |
+| Checkpoint 01 instruction from Sanjay, 19 December 2026 | The 16-step workflow, single source rule, D-02, D-03 and D-05 |
