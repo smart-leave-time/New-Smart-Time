@@ -1,3 +1,87 @@
+PB12 | Product Backlog.xlsx, Product backlog D8 | 19 December 2026
+Developer browser automation with Playwright against a loopback Django server.
+Fresh isolated SQLite demo. Date and status changes used this test database only.
+Date in Sri Lanka was 19 December. At 320, 375, 390, 768, 1024 and 1366 px
+the page width matched the viewport and the checked controls and table cells fit.
+Saved statuses were checked after viewing PR500. The past end date was retained
+when PR001 was completed. M01 was denied the draft before submission.
+M02 and E01 could not open M01's project progress. The intentional missing-file
+check exercised rollback and recovery. The existing favicon request returned 404.
+
+Selected console results (test URLs and generated identifiers omitted)
+chrome 159.0.8154.108
+PASS login and forbidden access
+PASS PR500 None ['Active'] 33.3%
+PASS PR500 2026-12-19 ['Active'] 33.3%
+PASS PR500 2026-12-20 ['Active'] 33.3%
+PASS PR500 2026-12-18 ['Planned', 'Delayed'] 33.3%
+PASS PR500 2026-12-18 ['On hold', 'Delayed'] 33.3%
+PASS PR500 2026-12-18 ['Active', 'Delayed'] 33.3%
+PASS layout delayed 320 375 390 768 1024 1366
+PASS layout empty 320 1366
+PASS project, environment, assignment, tasks, 33.3% and empty history
+PASS layout project 320 1366
+PASS suggestions, confirm, edit, reject, manual. Rows 11 hours 3.75
+PASS Delayed page, draft 403, 7 tasks then 0 new, 17 activities then 0 new, last 10 visible
+PASS layout progress 320 375 390 768 1024 1366
+PASS layout failure 320 1366
+PASS layout submitted 320 1366
+PASS privacy, keyboard collection, repeat, failed run, recovery and submission lock
+PASS Completed, past end date, no Delayed, read-only
+msedge 159.0.4402.55
+PASS layout edge-completed 320 375 390 768 1024 1366
+PASS layout edge-delayed 320 375 390 768 1024 1366
+PASS Edge completed hidden and On hold delayed
+PASS no page JavaScript errors
+
+Additional Chrome check on a separate temporary copy migrated through 0014.
+Date and status were set through the manager forms. Saved values were checked
+after each progress reload. No JavaScript errors occurred.
+PASS created an Active overdue project without tasks. Delayed appeared.
+PASS saved through Edit project, reloaded progress, 100% done, 2026-12-19 ['Active']
+PASS saved through Edit project, reloaded progress, 100% done, None ['Active']
+PASS saved through Edit project, reloaded progress, 100% done, 2026-12-20 ['Planned']
+PASS saved through Edit project, reloaded progress, 100% done, 2026-12-18 ['Planned', 'Delayed']
+PASS saved through Edit project, reloaded progress, 100% done, 2026-12-18 ['On hold', 'Delayed']
+PASS saved through Edit project, reloaded progress, 100% done, 2026-12-18 ['Active', 'Delayed']
+PASS saved through Edit project, reloaded progress, 100% done, 2026-12-18 ['Completed']
+
+------------------------------------------------------------------------
+Earlier developer evidence (before the Delayed change)
+
+PB12 FINAL DEVELOPER CHECKS | 19 December 2026 | working tree based on 1ed2a87
+Developer browser automation with Playwright, loopback Django server, fictional accounts.
+Fresh temporary database. Session credentials generated for this copy only.
+Chrome 159.0.8154.108 on Windows and Edge 159.0.4402.55. No QA sign-off.
+Checked document width and text or control overflow at the listed widths in pixels.
+
+Chrome
+PASS manager and employee login. Other manager, employee and unknown project denied.
+PASS created PR500, added a GitHub environment, assigned E01 and created three tasks.
+PASS one Done out of three showed 33.3%. First run with no activity showed current empty state.
+PASS empty progress and project detail at 320 and 1366.
+PASS assigned employee saw tasks and no progress link.
+PASS PR001 Jira load created 7 tasks then zero. Progress reload created no activity.
+PASS E01 loaded 11 suggestions before PR001 collection. Confirmed, edited, rejected
+     and manually added hours. The saved amount was 3.75 h. Draft access refused.
+PASS keyboard collection saved 17 PR001 activities. Repeating preserved draft data.
+     15.50 h from Jira, 10 recent entries. No draft reference on progress.
+PASS populated progress at 320, 375, 390, 768, 1024 and 1366.
+PASS missing file on the test server preserved figures and showed the last success.
+PASS failure message and submitted page at 320 and 1366.
+PASS submission locked the week. Only its own manager could open it from the two tested.
+PASS recovery cleared the failure warning. Submission, suggestions, manual entries
+     and timesheet fields were identical after another collection.
+PASS completed project read-only. No Collect activity control.
+
+Edge
+PASS completed project read-only at 320, 375, 390, 768, 1024 and 1366.
+
+No page JavaScript errors. Existing missing favicon produced HTTP 404.
+The numbered B results and stored screenshots below are historical.
+
+--- EARLIER EVIDENCE FOLLOWS ---
+
 PB12 BROWSER CHECKS
 19 December 2026, code of commit dafd63c. Chrome, controlled by a script. Separate test database and sample file. Fictional data.
 B14, B15, B17 and B30 ran once for each listed screen width, so 32 check numbers give 40 results.

@@ -129,6 +129,24 @@ class ActivityRuleTests(StorageCase):
 
 
 class ProtectedSourceTests(StorageCase):
+    def test_replace_cannot_silently_remove_activity_or_its_linked_rows(self):
+        run = self.collect()
+        commit = ProjectActivity.objects.filter(activity_type="commit").first()
+        for row in (commit, self.meeting, self.work, self.board, run):
+            table = row._meta.db_table
+            with self.subTest(table=table), self.assertRaises(IntegrityError), transaction.atomic():
+                with connection.cursor() as cursor:
+                    cursor.execute(f"INSERT OR REPLACE INTO {table} SELECT * FROM {table} WHERE id = %s", [row.pk])
+        # SQLite also replaces rows on a unique source ID, even without the original primary key.
+        with self.assertRaises(IntegrityError), transaction.atomic(), connection.cursor() as cursor:
+            cursor.execute("""
+                INSERT OR REPLACE INTO portal_projectactivity
+                    (environment_id, employee_id, activity_type, source_id, summary, task_key, occurred_at, collected_at)
+                SELECT environment_id, employee_id, activity_type, source_id, 'Changed', task_key, occurred_at, collected_at
+                FROM portal_projectactivity WHERE id = %s
+            """, [commit.pk])
+        self.assertEqual(ProjectActivity.objects.count(), 26)
+
     def test_environment_with_activity_keeps_its_identity(self):
         self.commit().save()
         for field, value in (("name", "new name"), ("environment_type", "other"), ("project", self.mobile)):

@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.2 · 19 December 2026
+Review owner: Sanjay, Developer · v2.4 · 19 December 2026
 
 ## 1. Technology
 
@@ -27,7 +27,7 @@ PB12 adds no package. `requirements.txt` is unchanged.
 | Service | `portal/activities.py` | Collects activity. The only PB12 code that writes |
 | Service | `portal/progress.py` | Calculates the figures. Only reads |
 | Model | `portal/models.py` | Describes the tables and their rules |
-| Database | `portal/migrations/0011_pb12_activity.py`, `0012_pb12_project_origin.py`, `0013_pb12_value_checks.py` | Create tables, columns, constraints and triggers |
+| Database | `portal/migrations/0011_pb12_activity.py`, `0012_pb12_project_origin.py`, `0013_pb12_value_checks.py`, `0014_pb12_protect_history.py` | Create tables, columns, constraints and triggers |
 | Page | `portal/templates/portal/project_progress.html` | Shows the figures |
 
 The view stays short because the rules live in the services. The command and the button can then use exactly the same rules.
@@ -56,7 +56,7 @@ Manager ──> View progress (GET) ──> progress.py ──> page      (reads
 | One table for all activity types | One duplicate rule and one recent list | Some columns are empty, so a check constraint says which ones |
 | Save each run | The page can say when data was last collected | One short row every 15 minutes |
 | Write lock at the start of a run | Two runs cannot save the same activity | The second run waits for the first |
-| Triggers as well as model validation | The rules also hold for bulk updates and direct SQL, since migration 0013 also for text length, whole numbers and times | The rule exists in two places, and tests check both |
+| Triggers as well as model validation | SQLite guards cover bulk writes, values and attempts to replace collected records | The rule exists in two places, and tests check both |
 | Operating system schedule | No extra service to install | It must be registered once on each computer |
 
 ## 5. What PB12 reuses

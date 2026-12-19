@@ -2,9 +2,9 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-For the whole team · v2.3 · 19 December 2026
+For the whole team · v2.5 · 19 December 2026
 
-> **No open contradiction is known after the corrections.** Version 2.0 of this report said the same, and the independent review then found 29 wrong or too strong statements (D01 to D29). So this comparison can miss something. Each role still has to review its own documents.
+> *Product Backlog.xlsx*, Product backlog D8, supplies the three PB12 criteria. The earlier repository wording omitted the Delayed label. The project-level interpretation is pending BA review (D-12).
 
 ## 1. How it was checked
 
@@ -21,13 +21,13 @@ For the whole team · v2.3 · 19 December 2026
 
 | Check | Result |
 | --- | --- |
-| Links between documents | All work |
-| Numbering | 17 FR, 6 NFR, 24 AC, 25 BR, 11 decisions and 34 test cases, none missing |
-| Editable diagrams and PDFs | 5 of 5 equal, 13 sheets |
+| Links | Checked local Markdown targets in PB12 |
+| Numbering | 17 FR, 6 NFR, 25 scenarios, 26 BR, 12 decisions and 34 test cases, none missing |
+| Diagrams | Five diagrams, 13 sheets. Updated the use case, activity, sequence and wireframe examples for the Delayed label. No schema change. Checked XML and PDF sheet counts. No draw.io editor test |
 | Requirements with at least one test case | 23 of 23 |
-| PB12 tests linked to a test case | 113 of 113 |
+| PB12 tests linked to a test case | 120 methods mapped in Test-Cases.xlsx |
 | Sample records | 46 in the workbook, in the calculation and in the portal |
-| Code blocks in the study guide | 30 of 30 equal to the code |
+| Source excerpts | Refreshed the numbered examples in the study guide against the working tree |
 
 ## 3. The same facts everywhere
 
@@ -38,17 +38,18 @@ For the whole team · v2.3 · 19 December 2026
 | Viewing a page | Never changes business data | Rules, design, sequence diagram, test cases |
 | Matching | By project ID and exact employee ID, never by name | Requirements, rules, logic, design, study guide, test cases |
 | Source of meetings and Jira work | PB02 tables only | Requirements, ER diagram, data dictionary, sample data |
-| New tables and triggers | 2 tables and 10 triggers in migrations 0011 to 0013, 56 triggers in total | Design, database design, ER diagram, implementation notes |
+| Storage | Two PB12 tables and 13 PB12 triggers. 59 triggers in total through 0014 | Design, implementation notes and database report |
 | First and second collection | 26 new, then 0 | Sample data, test cases, handover, test report |
-| Tests | 346 existing, 113 new for PB12, 3 for PB11, 462 in total | Test reports, Definition of Done, final report |
-| Browser results | 40 of 40 in Chrome | Test reports, handover, final report |
+| Tests | 346 earlier, 120 PB12, 5 PB11 isolation. 471 total | Reports, Definition of Done |
+| Browser | Chrome workflow, Edge delayed and completed states. Earlier 40 Chrome checks retained as historical evidence | Test reports and final report |
 | D-04 | Waiting for the BA, not built | Requirements, risks, sprint review, handover |
-| Independent review | Done on the first version. Corrections not reviewed | README, handover, Definition of Done, final report |
+| D-12 | Show Delayed after the project end date until Completed. The BA must confirm this reading of AC03 | FR-07, BR-26, AC-25, TC-12, M02 |
+| Independent review | Initial review complete. Developer reassessment done. Independent approval open | README, handover, Definition of Done, final report |
 | Test counts | Whole numbers from 0 to 1,000,000 | Requirements, rules, data dictionary, validation rules |
-| Sample loader | Fills an ID only if ID and name belong together | Database design, logic, data dictionary, README |
-| Findings of the independent review | 10 corrected, 3 limitations (F05, F07, F12) | README, notes, handover, final report |
-| Points of the re-check | N01 and N02 are limitations, N03 is corrected | README, notes, database design, validation rules, final report |
-| Load Jira tasks (PB11) | By name, but never with the ID of another project | Notes, handover, regression report, final report |
+| Sample loader | Requires matching ID, name and unchanged source fields | Database design, logic, data dictionary, README |
+| Review | F05 concerns session cleanup. F07 can leave a log only. F12 corrected | Notes and final report |
+| Additional findings | 0014 closes reported N01 and N02 cases. N03 warning uses the same scope as Jira import | Database design, handover and final report |
+| Load Jira tasks (PB11) | Name plus ownership checks, including for legacy rows | Notes, handover, regression report, final report |
 | Manual QA | Not done | Checklist, execution report, handover, Definition of Done |
 
 ## 4. Corrected during development
@@ -57,13 +58,13 @@ For the whole team · v2.3 · 19 December 2026
 | --- | --- | --- |
 | Collection happened when a page was opened | First use case diagram | Schedule, command and button |
 | Meetings and Jira work were copied | First design, ER diagram and sample data | Links to the PB02 records |
-| 50 triggers expected | First design | 52, then 53 and 56 after the review |
+| 50 triggers expected | First design | 52, then 53, 56 and 59 through 0014 |
 | 23 new records expected | First sample data | 26, because the 46 records are different |
 | Three wrong line references | Study guide | Corrected and checked by script |
 | Wrong name of one test | Activity collection logic | Corrected |
 | 6 sets of figures instead of 7 | Developer test report | Corrected |
-| Number of unconfirmed decisions | Requirements, status box | D-06 to D-11, and D-01 for its new file |
-| Protection by the database described without exceptions | Requirements, rules, database design, validation rules, final report | The known limitations N01 and N02 are named |
+| Number of unconfirmed decisions | Requirements, status box | D-06 to D-12, and D-01 for its new file |
+| Integrity claims | Requirements, rules, database design and validation | 0014 guards the reported writes. Documented limits remain for existing data and direct access to SQLite |
 
 ## 5. Corrected after the independent review
 
@@ -112,5 +113,5 @@ For the whole team · v2.3 · 19 December 2026
 
 - The corrected documents have not been reviewed independently.
 - The `.drawio` files were not opened in draw.io.
-- Nobody has compared the documents with a signed product backlog. The backlog workbook was used as the source.
+- A signed backlog and the exact v4 workbook were unavailable.
 - The review by each role has not taken place.

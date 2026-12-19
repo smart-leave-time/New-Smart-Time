@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.3 · 19 December 2026
+Review owner: Sanjay, Developer · v2.5 · 19 December 2026
 
 > **Status: built as described here.** Version 1 proposed copying meetings and worklogs into one new table, and four triggers. The Checkpoint 01 review changed that. This document explains the final design and why.
 
@@ -23,7 +23,7 @@ Review owner: Sanjay, Developer · v2.3 · 19 December 2026
 | `ProjectActivity` stored title, time and hours for all types | Meetings and Jira work are one-to-one links | One source for each piece of data |
 | Command `load_pb12_data` | Command `collect_project_activities`, with a schedule | D-02 |
 | No stored run information | `CollectionRun` table | The last collection time cannot be taken from the newest activity |
-| 4 triggers (50 in total) | 6 triggers (52 in total), and four more after the independent review (56) | Linked PB02 records need the same protection PB02 gives to its suggestions |
+| 4 triggers (50 in total) | 13 PB12 triggers through 0014 (59 total) | Linked PB02 records need the same protection PB02 gives to its suggestions |
 | Completion column in the project list | Left out | The agreed navigation is Projects, Project details, View progress |
 
 ## 3. What exists and is reused
@@ -47,7 +47,8 @@ Review owner: Sanjay, Developer · v2.3 · 19 December 2026
 | `portal/models.py` | Adds `ProjectActivity`, `CollectionRun` and their choices. Adds one rule to `WorkEnvironment.clean` |
 | `portal/migrations/0011_pb12_activity.py` | Two tables, constraints, one index of its own and 6 triggers |
 | `portal/migrations/0012_pb12_project_origin.py` | Three empty columns and 1 trigger, after the independent review |
-| `portal/migrations/0013_pb12_value_checks.py` | 3 triggers that check values (F10, F11). No table is rebuilt |
+| `portal/migrations/0013_pb12_value_checks.py` | Value checks for F10 and F11 |
+| `portal/migrations/0014_pb12_protect_history.py` | Strengthens the three value checks and guards the three linked tables against replacement |
 | `portal/pb02_data.json`, `load_pb02_data.py` | The sample gives each PB02 record its project ID, but only if the project has the same ID and name in this database |
 | `portal/pb12_data.json` | 23 sample commits and test runs |
 | `portal/activities.py` | Collection service and run history |
@@ -58,8 +59,8 @@ Review owner: Sanjay, Developer · v2.3 · 19 December 2026
 | `portal/templates/portal/project_detail.html` | One View progress button |
 | `portal/static/portal/portal.css` | One new PB12 section |
 | `portal/admin.py` | Two view-only lists |
-| `portal/test_pb12_*.py` | 113 new tests |
-| `portal/projects.py`, `portal/test_pb11_name_reuse.py` | PB11: the message after a rename, and Load Jira tasks leaves out records of other projects. 3 tests |
+| `portal/test_pb12_*.py` | 120 tests |
+| `portal/projects.py`, `portal/test_pb11_name_reuse.py` | PB11 import and rename warning share one matching rule. Five regression tests |
 
 `suggestions.py`, `entries.py`, `submission.py`, `permissions.py` and `forms.py` are not changed.
 
@@ -107,7 +108,7 @@ See [Activity collection logic](Activity-Collection-Logic.md) and [Progress calc
 | FR-04 | BR-09 | Unique constraint, one-to-one links, `write_lock` | TC-04, 05, 08 |
 | FR-05 | BR-10 | `LeftOut`, `save_new_activity`, `collection_message` | TC-06, 26 |
 | FR-06 | BR-20 | `project_collect` | TC-09 |
-| FR-07 | BR-22 | `project_progress.html` | TC-12 |
+| FR-07 | BR-22, BR-26 | `progress.py` and `project_progress.html` show Delayed beside the status when the end date has passed and the project is incomplete | TC-12 |
 | FR-08 | BR-11, 12 | `task_progress`, `percentage` | TC-13 |
 | FR-09 | BR-13, 22, 23 | `ACTIVITY_COUNTS` | TC-14 |
 | FR-10 | BR-14 | `progress_figures` | TC-15 |
@@ -135,7 +136,7 @@ See [Activity collection logic](Activity-Collection-Logic.md) and [Progress calc
 | PB12-TC-09 | Button collects one project, viewing collects nothing | FR-06 |
 | PB12-TC-10 | Inactive employee and employee who changed manager | FR-15 |
 | PB12-TC-11 | Completed project: history readable, no writes | FR-15 |
-| PB12-TC-12 | Overview values and missing optional values | FR-07 |
+| PB12-TC-12 | Overview, optional values and Delayed at local midnight | FR-07 |
 | PB12-TC-13 | Completion for 0, 1, some and all tasks, and rounding | FR-08 |
 | PB12-TC-14 | Activity totals and logged hours. Commits add no hours | FR-09 |
 | PB12-TC-15 | Several test runs, a run with no tests and a count above the limit | FR-10 |
@@ -145,7 +146,7 @@ See [Activity collection logic](Activity-Collection-Logic.md) and [Progress calc
 | PB12-TC-19 | GET, missing CSRF token and unauthorised POST | FR-13, NFR-01 |
 | PB12-TC-20 | No timesheet queries, text or changes | FR-14 |
 | PB12-TC-21 | Direct database writes that break a rule, also wrong lengths, numbers and times | NFR-02 |
-| PB12-TC-22 | Upgrade from migrations 0010, 0011 and 0012 keeps rows and all old triggers | NFR-02, NFR-06 |
+| PB12-TC-22 | Upgrade through 0014 preserves rows and all earlier-story triggers | NFR-02, NFR-06 |
 | PB12-TC-23 | HTML in sample text is escaped | NFR-01 |
 | PB12-TC-24 | Query count stays the same for a larger project | NFR-04 |
 | PB12-TC-25 | Time zone conversion | NFR-05 |
@@ -172,7 +173,4 @@ See [Activity collection logic](Activity-Collection-Logic.md) and [Progress calc
 | D-04 not built | The status of an existing task can only be changed in admin. Adding a task changes completion too, because the total grows | BA decision |
 | F05: a page view can clean up old messages in the sign-in session | No business data changes | None needed |
 | F07: a database that stays locked for the whole run | The failed run is only in the log, not in the history | A separate log view |
-| N01: `INSERT OR REPLACE` with direct SQL | Saved activity and linked records can be replaced. The portal never uses this command | Insert triggers as in PB04, in a new migration |
-| N02: unusual values with direct SQL | A text with a NUL character can be too long, `24:00:00` is accepted, a commit can have a source project name | Stricter checks in a new migration |
 | The limit of 1,000,000 tests for one run | Chosen by the developer's side | BA can change it |
-| F12: history and figures can look different | A project created during a run, or a page where all activity is hidden, can show "No activity collected yet" next to a successful run | Clearer text |

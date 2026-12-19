@@ -8,7 +8,7 @@ from datetime import date
 
 from django.urls import reverse
 
-from .models import JiraTaskActivity, Project, ProjectStatus
+from .models import JiraTaskActivity, Project, ProjectActivity, ProjectStatus
 from .projects import load_jira_tasks
 from .test_pb11_models import ProjectCase
 
@@ -58,3 +58,24 @@ class ReusedProjectNameTests(ProjectCase):
         JiraTaskActivity.objects.filter(task_id="JT04").update(project_code="")
         self.assertEqual(load_jira_tasks(self.portal), len(PORTAL_TASKS))
         self.assertEqual(self.task_keys(self.portal), PORTAL_TASKS)
+
+    def test_before_sample_reload_a_reused_name_does_not_transfer_untagged_work(self):
+        JiraTaskActivity.objects.update(project_code=None)
+        self.rename(self.analytics, "PORTAL")
+        self.assertEqual(load_jira_tasks(self.analytics), 0)
+        self.e1.manager = self.m2
+        self.e1.save()
+        self.assertEqual(load_jira_tasks(self.analytics), 0)
+
+    def test_legacy_import_excludes_other_teams_and_previously_linked_work(self):
+        work = JiraTaskActivity.objects.get(task_id="JT03")
+        ProjectActivity.objects.create(
+            environment=self.portal.environments.get(environment_type="jira"), employee=self.e1,
+            activity_type="jira", jira_work=work,
+        )
+        JiraTaskActivity.objects.filter(pk=work.pk).update(project_code=None, project_name="Portal V2")
+        JiraTaskActivity.objects.create(
+            employee=self.e3, project_name="Portal V2", task_id="PRIVATE", task_title="Other team",
+            activity_date=date(2026, 12, 8), has_activity=True,
+        )
+        self.assertEqual(load_jira_tasks(self.portal), 0)

@@ -96,6 +96,8 @@ def text(record, field):
     value = record.get(field)
     if not isinstance(value, str) or not value.strip():
         raise LeftOut(INVALID, f"Missing {field}")
+    if "\x00" in value:  # SQLite length() stops at the first NUL.
+        raise LeftOut(INVALID, f"Unreadable text in {field}")
     try:
         value.encode("utf-8")
     except UnicodeEncodeError:  # Half of a two-part character, such as \ud800, cannot be saved.
@@ -104,13 +106,14 @@ def text(record, field):
 
 
 def event_time(record):
+    value = text(record, "time")
     try:
-        when = datetime.fromisoformat(text(record, "time"))
+        when = datetime.fromisoformat(value)
     except ValueError:
         raise LeftOut(INVALID, "Date or time is not valid")
     if timezone.is_naive(when):
         raise LeftOut(INVALID, "Time zone is missing")
-    if not UTC_OFFSET.search(text(record, "time")):
+    if not UTC_OFFSET.search(value):
         raise LeftOut(INVALID, "Date or time is not valid")
     try:
         return when.astimezone(UTC)
@@ -271,6 +274,11 @@ def collect_activities(project=None, trigger=RunTrigger.COMMAND, started_by=None
             write_lock()
             if project:
                 project = Project.objects.get(pk=project.pk)  # Recheck the saved name and status.
+            if trigger == RunTrigger.MANAGER:
+                # Access can change while the sample is read or the writer waits.
+                check_manager(project, started_by)
+                if project.is_read_only:
+                    raise PermissionDenied("Completed projects are read-only.")
             results = save_new_activity(project, groups, now or run.started_at)
             for (group, _), count in results.items():
                 setattr(run, f"{group}_count", getattr(run, f"{group}_count") + count)
@@ -278,6 +286,8 @@ def collect_activities(project=None, trigger=RunTrigger.COMMAND, started_by=None
             run.outcome = RunOutcome.SUCCESS
             run.finished_at = timezone.now()
             run.save()
+    except PermissionDenied:
+        raise
     except Exception as error:
         record_failure(run, error)
         raise
@@ -299,19 +309,23 @@ def record_failure(run, error):
         started_by=run.started_by, project=run.project, outcome=RunOutcome.FAILED,
         message=failure_text(error),
     )
-    logger.warning("PB-12 collection failed: %s", failed.message)
+    logger.warning("PB-12 collection failed (%s, %s, %s): %s", run.trigger,
+                   run.project.project_id if run.project_id else "all projects",
+                   run.started_at.isoformat(), failed.message)
     try:
         with transaction.atomic():
             failed.save()
     except (DatabaseError, ValidationError):
         # A busy database can also refuse this row. The log line above still remains.
-        logger.warning("PB-12 could not record the failed collection.")
+        logger.warning("PB-12 could not record the failed collection started at %s.", run.started_at.isoformat())
 
 
 def last_runs(project):
     """The last successful run that covered the project, and a later failed run if there is one."""
+    # A project may be created while the file is read. A successful run holds
+    # SQLite's write lock from before it reads projects until after finished_at.
     runs = CollectionRun.objects.filter(
-        Q(project=project) | Q(project=None), started_at__gte=project.created_at,
+        Q(project=project) | Q(project=None), finished_at__gte=project.created_at,
     ).order_by("-finished_at", "-pk")
     if project.is_read_only:
         # Runs after completion skip the project, so they are not its last collection.

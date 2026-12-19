@@ -2,19 +2,20 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.3 · 19 December 2026
+Review owner: Sanjay, Developer · v2.5 · 19 December 2026
 
 ## 1. What was built
 
 | Part | Result |
 | --- | --- |
-| Storage | `ProjectActivity` and `CollectionRun`, migration 0011. Project ID for PB02 records, migration 0012. Value checks, migration 0013 |
+| Storage | 0011 adds the tables, 0012 records source identity, 0013 checks values and 0014 guards saved history and strengthens validation |
 | Collection | One service for the schedule, the command and the button |
 | Progress page | Overview, task progress, work activity, testing, team activity, recent activity |
 | Entry point | View progress button on the existing project page |
 | Admin | Two lists that staff can only read |
 | Sample data | 46 records: 23 in the new file and 23 existing PB02 records. The first collection of a fresh demo saves 26: 10 from the file and 16 links to PB02 records |
-| Tests | 113 new, and 3 for the correction in PB11. All 346 existing tests are unchanged and pass |
+| Tests | 120 PB12 tests and 5 PB11 isolation tests. All 346 earlier tests remain unchanged |
+| Overdue flag | `progress_figures` calculates `is_delayed` from the project end date, Sri Lanka date and saved status. The template adds a text badge. No field, migration or task deadline is needed. BA decision D-12 remains open |
 
 ## 2. Files
 
@@ -22,7 +23,7 @@ Review owner: Sanjay, Developer · v2.3 · 19 December 2026
 
 - `portal/activities.py`, `portal/progress.py`, `portal/pb12_data.json`
 - `portal/management/commands/collect_project_activities.py`
-- `portal/migrations/0011_pb12_activity.py`, `0012_pb12_project_origin.py`, `0013_pb12_value_checks.py`
+- `portal/migrations/0011_pb12_activity.py`, `0012_pb12_project_origin.py`, `0013_pb12_value_checks.py`, `0014_pb12_protect_history.py`
 - `portal/templates/portal/project_progress.html`, `activity_time.html`, `run_time.html`
 - `portal/test_pb12_collection.py`, `test_pb12_database.py`, `test_pb12_progress.py`, `test_pb12_workflow.py`, `test_pb12_review.py`, `test_pb11_name_reuse.py`
 
@@ -33,7 +34,7 @@ Review owner: Sanjay, Developer · v2.3 · 19 December 2026
 | `portal/models.py` | New models and choices at the end. One new check in `WorkEnvironment.clean`. One new empty field, `project_code`, in the two PB02 models |
 | `load_pb02_data.py`, `pb02_data.json` | The PB02 sample loader also saves the project ID. It completes older sample records that nobody edited, if the project has the same ID and name in this database |
 | `portal/views.py` | Two new views, two helpers, imports |
-| `portal/projects.py` | PB11. The message after a rename (N03) and one filter in Load Jira tasks, see section 8 |
+| `portal/projects.py` | PB11. The message after a rename (N03) and a shared Jira matching rule, see section 8 |
 | `portal/urls.py` | Two new addresses |
 | `portal/admin.py` | Two view-only lists |
 | `portal/static/portal/portal.css` | One new section at the end |
@@ -82,7 +83,7 @@ In an earlier run with 30 faults one was **not** noticed: ignoring a name that b
 
 ## 6. Independent review
 
-Another AI tool reviewed commit `afc5be8` on 19 December 2026. Its result was **not ready for manual QA**, with 13 findings. Sanjay decided which ones to fix, approved the first eight corrections on 19 December 2026, and then also asked for F10 and F11. Each fixed finding has a test that failed before the correction. The outputs are in `Evidence/review-tests-before-fix.txt` and `automated-tests.txt`.
+Another AI tool reviewed commit `afc5be8` on 19 December 2026. Its result was **not ready for manual QA**, with 13 findings. Sanjay decided which ones to fix, approved the first eight corrections on 19 December 2026, and then also asked for F10 and F11. Historical failures are recorded for the earlier fixes. F12 was reproduced during the final review. The outputs are in `Evidence/review-tests-before-fix.txt` and `automated-tests.txt`.
 
 | ID | Severity | Finding | State |
 | --- | --- | --- | --- |
@@ -97,19 +98,19 @@ Another AI tool reviewed commit `afc5be8` on 19 December 2026. Its result was **
 | F09 | Medium | Malformed content could pass, stop the run or give an error 500 | Fixed. Bad structure fails the run, a bad record is invalid |
 | F10 | Medium | Extreme test counts stop the page | Fixed. At most 1,000,000 |
 | F11 | Medium | The database does not check text length and whole numbers | Fixed. Three triggers in migration 0013 |
-| F12 | Low | Run history can look different from the figures | Known limitation |
+| F12 | Low | The page confused run history with current visibility | Fixed. Successful runs use finish time for coverage and the empty message reflects current visibility |
 | F13 | Low | An empty `--project` collected all projects | Fixed. It is an error |
 
-**The corrections themselves have not been reviewed independently.** The same AI assistant wrote the code, the corrections and their tests.
+The developer reran the checks and corrected the remaining portal issues. Manual QA, BA decisions and independent sign-off remain open.
 
 ### Re-check by the same AI tool
 
-The AI tool that wrote PB12 repeated the review with new scripts, without a browser. **This is not the second independent review.** It found three more points. Sanjay decided about them on 19 December 2026. PB11 has older findings of its own with the numbers N01 to N07. They are not meant here.
+These issues were initially documented as exceptions in v2.3. The final review reproduced them and tested the following corrections on copies.
 
 | ID | Severity | Finding | State |
 | --- | --- | --- | --- |
-| N01 | Medium | The SQL command `INSERT OR REPLACE` gets around the protection of saved activity | Known limitation, section 7 |
-| N02 | Low | Three unusual values can be saved with direct SQL | Known limitation, section 7 |
+| N01 | Medium | SQLite could replace saved activity and linked records | Fixed for the reported writes by 0014 |
+| N02 | Low | SQLite accepted NULs, invalid timestamps and source names on commits | Fixed by 0014. The collector also rejects NUL text per record |
 | N03 | Low | The message after a rename said that calendar and Jira activity is matched by project name. PB12 uses the project ID | Fixed. The message speaks only about Load Jira tasks |
 
 ### The sample loader
@@ -129,10 +130,7 @@ Before the real database is changed, the loader was checked once more. It gave `
 | No clean-up of the run history | About 96 short rows a day |
 | No scheduled task is registered | Collection starts by hand until the owner registers it |
 | F05 Session | If many messages are waiting, showing a page can save the sign-in session. Business data does not change |
-| F07 Long lock | If the database stays locked for the whole run and the second attempt, the failed run is only in the log. Page and history do not show it |
-| F12 History and figures | A project created during a run, or a project whose only meeting was cancelled, can show a successful run next to "no activity collected yet" |
-| N01 `INSERT OR REPLACE` | SQLite then deletes the old row without starting the triggers for changing and deleting. Somebody with write access to the database file can replace saved activity, a linked PB02 record or a work environment, also in a completed project. Activity can then belong to another employee or project. No page and no command of the portal uses this SQL command |
-| N02 Unusual values with direct SQL | The database accepts a text over the limit if it contains a NUL character, the time `24:00:00`, and a source project name on a commit. A collection never saves such values |
+| F07 Long lock | If the database stays locked for the whole run and the second attempt, the failed run is only in the log. The initiating manager sees a warning, but the history has no row |
 
 ## 8. Corrected risk in PB11: Load Jira tasks
 
@@ -154,10 +152,12 @@ Sanjay first asked for an investigation, and decided on 19 December 2026 to corr
 
 **Rating: medium.** It needs a rename, the reuse of the name by another manager, and a click. But it could show task titles to the wrong manager.
 
-**Correction.** Load Jira tasks still compares names, but leaves out every record that has the ID of another project. Three tests in `test_pb11_name_reuse.py` protect this. Two of them fail on the old code. The third checks that own records and records without an ID are still loaded. Matching only by ID was not chosen, because 2 of the 346 older tests use records without an ID.
+**Current rule.** `matching_jira_work` is used by the import and by the rename warning. The name must match using PB11 Unicode comparison. An explicit project ID must match as well. An old name that only appears in a calendar or another project’s work produces no Jira warning.
 
-**What stays as it was**
+For blank IDs the importer checks the original demo name and code, conflicting stored Jira codes, the employee’s manager, assignments under other managers and existing activity links. Missing or unreadable sample information disables this fallback. Before sample reload, the reused Portal name previously imported seven foreign tasks. The same replay now imports zero, including after the employee moves. An ordinary Portal import still creates seven tasks once.
 
-- A record without a project ID is found by its name only. So the correction protects a database only after migration 0012 and `load_pb02_data`.
-- After its own rename, a project finds no new tasks. The portal shows a message about this.
-- The portal has no page to delete a task. Only Django admin can do it.
+**Boundary for approval.** The portal has no complete history of names or reporting lines. A hand-entered row with no ID, no link and no evidence of past ownership cannot prove its origin. PB11 retains its legacy name match only within these checks. Supply explicit IDs for non-demo work. PB12 never collects records without an ID.
+
+## 9. Final review
+
+The loader compares all supplied fields before completing an older row. The service checks manager access again after taking the write lock. Failed writes roll back before the separate history attempt. The log includes the scope and start time even if the database remains locked. See the [study guide](Technical-Study-Guide.md) for examples and the [final report](../Final-Verification-Report.md) for scope and checks.

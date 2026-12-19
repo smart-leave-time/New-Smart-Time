@@ -2,9 +2,9 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57 · Epic E1 · Sprint 1 · Medium priority
 
-Review owner: Warun, Business Analyst · v2.3 · 19 December 2026
+Review owner: Warun, Business Analyst · v2.5 · 19 December 2026
 
-> **Status: built, waiting for BA and QA review.** Sanjay approved decisions D-02, D-03 and D-05 with changes at Checkpoint 01. Decision D-04 waits for BA confirmation and is not built. Section 22 lists every decision. Six more (D-06 to D-11) are built as proposed but not confirmed, and D-01 needs a yes for its new sample file. Version 2.1 contains the corrections after the independent review of 19 December 2026.
+> **Status: built, waiting for BA and QA review.** Sanjay approved decisions D-02, D-03 and D-05 with changes at Checkpoint 01. Decision D-04 waits for BA confirmation and is not built. Section 22 lists every decision. Seven more (D-06 to D-12) are built as proposed but not confirmed, and D-01 needs a yes for its new sample file. Version 2.1 contains the corrections after the independent review of 19 December 2026.
 
 ## 1. Feature overview
 
@@ -12,7 +12,7 @@ PB12 collects commits, Jira work, meetings and test runs from the sample data of
 
 ## 2. Business problem
 
-After PB11 a manager can set up a project, connect its tools and assign people. The project page shows what was planned, but not what has happened. The manager would have to open GitHub, Jira, the calendar and the test runner separately, so a delay may be noticed late.
+Managers need an explicit warning when work runs past a deadline. *Product Backlog.xlsx* requires “Delayed” but leaves “items” undefined. [PB11](../../PB11/Requirements.md) gives the project an optional end date and a Completed status. Its tasks have no due dates. D-12 uses the project as the item, pending BA confirmation.
 
 ## 3. Business objective
 
@@ -20,9 +20,10 @@ Give each manager one page per project that shows what has happened and how much
 
 ## 4. Solution
 
-- A **collection service** checks each sample record and saves the valid new ones. It runs on a schedule every 15 minutes, from a command, or from the manager's button.
+- A **collection service** checks each sample record and saves the valid new ones. The command can run every 15 minutes when scheduled. It also runs on demand or from the manager's button. No schedule was registered during this review.
 - A **run history** records every collection, also when nothing new was found or the run failed. One exception is listed as E5 in section 18.
 - A **progress page** calculates its figures from saved tasks and activity. Opening it never changes business data.
+- The page shows **Delayed** beside the original status when the project has an end date before today in Sri Lanka and its status is Planned, Active or On hold. A missing date, today, a future date or Completed suppresses the label. Task completion and collection history do not determine this flag.
 
 ## 5. The whole business workflow
 
@@ -88,7 +89,7 @@ The last column gives the backlog criterion (AC01, AC02 or AC03) that each requi
 | PB12-FR-04 | Save the same activity once, however often collection runs, also when two runs overlap. | AC01 |
 | PB12-FR-05 | Leave out records that are invalid, unmatched or not allowed by a rule, and report how many and why. | AC01 |
 | PB12-FR-06 | Let the project's manager start a collection with a button. Viewing the page never starts one. | AC01 |
-| PB12-FR-07 | Show the overview: ID, name, client, type, status, dates, estimated hours, assigned employees and most recent activity. | AC02 |
+| PB12-FR-07 | Show ID, name, client, type, status, dates, estimate, assigned employees and most recent activity. Show Delayed next to the status when BR-26 applies. | AC02, AC03 |
 | PB12-FR-08 | Show tasks by status and the completion percentage. | AC02 |
 | PB12-FR-09 | Show commits, Jira worklogs with logged hours, meetings and test runs. | AC02 |
 | PB12-FR-10 | Show tests executed, passed and failed, and the pass rate. | AC02 |
@@ -105,7 +106,7 @@ The last column gives the backlog criterion (AC01, AC02 or AC03) that each requi
 | ID | Requirement | How it is measured |
 | --- | --- | --- |
 | PB12-NFR-01 | Safe requests | Collection accepts only POST with a CSRF token. Pages are not cached. Text from the sample data is escaped. |
-| PB12-NFR-02 | Data integrity | The database refuses duplicates, links to another employee or project, details that do not fit the activity type, texts that are too long, numbers that are not whole and impossible times, even when Django validation is skipped. A failed collection saves no activity. Known exceptions with direct SQL: the command `INSERT OR REPLACE` (N01) and three unusual values (N02), see the Implementation notes, section 7. |
+| PB12-NFR-02 | Data integrity | Refuse duplicate activity, incorrect links, invalid values and attempts to replace saved activity or its linked sources, including writes that bypass form validation. Roll back a failed collection. See [Database design](../02-Developer/Database-Design.md) for SQLite coverage. |
 | PB12-NFR-03 | Usable on every screen | No sideways scrolling or split words from 320 to 1366 px. Controls work by keyboard. Colour always has text beside it. |
 | PB12-NFR-04 | Steady performance | The number of database queries of the **progress page** does not grow with the number of employees or activities. A collection needs more queries when it saves more. |
 | PB12-NFR-05 | Consistent time | Every activity time has a time zone. Pages show Sri Lanka time, like the PB04 submission time. |
@@ -117,7 +118,7 @@ The three backlog criteria are kept word for word in [User stories and acceptanc
 
 ## 12. Business rules
 
-See [Business rules](Business-Rules.md), PB12-BR-01 to PB12-BR-25.
+See [Business rules](Business-Rules.md), PB12-BR-01 to PB12-BR-26.
 
 ## 13. Access rules
 
@@ -199,8 +200,9 @@ PB01 supplies accounts, roles and reporting lines. PB02 supplies meetings and Ji
 | D-09 | PB02 records do not say which board or calendar they came from. Which environment is recorded? | The first connected one of that type. The project comes from the project ID. | **New, not confirmed.** Built as proposed |
 | D-10 | What happens to new meetings and Jira work after a project is renamed? | They still reach the project, because its ID never changes. If the ID is missing, or the name belongs to another project today, the record is unmatched. The first version matched by name, and the independent review showed that this could give old work to another manager. | **Changed** after the review, on Sanjay's instruction. BA confirmation open |
 | D-11 | How long is the run history kept? | No automatic clean-up. The schedule adds about 96 short rows a day. | **New, not confirmed.** Built as proposed |
+| D-12 | What is overdue in AC03? | Use the project end date and saved status. Show Delayed only after the local end date if the project is still incomplete, even if all tasks are Done. | **BA confirmation pending.** Implemented for review |
 
-Decisions D-06 to D-11 can each be changed in one place in the code without a new design.
+D-12 is a display rule. A change to it does not require migrating project or task records.
 
 ### D-04: proposed PB11 supporting enhancement, for Warun to confirm
 
@@ -214,7 +216,7 @@ Decisions D-06 to D-11 can each be changed in one place in the code without a ne
 
 | Source | What it settles |
 | --- | --- |
-| Sprint 1 backlog workbook *Finallized one.xlsx*, 17 December 2026, row PB-12 | Story, three criteria, E1, Medium, Sprint 1 |
+| *Product Backlog.xlsx*, Product backlog, A8:F8, PB-12 | Project Progress Tracking, story, three criteria in D8, Medium, Sprint 1. Both supplied folders agree |
 | *Product backlog template.xlsx*, 18 December 2026, row PB-12 | The same story in plainer words. No conflict found |
 | *Sprint-1-UC-PB-12-Activities-and-monitoring.png* | Actors and use cases. It drew collection inside every page view. D-02 replaces that, and the new [Use-Case](Use-Case.pdf) diagram shows the schedule |
 | *Smart-Time-UI-Mockups.pdf*, screens 5, 7 and 9 | The View progress button and the progress page |

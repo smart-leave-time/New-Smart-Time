@@ -1,3 +1,97 @@
+PB12 | Product Backlog.xlsx, Product backlog D8 | 19 December 2026
+Working tree on feature/pb12-activity-monitoring. All tests in isolated databases.
+The temporary copy started at 0011. On that copy 0012, 0013 and 0014 applied.
+load_pb02_data filled 23 IDs. check_records found no differences across 11
+timesheets and 4 projects. No migration is needed for the display flag.
+
+AC01, fresh isolated demo
+collect_project_activities read 46, added 26, already collected 2, invalid 4,
+unmatched 9, skipped 5. The scheduled repeat added 0 and found 28 already collected.
+The same 26 primary keys remained with 7 commits, 10 Jira activities, 6 meeting
+links and 3 test runs. PR003 showed 38 passed and 2 failed (95%).
+Jira task import is separate. See browser-checks.txt for the 7 then 0 task loads.
+
+AC02, progress page
+Chrome showed To do, In progress and Done with one task in each status. Completion
+was 33.3%. PR001 displayed 10 recent rows. The suite checks local time ordering
+in test_recent_activity_is_newest_first_in_local_time and covers an empty project.
+
+AC03, focused checks
+python manage.py test portal.test_pb12_progress.ProgressPageTests -k delayed
+Before the fix, both methods failed with four missing-label assertions in total.
+  test_delayed_starts_after_the_local_end_date
+  test_delayed_uses_project_status_and_preserves_it
+After the fix, both passed in 1.495s. The first moves from 23:59:59 on the end
+date to 00:00:00 in Sri Lanka using UTC instants. It covers no date, today and
+tomorrow. The second checks every project status when all tasks are Done.
+The complete suite also passed test_page_reads_no_timesheet_table and
+test_draft_changes_do_not_change_the_page. D-12 awaits BA confirmation.
+
+python manage.py check
+System check identified no issues (0 silenced).
+python manage.py makemigrations --check --dry-run
+No changes detected
+python manage.py migrate --check
+Exit 0 on the copy at 0014.
+
+python manage.py test
+Creating test database for alias 'default'...
+
+..............................................................................................................................................................................................................PB04 rolled back after 6 attempt(s) (OperationalError)
+..PB04 rolled back after 1 attempt(s) (IntegrityError)
+.......................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 471 tests in 150.549s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 471 test(s).
+System check identified no issues (0 silenced).
+
+------------------------------------------------------------------------
+Earlier developer evidence (before the Delayed change)
+
+PB12 FINAL DEVELOPER CHECKS | 19 December 2026 | working tree based on 1ed2a87
+Windows, Python 3.14.6, Django 6.0.11, SQLite 3.50.4
+Django settings overridden outside the project. SQLite files in a temporary directory.
+Django tests used a separate in-memory database. No password hasher override.
+
+Unmodified baseline, python manage.py test --verbosity 2
+Ran 462 tests in 174.072s
+
+OK
+
+All 346 test methods from the pre-PB12 branch remain in unchanged files.
+Replayed the four Jira and rename tests against f42cf15 in a temporary export.
+Four ran, three failed. All four passed in the final suite.
+
+python manage.py check
+System check identified no issues (0 silenced).
+python manage.py makemigrations --check --dry-run
+No changes detected
+python manage.py migrate --check
+Exit 0. No output. Upgraded copy at 0014.
+
+python manage.py test
+Creating test database for alias 'default'...
+
+..............................................................................................................................................................................................................PB04 rolled back after 6 attempt(s) (OperationalError)
+..PB04 rolled back after 1 attempt(s) (IntegrityError)
+.....................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 469 tests in 137.876s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 469 test(s).
+System check identified no issues (0 silenced).
+Exit 0. The PB04 rollback lines are the existing failure simulations.
+346 earlier + 118 PB12 + 5 PB11 isolation = 469. No manual QA result.
+
+--- EARLIER EVIDENCE FOLLOWS ---
+
 PB12 AUTOMATED TESTS AND CHECKS
 Date: 19 December 2026, 16:40 (time of this computer)
 Python 3.14.6

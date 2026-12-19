@@ -2,22 +2,24 @@
 
 Smart Time and Leave Assistance · Jira MPMT-57 · Epic E1 · Sprint 1 · Medium priority
 
-Version 2.3 · 19 December 2026 · Branch `feature/pb12-activity-monitoring`. Documents marked v2.1 or v2.2 did not need a change
+Version 2.5 · 19 December 2026 · Branch `feature/pb12-activity-monitoring`. Earlier reports and dated evidence describe their original runs.
 
 PB12 collects commits, Jira work, meetings and test runs from sample data. Each project manager sees one progress page with task completion, activity, test results and the latest work of each team member.
+
+The three criteria in *Product Backlog.xlsx*, D8, passed the [developer checks](Final-Verification-Report.md). For AC03 the manager sees **Delayed** after the local project end date until the project is Completed. This reading is pending BA confirmation. Tasks have no deadlines.
 
 ## Status
 
 | Area | State |
 | --- | --- |
-| Development | Built, and corrected after an independent review. Sanjay approved the first eight corrections. Local commits only |
-| Automated tests | 462 of 462 passed, including all 346 existing tests |
-| Browser checks in Chrome | 40 of 40 passed |
+| Development | Local corrections awaiting review and commit |
+| Automated tests | 471 passed. The previous 462 also passed before changes |
+| Browser checks | Chrome workflow and Edge delayed and completed pages checked at 320 to 1366 px |
 | Manual QA | **Not done.** 26 checks are ready for Nusaiba |
-| BA confirmation | **Open.** D-04 and seven smaller decisions |
-| Independent review | Done once, on the first version: not ready, 13 findings. 10 are corrected, 3 are documented as limitations. **The corrections have not been reviewed.** The [brief for the second review](Independent-Reassessment-Brief.md) is ready |
-| Known limitations | F05, F07, F12, N01 and N02, see the [Implementation notes](02-Developer/Implementation-Notes.md), section 7 |
-| Database on Sanjay's computer | Migration 0011 applied. **0012 and 0013 not applied yet.** They were checked on fresh copies together with the sample loader |
+| BA confirmation | **Open.** D-01, D-04 and D-06 through D-12. [Decision list](01-Business-Analyst/Requirements.md) |
+| Review | [Final reassessment](Final-Verification-Report.md) covers F01–F13 and N01–N03. No independent sign-off on this patch |
+| Limits | Session messages (F05), sustained database lock (F07), sample inputs and unresolved business decisions. See [Implementation notes](02-Developer/Implementation-Notes.md) |
+| Database | Original still at 0011. Tested 0012 through 0014 and the sample loader on copies |
 | GitHub and Jira | **Not pushed, no pull request, Jira not changed** |
 
 Details and limitations are in the [Final verification report](Final-Verification-Report.md).
@@ -61,11 +63,11 @@ The two load commands create fictional accounts, projects, meetings and Jira wor
 
 ### On a computer with data you want to keep
 
-Stop the web server first. Then:
+Only after the owner authorizes an upgrade, stop all writers and take a new backup. For this review, run these commands in an isolated copy only.
 
 ```powershell
 New-Item -ItemType Directory -Force backups
-Copy-Item db.sqlite3 backups\db-before-0012.sqlite3
+Copy-Item -LiteralPath db.sqlite3 -Destination "backups\db-before-pb12-$(Get-Date -Format yyyyMMdd-HHmmss).sqlite3"
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py load_pb02_data
 .\.venv\Scripts\python.exe manage.py check_records

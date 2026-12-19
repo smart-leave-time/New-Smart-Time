@@ -12,7 +12,7 @@ from django.db.models.functions import Coalesce, RowNumber, TruncDate, TruncTime
 from django.utils import timezone
 
 from .activities import SRI_LANKA, last_runs
-from .models import ACTIVITY_TYPES, ActivityType, MeetingResponse, ProjectActivity, TaskStatus
+from .models import ACTIVITY_TYPES, ActivityType, MeetingResponse, ProjectActivity, ProjectStatus, TaskStatus
 
 RECENT_LIMIT = 10
 
@@ -69,13 +69,12 @@ def finished(now):
     )
 
 
-def visible_activity(project):
+def visible_activity(project, now):
     """Collected activity that still counts, with its local day and time.
 
     Meetings and Jira work show the current PB-02 record. It no longer counts if the meeting was
     cancelled or moved to a later end, if the work was removed, or if it belongs to another project.
     """
-    now = timezone.localtime(timezone=SRI_LANKA)
     return ProjectActivity.objects.filter(environment__project=project).filter(
         Q(meeting__isnull=True)
         | Q(meeting__response_status=MeetingResponse.ACCEPTED) & finished(now) & same_project("meeting", project),
@@ -143,7 +142,13 @@ def team_activity(project, activity):
 @transaction.atomic
 def progress_figures(project):
     """Every figure on the page, read from one consistent view of the database."""
-    activity = visible_activity(project)
+    now = timezone.localtime(timezone=SRI_LANKA)
+    activity = visible_activity(project, now)
+    is_delayed = (
+        project.end_date is not None
+        and project.end_date < now.date()
+        and project.status != ProjectStatus.COMPLETED
+    )
     tests = activity.filter(TEST_RUNS).aggregate(
         passed=Sum("tests_passed", default=0), failed=Sum("tests_failed", default=0),
     )
@@ -158,6 +163,7 @@ def progress_figures(project):
         )[:RECENT_LIMIT]
     ]
     return {
+        "is_delayed": is_delayed,
         "tasks": task_progress(project),
         "activity": {**activity.aggregate(**ACTIVITY_COUNTS), "meetings": meetings},
         "tests": tests,

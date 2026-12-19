@@ -17,7 +17,7 @@
         <mxCell id="s1-c5" parent="1" vertex="1" value="PB12  /  BUSINESS ANALYST" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="18" width="400" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="s1-c6" parent="1" vertex="1" value="v2.1  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s1-c6" parent="1" vertex="1" value="v2.5  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="753" y="35" width="400" height="16" as="geometry" />
         </mxCell>
         <mxCell id="s1-c7" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#BFD5DE;strokeWidth=0.8;startArrow=none;endArrow=none;startFill=0;endFill=0;startSize=6;endSize=6;">
@@ -310,7 +310,7 @@
         <mxCell id="s2-c5" parent="1" vertex="1" value="PB12  /  BUSINESS ANALYST" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="18" width="400" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="s2-c6" parent="1" vertex="1" value="v2.1  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s2-c6" parent="1" vertex="1" value="v2.5  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="753" y="35" width="400" height="16" as="geometry" />
         </mxCell>
         <mxCell id="s2-c7" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#BFD5DE;strokeWidth=0.8;startArrow=none;endArrow=none;startFill=0;endFill=0;startSize=6;endSize=6;">
@@ -570,7 +570,7 @@
         <mxCell id="s3-c5" parent="1" vertex="1" value="PB12  /  BUSINESS ANALYST" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="18" width="400" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="s3-c6" parent="1" vertex="1" value="v2.1  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s3-c6" parent="1" vertex="1" value="v2.5  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="753" y="35" width="400" height="16" as="geometry" />
         </mxCell>
         <mxCell id="s3-c7" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#BFD5DE;strokeWidth=0.8;startArrow=none;endArrow=none;startFill=0;endFill=0;startSize=6;endSize=6;">
@@ -893,7 +893,7 @@
         <mxCell id="s4-c5" parent="1" vertex="1" value="PB12  /  BUSINESS ANALYST" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="18" width="400" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="s4-c6" parent="1" vertex="1" value="v2.1  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s4-c6" parent="1" vertex="1" value="v2.5  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="753" y="35" width="400" height="16" as="geometry" />
         </mxCell>
         <mxCell id="s4-c7" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#BFD5DE;strokeWidth=0.8;startArrow=none;endArrow=none;startFill=0;endFill=0;startSize=6;endSize=6;">
@@ -917,7 +917,7 @@
         <mxCell id="s4-c11" parent="1" vertex="1" value="UI Wireframes / 04" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9;fontColor=#152F4A;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="804" width="400" height="16" as="geometry" />
         </mxCell>
-        <mxCell id="s4-c12" parent="1" vertex="1" value="Each state says what is missing. Nothing divides by zero and nothing is invented." style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=center;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s4-c12" parent="1" vertex="1" value="D-12 awaits BA confirmation. Show Delayed only after the project end date. Hide it for Completed projects or when the end date is blank." style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=center;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="38" y="776" width="1115" height="18" as="geometry" />
         </mxCell>
         <mxCell id="s4-c13" parent="1" vertex="1" value="" style="rounded=0;fillColor=#F5F8FC;strokeColor=#51657C;strokeWidth=1;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#152F4A;align=center;verticalAlign=middle;fontStyle=0;">
@@ -1001,7 +1001,7 @@
         <mxCell id="s4-c38" parent="1" vertex="1" value="No recent activity" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#152F4A;align=left;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="622" y="368" width="465" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="s4-c39" parent="1" vertex="1" value="No activity has been collected yet." style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontColor=#64748B;align=left;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s4-c39" parent="1" vertex="1" value="No activity currently matches this project." style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontColor=#64748B;align=left;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="622" y="393" width="465" height="40" as="geometry" />
         </mxCell>
         <mxCell id="s4-c40" parent="1" vertex="1" value="" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#152F4A;align=center;verticalAlign=middle;fontStyle=0;">
@@ -1017,10 +1017,10 @@
           <mxGeometry x="90" y="653" width="1011" height="98" as="geometry" />
         </mxCell>
         <mxCell id="s4-c44" parent="1" vertex="1" value="Completed project" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#152F4A;align=left;verticalAlign=middle;fontStyle=1;">
-          <mxGeometry x="106" y="662" width="981" height="20" as="geometry" />
+          <mxGeometry x="106" y="662" width="580" height="20" as="geometry" />
         </mxCell>
         <mxCell id="s4-c45" parent="1" vertex="1" value="Last successful collection: 19 Dec 2026 at 11:53, started by you. Completed projects are read-only, so nothing new is&#10;collected. All figures stay readable. The Collect activity button is hidden." style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontColor=#64748B;align=left;verticalAlign=middle;fontStyle=0;">
-          <mxGeometry x="106" y="687" width="981" height="40" as="geometry" />
+          <mxGeometry x="106" y="687" width="580" height="40" as="geometry" />
         </mxCell>
         <mxCell id="s4-c46" parent="1" vertex="1" value="Add environment" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontColor=#1D4ED8;align=left;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="760" y="498" width="160" height="20" as="geometry" />
@@ -1031,8 +1031,20 @@
         <mxCell id="s4-c48" parent="1" vertex="1" value="The latest collection failed" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#152F4A;align=left;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="106" y="562" width="981" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="s4-c49" parent="1" vertex="1" value="The latest collection failed on 19 Dec 2026 at 12:08. The sample activity file is missing or not readable.&#10;The figures below are from earlier collections." style="rounded=1;absoluteArcSize=1;arcSize=14;fillColor=#FFF4D6;strokeColor=none;strokeWidth=1;spacingLeft=12;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#92400E;align=left;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s4-c49" parent="1" vertex="1" value="The latest collection failed on 19 Dec 2026 at 12:08. The sample activity file is missing or not readable.&#10;Previously collected activity is unchanged." style="rounded=1;absoluteArcSize=1;arcSize=14;fillColor=#FFF4D6;strokeColor=none;strokeWidth=1;spacingLeft=12;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#92400E;align=left;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="106" y="584" width="979" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="s4-d1" parent="1" vertex="1" value="Open after the project end date" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#152F4A;align=left;verticalAlign=middle;fontStyle=1;">
+          <mxGeometry x="705" y="662" width="365" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="s4-d2" parent="1" vertex="1" value="Active" style="rounded=1;absoluteArcSize=1;arcSize=20;fillColor=#EAF2FF;strokeColor=none;strokeWidth=1;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9;fontColor=#164986;align=center;verticalAlign=middle;fontStyle=1;">
+          <mxGeometry x="705" y="693" width="62" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="s4-d3" parent="1" vertex="1" value="Delayed" style="rounded=1;absoluteArcSize=1;arcSize=20;fillColor=#FEE2E2;strokeColor=none;strokeWidth=1;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9;fontColor=#B91C1C;align=center;verticalAlign=middle;fontStyle=1;">
+          <mxGeometry x="779" y="693" width="72" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="s4-d4" parent="1" vertex="1" value="End date 18 Dec 2026, viewed on 19 Dec 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontColor=#64748B;align=left;verticalAlign=middle;fontStyle=0;">
+          <mxGeometry x="705" y="720" width="370" height="18" as="geometry"/>
         </mxCell>
       </root>
     </mxGraphModel>
@@ -1054,7 +1066,7 @@
         <mxCell id="s5-c5" parent="1" vertex="1" value="PB12  /  BUSINESS ANALYST" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="18" width="400" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="s5-c6" parent="1" vertex="1" value="v2.1  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s5-c6" parent="1" vertex="1" value="v2.5  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="753" y="35" width="400" height="16" as="geometry" />
         </mxCell>
         <mxCell id="s5-c7" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#BFD5DE;strokeWidth=0.8;startArrow=none;endArrow=none;startFill=0;endFill=0;startSize=6;endSize=6;">
@@ -1176,7 +1188,7 @@
         <mxCell id="s6-c5" parent="1" vertex="1" value="PB12  /  BUSINESS ANALYST" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="18" width="400" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="s6-c6" parent="1" vertex="1" value="v2.1  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s6-c6" parent="1" vertex="1" value="v2.5  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="753" y="35" width="400" height="16" as="geometry" />
         </mxCell>
         <mxCell id="s6-c7" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#BFD5DE;strokeWidth=0.8;startArrow=none;endArrow=none;startFill=0;endFill=0;startSize=6;endSize=6;">

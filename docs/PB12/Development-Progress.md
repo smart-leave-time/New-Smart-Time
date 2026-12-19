@@ -8,13 +8,13 @@ Last updated: 19 December 2026
 
 | Item | State |
 | --- | --- |
-| Current point | **Sanjay's decisions about N01 to N03 and PB11 are carried out. Waiting for the second independent review and for Sanjay** |
+| Current point | Final developer reassessment completed on copies. 471 tests passed. Manual QA and decisions open |
 | Finished | Stages 00 to 18 |
 | Not started | Stage 19, GitHub delivery. It needs approval |
-| Application code | Corrected after the review, committed locally. Sanjay approved the first eight corrections on 19 December 2026 |
-| Database on Sanjay's computer | Migration 0011 applied, backup in `backups/db-before-0011-2026-12-19.sqlite3`. **Migrations 0012 and 0013 not applied.** They were checked on fresh copies. The steps are in the [README](README.md) |
+| Application code | Final changes in the working tree, awaiting review and commit |
+| Database | Original at 0011. 0012 through 0014 and sample reload verified on copies. See [README](README.md) |
 | Activity in that database | Nothing collected yet |
-| Git | 13 local commits. Nothing pushed or merged |
+| Git | Feature branch. No commit, push or merge during this review |
 | Jira | Not changed |
 
 PB12 is **not completely done**. Manual QA, BA confirmation, a second independent review, the update of the real database and GitHub delivery are open.
@@ -25,7 +25,7 @@ PB12 is **not completely done**. Manual QA, BA confirmation, a second independen
 | --- | --- | --- |
 | 00 Project and Git check | Base `2ea1c87`, 346 tests passed, database intact | Done |
 | 01 Business analysis | 17 functional and 6 non-functional requirements | Done, BA review open |
-| 02 Rules and calculations | 25 business rules | Done, BA review open |
+| 02 Rules and calculations | 26 business rules | Done, BA review open |
 | 03 Sample data | 46 records with expected results | Done |
 | 04 Diagrams and wireframes | 5 drawings with 13 sheets | Done. Not opened in draw.io yet |
 | 05 Technical design | Design changed after Checkpoint 01 | Done |
@@ -47,7 +47,8 @@ PB12 is **not completely done**. Manual QA, BA confirmation, a second independen
 | Corrections | F01 to F04, F06, F08, F09 and F13 fixed with tests. D01 to D29 corrected. 449 tests pass | Approved by Sanjay on 19 December 2026 |
 | Before the real database | F10 and F11 fixed with migration 0013. The sample loader no longer guesses. Both migrations and the loader checked on fresh copies. PB11 risk investigated. 458 tests pass | Done. The change to the real database is **waiting for approval** |
 | Decisions of 19 December 2026 | A re-check by the same AI tool found N01 to N03. Sanjay decided: N01 and N02 are known limitations, N03 and Load Jira tasks of PB11 are corrected. 462 tests pass | Done |
-| Second review | [Brief for the independent reassessment](Independent-Reassessment-Brief.md) | Prepared, **not done** |
+| Final developer review | F01–F13, N01–N03, PB11 isolation, workflow and migration rehearsal | 471 tests passed. Independent acceptance pending |
+| Product Backlog.xlsx | Checked all three D8 criteria and added the missing project warning | D-12 awaits BA confirmation. Two new tests passed |
 | 19 GitHub delivery | Push, pull request, Jira | **Not started** |
 
 ## What changed after Checkpoint 01
@@ -55,9 +56,9 @@ PB12 is **not completely done**. Manual QA, BA confirmation, a second independen
 | Before | Now | Reason |
 | --- | --- | --- |
 | Meetings and Jira work were copied into a new file | Only links to the existing PB02 records | One source for each piece of data |
-| Collection by command or button | Also every 15 minutes by a schedule | D-02 |
-| No record of collections | Every collection is stored | The page must show the last collection time |
-| One table and 4 triggers | Two tables and 6 triggers | The two changes above |
+| Collection by command or button | The scheduled command is available. Registration is pending | D-02 |
+| No record of collections | Save successes and failed attempts when the database is writable | The page must show the last collection time |
+| One table and 4 triggers | Two tables and 13 PB12 triggers through 0014 | The two changes above |
 
 ## Problems found during development
 
@@ -68,8 +69,8 @@ PB12 is **not completely done**. Manual QA, BA confirmation, a second independen
 | CR-03 | The upgrade test would have failed as soon as a later story added a migration | Medium | Fixed |
 | Loader | The sample loader gave project IDs without looking at the projects of the database | Medium | Fixed |
 | PB11 | Load Jira tasks found tasks only by project name, so a reused name could load the wrong tasks | Medium | Fixed |
-| N01 | `INSERT OR REPLACE` with direct SQL gets around the protection of saved activity | Medium | Known limitation |
-| N02 | Three unusual values can be saved with direct SQL | Low | Known limitation |
+| N01 | SQLite could replace linked history | Medium | Corrected in 0014 |
+| N02 | NULs, invalid dates and file activity source fields | Low | Corrected in 0014 and sample validation |
 | N03 | The message after a project rename was out of date | Low | Fixed |
 | CR-04 | The portal has no `favicon.ico`. It had none before PB12 | Low | Not changed |
 
@@ -80,7 +81,7 @@ The details, and the 13 findings of the independent review, are in the [Implemen
 | Who | What |
 | --- | --- |
 | Sanjay | Approve the update of the real database. Decide about push, pull request and the schedule |
-| Warun | Decide D-04. Confirm D-01 and D-06 to D-11 |
+| Warun | Decide D-04. Confirm D-01 and D-06 to D-12 |
 | Nusaiba | 26 manual checks and the sign-off |
 | Miyashi | Definition of Done, Jira MPMT-57 |
 | Another person or tool | Second independent review |

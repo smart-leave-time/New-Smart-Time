@@ -9,6 +9,9 @@
     </div>
     <div class="project-actions">
         <span class="badge {{ project.status }}">{{ project.get_status_display }}</span>
+        {% if is_delayed %}
+            <span class="badge delayed" title="The project end date has passed">Delayed</span>
+        {% endif %}
         {% if not project.is_read_only %}
             <form method="post" class="work-save" action="{% url 'portal:project_collect' project.project_id %}">
                 {% csrf_token %}
@@ -19,11 +22,13 @@
 </div>
 {% include "portal/messages.html" %}
 {% if last_failure and not project.is_read_only %}
-    <p class="feedback warning collection-failed" role="status">The latest collection failed on {% include "portal/run_time.html" with run=last_failure %}. {{ last_failure.message }} The figures below are from earlier collections.</p>
+    <p class="feedback warning collection-failed" role="status">The latest collection failed on {% include "portal/run_time.html" with run=last_failure %}. {{ last_failure.message }}{% if last_success %} Previously collected activity is unchanged.{% endif %}</p>
 {% endif %}
 <p class="collection-note">
     {% if last_success %}
         Last successful collection: <strong>{% include "portal/run_time.html" with run=last_success %}</strong>, started by {% if last_success.trigger == "manager" %}you{% else %}the {{ last_success.get_trigger_display|lower }}{% endif %}.
+    {% elif recent %}
+        No successful collection time is available for this project.
     {% else %}
         Activity has not been collected for this project yet.
     {% endif %}
@@ -150,7 +155,7 @@
         </tbody>
     </table>
     {% else %}
-        <p class="section-empty">No activity has been collected yet.</p>
+        <p class="section-empty">{% if last_success %}No activity currently matches this project.{% else %}No activity has been collected yet.{% endif %}</p>
     {% endif %}
 </section>
 <p class="collection-note">Times are Sri Lanka time. Draft timesheets stay private until the employee sends them, so they are never shown here.</p>

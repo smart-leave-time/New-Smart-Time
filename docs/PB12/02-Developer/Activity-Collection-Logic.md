@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.2 · 19 December 2026
+Review owner: Sanjay, Developer · v2.4 · 19 December 2026
 
 All of this is in `portal/activities.py`. The flow is drawn in the [Activity diagram](../01-Business-Analyst/Activity-Diagram.pdf), sheet 2.
 
@@ -19,7 +19,7 @@ All three call `collect_activities`. Opening a page never does. The service refu
 ## 2. Steps of one run
 
 1. Read `pb12_data.json`. If the file is missing, not readable or has no list of environments, the run fails.
-2. Open a transaction and take the write lock.
+2. Open a transaction and take the write lock. Recheck manager access before saving.
 3. Read all projects, employees, teams, environments and saved IDs once.
 4. Check every record in the order of section 3.
 5. Save each new activity and count every record in exactly one group.
@@ -33,7 +33,7 @@ The first reason that applies decides the group.
 | ---: | --- | --- |
 | 1 | Project ID does not exist | Unmatched |
 | 2 | No environment with this project, type and exact name | Unmatched |
-| 3 | Record or ID is missing, has a wrong type or holds unreadable text | Invalid |
+| 3 | Record or ID is missing, has a wrong type or holds unreadable text or a NUL character | Invalid |
 | 4 | ID already saved for this environment | Already collected |
 | 5 | Bad summary, time, task, test counts or missing employee. Also any other tool type | Invalid |
 | 6 | Employee ID does not exist exactly like this, also with its spaces | Unmatched |
@@ -90,7 +90,9 @@ The same record can appear as a worklog on the progress page and as a suggestion
 | --- | --- | --- | --- |
 | File missing, damaged or without the expected structure | Unchanged | Failed, with reason | Reason in the message and on the page |
 | Database busy | Unchanged | Failed, if the database becomes free in time. Otherwise the log | "The database was busy. Nothing was saved." |
-| Unexpected error | Unchanged | Failed, with the error type | "Unexpected error. Nothing was saved." |
+| Unexpected error | Unchanged | Failed, with the error type | A safe warning. Technical details stay in the log |
 | One bad record | Other records are saved | Successful, with the invalid count | The counts |
+
+If both writes are blocked, the log identifies the trigger, project scope, start time and reason. No later history row is promised. A successful run covers projects present when the lock was taken, including projects created while the sample file was read.
 
 The command ends with an exit code other than 0 after a failed run, so Task Scheduler or cron can notice it.

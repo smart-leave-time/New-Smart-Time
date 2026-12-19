@@ -28,10 +28,12 @@ PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
 | Criterion | Met? Yes or No | Note |
 | --- | --- | --- |
-| AC01 Four kinds of activity, linked correctly, never twice | | |
-| AC02 The manager sees progress for each project | | |
-| AC03 Only project activity. Drafts stay private | | |
+| AC01 Pulls sample commits, tasks, meetings, and tests with no duplicates. | | |
+| AC02 Shows tasks by status, % done, and recent activity. | | |
+| AC03 Flags overdue items as "Delayed"; draft timesheets stay private. | | |
 | PB01 to PB04 and PB11 still work | | |
+
+Record the BA decision on D-12 separately. Check the date boundary and status in M02 before accepting AC03.
 
 ## 4. Decision
 

@@ -17,7 +17,7 @@
         <mxCell id="s1-c5" parent="1" vertex="1" value="PB12  /  BUSINESS ANALYST" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="18" width="400" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="s1-c6" parent="1" vertex="1" value="v2.1  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s1-c6" parent="1" vertex="1" value="v2.5  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="753" y="35" width="400" height="16" as="geometry" />
         </mxCell>
         <mxCell id="s1-c7" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#BFD5DE;strokeWidth=0.8;startArrow=none;endArrow=none;startFill=0;endFill=0;startSize=6;endSize=6;">
@@ -41,7 +41,7 @@
         <mxCell id="s1-c11" parent="1" vertex="1" value="Use Case / 01" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9;fontColor=#152F4A;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="804" width="400" height="16" as="geometry" />
         </mxCell>
-        <mxCell id="s1-c12" parent="1" vertex="1" value="Monitoring only reads. No page view starts a collection, and employees never depend on the manager to prepare a timesheet." style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=center;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s1-c12" parent="1" vertex="1" value="Viewing progress never starts collection. The Delayed flag applies to the project under D-12, pending BA confirmation. Drafts stay private." style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=center;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="38" y="776" width="1115" height="18" as="geometry" />
         </mxCell>
         <mxCell id="s1-c13" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FBFCFE;strokeColor=#152F4A;strokeWidth=1;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#152F4A;align=center;verticalAlign=middle;fontStyle=0;">
@@ -50,7 +50,7 @@
         <mxCell id="s1-c14" parent="1" vertex="1" value="Smart Time and Leave Assistance / PB12" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=12;fontColor=#152F4A;align=left;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="247" y="108" width="500" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="s1-c15" parent="1" vertex="1" value="Monitor project progress" style="ellipse;fillColor=#E3F4EF;strokeColor=#51657C;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontColor=#152F4A;align=center;verticalAlign=middle;fontStyle=1;">
+        <mxCell id="s1-c15" parent="1" vertex="1" value="View progress and Delayed flag" style="ellipse;fillColor=#E3F4EF;strokeColor=#51657C;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontColor=#152F4A;align=center;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="280" y="150" width="215" height="62" as="geometry" />
         </mxCell>
         <mxCell id="s1-c16" parent="1" vertex="1" value="View tasks by status&#10;and completion %" style="ellipse;fillColor=#EEF2F9;strokeColor=#51657C;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10.5;fontColor=#152F4A;align=center;verticalAlign=middle;fontStyle=0;">

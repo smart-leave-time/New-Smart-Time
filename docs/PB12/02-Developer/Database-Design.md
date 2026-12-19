@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.3 · 19 December 2026
+Review owner: Sanjay, Developer · v2.4 · 19 December 2026
 
 Migration `0011_pb12_activity` adds two tables, one index of its own and six triggers. Django adds indexes for the foreign keys and SQLite for the unique rules. It changes no existing table, row or trigger.
 
@@ -38,8 +38,8 @@ Running `load_pb02_data` again fills the missing ID of sample records. It follow
 
 | Rule | Reason |
 | --- | --- |
-| An existing ID is never replaced | It may be a correction |
-| A record whose project name was edited stays empty | The sample no longer describes it |
+| A nonempty ID is never replaced | It may be a correction |
+| Any changed sample field leaves the ID empty | The sample no longer describes it |
 | `PR001` is used only if PR001 is called Portal in this database too. The same rule applies to the other projects | PR001 can be another project, or Portal can have been renamed |
 | Records that are not in the sample stay empty | Nobody knows their project |
 
@@ -82,11 +82,13 @@ Corrections to a linked meeting's title, time or response, or to logged hours, a
 
 SQLite checks neither the length of a text nor that a number is whole. A normal check constraint could do it, but Django must rebuild the table to add one. This was tried in a separate copy of the code. The migration stopped with "error in trigger pb12_environment_update: no such table", because that trigger uses the activity table. Triggers need no rebuild, and earlier stories already use them.
 
-**Not covered.** The triggers check new rows. Rows saved before migration 0013 are not checked again. The text in `project_code` has no length check in the database. A wrong value there only means that the record matches no project.
+Migration `0014_pb12_protect_history` strengthens the three 0013 triggers and adds three insert guards. The 46 earlier-story triggers and the six from 0011 keep their definitions. There are 59 in total.
 
-**Known limitation N01.** With `INSERT OR REPLACE`, SQLite deletes the old row without starting the triggers for UPDATE and DELETE. This command can replace saved activity, a linked PB02 record or a work environment. The portal never uses it. PB04 has its own insert trigger against this, PB12 does not.
+**N01.** SQLite `INSERT OR REPLACE` can resolve a duplicate by deleting a row. The activity guard checks the primary key, both source links and the environment plus external ID. The run guard checks the primary key. One insert guard on each linked table blocks reuse of a referenced ID. A foreign key alone would still see a valid ID after replacement. No new tables or row edits are needed.
 
-**Known limitation N02.** Direct SQL can still save a text over the limit if it contains a NUL character, the time `24:00:00`, and a source project name on a commit.
+**N02.** The existing checks now also reject NUL characters, year 0000, hour 24, empty or excessive fractional seconds and a source project name on file activities. No schema can protect against an operator who can remove its safeguards. These checks apply to new writes and do not repair earlier data.
+
+The new insert guards are `pb12_calendarmeeting_replace`, `pb12_jirataskactivity_replace` and `pb12_workenvironment_replace`. The reverse migration restores the exact SQL from 0013.
 
 ## 4. Transactions and simultaneous runs
 
@@ -104,11 +106,11 @@ If the database is so busy that even the failed run cannot be saved, the reason 
 | Rehearsal on a copy | 24 to 26 tables, 46 to 52 triggers, all old triggers identical, integrity check OK |
 | Rows changed in existing tables | Only Django's own migration, content type and permission tables |
 | Migration 0012 on a copy | Three columns added, 52 to 53 triggers, old triggers and all old values identical, integrity check OK |
-| Migrations 0012 and 0013 and the sample loader on a fresh copy | 52 to 56 triggers. Every old value identical. 23 missing project IDs filled, no other value changed |
-| Undo to 0011 on the copy | Clean |
+| 0011 → 0014 on a copy | 52 → 56 → 59 triggers. All original column values preserved. Only 23 sample codes filled by the loader. A second load changed nothing |
+| Rollback | 0014 → 0013 restored all 56 definitions and all rows. Reapplying worked. Returning to 0011 discards the 0012 columns. The original 52 triggers and all earlier business rows matched |
 | Undo to 0010 on the copy | Clean. Both tables and the six triggers are removed |
-| Real `db.sqlite3` | Backed up, then migrated to **0011** with the same result. **0012 and 0013 have not been applied to it** |
+| Original `db.sqlite3` | Still at 0011. No migration, loader or collection was run against it |
 
-The check of the copy is in `Evidence/database-copy-check.txt`. The backup is `backups/db-before-0011-2026-12-19.sqlite3`. It stays on this computer and is ignored by Git.
+See `Evidence/database-copy-check.txt` for the earlier run and the current one. The backup is `backups/db-before-0011-2026-12-19.sqlite3`. It stays on this computer and is ignored by Git.
 
 **Undoing 0011 deletes collected activity and the run history.** Projects, tasks and timesheets are not affected.

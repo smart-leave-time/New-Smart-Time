@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.3 · 19 December 2026
+Review owner: Sanjay, Developer · v2.5 · 19 December 2026
 
 > **Everything is local.** Nothing has been pushed. There is no pull request, and Jira has not been changed. Both need Sanjay's approval.
 
@@ -32,9 +32,9 @@ All commits were made on 19 December 2026 after development had finished. They g
 | 10 | `f42cf15` | PB-12: Update the documentation and prepare the second review (MPMT-57) | 88 | 1,062 | 501 |
 | 11 | `2238f76` | PB-12: Correct the message after a project rename (MPMT-57) | 2 | 12 | 3 |
 | 12 | `e8600c9` | PB-11: Load Jira tasks leaves out work of other projects (MPMT-57) | 3 | 70 | 5 |
-| 13 | See below | PB-12: Document the known limitations N01 and N02 (MPMT-57) | | | |
+| 13 | `1ed2a87` | PB-12: Document the known limitations N01 and N02 (MPMT-57) | | | |
 
-Commit 13 contains this document, so its own number cannot be written here. Show it with:
+Commit 13 was the baseline for the final reassessment. The current changes are uncommitted. Inspect the earlier history with the following command.
 
 ```powershell
 git log --oneline 2ea1c87..feature/pb12-activity-monitoring
@@ -50,12 +50,12 @@ An older stash on `main`, "Backup PB02 and PB03 documents before updating branch
 
 ## 4. Update another computer
 
-After the branch is available there:
+After approval, stop all writers and take a new backup on the target machine before any upgrade.
 
 ```powershell
 git switch feature/pb12-activity-monitoring
 New-Item -ItemType Directory -Force backups
-Copy-Item db.sqlite3 backups\db-before-0012.sqlite3
+Copy-Item -LiteralPath db.sqlite3 -Destination "backups\db-before-pb12-$(Get-Date -Format yyyyMMdd-HHmmss).sqlite3"
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py load_pb02_data
 .\.venv\Scripts\python.exe manage.py check_records
@@ -64,9 +64,9 @@ Copy-Item db.sqlite3 backups\db-before-0012.sqlite3
 
 Stop the web server before you copy the database. Leave out the copy on a new installation, because there is no database yet. There, also run `load_demo_data` before `load_pb02_data`, see the [README](../README.md).
 
-`migrate` applies 0012 and 0013. `load_pb02_data` adds the missing project ID to the existing PB02 sample records. It does this only if the project has the same ID and name as in the sample. It never replaces an ID and does not change records that somebody edited. If records stay without an ID, it says how many. `check_records` only reads. Without `load_pb02_data` their meetings and Jira work stay unmatched, and the first collection finds fewer new records.
+`migrate` applies 0012 through 0014. `load_pb02_data` adds the missing project ID to the existing PB02 sample records. It does this only if the project has the same ID and name as in the sample. It never replaces an ID and does not change records that somebody edited. If records stay without an ID, it says how many. `check_records` only reads. Without `load_pb02_data` their meetings and Jira work stay unmatched, and the first collection finds fewer new records.
 
-**Sanjay's computer.** The real database has migration 0011 but not 0012 and 0013. All steps were tried on fresh copies of it, see `Evidence/database-copy-check.txt`. Expected there: 23 project IDs added and 27 new activities. Until the backup, `migrate` and `load_pb02_data` are done, pages that read meetings or Jira work stop with the error "no such column".
+**Sanjay's computer.** The real database has migration 0011 but not 0012 through 0014. All steps were tried on fresh copies of it, see `Evidence/database-copy-check.txt`. Expected there: 23 project IDs added and 27 new activities. Until the backup, `migrate` and `load_pb02_data` are done, pages that read meetings or Jira work stop with the error "no such column".
 
 **Going back.** Stop the server and copy the backup over `db.sqlite3`, then use the earlier code. Without a backup, `manage.py migrate portal 0011` removes only the corrections. `manage.py migrate portal 0010` removes the two PB12 tables, their collected activity and the run history. All other records stay. Then switch to the earlier branch.
 
@@ -86,54 +86,51 @@ completion, commits, Jira work, meetings, test results, team activity and the
 - Every collection is recorded, also with 0 new records or an error (except F07)
 - Viewing a page never changes business data
 - Timesheets are not read or changed
+- Delayed appears beside the saved status after the project end date until Completed (D-12 pending)
 
 ## Database
 Migration 0011 adds 2 tables and 6 triggers. Migration 0012 adds an empty
 project ID column to the two PB-02 tables, one column to ProjectActivity and
-1 trigger. Migration 0013 adds 3 triggers that check values. No existing row is
-changed. Back up db.sqlite3, run migrate, then run load_pb02_data once. The
-loader fills an ID only if the project has the same ID and name.
+1 trigger. Migration 0013 adds value checks. Migration 0014 strengthens them
+and blocks replacement of linked sources. Back up before migrating. The
+loader fills only unchanged sample rows when the project ID and name agree.
 
 ## Tests
-462 tests pass: 346 existing, 113 new for PB-12 and 3 for PB-11.
-40 browser checks passed in Chrome from 320 to 1366 px, before the last two
-small corrections.
+471 tests passed, including 346 earlier tests, 120 PB12 and five PB11.
+Chrome workflow and Edge delayed and completed progress passed at six widths.
 
 ## Independent review
-Another AI tool reported 13 findings on afc5be8. 10 are fixed, each with a test
-that failed before. F05, F07 and F12 are documented limitations.
-A re-check by the same AI tool that wrote PB-12 found N01 to N03. N03 is fixed.
-N01 and N02 are documented limitations: direct SQL with INSERT OR REPLACE gets
-around the protection of saved activity, and three unusual values are accepted.
+The first review found 13 issues. The current review covers F01 through F13.
+F05 is session housekeeping. A sustained SQLite lock can still prevent failure history.
+N01 and N02 have regression checks and migration 0014. N03 is verified.
 The corrections have not been reviewed independently.
 
 ## PB-11
-Load Jira tasks leaves out records with the ID of another project, so a project
-name that is used again brings in no foreign tasks. It needs migration 0012 and
-load_pb02_data, because records without an ID are still found by name.
+Load Jira tasks checks both project name and ownership. See the implementation
+notes for limits on older records without IDs.
 
 ## Still open
 - D-04: changing a task's status needs the BA's decision and is not included
-- BA confirmation of D-01 (new sample file) and D-06 to D-11
+- BA confirmation of D-01 (new sample file) and D-06 to D-12
 - Manual QA (26 checks) and a review of the corrections
 - The 15-minute schedule is documented but not registered
 
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
+Draft updated with Codex assistance.
 ```
 
 ## 6. Text for Jira MPMT-57
 
 ```text
-Development of PB-12 is finished on the local branch
+PB12 changes are ready for review on the local branch
 feature/pb12-activity-monitoring. It is not pushed yet.
 
-Automated tests: 462 passed, 0 failed (346 existing, 113 new, 3 for PB-11).
-Browser checks in Chrome: 40 passed, 0 failed.
-Independent review: 13 findings, 10 fixed, 3 documented as limitations.
-Re-check by the same AI tool: 3 more points, 1 fixed, 2 documented (N01, N02).
+471 tests passed. The earlier suite passed all 462 before this review.
+Chrome workflow and Edge delayed and completed pages checked at 320 to 1366 px.
+The review covered F01 through F13 and N01 through N03.
+The real database remains at migration 0011. No schedule was registered.
 
 Next steps:
-- Warun: decide D-04 and confirm D-01 and D-06 to D-11
+- Warun: decide D-04 and confirm D-01 and D-06 to D-12
 - Nusaiba: 26 manual checks, see docs/PB12/02-Developer/QA-Handover.pdf
 - Independent review of the corrections
 - Sanjay: approve the database update, the push and the pull request

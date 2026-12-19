@@ -1,12 +1,11 @@
-import json
-from pathlib import Path
-
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import Q
 
 from portal.models import (
     CalendarMeeting, EmployeeProfile, EmployeeWorkingHours, JiraTaskActivity, Project, project_name_key,
 )
+from portal.projects import pb02_sample
 
 
 class Command(BaseCommand):
@@ -15,8 +14,7 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         # The JSON snapshot keeps workbook column order and omits leave balances.
-        path = Path(__file__).resolve().parents[2] / "pb02_data.json"
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = pb02_sample()
         employees = EmployeeProfile.objects.in_bulk(field_name="employee_id")
         missing = set(data["schedules"]) - employees.keys()
         if missing:
@@ -26,27 +24,28 @@ class Command(BaseCommand):
         codes = self.confirmed_codes(data["project_ids"])
         meetings = tasks = schedules = completed = 0
         for ref, code, day, start, end, title, project, response in data["meetings"]:
-            row, created = CalendarMeeting.objects.get_or_create(
+            created, filled = self.load_record(
+                CalendarMeeting, codes.get(project),
                 employee=employees[code], meeting_id=ref, meeting_date=day,
                 defaults={
                     "start_time": start, "end_time": end, "activity_name": title,
-                    "project_name": project, "project_code": codes.get(project),
-                    "response_status": response.lower(),
+                    "project_name": project, "response_status": response.lower(),
                 },
             )
             meetings += created
-            completed += self.add_project_code(row, project, codes.get(project))
+            completed += filled
 
         for ref, code, day, title, project, active, hours in data["tasks"]:
-            row, created = JiraTaskActivity.objects.get_or_create(
+            created, filled = self.load_record(
+                JiraTaskActivity, codes.get(project),
                 employee=employees[code], task_id=ref, activity_date=day,
                 defaults={
-                    "task_title": title, "project_name": project, "project_code": codes.get(project),
+                    "task_title": title, "project_name": project,
                     "has_activity": active, "logged_hours": hours,
                 },
             )
             tasks += created
-            completed += self.add_project_code(row, project, codes.get(project))
+            completed += filled
 
         for code, week in data["schedules"].items():
             for weekday, hours in enumerate(week):
@@ -61,7 +60,8 @@ class Command(BaseCommand):
         if completed:
             self.stdout.write(f"Added the missing project ID to {completed} sample records.")
         unknown = sum(
-            model.objects.filter(project_code__isnull=True).count() for model in (CalendarMeeting, JiraTaskActivity)
+            model.objects.filter(Q(project_code=None) | Q(project_code="")).count()
+            for model in (CalendarMeeting, JiraTaskActivity)
         )
         if unknown:
             self.stdout.write(
@@ -80,8 +80,15 @@ class Command(BaseCommand):
             if code in names and project_name_key(names[code]) == project_name_key(name)
         }
 
-    def add_project_code(self, row, sample_name, code):
-        """PB-12: complete a sample row from before migration 0012. Edited rows stay as they are."""
-        if not code or row.project_code or row.project_name != sample_name:
-            return 0
-        return type(row).objects.filter(pk=row.pk).update(project_code=code)
+    def load_record(self, model, project_code, defaults, **key):
+        """Only an unchanged sample with a missing ID can be completed on a reload."""
+        row, created = model.objects.get_or_create(
+            **key, defaults={**defaults, "project_code": project_code},
+        )
+        if created or row.project_code or not project_code:
+            return created, 0
+        # Let Django compare times and decimals using their database formats.
+        filled = model.objects.filter(pk=row.pk, project_code=row.project_code, **defaults).update(
+            project_code=project_code,
+        )
+        return False, filled

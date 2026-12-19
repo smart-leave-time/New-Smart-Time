@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Warun, Business Analyst · v2.3 · 19 December 2026
+Review owner: Warun, Business Analyst · v2.5 · 19 December 2026
 
 > **Status: built, waiting for BA and QA review.** The backlog criteria are agreed text. The scenarios explain how each one is checked. This document states what is expected. Test results are in the [Developer test report](../02-Developer/Developer-Test-Report.md).
 
@@ -14,11 +14,13 @@ Review owner: Warun, Business Analyst · v2.3 · 19 December 2026
 
 ## Backlog acceptance criteria
 
+*Product Backlog.xlsx*, sheet *Product backlog*, row PB-12, D8. PB11 loads sample Jira tasks. PB12 reads those tasks for progress and collects Jira activity separately. The backlog requires the label. D-12 proposes the project date and status as its inputs.
+
 | ID | Agreed text | Scenarios |
 | --- | --- | --- |
-| AC01 | Commits, Jira worklogs, meetings and test runs are read from the sample data of each connected environment and linked to the right employee and project. The same activity is not added twice. | PB12-AC-01 to 06, 15, 22, 23 |
-| AC02 | For each project the manager sees assigned employees, tasks by status, completion %, commits and test results, and recent activity per employee. | PB12-AC-07 to 13 |
-| AC03 | Only project activity is shown. Draft timesheets stay private until submitted. | PB12-AC-13, 14, 24 |
+| AC01 | Pulls sample commits, tasks, meetings, and tests with no duplicates. | PB12-AC-01 to 06, 15, 22, 23 |
+| AC02 | Shows tasks by status, % done, and recent activity. | PB12-AC-07 to 13 |
+| AC03 | Flags overdue items as "Delayed"; draft timesheets stay private. | PB12-AC-13, 14, 24, 25 |
 
 ## Scenarios for AC01: collection
 
@@ -40,6 +42,8 @@ Review owner: Warun, Business Analyst · v2.3 · 19 December 2026
 
 ### PB12-AC-04 · No duplicates (FR-04)
 
+**Given** PR001 on a new demo, **when** M01 selects Load Jira tasks twice in project details, **then** the first load adds seven tasks and the second adds none. Collection leaves these task rows unchanged.
+
 **Given** activity has already been collected, **when** it is collected again, or two collections run at the same moment, **then** every activity is saved once and every figure stays the same.
 
 **Given** E01 and E02 both accepted the same meeting, **when** it is collected, **then** the project shows 1 meeting, and each of them has it in their own activity.
@@ -52,7 +56,7 @@ Review owner: Warun, Business Analyst · v2.3 · 19 December 2026
 
 ### PB12-AC-06 · The manager's button (FR-06)
 
-**Given** M01 has PR001 progress open, **when** M01 selects Collect activity, **then** only PR001 is collected and the counts appear on the page. Opening or reloading the page saves nothing.
+**Given** M01 has PR001 progress open, **when** M01 selects Collect activity, **then** only PR001 is collected and the counts appear on the page. Opening or reloading changes no business records. Django may clear session messages.
 
 ### PB12-AC-15 · History is kept (FR-15)
 
@@ -69,8 +73,8 @@ Review owner: Warun, Business Analyst · v2.3 · 19 December 2026
 | Collection | Saved in the history | Page shows |
 | --- | --- | --- |
 | 26 new records | Successful, with all counts | Its time as the last successful collection |
-| Nothing new | Successful, 0 new | Its time, although no newer activity exists |
-| Unusable file or busy database | Failed, with the reason and no counts | The earlier successful time, the earlier figures and a warning |
+| Nothing new | Successful, 0 new | Show the successful time. If no activity is visible, explain that none currently matches |
+| Unusable file or busy database | Roll back and save a failed run separately if writable | Retain earlier figures. Warn the manager. A persistent lock may leave only a log entry and the immediate warning |
 | A run for another project only | Successful | No change on this project |
 
 ## Scenarios for AC02: progress
@@ -117,7 +121,13 @@ Review owner: Warun, Business Analyst · v2.3 · 19 December 2026
 
 The same rules apply to Collect activity, and a refused request saves nothing.
 
-## Scenarios for AC03: privacy and timesheets
+## AC03 scenarios for overdue projects and privacy
+
+### PB12-AC-25 · Project end date (FR-07, BR-26, D-12 pending)
+
+**Given** a project ending on 18 December, **when** its manager opens progress at 23:59:59 in Sri Lanka that day, **then** there is no warning. At 00:00 on 19 December, Planned, Active and On hold each show **Delayed** alongside the saved status. The result applies both without tasks and with all tasks Done.
+
+**Given** the same overdue project marked Completed, **then** the page shows Completed alone. A project without an end date or ending today or later also has no warning. Viewing progress changes no project or task records.
 
 ### PB12-AC-14 · Timesheets stay private (FR-14)
 
@@ -132,7 +142,7 @@ The same rules apply to Collect activity, and a refused request saves nothing.
 | ID | Given / when | Then |
 | --- | --- | --- |
 | PB12-AC-16 (NFR-01) | Collect is requested with GET, or with POST but no CSRF token | 405 or 403. Nothing is saved |
-| PB12-AC-17 (NFR-02) | A duplicate, a link to another employee or project, details of the wrong type, a text that is too long, a number that is not whole or an impossible time is written straight to the database | The database refuses them. Known exceptions: N01 and N02 |
+| PB12-AC-17 (NFR-02) | Insert an invalid link, duplicate, excessive count, NUL, invalid time or wrong type-specific detail. Attempt to replace saved activity or its linked records | SQLite refuses each case and keeps the existing row |
 | PB12-AC-18 (NFR-03) | The page is used at 320, 375, 390, 768, 1024 and 1366 px, and by keyboard | No sideways scrolling, split words or unreachable controls |
 | PB12-AC-19 (NFR-04) | A project has 1 or 81 commits and one or two employees | The same number of queries |
 | PB12-AC-20 (NFR-05) | An activity is stored at 20:00 UTC on 14 December | It is shown at 01:30 on 15 December, Sri Lanka time |

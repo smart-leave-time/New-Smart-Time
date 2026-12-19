@@ -17,7 +17,7 @@
         <mxCell id="s1-c5" parent="1" vertex="1" value="PB12  /  BUSINESS ANALYST" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="18" width="400" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="s1-c6" parent="1" vertex="1" value="v2.1  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s1-c6" parent="1" vertex="1" value="v2.5  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="753" y="35" width="400" height="16" as="geometry" />
         </mxCell>
         <mxCell id="s1-c7" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#BFD5DE;strokeWidth=0.8;startArrow=none;endArrow=none;startFill=0;endFill=0;startSize=6;endSize=6;">
@@ -41,7 +41,7 @@
         <mxCell id="s1-c11" parent="1" vertex="1" value="Activity Diagram / 01" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9;fontColor=#152F4A;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="804" width="400" height="16" as="geometry" />
         </mxCell>
-        <mxCell id="s1-c12" parent="1" vertex="1" value="After step 8 both branches run on their own. Preparing a timesheet never waits for a collection or for the manager." style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=center;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s1-c12" parent="1" vertex="1" value="Step 11 checks the project end date and status on each view. Preparing a timesheet never waits for the manager or collection." style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=center;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="38" y="776" width="1115" height="18" as="geometry" />
         </mxCell>
         <mxCell id="s1-c13" parent="1" vertex="1" value="" style="rounded=0;fillColor=#FCFDFE;strokeColor=#BFD5DE;strokeWidth=1;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#152F4A;align=center;verticalAlign=middle;fontStyle=0;">
@@ -161,7 +161,7 @@
         <mxCell id="s1-c41" parent="1" vertex="1" value="10  Check, link and store each&#10;activity once" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#E3F4EF;strokeColor=#51657C;strokeWidth=1;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#152F4A;align=center;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="898" y="547" width="220" height="38" as="geometry" />
         </mxCell>
-        <mxCell id="s1-c42" parent="1" vertex="1" value="11  Monitor project progress" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#E3F4EF;strokeColor=#51657C;strokeWidth=1;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#152F4A;align=center;verticalAlign=middle;fontStyle=1;">
+        <mxCell id="s1-c42" parent="1" vertex="1" value="11  View progress and delay warning" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#E3F4EF;strokeColor=#51657C;strokeWidth=1;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#152F4A;align=center;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="63" y="547" width="230" height="38" as="geometry" />
         </mxCell>
         <mxCell id="s1-c43" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#51657C;strokeWidth=1;startArrow=none;endArrow=block;startFill=0;endFill=1;startSize=6;endSize=6;exitX=0.374;exitY=1.000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.500;entryY=0.000;entryDx=0;entryDy=0;entryPerimeter=0;" source="s1-c38" target="s1-c40">
@@ -277,7 +277,7 @@
         <mxCell id="s2-c5" parent="1" vertex="1" value="PB12  /  BUSINESS ANALYST" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="18" width="400" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="s2-c6" parent="1" vertex="1" value="v2.1  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s2-c6" parent="1" vertex="1" value="v2.5  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="753" y="35" width="400" height="16" as="geometry" />
         </mxCell>
         <mxCell id="s2-c7" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#BFD5DE;strokeWidth=0.8;startArrow=none;endArrow=none;startFill=0;endFill=0;startSize=6;endSize=6;">
@@ -484,7 +484,7 @@
         <mxCell id="s2-c54" parent="1" vertex="1" value="[yes]" style="text;strokeColor=none;fillColor=#FFFFFF;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#006F72;align=center;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="474.7" y="429" width="34.6" height="12.5" as="geometry" />
         </mxCell>
-        <mxCell id="s2-c55" parent="1" vertex="1" value="Save nothing. Record&#10;a failed run" style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#E3F4EF;strokeColor=#51657C;strokeWidth=1;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#152F4A;align=center;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s2-c55" parent="1" vertex="1" value="Log the failure.&#10;Save run if possible." style="rounded=1;absoluteArcSize=1;arcSize=16;fillColor=#E3F4EF;strokeColor=#51657C;strokeWidth=1;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#152F4A;align=center;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="283" y="336" width="135" height="36" as="geometry" />
         </mxCell>
         <mxCell id="s2-c56" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#51657C;strokeWidth=1;startArrow=none;endArrow=block;startFill=0;endFill=1;startSize=6;endSize=6;exitX=0.000;exitY=0.500;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.496;entryY=0.000;entryDx=0;entryDy=0;entryPerimeter=0;" source="s2-c43" target="s2-c55">

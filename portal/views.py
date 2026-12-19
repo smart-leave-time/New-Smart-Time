@@ -408,7 +408,7 @@ def project_edit(request, project_id):
             return detail_redirect(project)
         else:
             messages.success(request, "Project details saved.")
-            warning = renamed_activity_warning(old_name, project.name)
+            warning = renamed_activity_warning(project, old_name)
             if warning:
                 messages.warning(request, warning)
             return detail_redirect(project)
@@ -592,9 +592,14 @@ def project_collect(request, project_id):
         return progress_redirect(project)
     try:
         run = collect_activities(project, RunTrigger.MANAGER, request.user)
+    except PermissionDenied:
+        return project_denied(request)
     except (SampleFileError, DatabaseError, ValidationError) as error:
-        # The service has rolled back, recorded the failed run and logged the reason.
+        # A persistent lock can prevent even the separate failure record.
         messages.error(request, f"Activity was not collected. {failure_text(error)}")
+    except Exception:
+        logger.exception("Unexpected collection failure for %s", project.project_id)
+        messages.error(request, "Activity was not collected. Please try again or contact the administrator.")
     else:
         messages.add_message(request, messages.SUCCESS if run.new_count else messages.INFO,
                              collection_message(run))

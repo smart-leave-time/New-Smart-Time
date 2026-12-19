@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Owner: Sanjay, Developer · v2.3 · 19 December 2026
+Owner: Sanjay, Developer · v2.5 · 19 December 2026
 
 ## 1. Tool
 
@@ -40,7 +40,7 @@ Claude Code with the model Claude Opus 5.5, used inside VS Code on Sanjay's comp
 | Documents claimed more than the tests proved, D01 to D29 | Independent review | Corrected. See the [Consistency report](../Documentation-Consistency-Report.md) |
 | The sample loader gave project IDs without checking that the project is the same in this database | Check before changing the real database | ID and name must belong together |
 | Two more weak points, F10 and F11, first documented only | Independent review | Fixed with a limit and migration 0013 |
-| Five statements said that the database protects saved activity without exception | Re-check with `INSERT OR REPLACE` | N01 and N02 are documented as known limitations |
+| Five statements said that the database protects saved activity without exception | Re-check with `INSERT OR REPLACE` | Initially documented. Migration 0014 now addresses both cases |
 | An old PB11 message was not adapted when PB12 changed to project IDs | Re-check | Message corrected (N03) |
 | One new test did not protect its rule | Fault check | Test corrected |
 | Three faults in the first code version, CR-01 to CR-03 | Self-review and browser checks | Fixed and checked again. See [Implementation notes](Implementation-Notes.md) |
@@ -49,7 +49,9 @@ Claude Code with the model Claude Opus 5.5, used inside VS Code on Sanjay's comp
 
 Expected results of the 46 sample records were calculated by a separate script that uses no portal code. The portal was then run with the same steps. All counts, reasons and figures were equal.
 
-This is a useful check, but the same AI tool wrote both. The independent review found faults that this check could not find. **The corrections have not been reviewed by anybody else yet.**
+The final Codex review reran the baseline, replayed historical cases and checked the corrected working tree on temporary copies. It also assisted with code, tests, browser automation and documentation. This is developer evidence. Independent sign-off and manual QA remain open.
+
+A follow-up comparison with Product Backlog.xlsx found that the previous AC03 text omitted the Delayed label. Codex added and tested the project warning. D-12 awaits BA confirmation.
 
 ## 6. Responsibility
 

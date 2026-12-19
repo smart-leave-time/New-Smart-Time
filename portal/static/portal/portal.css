@@ -175,7 +175,7 @@ nav { align-self: stretch; display: flex; margin-right: auto; }
 .draft { color: var(--muted); background: #eef2f7; }
 .pending, .pending_review { color: var(--amber); background: #fff4d6; }
 .approved { color: #166534; background: #dcfce7; }
-.rejected { color: #b91c1c; background: #fee2e2; }
+.rejected, .badge.delayed { color: #b91c1c; background: #fee2e2; }
 
 /* Timesheet table */
 .panel h2 { font-size: 1.2rem; margin: 0; padding: 22px 26px; }

@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Nusaiba, QA · v2.3 · 19 December 2026
+Review owner: Nusaiba, QA · v2.5 · 19 December 2026
 
 > **Evidence of the developer's automated and browser checks.** It contains no manual QA result. QA adds its own evidence.
 
@@ -10,18 +10,18 @@ Review owner: Nusaiba, QA · v2.3 · 19 December 2026
 
 | File in docs/PB12/Evidence | Shows |
 | --- | --- |
-| `automated-tests.txt` | Project checks, a clean installation and all 458 tests of commit `dafd63c` |
+| `automated-tests.txt` | Final checks and 471 tests, including the Delayed boundary and status cases, followed by previous runs |
 | `decisions-check.txt` | N03 and the PB11 correction: the new tests before and after, and the complete suite with 462 tests |
 | `review-tests-before-fix.txt` | The tests of the independent review fail on the old code |
-| `database-copy-check.txt` | Migrations 0012 and 0013 and the sample loader on fresh copies of the project database, with unclear cases |
+| `database-copy-check.txt` | Final migration through 0014, record comparisons, rollback and earlier evidence |
 | `pb11-name-matching.txt` | What happened in PB11 when a project name was used again, before the correction |
-| `browser-checks.txt` | 40 browser results |
+| `browser-checks.txt` | Project date and status checks, draft access, duplicate loads and earlier Chrome and Edge results |
 | `sample-data-comparison.txt` | Portal and separate calculation are equal |
 | `fault-check.txt` | 42 deliberate faults, all noticed |
 | `overlapping-runs.txt` | Four processes at the same moment |
 | `screenshots` | 16 original screenshots |
 
-The screenshots come from a separate test portal with fictional people and the project PR500 Payments. They were not edited. All were taken again after the corrections of the independent review.
+The historical screenshots below come from a separate test portal with fictional people and the project PR500 Payments. They were not edited. All were taken again after the corrections of the independent review.
 
 ## 2. The project page has one new button
 

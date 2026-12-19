@@ -1,7 +1,7 @@
 """PB-12 figures, the manager's progress page, access and timesheet privacy."""
 
 import re
-from datetime import date, timedelta
+from datetime import UTC, date, timedelta
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
@@ -14,7 +14,7 @@ from django.urls import reverse
 from .activities import SampleFileError, collect_activities
 from .models import (
     CalendarMeeting, CollectionRun, JiraTaskActivity, ManualTimesheetEntry, ProjectActivity,
-    ProjectTask, RunOutcome, Timesheet, TimesheetSuggestion,
+    ProjectStatus, ProjectTask, RunOutcome, Timesheet, TimesheetSuggestion,
 )
 from .progress import percentage, progress_figures
 from .test_pb11_fixes import snapshot
@@ -181,6 +181,49 @@ class FigureTests(ProgressCase):
 
 
 class ProgressPageTests(ProgressCase):
+    def test_delayed_starts_after_the_local_end_date(self):
+        """AC03: the whole end date is available, including its last second."""
+        midnight = NOW.replace(hour=0)
+        self.portal.end_date = midnight.date() - timedelta(days=1)
+        self.portal.save()
+        instant = midnight.astimezone(UTC)
+        with patch("django.utils.timezone.now", return_value=instant - timedelta(seconds=1)):
+            self.assertNotContains(self.client.get(url()), "Delayed")
+        with patch("django.utils.timezone.now", return_value=instant):
+            self.assertContains(self.client.get(url()), "Delayed", count=1)
+            for end_date in (None, midnight.date(), midnight.date() + timedelta(days=1)):
+                with self.subTest(end_date=end_date):
+                    self.portal.end_date = end_date
+                    self.portal.save()
+                    self.assertNotContains(self.client.get(url()), "Delayed")
+
+    @patch("django.utils.timezone.now", return_value=NOW)
+    def test_delayed_uses_project_status_and_preserves_it(self, _now):
+        """AC03: finishing tasks does not automatically complete the project."""
+        self.add_tasks(self.portal, done=1)
+        self.portal.end_date = NOW.date() - timedelta(days=1)
+        for status in ProjectStatus:
+            with self.subTest(status=status):
+                self.portal.status = status
+                self.portal.save()
+                page = self.client.get(url())
+                self.assertContains(page, f'<span class="badge {status}">{status.label}</span>', html=True)
+                self.assertContains(page, "100%")
+                if status == ProjectStatus.COMPLETED:
+                    self.assertNotContains(page, "Delayed")
+                else:
+                    self.assertContains(page, "Delayed", count=1)
+                self.portal.refresh_from_db()
+                self.assertEqual(self.portal.status, status)
+
+    def test_success_with_no_visible_activity_is_not_an_uncollected_project(self):
+        self.collect(self.internal)
+        CalendarMeeting.objects.filter(project_code="PR004").update(response_status="cancelled")
+        page = self.client.get(url(code="PR004"))
+        self.assertContains(page, "Last successful collection:")
+        self.assertContains(page, "No activity currently matches this project.")
+        self.assertNotContains(page, "No activity has been collected yet.")
+
     def test_page_shows_every_section(self):
         """AC02"""
         self.add_tasks(self.portal, done=2, in_progress=1)
@@ -249,6 +292,15 @@ class ProgressPageTests(ProgressCase):
 
 
 class CollectButtonTests(ProgressCase):
+    def test_unexpected_error_rolls_back_and_shows_a_safe_warning(self):
+        with patch("portal.activities.save_new_activity", side_effect=RuntimeError("private detail")), \
+                self.assertLogs("portal", "WARNING"):
+            page = self.post()
+        self.assertContains(page, "Activity was not collected.")
+        self.assertNotContains(page, "private detail")
+        self.assertNotContains(page, "figures below are from earlier collections")
+        self.assertEqual(CollectionRun.objects.get().outcome, RunOutcome.FAILED)
+
     def post(self, code="PR001"):
         with patch("portal.activities.timezone.now", return_value=NOW + timedelta(minutes=5)):
             return self.client.post(url("project_collect", code), follow=True)

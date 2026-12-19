@@ -143,6 +143,7 @@ class F01OriginTests(ReviewCase):
         self.load_again()
         once = rows()
         self.assertEqual(without_code(once), without_code(before))
+        self.assertIsNone(JiraTaskActivity.objects.get(task_id="JT03").project_code)
         own.refresh_from_db()
         self.assertIsNone(own.project_code)  # Not a sample record, so its origin is unknown.
         call_command("load_pb02_data", stdout=StringIO())
@@ -237,6 +238,17 @@ class F04EmployeeTests(ReviewCase):
 
 
 class F06ServiceAccessTests(ReviewCase):
+    def test_manager_losing_access_while_waiting_cannot_collect(self):
+        user = self.m1.user
+
+        def deactivate():
+            type(user).objects.filter(pk=user.pk).update(is_active=False)
+            return []
+
+        with patch("portal.activities.read_sample_file", side_effect=deactivate), self.assertRaises(PermissionDenied):
+            self.collect(self.portal, trigger=RunTrigger.MANAGER, started_by=user)
+        self.assertFalse(ProjectActivity.objects.exists() or CollectionRun.objects.exists())
+
     def test_only_the_active_manager_of_the_project_can_start_it(self):
         people = {"employee": self.e3.user, "other manager": self.m2.user, "nobody": None}
         for name, user in people.items():
@@ -297,6 +309,7 @@ class F09SampleFileTests(ReviewCase):
             "false task": commit("b6", task=False), "number task": commit("b7", task=0),
             "list task": commit("b8", task=[]), "list summary": commit("b9", summary=["text"]),
             "number time": commit("b10", time=20261214), "employee": commit("b11", employee=["E01"]),
+            "embedded NUL": commit("b12", summary="Page\x00hidden"),
         }
         self.client.force_login(self.m1.user)
         for name, record in bad.items():
@@ -387,6 +400,9 @@ class F11DatabaseValueTests(ReviewCase):
             {"tests_passed": 1_000_001}, {"tests_failed": 2**62}, {"tests_passed": -1}, {"occurred_at": "yesterday"},
             {"occurred_at": "2026-02-30 10:00:00"}, {"occurred_at": 5}, {"occurred_at": self.WHEN + "5"},
             {"collected_at": "10:00"},
+            {"occurred_at": "2026-12-14 24:00:00"}, {"collected_at": "0000-01-01 00:00:00"},
+            {"occurred_at": self.WHEN + "."}, {"occurred_at": self.WHEN + ".1234567"},
+            {"summary": "x\x00" + "y" * 205}, {"source_project_name": "Portal"},
         ):
             with self.subTest(bad=str(bad)[:50]), self.assertRaises(IntegrityError):
                 self.activity(**bad)
@@ -400,7 +416,7 @@ class F11DatabaseValueTests(ReviewCase):
             "environment_id": self.portal.environments.get(environment_type="github").pk, "employee_id": self.e1.pk,
             "activity_type": "commit", "tests_passed": None, "tests_failed": None,
         }
-        for bad in ({"task_key": "x" * 65}, {"source_project_name": "x" * 101}):
+        for bad in ({"task_key": "x" * 65}, {"source_project_name": "x" * 101}, {"source_project_name": "Portal"}):
             with self.subTest(bad=str(bad)[:30]), self.assertRaises(IntegrityError):
                 self.activity(**commit_row, **bad)
         self.activity(**commit_row, task_key="x" * 64)
@@ -414,10 +430,24 @@ class F11DatabaseValueTests(ReviewCase):
             with self.subTest(bad=str(bad)[:50]), self.assertRaises(IntegrityError):
                 self.run_row(**bad)
         self.run_row(message="x" * 200)
-        for column, value in (("message", "x" * 201), ("finished_at", "later")):
+        for column, value in (("message", "x" * 201), ("finished_at", "later"),
+                              ("message", "x\x00" + "y" * 201), ("finished_at", "2026-12-14 24:00:00")):
             with self.subTest(update=column), self.assertRaises(IntegrityError):
                 self.write(f"UPDATE portal_collectionrun SET {column} = %s", [value])
         self.assertEqual(CollectionRun.objects.get().message, "x" * 200)
+
+
+class F12HistoryTests(ReviewCase):
+    def test_success_includes_a_project_created_before_the_write_lock(self):
+        def create_during_file_read():
+            self.late = type(self.portal).objects.create(
+                project_id="PR777", name="New project", manager=self.m1, start_date=date(2026, 12, 1),
+            )
+            return []
+
+        with patch("portal.activities.read_sample_file", side_effect=create_during_file_read):
+            run = self.collect()
+        self.assertEqual(progress_figures(self.late)["last_success"], run)
 
 
 class F13EmptyProjectTests(ReviewCase):

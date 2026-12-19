@@ -1,3 +1,85 @@
+PB12 FINAL DEVELOPER CHECKS | 19 December 2026 | working tree based on 1ed2a87
+The shared database stayed at 0011. Matching SHA-256 before and after
+3FF435B7CE8FA601FABEBEA9ECA82AD19F00875E5CC85D0CD1EF926EE39E0D5C
+Copies and new test files only. All original columns were compared row by row.
+Trigger definitions were compared by name and full SQL. Excluded SQLite internal tables.
+Session and login tests followed migration, collection and rollback comparisons.
+
+Existing copy, migration through 0014 and loader twice, default collection,
+--scheduled repeat, --project PR001 repeat, downgrade to 0013, reapply 0014,
+downgrade to 0011 then reapply, reload and test GET with queued messages
+Initial 52 triggers 26 tables 251 rows
+0013 all initial columns and trigger definitions preserved 56 triggers
+0014 new triggers ['pb12_calendarmeeting_replace', 'pb12_jirataskactivity_replace', 'pb12_workenvironment_replace'] revised ['pb12_activity_values', 'pb12_run_insert', 'pb12_run_update'] total 59
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Added the missing project ID to 23 sample records.
+Loader changed only project_code on 23 rows
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Repeat load changed 0 rows
+Checked 11 timesheets and 4 projects. No differences found. No records were changed.
+Read 46 records for all projects: 27 new, 2 already collected, 4 invalid, 8 unmatched, 5 skipped.
+Read 46 records for all projects: 0 new, 29 already collected, 4 invalid, 8 unmatched, 5 skipped.
+Read 31 records for PR001: 0 new, 19 already collected, 3 invalid, 4 unmatched, 5 skipped.
+PR001 totals {'commits': 6, 'worklogs': 5, 'logged_hours': Decimal('15.5'), 'without_hours': 2, 'test_runs': 0, 'meetings': 5} tasks {'total': 7, 'done': 0, 'by_status': [('to_do', 'To do', 1), ('in_progress', 'In progress', 6), ('done', 'Done', 0)], 'completion': Decimal('0.0')}
+PR003 testing {'passed': 38, 'failed': 2, 'executed': 40, 'pass_rate': Decimal('95.0')}
+Collections changed only 2 PB12 tables. Schedule and project repeats inserted 0 activities.
+Checked 11 timesheets and 4 projects. No differences found. No records were changed.
+PRAGMA integrity_check = ok, foreign_key_check = 0 rows
+Rollback 0014 with activity: 0013 triggers exactly restored. All business rows unchanged.
+Reapplied 0014, same triggers
+Rollback to 0011: original triggers identical, changed tables ['portal_collectionrun', 'portal_projectactivity']
+PRAGMA integrity_check = ok, foreign_key_check = 0 rows
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Added the missing project ID to 23 sample records.
+PRAGMA integrity_check = ok, foreign_key_check = 0 rows
+F05 GET with queued session message changed ['django_session']
+GET executed 21 statements, 0 timesheet reads
+
+Fresh installation, demo loaders twice and the same three collection commands
+PB-01 profiles and timesheets created: 9.
+PB-11 projects, assignments and environments created: 16.
+Created 12 meetings, 11 Jira activities, 21 schedules.
+fresh trigger count 59
+PB-01 profiles and timesheets created: 0.
+PB-11 projects, assignments and environments created: 0.
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Repeat load changed 0 rows
+Checked 4 timesheets and 4 projects. No differences found. No records were changed.
+Read 46 records for all projects: 26 new, 2 already collected, 4 invalid, 9 unmatched, 5 skipped.
+Read 46 records for all projects: 0 new, 28 already collected, 4 invalid, 9 unmatched, 5 skipped.
+Read 31 records for PR001: 0 new, 18 already collected, 3 invalid, 5 unmatched, 5 skipped.
+PR001 totals {'commits': 5, 'worklogs': 5, 'logged_hours': Decimal('15.5'), 'without_hours': 2, 'test_runs': 0, 'meetings': 5} tasks {'total': 0, 'done': 0, 'by_status': [('to_do', 'To do', 0), ('in_progress', 'In progress', 0), ('done', 'Done', 0)], 'completion': None}
+PR003 testing {'passed': 38, 'failed': 2, 'executed': 40, 'pass_rate': Decimal('95.0')}
+Collections changed only 2 PB12 tables. Schedule and project repeats inserted 0 activities.
+Checked 4 timesheets and 4 projects. No differences found. No records were changed.
+PRAGMA integrity_check = ok, foreign_key_check = 0 rows
+F05 GET with queued session message changed ['django_session']
+GET executed 21 statements, 0 timesheet reads
+
+Separate rollback-only probes on copies
+Before and after the loader, PR001 renamed, PR003 took its name.
+Before patch, imported 7 foreign tasks before reload and 0 after.
+After patch, 0 in both states, including after the employee moved.
+Changing the title and hours of JT03 before reload left its code null. Other 22 filled.
+Before the patch SQLite accepted replacement of saved activity, linked environment,
+meeting and Jira work. The same statements failed at 0014.
+NULs, 24:00:00, year zero, a bare fraction separator and file activity with a
+source project name were refused. Updated collection rows were checked too.
+With a second SQLite writer holding BEGIN IMMEDIATE and a reduced busy timeout,
+the manager received a warning and the log recorded the scope, trigger and start.
+The failure could not be written while the lock was held. The page returned HTTP 200.
+
+Additional transaction probes on the fresh temporary database
+PASS Swapped Portal and Analytics names. The loader left all 19 ambiguous IDs
+     blank. Both task imports returned zero.
+PASS Only the eligible Jira owner saw the rename warning. No warning for
+     another project with the reused name or for a calendar alone.
+PASS With a missing sample file the scheduled command raised CommandError.
+     It saved a failed run and no activity changed.
+PASS SQLite integrity and foreign keys after the probes.
+
+--- EARLIER EVIDENCE FOLLOWS ---
+
 PB12 MIGRATIONS 0012 AND 0013 AND THE SAMPLE LOADER ON COPIES OF THE PROJECT DATABASE
 19 December 2026, code of commit dafd63c. The real database was only copied. Nothing was applied to it. All people and projects are fictional.
 

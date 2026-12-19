@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Nusaiba, QA · v2.3 · 19 December 2026
+Review owner: Nusaiba, QA · v2.5 · 19 December 2026
 
 > **Draft prepared by the developer's side. Nusaiba decides about the final plan.**
 
@@ -16,17 +16,17 @@ Show that the three backlog criteria are met, that draft timesheets stay private
 | --- | --- |
 | Collection by schedule command, command and button | Real GitHub, Jira, calendar and test tools |
 | Matching, duplicates, left-out records, run history | Windows Task Scheduler itself |
-| Progress figures and all page states | Load tests with very large data |
+| Progress, Delayed at local midnight, missing dates and all four project statuses | Individual task deadlines and large-volume load tests |
 | Access, CSRF and draft privacy | PB05 approval and leave features |
-| Migrations 0011 to 0013 and database rules | Changing the status of an existing task (D-04) |
-| Regression of earlier stories | The known limitations F05, F07, F12, N01 and N02 |
+| Migrations through 0014, including replacement and invalid input checks | Changing an existing task status (D-04) |
+| Regression, session-only changes and persistent lock behavior | Operating-system scheduling and disaster recovery |
 
 ## 3. Types of testing
 
 | Type | Who | Tool | State |
 | --- | --- | --- | --- |
-| Unit, database, view and integration tests | Developer | Django test runner | Done, 462 passed |
-| Browser checks | Developer | Chrome, controlled by a script | Done, 40 passed |
+| Unit, database, view and integration tests | Developer | Django test runner | 471 passed |
+| Browser checks | Developer | Chrome workflow and Edge delayed and completed pages | Passed at the tested widths |
 | Sample data check | Developer | Separate calculation | Done, all equal |
 | Manual functional tests | QA | [Checklist](Manual-Testing-Checklist.xlsx), 26 checks | **Open** |
 | Other browsers, real phone, screen reader | QA | By hand | **Open** |

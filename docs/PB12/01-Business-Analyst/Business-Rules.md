@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Warun, Business Analyst · v2.3 · 19 December 2026
+Review owner: Warun, Business Analyst · v2.5 · 19 December 2026
 
 > **Status: built, waiting for BA review.** Decision numbers refer to section 22 of [Requirements](Requirements.md). Rules marked **not confirmed** are built with the proposed answer.
 
@@ -17,7 +17,7 @@ Review owner: Warun, Business Analyst · v2.3 · 19 December 2026
 | PB12-BR-05 Test runs | Saves the run ID, tester, name, time and the passed and failed counts, each from 0 to 1,000,000. A run with 0 tests is valid. Test time is never working time. | Brief |
 | PB12-BR-06 Connected tools only | Collects only from a type of environment that the project has connected. | Backlog |
 | PB12-BR-20 Starting it | Runs every 15 minutes by schedule, by command, or with the manager's Collect activity button. All three use the same service. Viewing a page never collects. | D-02, approved |
-| PB12-BR-24 Run history | Saves one row for every collection: start, end, starter, counts and result. A run with 0 new records and a failed run are saved too. Only a failure while the database stays locked is logged and not saved. The page shows the last successful run that covered the project. | D-02, approved. D-11 not confirmed |
+| PB12-BR-24 Run history | Save starter, times, result and counts, including zero additions. Keep the last successful time visible when current activity is empty. On failure roll back, try to save the failure separately and log it if SQLite remains unavailable. | D-02 approved. D-11 pending |
 | PB12-BR-25 One source | Never copies a meeting or Jira record. It links to the PB02 record, so the suggestion and the progress page start from the same data. Hours that the employee confirmed stay as confirmed, also after a later correction in Jira. | Checkpoint 01 |
 
 ## Matching and duplicates
@@ -29,7 +29,7 @@ Review owner: Warun, Business Analyst · v2.3 · 19 December 2026
 | PB12-BR-09 Duplicates | A commit or test run is unique by **environment + activity ID**. Each PB02 record can be linked only once, to only one project. A shared meeting has one record for each participant and counts as one meeting. | Backlog. D-07 not confirmed |
 | PB12-BR-10 Left-out records | Counts each record read exactly once, in one of the five groups below. One bad record never stops the others. A file without the expected structure stops the run, and nothing is saved. | Brief |
 | PB12-BR-21 Inactive or moved employee | Keeps everything already collected. Collects nothing new while the assignment is inactive. PB11 marks the assignment inactive when the employee changes manager. | D-03, approved |
-| PB12-BR-19 Completed project | Keeps its activity readable. Refuses new, changed or deleted activity. Known exception: the SQL command `INSERT OR REPLACE`, which the portal never uses (N01). | Brief |
+| PB12-BR-19 Completed project | Keep history readable. Refuse new, changed or deleted activity. Migration 0014 also blocks replacement of saved activity and its linked environment, meeting or Jira record. | Brief |
 
 **The five groups.** The first reason that applies decides.
 
@@ -61,6 +61,7 @@ The portal knows when an assignment was created and whether it is active now. It
 | PB12-BR-14 Test results | Pass rate = passed ÷ (passed + failed) × 100. Without any test run the page shows "No test runs yet". If runs exist but executed no tests, the rate is "Not available". | Backlog |
 | PB12-BR-15 Recent activity | Shows the 10 newest activities, newest first. A Jira record has a date but no time, so it comes after the timed activities of that day. | D-08 not confirmed |
 | PB12-BR-22 Hours | Keeps three kinds of hours apart: **estimated** project hours, hours **logged in Jira**, and **timesheet** hours, which PB12 never shows. | Brief |
+| PB12-BR-26 Delayed | When the manager opens progress, show **Delayed** beside Planned, Active or On hold if the project end date is before today in Sri Lanka. Hide it for Completed and for a blank, current or future end date. Keep the saved status even with zero tasks or 100% done. No task deadlines or new status. | AC03, D-12 **not confirmed** |
 | PB12-BR-23 Meaning | Only task status decides completion. Commits, meetings and tests are supporting information. Nobody is ranked, scored or called productive. | Brief |
 
 ## Access and privacy

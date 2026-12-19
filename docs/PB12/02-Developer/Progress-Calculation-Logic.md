@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.2 · 19 December 2026
+Review owner: Sanjay, Developer · v2.5 · 19 December 2026
 
 All of this is in `portal/progress.py`. The function `progress_figures(project)` returns every figure for the page. It only reads.
 
@@ -18,8 +18,11 @@ All of this is in `portal/progress.py`. The function `progress_figures(project)`
 | Hours logged in Jira | Sum of those hours | 0.00 h |
 | Meetings | Different meeting ID and date pairs | 0 |
 | Assigned employees | Active assignments | 0 |
+| Delayed (AC03, BR-26) | The end date precedes the current Sri Lanka date and the saved project status differs from Completed | No date means no label |
 
 `percentage` uses `Decimal` and rounds half up to one decimal. 1 of 16 is 6.25%, shown as 6.3%. Python's normal `round` would give 6.2, because it rounds a half to the nearest even digit.
+
+The page uses the same local time for this check and meeting visibility. The flag is recalculated on each view, independently of collection or task percentages. A project ending on 18 December can first show **Delayed** on 19 December. Marking it Completed removes the flag. D-12 awaits BA confirmation.
 
 ## 2. Which activity counts
 
