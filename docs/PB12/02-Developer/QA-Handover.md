@@ -2,9 +2,9 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-From Sanjay, Developer, to Nusaiba, QA · v2.0 · 19 December 2026
+From Sanjay, Developer, to Nusaiba, QA · v2.1 · 19 December 2026
 
-> **Ready for manual testing. No manual test has been done yet.** All results below come from automated checks by the developer's side.
+> **Waiting for Sanjay's approval of the corrected version. No manual test has been done yet.** An independent review said on 19 December 2026 that the first version was not ready. The findings chosen by Sanjay are corrected. All results below come from automated checks by the developer's side.
 
 ## 1. What to test
 
@@ -33,20 +33,27 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe manage.py changepassword M02
 .\.venv\Scripts\python.exe manage.py changepassword E01
 .\.venv\Scripts\python.exe manage.py changepassword E02
+.\.venv\Scripts\python.exe manage.py createsuperuser
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Choose the passwords yourself. Do not write them in a document.
+Choose the passwords yourself. Do not write them in a document. `createsuperuser` asks for a user name, for example `qa-admin`. The email can stay empty. You need this account only for M26. An account with staff status alone gets a 403 page there, because it has no permission to view the lists.
 
-## 3. First check
+## 3. First checks, in this order
 
-In a second PowerShell window, run:
+M03 and M25 need a database where nothing was collected. **Do them before you run the first collection.**
+
+1. **M03:** open the progress of PR001. Nothing is collected by viewing it.
+2. **M25:** as E01, load the timesheet suggestions. They do not need a collection.
+3. **M04:** now run the first collection in a second PowerShell window:
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py collect_project_activities
 ```
 
-Expected: **Read 46 records for all projects: 26 new, 2 already collected, 4 invalid, 9 unmatched, 5 skipped.** If you see other numbers, the database is not fresh.
+Expected: **Read 46 records for all projects: 26 new, 2 already collected, 4 invalid, 9 unmatched, 5 skipped.** If you see other numbers, first check that nothing was collected before. If the first collection was too early, start again: stop the server, delete `db.sqlite3` **in the test copy only**, and repeat the steps from `migrate`.
+
+The numbers are valid until 15 January 2030. One sample commit is dated then, to test a record in the future. After that date the result is 27 new and 4 skipped.
 
 ## 4. What is not a defect
 
@@ -54,17 +61,21 @@ Expected: **Read 46 records for all projects: 26 new, 2 already collected, 4 inv
 | --- | --- |
 | The status of an existing task cannot be changed on the page | Decision D-04 waits for the BA |
 | Nothing is collected automatically on your computer | The schedule is not registered. See the [Scheduling guide](Scheduling-Guide.md) |
-| 2 commits or more are "unmatched" | The sample data contains wrong records on purpose |
+| Some records are "invalid", "unmatched" or "skipped" | The sample data contains wrong records on purpose |
 | No approved hours, chart or month filter | Left out by decision D-05 |
+| After M07 the time of the last collection looks the same | The page shows hours and minutes. Wait one minute before you collect again |
+| A cancelled or corrected meeting disappears from the page | The page follows the PB02 record |
+| Five limits of the independent review, F05, F07, F10, F11 and F12 | Known. See the [Implementation notes](Implementation-Notes.md), section 7 |
 | `/favicon.ico` gives 404 | It existed before PB12 and has no effect |
 
 ## 5. Automated results
 
 | Check | Result on 19 December 2026 |
 | --- | --- |
-| Automated tests | 429 passed, 0 failed (346 existing and 83 new) |
+| Automated tests | 449 passed, 0 failed (346 existing and 103 new) |
 | Browser checks in Chrome | 40 passed, 0 failed, at six screen widths |
-| Deliberate faults in copies of the code | 14 of 14 noticed by the tests |
+| Deliberate faults in copies of the code | 30 of 30 noticed by the tests, after one test was corrected |
+| Independent review | 13 findings in the first version. 8 fixed, 5 known limitations. The corrections were not reviewed again |
 | Firefox, Safari, real phones, screen readers | **Not tested** |
 
 Please repeat the important checks yourself. The sign-off in [QA-Sign-Off-Template.pdf](../03-QA/QA-Sign-Off-Template.pdf) is yours alone.

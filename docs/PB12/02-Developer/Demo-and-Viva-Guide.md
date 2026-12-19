@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Written for the team members who present PB12 · v2.0 · 19 December 2026
+Written for the team members who present PB12 · v2.1 · 19 December 2026
 
 The demonstration takes about 8 minutes. The full list of 38 viva questions is in the [Technical study guide](Technical-Study-Guide.md), chapter 27.
 
@@ -25,10 +25,10 @@ Without step 5, completion shows 0%. That is correct, but less interesting.
 | ---: | --- | --- |
 | 0 | Show the story | "A manager must see project activity in one place and notice delays early." |
 | 1 | M01 opens PR001 | "PB11 gave us the project, its tools, the team and the tasks." |
-| 2 | Select **View progress** | "Nothing is collected by opening the page. It only reads." |
+| 2 | Select **View progress** | "Nothing is collected by opening the page. It only reads project data." |
 | 3 | Run `manage.py collect_project_activities` | "This is what the schedule runs every 15 minutes. Each record is counted once. Left-out records show the reason." |
 | 4 | Reload the page | "Completion comes only from tasks. Commits, meetings and tests are supporting information." |
-| 5 | Select **Collect activity** | "No new activity. The same record is never saved twice, and the collection time is updated." |
+| 5 | Select **Collect activity** | "No new activity. The same record is never saved twice, and the collection time is updated." The page shows hours and minutes, so wait one minute to see it |
 | 6 | Open `/manager/projects/PR003/progress/` | "PR003 belongs to another manager. The server refuses it, and an unknown ID looks the same." |
 | 7 | Switch to E01, open My Timesheet | "The same meetings and Jira work are suggestions here. The draft is private until it is submitted." |
 | 8 | Name the limits | "Sample data only. Changing a task's status waits for the BA. PB05 is the next story." |
@@ -60,10 +60,13 @@ Without step 5, completion shows 0%. That is correct, but less interesting.
 | How do you prevent duplicates? | Saved IDs, a write lock and a unique rule in the database |
 | Why does the employee not need the manager to collect first? | PB02 reads the same tables directly |
 | How is completion calculated? | Done tasks ÷ all tasks × 100 |
-| Why is it not 100% finished? | Manual QA, BA decisions and the review are still open |
+| What happens if a project is renamed? | Nothing changes. Everything matches by project ID, and an ID never changes |
+| What did the independent review find? | 13 points. The most serious one: a reused project name could show old work to another manager. 8 are corrected, 5 are known limitations |
+| Why is it not 100% finished? | Manual QA, BA decisions and a review of the corrections are still open |
 
 ## 6. Say only what is true
 
-- "429 automated tests pass" is true for the code of 19 December 2026. Run them again if the code has changed.
+- "449 automated tests pass" is true for the code of 19 December 2026. Run them again if the code has changed.
+- "An independent review was done" is true for the first version only. The corrections have not been reviewed.
 - "QA approved it" is **not** true until Nusaiba has signed the template.
 - "It runs every 15 minutes" is true only on a computer where the schedule is registered. Otherwise say "It is prepared to run every 15 minutes."

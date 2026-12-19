@@ -2,19 +2,22 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Nusaiba, QA · v2.0 · 19 December 2026
+Review owner: Nusaiba, QA · v2.1 · 19 December 2026
 
 > **Automated results only.** They were produced by the developer's side. Manual regression (check M23) is open.
 
 ## 1. Result
 
-**346 of 346 existing tests pass with the PB12 code.** No existing test was changed, weakened or removed. With the 83 new tests, 429 of 429 pass.
+**346 of 346 existing tests pass with the PB12 code.** No test of an earlier story was changed, weakened or removed. With the 103 new tests, 449 of 449 pass.
 
 | Run | Tests | Failed |
 | --- | ---: | ---: |
 | Before PB12, commit `2ea1c87` | 346 | 0 |
 | Existing tests with PB12 code | 346 | 0 |
-| Complete suite with PB12 | 429 | 0 |
+| Complete suite with the first PB12 version | 429 | 0 |
+| Complete suite after the corrections | 449 | 0 |
+
+Eight tests **of PB12 itself** were adapted to the corrections, because PB02 records now match by project ID and no longer by name.
 
 ## 2. What was protected
 
@@ -30,9 +33,9 @@ Review owner: Nusaiba, QA · v2.0 · 19 December 2026
 
 | Check | Result |
 | --- | --- |
-| Rows in all existing portal tables after migration 0011 | Unchanged |
-| The 46 existing triggers | Unchanged. 6 were added |
-| `check_records` on the real database | 11 timesheets and 4 projects, no differences |
+| Rows in all existing portal tables after migrations 0011 and 0012 | Unchanged. 0012 adds one empty column to the two PB02 tables |
+| The 46 existing triggers | Unchanged. 7 were added |
+| `check_records` on a copy of the real database after 0012 | 11 timesheets and 4 projects, no differences |
 | `makemigrations --check` | No changes detected |
 | Existing migrations 0001 to 0010 | Not edited |
 
@@ -40,7 +43,8 @@ Review owner: Nusaiba, QA · v2.0 · 19 December 2026
 
 | File | Risk | Why it is acceptable |
 | --- | --- | --- |
-| `portal/models.py` | Medium | New classes at the end. One new check in `WorkEnvironment`, only for tools with collected activity |
+| `portal/models.py` | Medium | New classes at the end. One new check in `WorkEnvironment`, only for tools with collected activity. One new empty field, `project_code`, in the two PB02 models |
+| `load_pb02_data.py`, `pb02_data.json` | Low | The sample loader also saves the project ID. Suggestions do not use it. Edited records are not changed |
 | `portal/views.py`, `portal/urls.py` | Low | Only additions |
 | `portal/admin.py` | Low | Two new view-only lists |
 | `portal/static/portal/portal.css` | Low | New section at the end. Project page checked at 320 and 1366 px |

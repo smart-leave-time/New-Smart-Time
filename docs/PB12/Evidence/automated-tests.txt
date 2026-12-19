@@ -1,10 +1,9 @@
 PB12 AUTOMATED TESTS AND CHECKS
-Date: 19 December 2026, 12:18 (time of this computer)
+Date: 19 December 2026, 14:10 (time of this computer)
 Python 3.14.6
 Django 6.0.11 / SQLite 3.50.4
 
-PART 1. The project folder, with its real database (these commands only read)
-Commit: 147afd1
+PART 1. A clean clone of commit c207c09 with a new, empty database
 
 > python manage.py check
 System check identified no issues (0 silenced).
@@ -14,16 +13,10 @@ exit code 0
 No changes detected
 exit code 0
 
-> python manage.py migrate --check
-exit code 0
-
-> python manage.py check_records
-Checked 11 timesheets and 4 projects. No differences found. No records were changed.
-exit code 0
-
-PART 2. A clean clone of commit 147afd1 with a new, empty database
-
 > python manage.py migrate --verbosity 0
+exit code 0
+
+> python manage.py migrate --check
 exit code 0
 
 > python manage.py load_demo_data
@@ -51,7 +44,7 @@ Read 46 records for all projects: 26 new, 2 already collected, 4 invalid, 9 unma
   unmatched: Unknown project (1)
 exit code 0
 
-> python manage.py collect_project_activities --scheduled
+> python manage.py collect_project_activities
 Read 46 records for all projects: 0 new, 28 already collected, 4 invalid, 9 unmatched, 5 skipped.
   duplicate: Already collected (28)
   invalid: Date or time is not valid (1)
@@ -67,9 +60,19 @@ Read 46 records for all projects: 0 new, 28 already collected, 4 invalid, 9 unma
   unmatched: Unknown project (1)
 exit code 0
 
-PART 3. Complete test suite in the clean clone
+> python manage.py check_records
+Checked 4 timesheets and 4 projects. No differences found. No records were changed.
+exit code 0
+
+> python manage.py collect_project_activities --project
+CommandError: --project needs a project ID, for example PR001.
+exit code 1
+
+PART 2. The complete suite in the same clean clone
 
 > python manage.py test --verbosity 2 (test names and result, setup lines left out)
+Found 449 test(s).
+test_admin_account_creation_and_no_public_signup (portal.test_acceptance.PortalAcceptanceTests.test_admin_account_creation_and_no_public_signup) ... ok
 test_saved_link_after_account_switch (portal.test_acceptance.PortalAcceptanceTests.test_saved_link_after_account_switch) ... ok
 test_shared_error_for_both_inputs (portal.test_acceptance.PortalAcceptanceTests.test_shared_error_for_both_inputs) ... ok
 test_workbook_access_matrix (portal.test_acceptance.PortalAcceptanceTests.test_workbook_access_matrix) ... ok
@@ -389,7 +392,7 @@ test_second_load_creates_no_duplicates_and_keeps_edits (portal.test_pb11_views.J
 AC10 ... ok
 test_task_counts_by_status (portal.test_pb11_views.JiraTaskTests.test_task_counts_by_status)
 AC7, AC10 ... ok
-test_title_comes_from_latest_activity (portal.test_pb11_views.JiraTaskTests.test_title_comes_from_latest_activity)
+test_activity (portal.test_pb11_views.JiraTaskTests.test_title_comes_from_latest_activity)
 AC10 ... ok
 test_add_environment_and_task (portal.test_pb11_views.ManagerProjectTests.test_add_environment_and_task)
 AC2, AC4, AC7 ... ok
@@ -423,7 +426,7 @@ test_invalid_records_are_left_out_and_the_rest_is_saved (portal.test_pb12_collec
 AC01 ... ok
 test_meetings_and_worklogs_in_the_file_are_refused (portal.test_pb12_collection.FileRecordTests.test_meetings_and_worklogs_in_the_file_are_refused) ... ok
 test_same_id_in_two_environments_is_two_activities (portal.test_pb12_collection.FileRecordTests.test_same_id_in_two_environments_is_two_activities) ... ok
-test_test_counts_must_be_whole_numbers (portal.test_pb12_collection.FileRecordTests.test_test_counts_must_be_whole_numbers) ... ok
+test_counts_must_be_whole_numbers (portal.test_pb12_collection.FileRecordTests.test_test_counts_must_be_whole_numbers) ... ok
 test_time_is_stored_as_the_same_moment (portal.test_pb12_collection.FileRecordTests.test_time_is_stored_as_the_same_moment) ... ok
 test_unknown_records_are_never_given_to_someone_else (portal.test_pb12_collection.FileRecordTests.test_unknown_records_are_never_given_to_someone_else)
 AC01 ... ok
@@ -431,13 +434,14 @@ test_values_that_do_not_fit_the_database_are_invalid (portal.test_pb12_collectio
 test_activity_links_to_the_pb02_record_without_copying_it (portal.test_pb12_collection.Pb02RecordTests.test_activity_links_to_the_pb02_record_without_copying_it) ... ok
 test_first_connected_environment_of_the_type_is_recorded (portal.test_pb12_collection.Pb02RecordTests.test_first_connected_environment_of_the_type_is_recorded) ... ok
 test_meeting_rules (portal.test_pb12_collection.Pb02RecordTests.test_meeting_rules) ... ok
+test_only_the_exact_project_id_matches (portal.test_pb12_collection.Pb02RecordTests.test_only_the_exact_project_id_matches)
+F01: a name, also the right one, never replaces the project ID. ... ok
 test_renaming_a_project_keeps_its_collected_activity (portal.test_pb12_collection.Pb02RecordTests.test_renaming_a_project_keeps_its_collected_activity)
 Renames never move or lose history, and never collect it a second time. ... ok
 test_same_eligibility_as_the_timesheet_suggestions (portal.test_pb12_collection.Pb02RecordTests.test_same_eligibility_as_the_timesheet_suggestions)
 The meetings and Jira work on the progress page are the ones PB-02 can suggest. ... ok
 test_shared_meeting_is_linked_once_for_each_participant (portal.test_pb12_collection.Pb02RecordTests.test_shared_meeting_is_linked_once_for_each_participant)
 AC01 ... ok
-test_similar_project_names_do_not_match (portal.test_pb12_collection.Pb02RecordTests.test_similar_project_names_do_not_match) ... ok
 test_two_projects_with_one_name_are_never_guessed (portal.test_pb12_collection.Pb02RecordTests.test_two_projects_with_one_name_are_never_guessed) ... ok
 test_a_later_success_clears_the_failure (portal.test_pb12_collection.RunHistoryTests.test_a_later_success_clears_the_failure) ... ok
 test_a_run_without_new_records_is_stored (portal.test_pb12_collection.RunHistoryTests.test_a_run_without_new_records_is_stored) ... ok
@@ -506,6 +510,28 @@ test_source_text_is_escaped (portal.test_pb12_progress.ProgressPageTests.test_so
 NFR-01 ... ok
 test_viewing_never_changes_data (portal.test_pb12_progress.ProgressPageTests.test_viewing_never_changes_data)
 D-02: opening the page is not a collection. ... ok
+test_loading_the_sample_again_completes_only_unedited_records (portal.test_pb12_review.F01OriginTests.test_loading_the_sample_again_completes_only_unedited_records)
+Records from before migration 0012 have no project ID. ... ok
+test_name_of_another_project_makes_the_origin_unclear (portal.test_pb12_review.F01OriginTests.test_name_of_another_project_makes_the_origin_unclear) ... ok
+test_record_without_a_known_origin_is_unmatched (portal.test_pb12_review.F01OriginTests.test_record_without_a_known_origin_is_unmatched) ... ok
+test_renamed_project_still_receives_its_own_work (portal.test_pb12_review.F01OriginTests.test_renamed_project_still_receives_its_own_work) ... ok
+test_reused_name_does_not_move_old_work_to_another_manager (portal.test_pb12_review.F01OriginTests.test_reused_name_does_not_move_old_work_to_another_manager) ... ok
+test_meeting_corrected_to_another_project_is_hidden (portal.test_pb12_review.F02CorrectedSourceTests.test_meeting_corrected_to_another_project_is_hidden) ... ok
+test_renaming_projects_hides_nothing (portal.test_pb12_review.F02CorrectedSourceTests.test_renaming_projects_hides_nothing) ... ok
+test_work_corrected_to_another_project_is_hidden (portal.test_pb12_review.F02CorrectedSourceTests.test_work_corrected_to_another_project_is_hidden) ... ok
+test_work_with_another_project_id_is_hidden (portal.test_pb12_review.F02CorrectedSourceTests.test_work_with_another_project_id_is_hidden) ... ok
+test_database_compares_the_project_id_and_the_saved_name (portal.test_pb12_review.F03CrossProjectLinkTests.test_database_compares_the_project_id_and_the_saved_name) ... ok
+test_model_and_database_refuse_a_source_of_another_project (portal.test_pb12_review.F03CrossProjectLinkTests.test_model_and_database_refuse_a_source_of_another_project) ... ok
+test_employee_id_must_match_exactly (portal.test_pb12_review.F04EmployeeTests.test_employee_id_must_match_exactly) ... ok
+test_only_the_active_manager_of_the_project_can_start_it (portal.test_pb12_review.F06ServiceAccessTests.test_only_the_active_manager_of_the_project_can_start_it) ... ok
+test_meeting_moved_to_a_later_end_no_longer_counts (portal.test_pb12_review.F08UnfinishedMeetingTests.test_meeting_moved_to_a_later_end_no_longer_counts)
+The progress page and the timesheet suggestions leave out the same meeting. ... ok
+test_malformed_structure_fails_the_run (portal.test_pb12_review.F09SampleFileTests.test_malformed_structure_fails_the_run) ... ok
+test_one_unreadable_record_does_not_stop_the_others (portal.test_pb12_review.F09SampleFileTests.test_one_unreadable_record_does_not_stop_the_others)
+The records go through a real file, and the manager's button answers normally. ... ok
+test_unreadable_employee_and_project_text_is_unmatched (portal.test_pb12_review.F09SampleFileTests.test_unreadable_employee_and_project_text_is_unmatched) ... ok
+test_valid_offsets_are_still_accepted (portal.test_pb12_review.F09SampleFileTests.test_valid_offsets_are_still_accepted) ... ok
+test_empty_project_argument_is_an_error (portal.test_pb12_review.F13EmptyProjectTests.test_empty_project_argument_is_an_error) ... ok
 test_complete_scenario (portal.test_pb12_workflow.WholeWorkflowTests.test_complete_scenario) ... ok
 test_load_jira_tasks_still_works_and_keeps_manager_decisions (portal.test_pb12_workflow.WholeWorkflowTests.test_load_jira_tasks_still_works_and_keeps_manager_decisions)
 PB-11: collection creates no tasks and changes no task status. ... ok
@@ -570,17 +596,14 @@ test_manual_save_racing_with_send (portal.test_pb04_submission.ConcurrentSendTes
 test_two_tabs_send_at_the_same_moment (portal.test_pb04_submission.ConcurrentSendTests.test_two_tabs_send_at_the_same_moment) ... ok
 test_file_is_plain_json_with_fictional_data (portal.test_pb12_collection.SampleFileTests.test_file_is_plain_json_with_fictional_data) ... ok
 test_two_runs_at_once_save_each_activity_once (portal.test_pb12_database.OverlappingRunTests.test_two_runs_at_once_save_each_activity_once) ... ok
+test_upgrade_0012_only_adds_columns_and_one_trigger (portal.test_pb12_database.UpgradeTests.test_upgrade_0012_only_adds_columns_and_one_trigger)
+The corrections after the review: 0011 to 0012 and back, with collected activity. ... ok
 test_upgrade_keeps_every_record_and_trigger (portal.test_pb12_database.UpgradeTests.test_upgrade_keeps_every_record_and_trigger)
 Stage 06: 0010 to 0011 and back, with existing PB-01 to PB-11 records. ... ok
 test_percentages (portal.test_pb12_progress.PercentageTests.test_percentages)
 AC02 ... ok
 test_two_requests_for_one_week_after_a_reference_collision (portal.test_pre_pb04_week.ConcurrentCollisionTests.test_two_requests_for_one_week_after_a_reference_collision) ... ok
-Ran 429 tests in 121.157s
+Ran 449 tests in 120.841s
 OK
 System check identified no issues (0 silenced).
-
-NOTES
-The total of 429 and "OK" are Django's own summary.
-The list above shows 428 of the 429 tests. The line of test_admin_account_creation_and_no_public_signup
-was lost when the setup lines were left out. That test was run again alone in the same clone: 1 test, OK.
-Two PB04 tests print "PB04 rolled back ..." instead of "ok" on their line. They cause that error on purpose and passed.
+exit code 0

@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.0 · 19 December 2026
+Review owner: Sanjay, Developer · v2.1 · 19 December 2026
 
 ## 1. portal_projectactivity
 
@@ -14,6 +14,7 @@ Review owner: Sanjay, Developer · v2.0 · 19 December 2026
 | `activity_type` | Text, 8 | Yes | `commit`, `jira`, `meeting` or `test_run` |
 | `meeting_id` | One-to-one link | Meetings only | The PB02 `CalendarMeeting` |
 | `jira_work_id` | One-to-one link | Jira work only | The PB02 `JiraTaskActivity` |
+| `source_project_name` | Text, 100 | Meetings and Jira work | Project name in the PB02 record when it was linked. Set automatically. Added by migration 0012 |
 | `source_id` | Text, 64 | Commits and test runs | ID in the source, for example `9f2c41a` or `TR-101` |
 | `summary` | Text, 200 | Commits and test runs | Commit message or test run name |
 | `occurred_at` | Date and time | Commits and test runs | When it happened. Stored in UTC |
@@ -44,13 +45,15 @@ Review owner: Sanjay, Developer · v2.0 · 19 December 2026
 
 | Table | Fields used | Used for |
 | --- | --- | --- |
-| `portal_calendarmeeting` | employee, meeting ID, date, start, end, title, project name, response | Meetings |
-| `portal_jirataskactivity` | employee, task ID, date, title, project name, activity, logged hours | Jira work |
+| `portal_calendarmeeting` | employee, meeting ID, date, start, end, title, project ID, project name, response | Meetings |
+| `portal_jirataskactivity` | employee, task ID, date, title, project ID, project name, activity, logged hours | Jira work |
 | `portal_project` | ID, name, manager, status, client, type, hours, dates | Matching and overview |
 | `portal_workenvironment` | project, type, name | Matching |
 | `portal_projectassignment` | project, employee, role, active | Matching and team |
 | `portal_projecttask` | project, status | Completion |
 | `portal_employeeprofile`, `portal_managerprofile`, `auth_user` | IDs and names | Matching, access and names |
+
+Migration 0012 added the project ID to the two PB02 tables: `project_code`, text of 16, may be empty. PB02 itself does not use it.
 
 PB12 never reads `portal_timesheet`, its entries, suggestions, submissions or manual entries.
 
@@ -58,17 +61,19 @@ PB12 never reads `portal_timesheet`, its entries, suggestions, submissions or ma
 
 | Key | Type | Example | Rule |
 | --- | --- | --- | --- |
-| `environments` | List | | One group for each connected tool |
+| `environments` | List | | One group for each tool. At least one |
 | `project` | Text | `PR001` | Must equal a project ID |
-| `type` | Text | `github` or `tests` | Other types are counted as invalid |
+| `type` | Text | `github` or `tests` | Another type is invalid if that tool is connected to the project, otherwise unmatched |
 | `name` | Text | `portal repository` | Must equal the environment name exactly |
 | `activities` | List | | The records of this tool |
 | `id` | Text | `9f2c41a` | Required, at most 64 characters |
-| `employee` | Text | `E01` | Required |
-| `time` | Text | `2026-12-07T15:40:00+05:30` | Required, with a time zone |
+| `employee` | Text | `E01` | Required. Must equal an employee ID exactly, also capitals and spaces |
+| `time` | Text | `2026-12-07T15:40:00+05:30` | Required, with a real time zone |
 | `summary` | Text | `Add sign-in form` | Required, at most 200 characters |
 | `task` | Text | `JT01` | Optional. Commits only |
 | `passed`, `failed` | Whole number | `44`, `4` | Required for test runs, 0 or more |
+
+`portal/pb02_data.json` has one new key, `project_ids`. It gives the project ID for each project name of the PB02 sample.
 
 ## 5. Calculated values, never stored
 

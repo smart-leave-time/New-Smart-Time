@@ -2,7 +2,7 @@
 
 Smart Time and Leave Assistance · Jira MPMT-57 · Epic E1 · Sprint 1 · Medium priority
 
-Version 2.0 · 19 December 2026 · Branch `feature/pb12-activity-monitoring`
+Version 2.1 · 19 December 2026 · Branch `feature/pb12-activity-monitoring`
 
 PB12 collects commits, Jira work, meetings and test runs from sample data. Each project manager sees one progress page with task completion, activity, test results and the latest work of each team member.
 
@@ -10,12 +10,13 @@ PB12 collects commits, Jira work, meetings and test runs from sample data. Each 
 
 | Area | State |
 | --- | --- |
-| Development | Finished. Local commits only |
-| Automated tests | 429 of 429 passed, including all 346 existing tests |
+| Development | Built, and corrected after an independent review. Local commits only |
+| Automated tests | 449 of 449 passed, including all 346 existing tests |
 | Browser checks in Chrome | 40 of 40 passed |
 | Manual QA | **Not done.** 26 checks are ready for Nusaiba |
 | BA confirmation | **Open.** D-04 and seven smaller decisions |
-| Independent review | **Open** |
+| Independent review | Done once, on the first version: not ready, 13 findings. 8 are corrected, 5 are documented as limitations. **The corrections have not been reviewed** |
+| Database on Sanjay's computer | Migration 0011 applied. **Migration 0012 not applied yet** |
 | GitHub and Jira | **Not pushed, no pull request, Jira not changed** |
 
 Details and limitations are in the [Final verification report](Final-Verification-Report.md).
@@ -41,13 +42,40 @@ Neither path waits for the other.
 
 ## Run it
 
+### On a new computer
+
 ```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py load_demo_data
+.\.venv\Scripts\python.exe manage.py load_pb02_data
+.\.venv\Scripts\python.exe manage.py changepassword M01
+.\.venv\Scripts\python.exe manage.py changepassword E01
 .\.venv\Scripts\python.exe manage.py collect_project_activities
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Back up `db.sqlite3` before `migrate` on a computer with data you want to keep. Sign in as the project's manager, open **Projects**, a project, then **View progress**.
+The two load commands create fictional accounts, projects, meetings and Jira work. The accounts have no password until you choose one with `changepassword`. M01 is a manager, E01 an employee. Without the load commands there is no account and no project, and nothing can be collected. The first collection of this data saves 26 new records.
+
+### On a computer with data you want to keep
+
+Stop the web server first. Then:
+
+```powershell
+New-Item -ItemType Directory -Force backups
+Copy-Item db.sqlite3 backups\db-before-0012.sqlite3
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py load_pb02_data
+.\.venv\Scripts\python.exe manage.py collect_project_activities
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+`load_pb02_data` adds the missing project ID to existing sample records and does not change records that somebody edited.
+
+### See the page
+
+Sign in as the project's manager, open **Projects**, a project, then **View progress**. For testing, follow the [QA handover](02-Developer/QA-Handover.md), because two checks come before the first collection.
 
 To collect every 15 minutes, follow the [Scheduling guide](02-Developer/Scheduling-Guide.pdf). No schedule has been registered.
 

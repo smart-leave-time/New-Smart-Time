@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Nusaiba, QA · v2.0 · 19 December 2026
+Review owner: Nusaiba, QA · v2.1 · 19 December 2026
 
 > **Draft prepared by the developer's side. Nusaiba decides about the final plan.**
 
@@ -18,14 +18,14 @@ Show that the three backlog criteria are met, that draft timesheets stay private
 | Matching, duplicates, left-out records, run history | Windows Task Scheduler itself |
 | Progress figures and all page states | Load tests with very large data |
 | Access, CSRF and draft privacy | PB05 approval and leave features |
-| Migration 0011 and database rules | Changing the status of an existing task (D-04) |
-| Regression of earlier stories | |
+| Migrations 0011 and 0012 and database rules | Changing the status of an existing task (D-04) |
+| Regression of earlier stories | The known limitations F05, F07, F10, F11 and F12 |
 
 ## 3. Types of testing
 
 | Type | Who | Tool | State |
 | --- | --- | --- | --- |
-| Unit, database, view and integration tests | Developer | Django test runner | Done, 429 passed |
+| Unit, database, view and integration tests | Developer | Django test runner | Done, 449 passed |
 | Browser checks | Developer | Chrome, controlled by a script | Done, 40 passed |
 | Sample data check | Developer | Separate calculation | Done, all equal |
 | Manual functional tests | QA | [Checklist](Manual-Testing-Checklist.xlsx), 26 checks | **Open** |
@@ -40,19 +40,19 @@ Use a fresh test copy, as described in the [QA handover](../02-Developer/QA-Hand
 
 | Step | Checks | Reason |
 | ---: | --- | --- |
-| 1 | M03, M25 | They need a database where nothing was collected |
-| 2 | M04, M05, M06, M07, M08 | Main figures |
+| 1 | M03, M25 | They need a database where nothing was collected. **Do not run the collect command before them** |
+| 2 | M04, M05, M06, M07, M08 | M04 is the first collection. Then the main figures |
 | 3 | M12 to M17 | Access and privacy |
 | 4 | M01, M02, M09 to M11, M20 to M23, M26 | Page, screens and regression |
 | 5 | M18, M19, M24 | They change the test data |
 
 ## 6. Start and end
 
-**Start** when the test copy shows the expected first result: 46 read and 26 new.
+**Start** when Sanjay has approved the corrected version and the test copy is prepared. Nothing may be collected yet. Check M04 must then show 46 read and 26 new.
 
 **End** when all 26 checks have a result, every High and Medium defect is fixed and retested, and Low defects are fixed or accepted by the team.
 
-**Stop** if the first collection gives other numbers on a fresh database, if a draft timesheet is visible to a manager, or if the portal does not start. Report it at once.
+**Stop** if the first collection (M04) gives other numbers on a fresh database, if a draft timesheet is visible to a manager, or if the portal does not start. Report it at once.
 
 ## 7. Severity
 

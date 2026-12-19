@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.0 · 19 December 2026
+Review owner: Sanjay, Developer · v2.1 · 19 December 2026
 
 This document shows where each rule is enforced. The rules themselves are in [Business rules](../01-Business-Analyst/Business-Rules.md) and [Access rules](../01-Business-Analyst/Access-Rules.md).
 
@@ -10,47 +10,51 @@ This document shows where each rule is enforced. The rules themselves are in [Bu
 
 | Rule | Code | Result |
 | --- | --- | --- |
-| The file is valid JSON with the expected groups | `read_sample_file` | The whole run fails |
-| ID, summary and employee are text and not blank | `text` | Invalid |
-| The time is real and has a time zone | `event_time` | Invalid |
+| The file is valid JSON with a list of at least one environment | `read_sample_file` | The whole run fails. `{}`, `""`, `[]` and `null` are refused |
+| ID and summary are readable text and not blank | `text` | Invalid. Half of a two-part character, such as `\ud800`, is refused |
+| The employee ID is text and not empty | `file_activity` | Invalid. It is then compared exactly, so `" E01"` is unmatched |
+| The task is text, empty or missing | `file_activity` | Invalid for `false`, `0` or a list |
+| The time is real and has a real time zone | `event_time` | Invalid. `+05:90` is refused |
 | Test counts are whole numbers, 0 or more | `whole_number` | Invalid. `true`, `"12"` and `1.5` are refused |
 | ID at most 64 and summary at most 200 characters | Model field, checked by `full_clean` | Invalid |
-| The file holds only commits and test runs | `file_activity` | Invalid |
+| The file holds only commits and test runs | `file_activity` | Invalid, if that tool is connected. Otherwise the record is unmatched first |
 
 ## 2. Rules at three levels
 
-| Rule | Service | Model `clean` | Database |
+| Rule | Service | Model clean | Database |
 | --- | --- | --- | --- |
 | Employee is active on the team | `check_team` | Yes | `pb12_activity_insert` |
 | Project is open | `check_team` | Yes | `pb12_activity_insert`, `pb12_activity_delete` |
 | Activity type fits the environment | `file_activity`, `pb02_activity` | Yes | `pb12_activity_insert` |
 | PB02 record belongs to the employee | By design | Yes | `pb12_activity_insert` |
+| PB02 record belongs to the project | `pb02_activity` | Yes | `pb12_activity_source` |
 | Each activity once | `saved`, `project_activity` | Yes | Unique constraint and one-to-one links |
 | Saved activity never changes | Never updates | Yes | `pb12_activity_update` |
 | Environment keeps its identity | Not needed | `WorkEnvironment.clean` | `pb12_environment_update` |
 | Run counts add up | Counts each record once | Yes | `run_counts_add_up` |
 
-The model gives a clear message. The database is the last protection.
+The model gives a clear message. The database is the last protection. It does not repeat every check: text length and whole numbers are checked by Django only (F11).
 
 ## 3. Access checks for each request
 
 | Order | Check | Code | Refused with |
 | ---: | --- | --- | --- |
-| 1 | Signed in | `role_required("manager")` | Redirect to sign-in |
-| 2 | Account is a manager | `role_required("manager")` | 403 |
-| 3 | Correct method | `require_safe` or `require_POST` | 405 |
-| 4 | Valid CSRF token, for POST | Django middleware | 403 |
+| 1 | Valid CSRF token, for POST | Django middleware, before the view | 403 |
+| 2 | Signed in | `role_required("manager")` | Redirect to sign-in |
+| 3 | Account is a manager | `role_required("manager")` | 403 |
+| 4 | Correct method | `require_safe` or `require_POST` | 405 |
 | 5 | Project belongs to this manager | `managed_project` | 403, the same page as for an unknown ID |
 | 6 | Project is open, for collecting | `project_collect` | "Completed projects are read-only." |
+| 7 | User is the active manager of the project | `check_manager` in the service | Error before anything is recorded |
 
 `role_required` also tells the browser not to store the page.
 
 ## 4. How timesheet privacy is enforced
 
 1. `activities.py` and `progress.py` import no timesheet model.
-2. The page receives only the values of `progress_figures`.
+2. The page receives the project, the workspace identity and the values of `progress_figures`.
 3. The test `test_page_reads_no_timesheet_table` records every query of the page and refuses any timesheet table name.
-4. The test `test_draft_changes_do_not_change_the_page` adds and confirms draft hours, then checks that the page is identical.
+4. The test `test_draft_changes_do_not_change_the_page` adds a manual draft entry, then checks that the page is identical. Confirming hours is covered by `test_complete_scenario`.
 
 ## 5. Safe output
 

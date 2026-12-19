@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.0 · 19 December 2026
+Review owner: Sanjay, Developer · v2.1 · 19 December 2026
 
 > **No scheduled task has been registered on any computer.** The steps below change the computer's settings, so the owner of the computer runs them. Until then, use the command or the Collect activity button.
 
@@ -17,9 +17,9 @@ It collects every open project, saves the run and ends. It needs neither a signe
 | Option | Effect |
 | --- | --- |
 | `--scheduled` | Records the run as started by the schedule |
-| `--project PR001` | Collects one project only |
+| `--project PR001` | Collects one project only. An empty value is an error |
 | Exit code 0 | Success, also when nothing new was found |
-| Exit code 1 | Failed. Nothing was saved and the reason was recorded |
+| Exit code 1 | Failed. No activity was saved. The reason is printed and recorded. If the database stays locked, it is only printed and logged |
 
 ## 2. Try it once by hand
 
@@ -89,4 +89,4 @@ The account needs permission to write the database file, its folder and the log 
 
 ## 7. How overlapping runs behave
 
-Task Scheduler does not start a second copy of the task. A manager can still select Collect activity during a scheduled run. The second collection waits for the first one and then finds everything already collected. This was tested with two threads in the automated tests and with four separate processes by hand.
+Task Scheduler does not start a second copy of the task. A manager can still select Collect activity during a scheduled run. The second collection waits for the first one. It never saves the same activity again. If it covers more projects than the first one, it can still find new activity in the others. This was tested with two threads in the automated tests and with four separate processes by hand.

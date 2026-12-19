@@ -8,16 +8,16 @@ Last updated: 19 December 2026
 
 | Item | State |
 | --- | --- |
-| Current point | **Checkpoint 02. Waiting for Sanjay** |
+| Current point | **Corrections after the independent review. Waiting for Sanjay** |
 | Finished | Stages 00 to 18 |
 | Not started | Stage 19, GitHub delivery. It needs approval |
-| Application code | Finished, committed locally |
-| Database on Sanjay's computer | Migration 0011 applied. Backup in `backups/db-before-0011-2026-12-19.sqlite3` |
+| Application code | Corrected after the review, committed locally |
+| Database on Sanjay's computer | Migration 0011 applied, backup in `backups/db-before-0011-2026-12-19.sqlite3`. **Migration 0012 not applied.** The steps are in the [README](README.md) |
 | Activity in that database | Nothing collected yet |
-| Git | Six local commits. Nothing pushed or merged |
+| Git | Eight local commits. Nothing pushed or merged |
 | Jira | Not changed |
 
-PB12 is **not completely done**. Manual QA, BA confirmation, an independent review and GitHub delivery are open.
+PB12 is **not completely done**. Manual QA, BA confirmation, a review of the corrections and GitHub delivery are open.
 
 ## Stages
 
@@ -36,14 +36,15 @@ PB12 is **not completely done**. Manual QA, BA confirmation, an independent revi
 | 09 Access and views | Two addresses, only for the project's manager | Done |
 | 10 Page | `project_progress.html`, one new button on the project page | Done |
 | 11 Connection with other stories | Suggestions, drafts and submission unchanged | Done |
-| 12 Automated tests | 83 new tests | Done |
+| 12 Automated tests | 83 new tests, and 20 more after the review | Done |
 | 13 Regression | All 346 existing tests pass | Done |
 | 14 Browser checks | 40 of 40 passed in Chrome | Done |
 | 15 Role documents | Four role folders, in Markdown, PDF, Excel and draw.io | Done, team review open |
-| 16 Study guide | 40 pages, 27 chapters, 38 viva questions | Done |
+| 16 Study guide | 42 pages, 27 chapters, 38 viva questions | Done |
 | 17 Final verification | [Report](Final-Verification-Report.md) with the workflow check | Done |
 | 18 Local commits | See [Git version history](02-Developer/Git-Version-History.md) | Done |
-| **Checkpoint 02** | Sanjay reviews the result | **Waiting** |
+| **Checkpoint 02** | Sanjay asked for an independent review. Result: not ready, 13 findings | Passed back for corrections |
+| Corrections | F01 to F04, F06, F08, F09 and F13 fixed with tests. F05, F07, F10, F11 and F12 documented. D01 to D29 corrected. 449 tests pass | **Waiting for approval** |
 | 19 GitHub delivery | Push, pull request, Jira | **Not started** |
 
 ## What changed after Checkpoint 01
@@ -64,14 +65,14 @@ PB12 is **not completely done**. Manual QA, BA confirmation, an independent revi
 | CR-03 | The upgrade test would have failed as soon as a later story added a migration | Medium | Fixed |
 | CR-04 | The portal has no `favicon.ico`. It had none before PB12 | Low | Not changed |
 
-The details are in the [Implementation notes](02-Developer/Implementation-Notes.md).
+The details, and the 13 findings of the independent review, are in the [Implementation notes](02-Developer/Implementation-Notes.md).
 
 ## What remains
 
 | Who | What |
 | --- | --- |
-| Sanjay | Review the code and Checkpoint 02. Decide about push, pull request and the schedule |
+| Sanjay | Approve the corrections. Apply migration 0012 after a backup. Decide about push, pull request and the schedule |
 | Warun | Decide D-04. Confirm D-01 and D-06 to D-11 |
 | Nusaiba | 26 manual checks and the sign-off |
 | Miyashi | Definition of Done, Jira MPMT-57 |
-| Another person or tool | Independent review |
+| Another person or tool | Review the corrections |

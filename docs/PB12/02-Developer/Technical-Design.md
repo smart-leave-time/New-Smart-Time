@@ -2,16 +2,17 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.0 · 19 December 2026
+Review owner: Sanjay, Developer · v2.1 · 19 December 2026
 
 > **Status: built as described here.** Version 1 proposed copying meetings and worklogs into one new table, and four triggers. The Checkpoint 01 review changed that. This document explains the final design and why.
 
 ## 1. The design in brief
 
 - **PB02 records are linked, not copied.** `ProjectActivity` points to a `CalendarMeeting` or `JiraTaskActivity`. It stores details only for commits and test runs, which had no table.
-- **Every collection is recorded** in `CollectionRun`, also with 0 new records or an error.
+- **Every collection is recorded** in `CollectionRun`, also with 0 new records or an error. Only a failure while the database stays locked is logged instead (F07).
 - **One collection service** is used by the schedule, the command and the button.
 - **One progress service** calculates every figure on the page and only reads.
+- **Work belongs to a project by its project ID.** A project name is never enough.
 - Nothing is installed, and no existing table is rebuilt.
 
 ## 2. What changed after Checkpoint 01
@@ -22,7 +23,7 @@ Review owner: Sanjay, Developer · v2.0 · 19 December 2026
 | `ProjectActivity` stored title, time and hours for all types | Meetings and Jira work are one-to-one links | One source for each piece of data |
 | Command `load_pb12_data` | Command `collect_project_activities`, with a schedule | D-02 |
 | No stored run information | `CollectionRun` table | The last collection time cannot be taken from the newest activity |
-| 4 triggers (50 in total) | 6 triggers (52 in total) | Linked PB02 records need the same protection PB02 gives to its suggestions |
+| 4 triggers (50 in total) | 6 triggers (52 in total), and one more after the independent review (53) | Linked PB02 records need the same protection PB02 gives to its suggestions |
 | Completion column in the project list | Left out | The agreed navigation is Projects, Project details, View progress |
 
 ## 3. What exists and is reused
@@ -33,7 +34,7 @@ Review owner: Sanjay, Developer · v2.0 · 19 December 2026
 | `permissions.managed_project` | Decides who may view or collect. Unknown and forbidden already look the same |
 | `views.role_required` | Sign-in check, role check and no caching |
 | `projects.write_lock` | Makes simultaneous collections wait for each other instead of failing |
-| `models.project_name_key` | The PB11 rule for comparing project names |
+| `models.project_name_key` | The PB11 rule for comparing project names. Used only to notice that a project ID and a name do not agree |
 | `models.ValidatedRecord` | Runs validation on every save |
 | `ProjectTask`, `TaskStatus` | Source of the completion figure |
 | `messages.html`, table, total and section styles | Same look, same phone layout |
@@ -44,7 +45,9 @@ Review owner: Sanjay, Developer · v2.0 · 19 December 2026
 | File | Change |
 | --- | --- |
 | `portal/models.py` | Adds `ProjectActivity`, `CollectionRun` and their choices. Adds one rule to `WorkEnvironment.clean` |
-| `portal/migrations/0011_pb12_activity.py` | Two tables, constraints, one index and 6 triggers |
+| `portal/migrations/0011_pb12_activity.py` | Two tables, constraints, one index of its own and 6 triggers |
+| `portal/migrations/0012_pb12_project_origin.py` | Three empty columns and 1 trigger, after the independent review |
+| `portal/pb02_data.json`, `load_pb02_data.py` | The sample gives each PB02 record its project ID |
 | `portal/pb12_data.json` | 23 sample commits and test runs |
 | `portal/activities.py` | Collection service and run history |
 | `portal/progress.py` | Calculations |
@@ -54,7 +57,7 @@ Review owner: Sanjay, Developer · v2.0 · 19 December 2026
 | `portal/templates/portal/project_detail.html` | One View progress button |
 | `portal/static/portal/portal.css` | One new PB12 section |
 | `portal/admin.py` | Two view-only lists |
-| `portal/test_pb12_*.py` | 83 new tests |
+| `portal/test_pb12_*.py` | 103 new tests |
 
 `suggestions.py`, `entries.py`, `submission.py`, `projects.py`, `permissions.py` and `forms.py` are not changed.
 
@@ -85,7 +88,8 @@ See [Activity collection logic](Activity-Collection-Logic.md) and [Progress calc
 | Option | Why not |
 | --- | --- |
 | Copy meetings and worklogs into the new table | Two versions of the same record |
-| Add a project link to the PB02 tables | Rebuilding those tables would drop their SQLite triggers and change PB02 |
+| Add a foreign key to Project in the PB02 tables | Rebuilding those tables would drop their SQLite triggers. A plain, empty ID column needs no rebuild, so migration 0012 uses that |
+| Match PB02 records by project name | Built first. The review showed that a reused name gives old work to another project (F01) |
 | Four activity tables | Four duplicate rules and a combined query for recent activity |
 | Celery or Redis for the schedule | A background service for one short command every 15 minutes |
 | Use the newest activity as the collection time | Wrong as soon as a run finds nothing new |
@@ -118,7 +122,7 @@ See [Activity collection logic](Activity-Collection-Logic.md) and [Progress calc
 | ID | Checks | Covers |
 | --- | --- | --- |
 | PB12-TC-01 | Four activity types reach the right project and employee | FR-01 |
-| PB12-TC-02 | Unknown project, similar names, two projects with one name, environment not connected | FR-02 |
+| PB12-TC-02 | Unknown or missing project ID, similar names, ID and name that do not agree, environment not connected | FR-02 |
 | PB12-TC-03 | Unknown employee and employee from another team | FR-03 |
 | PB12-TC-04 | Second collection adds nothing | FR-04 |
 | PB12-TC-05 | Shared meeting: one meeting, two participants | FR-04 |
@@ -138,7 +142,7 @@ See [Activity collection logic](Activity-Collection-Logic.md) and [Progress calc
 | PB12-TC-19 | GET, missing CSRF token and unauthorised POST | FR-13, NFR-01 |
 | PB12-TC-20 | No timesheet queries, text or changes | FR-14 |
 | PB12-TC-21 | Direct database writes that break a rule | NFR-02 |
-| PB12-TC-22 | Upgrade from migration 0010 keeps rows and all 46 triggers | NFR-02, NFR-06 |
+| PB12-TC-22 | Upgrade from migrations 0010 and 0011 keeps rows and all old triggers | NFR-02, NFR-06 |
 | PB12-TC-23 | HTML in sample text is escaped | NFR-01 |
 | PB12-TC-24 | Query count stays the same for a larger project | NFR-04 |
 | PB12-TC-25 | Time zone conversion | NFR-05 |
@@ -157,8 +161,14 @@ See [Activity collection logic](Activity-Collection-Logic.md) and [Progress calc
 | Limitation | Effect | Possible next step |
 | --- | --- | --- |
 | No "inactive since" date | Work from a gap could be collected after reactivation | A PB11 change |
-| PB02 records name no environment | The first connected calendar or board is recorded | Store the environment with the source data |
-| A PB02 record whose project name is corrected after collection stays with its first project | The progress page and suggestion would name different projects. No screen can cause this today | Decide with the BA |
+| PB02 records name no environment | The project is certain, but the first connected calendar or board is recorded | Store the environment with the source data |
+| A PB02 record that is corrected to another project after collection | It is hidden on the first project and not moved to the new one. No screen can cause this today | Decide with the BA |
+| PB02 records without a project ID | Never matched. Older records need `load_pb02_data` or a real ID | Real tools send the ID |
 | All records are checked on every run | Fine for the sample. Slow for hundreds of thousands | Read only records that changed |
 | Run history has no clean-up | About 35,000 short rows a year | A monthly clean-up (D-11) |
-| D-04 not built | Completion changes only when tasks are added as Done or edited in admin | BA decision |
+| D-04 not built | The status of an existing task can only be changed in admin. Adding a task changes completion too, because the total grows | BA decision |
+| F05: a page view can clean up old messages in the sign-in session | No business data changes | None needed |
+| F07: a database that stays locked for the whole run | The failed run is only in the log, not in the history | A separate log view |
+| F10: unreal test counts near 9 quintillion | The progress page stops with an error | A highest allowed count |
+| F11: text length and whole numbers are checked by Django only | Direct SQL could save such values | More check constraints |
+| F12: history and figures can look different | A project created during a run, or a page where all activity is hidden, can show "No activity collected yet" next to a successful run | Clearer text |

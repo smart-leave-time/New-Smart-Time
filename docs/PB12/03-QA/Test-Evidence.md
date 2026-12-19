@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Nusaiba, QA · v2.0 · 19 December 2026
+Review owner: Nusaiba, QA · v2.1 · 19 December 2026
 
 > **Evidence of the developer's automated and browser checks.** It contains no manual QA result. QA adds its own evidence.
 
@@ -10,14 +10,16 @@ Review owner: Nusaiba, QA · v2.0 · 19 December 2026
 
 | File in docs/PB12/Evidence | Shows |
 | --- | --- |
-| `automated-tests.txt` | Project checks, a clean installation and all 429 tests |
+| `automated-tests.txt` | Project checks, a clean installation and all 449 tests |
+| `review-tests-before-fix.txt` | The tests of the independent review fail on the old code |
+| `migration-0012-check.txt` | Migration 0012 on a copy of the project database |
 | `browser-checks.txt` | 40 browser results |
 | `sample-data-comparison.txt` | Portal and separate calculation are equal |
-| `fault-check.txt` | 14 deliberate faults were noticed |
+| `fault-check.txt` | 30 deliberate faults. One was noticed only after its test was corrected |
 | `overlapping-runs.txt` | Four processes at the same moment |
 | `screenshots` | 16 original screenshots |
 
-The screenshots come from a separate test portal with fictional people and the project PR500 Payments. They were not edited.
+The screenshots come from a separate test portal with fictional people and the project PR500 Payments. They were not edited. All were taken again after the corrections of the independent review.
 
 ## 2. The project page has one new button
 

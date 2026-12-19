@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Warun, Business Analyst · v2.0 · 19 December 2026
+Review owner: Warun, Business Analyst · v2.1 · 19 December 2026
 
 > **Status: built, waiting for BA review.** Decision numbers refer to section 22 of [Requirements](Requirements.md). Rules marked **not confirmed** are built with the proposed answer.
 
@@ -17,17 +17,17 @@ Review owner: Warun, Business Analyst · v2.0 · 19 December 2026
 | PB12-BR-05 Test runs | Saves the run ID, tester, name, time and the passed and failed counts. A run with 0 tests is valid. Test time is never working time. | Brief |
 | PB12-BR-06 Connected tools only | Collects only from a type of environment that the project has connected. | Backlog |
 | PB12-BR-20 Starting it | Runs every 15 minutes by schedule, by command, or with the manager's Collect activity button. All three use the same service. Viewing a page never collects. | D-02, approved |
-| PB12-BR-24 Run history | Saves one row for every collection: start, end, starter, counts and result. A run with 0 new records and a failed run are saved too. The page shows the last successful run that covered the project. | D-02, approved. D-11 not confirmed |
-| PB12-BR-25 One source | Never copies a meeting or Jira record. It links to the PB02 record, so the timesheet suggestion and the progress page cannot disagree. | Checkpoint 01 |
+| PB12-BR-24 Run history | Saves one row for every collection: start, end, starter, counts and result. A run with 0 new records and a failed run are saved too. Only a failure while the database stays locked is logged and not saved. The page shows the last successful run that covered the project. | D-02, approved. D-11 not confirmed |
+| PB12-BR-25 One source | Never copies a meeting or Jira record. It links to the PB02 record, so the suggestion and the progress page start from the same data. Hours that the employee confirmed stay as confirmed, also after a later correction in Jira. | Checkpoint 01 |
 
 ## Matching and duplicates
 
 | Rule | What the system does | Basis |
 | --- | --- | --- |
-| PB12-BR-07 Employee | Matches the employee ID exactly. The employee must also be on the project team. Names are never used. | Brief |
-| PB12-BR-08 Project | **Commits and test runs** match project ID + tool type + environment name. **Meetings and Jira work** hold a project name, so the name is compared with the PB11 rule (capitals and outer spaces ignored, nothing else). If no project or more than one has that name, the record is unmatched. Once linked, the link decides, so renaming a project changes nothing. | Checkpoint 01. D-09 and D-10 not confirmed |
+| PB12-BR-07 Employee | Matches the employee ID exactly, also capitals and spaces. An ID that does not match is unmatched. The employee must also be on the project team. Names are never used. | Brief |
+| PB12-BR-08 Project | **Commits and test runs** match project ID + tool type + environment name. **Meetings and Jira work** match the project ID in the PB02 record. A project name is never enough, because a name can be changed and used again. If the ID is missing, or the name belongs to another project today, the record is unmatched. Renaming a project changes nothing. If a linked record is later corrected to another project, the old project no longer shows it. | Checkpoint 01 and independent review. D-09 and D-10 not confirmed |
 | PB12-BR-09 Duplicates | A commit or test run is unique by **environment + activity ID**. Each PB02 record can be linked only once, to only one project. A shared meeting has one record for each participant and counts as one meeting. | Backlog. D-07 not confirmed |
-| PB12-BR-10 Left-out records | Counts each record read exactly once, in one of the five groups below. One bad record never stops the others. | Brief |
+| PB12-BR-10 Left-out records | Counts each record read exactly once, in one of the five groups below. One bad record never stops the others. A file without the expected structure stops the run, and nothing is saved. | Brief |
 | PB12-BR-21 Inactive or moved employee | Keeps everything already collected. Collects nothing new while the assignment is inactive. PB11 marks the assignment inactive when the employee changes manager. | D-03, approved |
 | PB12-BR-19 Completed project | Keeps its activity readable. Refuses new, changed or deleted activity. | Brief |
 
@@ -36,8 +36,8 @@ Review owner: Warun, Business Analyst · v2.0 · 19 December 2026
 | Group | When |
 | --- | --- |
 | Already collected | The activity is already saved or linked |
-| Unmatched | Unknown project, no single project with that name, environment not connected, unknown employee, or employee not on the team |
-| Invalid | Missing ID or summary, bad time, no time zone, or bad test counts |
+| Unmatched | Unknown or missing project ID, project ID and name that do not agree, environment not connected, unknown employee, or employee not on the team |
+| Invalid | Missing ID or summary, unreadable text, wrong type of value, bad time, no time zone, or bad test counts |
 | Skipped | Completed project, inactive assignment, meeting not accepted, work not finished yet, or a Jira record with neither hours nor activity |
 | **New** | Everything else. It is saved |
 
@@ -58,7 +58,7 @@ The portal knows when an assignment was created and whether it is active now. It
 | PB12-BR-11 Completion | Done tasks ÷ all tasks × 100. One decimal place, rounded half up. With no tasks it shows "No tasks yet". | Checkpoint 01. D-06 not confirmed |
 | PB12-BR-12 Task status | Counts tasks as To do, In progress and Done, the three PB11 statuses. | Backlog |
 | PB12-BR-13 Commits | Counts each saved commit once. | Backlog |
-| PB12-BR-14 Test results | Pass rate = passed ÷ (passed + failed) × 100. With no tests executed it shows "Not available". | Backlog |
+| PB12-BR-14 Test results | Pass rate = passed ÷ (passed + failed) × 100. Without any test run the page shows "No test runs yet". If runs exist but executed no tests, the rate is "Not available". | Backlog |
 | PB12-BR-15 Recent activity | Shows the 10 newest activities, newest first. A Jira record has a date but no time, so it comes after the timed activities of that day. | D-08 not confirmed |
 | PB12-BR-22 Hours | Keeps three kinds of hours apart: **estimated** project hours, hours **logged in Jira**, and **timesheet** hours, which PB12 never shows. | Brief |
 | PB12-BR-23 Meaning | Only task status decides completion. Commits, meetings and tests are supporting information. Nobody is ranked, scored or called productive. | Brief |
@@ -94,7 +94,7 @@ All figures come from [Sample-Data.xlsx](Sample-Data.xlsx).
 | Completion with 10 tasks, 6 done | 6 ÷ 10 × 100 | 60% |
 | Completion with 3 tasks, 1 done | 1 ÷ 3 × 100 = 33.333… | 33.3% |
 | Completion with no tasks | No division | No tasks yet |
-| PR001 pass rate after connecting its test runner | 44 + 48 = 92 passed, 4 + 4 = 8 failed, 92 ÷ 100 × 100 | 92% |
+| PR001 pass rate after adding E02 to the team and connecting its test runner | 44 + 48 = 92 passed, 4 + 4 = 8 failed, 92 ÷ 100 × 100 | 92% |
 | PR003 pass rate, including one run with no tests | 18 + 20 + 0 = 38 passed, 2 failed, 38 ÷ 40 × 100 | 95% from 3 runs |
 | PR001 hours logged in Jira | 3.00 + 2.00 + 8.00 + 1.50 + 1.00 | 15.50 h |
 | First collection on a fresh demo | 26 new + 2 already collected + 4 invalid + 9 unmatched + 5 skipped | 46 records read |

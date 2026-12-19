@@ -17,7 +17,7 @@
         <mxCell id="s1-c5" parent="1" vertex="1" value="PB12  /  BUSINESS ANALYST" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="18" width="400" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="s1-c6" parent="1" vertex="1" value="v2.0  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s1-c6" parent="1" vertex="1" value="v2.1  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="753" y="35" width="400" height="16" as="geometry" />
         </mxCell>
         <mxCell id="s1-c7" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#BFD5DE;strokeWidth=0.8;startArrow=none;endArrow=none;startFill=0;endFill=0;startSize=6;endSize=6;">
@@ -305,7 +305,7 @@
         <mxCell id="s2-c5" parent="1" vertex="1" value="PB12  /  BUSINESS ANALYST" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="18" width="400" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="s2-c6" parent="1" vertex="1" value="v2.0  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s2-c6" parent="1" vertex="1" value="v2.1  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="753" y="35" width="400" height="16" as="geometry" />
         </mxCell>
         <mxCell id="s2-c7" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#BFD5DE;strokeWidth=0.8;startArrow=none;endArrow=none;startFill=0;endFill=0;startSize=6;endSize=6;">
@@ -622,7 +622,7 @@
         <mxCell id="s2-c80" parent="1" vertex="1" value="opt" style="shape=umlFrame;width=44;height=18;fillColor=#EEF2F9;strokeColor=#51657C;html=0;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#152F4A;">
           <mxGeometry x="145" y="786" width="560" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="s2-c81" parent="1" vertex="1" value="[unusable file, busy database or an error]&#10;roll back, record a failed run, show the reason" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#006F72;align=left;verticalAlign=middle;fontStyle=1;">
+        <mxCell id="s2-c81" parent="1" vertex="1" value="[unusable file, busy database or an error]&#10;roll back, record a failed run if possible, show the reason" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#006F72;align=left;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="404" y="791" width="298" height="34" as="geometry" />
         </mxCell>
         <mxCell id="s2-c82" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#51657C;strokeWidth=1;startArrow=none;endArrow=open;startFill=0;endFill=0;startSize=6;endSize=6;dashed=1;">
@@ -663,7 +663,7 @@
         <mxCell id="s3-c5" parent="1" vertex="1" value="PB12  /  BUSINESS ANALYST" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=10;fontColor=#006F72;align=right;verticalAlign=middle;fontStyle=1;">
           <mxGeometry x="753" y="18" width="400" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="s3-c6" parent="1" vertex="1" value="v2.0  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s3-c6" parent="1" vertex="1" value="v2.1  /  19 December 2026" style="text;strokeColor=none;fillColor=none;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#64748B;align=right;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="753" y="35" width="400" height="16" as="geometry" />
         </mxCell>
         <mxCell id="s3-c7" parent="1" edge="1" value="" style="edgeStyle=none;rounded=0;html=0;strokeColor=#BFD5DE;strokeWidth=0.8;startArrow=none;endArrow=none;startFill=0;endFill=0;startSize=6;endSize=6;">
@@ -918,7 +918,7 @@
         <mxCell id="s3-c67" parent="1" vertex="1" value="One source: PB02 tables CalendarMeeting and JiraTaskActivity. PB12 saves only a link to a record.&#10;PB02 reads the record itself. Each can run first, or alone, with the same result." style="shape=note;size=12;fillColor=#FFFBEB;strokeColor=#92400E;align=left;spacingLeft=8;spacingRight=8;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#152F4A;align=left;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="120" y="535" width="560" height="62" as="geometry" />
         </mxCell>
-        <mxCell id="s3-c68" parent="1" vertex="1" value="If a manager's collection is running, the schedule waits for the write lock, then finds&#10;everything already collected. No activity is saved twice." style="shape=note;size=12;fillColor=#FFFBEB;strokeColor=#92400E;align=left;spacingLeft=8;spacingRight=8;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#152F4A;align=left;verticalAlign=middle;fontStyle=0;">
+        <mxCell id="s3-c68" parent="1" vertex="1" value="If a manager's collection is running, the schedule waits for the write lock. It then finds&#10;that project already collected and adds only new activity of other projects. Nothing is saved twice." style="shape=note;size=12;fillColor=#FFFBEB;strokeColor=#92400E;align=left;spacingLeft=8;spacingRight=8;html=0;whiteSpace=wrap;fontFamily=Arial;fontSize=9.5;fontColor=#152F4A;align=left;verticalAlign=middle;fontStyle=0;">
           <mxGeometry x="120" y="620" width="560" height="48" as="geometry" />
         </mxCell>
       </root>

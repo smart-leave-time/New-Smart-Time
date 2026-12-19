@@ -2,60 +2,65 @@
 
 Collect work activities and monitor project progress · Jira MPMT-57 · 19 December 2026
 
-Tested version: commit `147afd1` on `feature/pb12-activity-monitoring`. Later commits add documents only.
+Version 2.1, after the independent review. Tested version: commit `c207c09` on `feature/pb12-activity-monitoring`. The next commit changes documents only.
+
+**What VERIFIED PASS means here.** Automated or browser checks of the developer's side passed for the cases they contain, with sample data. It does not mean that every possible case was tried, that QA has accepted it, or that another person has checked it.
 
 ## 1. Conclusion
 
-The PB12 software is built and all automated and browser checks pass. **PB12 as a whole is not complete.** Manual QA, BA confirmation, an independent review and GitHub delivery are open.
+The PB12 software is built and all its automated and browser checks pass. **PB12 as a whole is not complete.** Manual QA, BA confirmation, a review of the corrections and GitHub delivery are open.
+
+The first version also passed all its tests, and version 2.0 of this report called it verified. The independent review then found three serious faults and said the version was **not ready for manual QA**. Version 2.0 claimed more than its tests had shown. Section 9 lists the findings.
 
 | Area | Status | Basis |
 | --- | --- | --- |
-| Technical development | VERIFIED PASS, except the running schedule | Sections 2 and 3. FR-16 is partial |
-| Automated testing | VERIFIED PASS | 429 of 429 tests in a clean clone |
+| Technical development | VERIFIED PASS for the checked cases, except the running schedule | Sections 2 and 3. FR-16 is partial. Limits in section 7 |
+| Automated testing | VERIFIED PASS | 449 of 449 tests in a clean clone |
 | Browser testing | VERIFIED PASS in Chrome | 40 of 40 results. Other browsers NOT VERIFIED |
-| Database integrity | VERIFIED PASS | Upgrade test, `check_records`, 46 old triggers unchanged |
-| Documentation | PENDING HUMAN APPROVAL | Complete and compared. No role has reviewed it |
+| Database integrity | VERIFIED PASS for links, duplicates, activity types and changes | Upgrade tests, a rehearsal on a copy, 46 old triggers unchanged. Text length and whole numbers are not checked by the database (F11) |
+| Real database on Sanjay's computer | PENDING HUMAN APPROVAL | Has migration 0011. Migration 0012 was tested on a copy only |
+| Documentation | PENDING HUMAN APPROVAL | The review found 29 wrong or too strong statements. They are corrected. No role has reviewed the documents |
 | Manual QA | PENDING HUMAN APPROVAL | 0 of 26 checks done |
-| Independent review | NOT VERIFIED | Only a self-review by the same AI tool |
+| Independent review | Done on `afc5be8`. Corrections NOT VERIFIED | Another AI tool. 13 findings, 8 corrected, 5 accepted as limitations by Sanjay |
 | GitHub delivery | PENDING HUMAN APPROVAL | Nothing pushed |
 
-Status words: VERIFIED PASS, FAIL, PARTIALLY IMPLEMENTED, NOT VERIFIED, BLOCKED, PENDING HUMAN APPROVAL. Nothing has the status FAIL.
+Status words: VERIFIED PASS, FAIL, PARTIALLY IMPLEMENTED, NOT VERIFIED, BLOCKED, PENDING HUMAN APPROVAL. Nothing has the status FAIL in the checks of the corrected version.
 
 ## 2. Backlog criteria
 
 | ID | Expected | Implemented | Evidence | Status | Limitation |
 | --- | --- | --- | --- | --- | --- |
-| AC01 | Four kinds of activity, correct employee and project, never twice | Collection service with checks, unique rules and a write lock | TC-01 to TC-11, `sample-data-comparison.txt` | VERIFIED PASS | Sample data only |
+| AC01 | Four kinds of activity, correct employee and project, never twice | Collection service with checks, unique rules and a write lock | TC-01 to TC-11, TC-31, `sample-data-comparison.txt` | VERIFIED PASS | Sample data only. PB02 records need a project ID |
 | AC02 | Employees, tasks by status, completion, commits, tests, recent activity | Progress page | TC-12 to TC-17, B07, B12, B13 | VERIFIED PASS | A manager cannot change an existing task's status (D-04) |
-| AC03 | Only project activity. Drafts private until submitted | No timesheet table is read | TC-18 to TC-20, B25, B26, B28 | VERIFIED PASS | None known |
+| AC03 | Only project activity. Drafts private until submitted | No timesheet table is read. Matching by project ID | TC-18 to TC-20, TC-31, B25, B26, B28 | VERIFIED PASS | F01 and F02 broke "only project activity" in the first version. Corrected, not reviewed again |
 
 ## 3. Requirements
 
 | ID | Expected | Implemented in | Evidence | Status | Limitation |
 | --- | --- | --- | --- | --- | --- |
 | FR-01 | Read four kinds of activity | `activities.py`, `pb12_data.json` | TC-01, TC-29 | VERIFIED PASS | The new sample file needs a yes (D-01) |
-| FR-02 | Correct project, never guessed | `file_activity`, `pb02_activity` | TC-02, TC-31 | VERIFIED PASS | PB02 stores a project name. New records with an old name are unmatched (D-10) |
-| FR-03 | Correct employee on the team | `Lookups.check_team` | TC-03 | VERIFIED PASS | None known |
+| FR-02 | Correct project, never guessed | `file_activity`, `pb02_activity`, `same_project` | TC-02, TC-31 | VERIFIED PASS | Corrected after F01 to F03. Records without a project ID are unmatched (D-10) |
+| FR-03 | Correct employee on the team | `Lookups.check_team` | TC-03 | VERIFIED PASS | Corrected after F04. The ID must match exactly |
 | FR-04 | Each activity once | Unique rules, `write_lock` | TC-04, TC-05, TC-08, `overlapping-runs.txt` | VERIFIED PASS | None known |
-| FR-05 | Left-out records counted with a reason | `save_new_activity` | TC-06, TC-26 | VERIFIED PASS | Reasons are printed by the command, not stored |
-| FR-06 | Button collects. Viewing never does | `project_collect` | TC-09, B05, B09 | VERIFIED PASS | None known |
+| FR-05 | Left-out records counted with a reason | `save_new_activity` | TC-06, TC-26 | VERIFIED PASS | Corrected after F09. Reasons are printed by the command, not stored |
+| FR-06 | Button collects. Viewing never does | `project_collect`, `check_manager` | TC-09, TC-19, B05, B09 | VERIFIED PASS | Corrected after F06. A page view can save the sign-in session (F05) |
 | FR-07 | Project overview | `project_progress.html` | TC-12, B07 | VERIFIED PASS | None known |
 | FR-08 | Tasks by status and completion | `task_progress` | TC-13, B04 | VERIFIED PASS | Completion stays low in normal use until D-04 is decided |
 | FR-09 | Activity totals | `progress.py` | TC-14 | VERIFIED PASS | None known |
-| FR-10 | Test results and pass rate | `progress.py` | TC-15 | VERIFIED PASS | None known |
+| FR-10 | Test results and pass rate | `progress.py` | TC-15 | VERIFIED PASS | Extreme counts stop the page (F10) |
 | FR-11 | Activity of each team member | `team_activity` | TC-16, B12 | VERIFIED PASS | None known |
-| FR-12 | 10 most recent activities | `visible_activity` | TC-17, B13 | VERIFIED PASS | The number 10 is D-08 |
+| FR-12 | 10 most recent activities | `visible_activity` | TC-17, B13 | VERIFIED PASS | The number 10 is D-08. Corrected after F02 and F08 |
 | FR-13 | Only the project's own manager | `managed_project`, `role_required` | TC-18, TC-19, B18 to B20 | VERIFIED PASS | None known |
 | FR-14 | No timesheet information | No timesheet model is used | TC-20, TC-34, B25 | VERIFIED PASS | None known |
 | FR-15 | Activity is kept after changes | Protected links, triggers | TC-10, TC-11, TC-31 | VERIFIED PASS | No "inactive since" date, see section 7 |
 | FR-16 | Every 15 minutes, nobody signed in | `collect_project_activities --scheduled` | TC-32, clean clone run | **PARTIALLY IMPLEMENTED** | The command works. A run started by Windows or Linux is NOT VERIFIED, because no schedule is registered |
-| FR-17 | Every collection recorded | `CollectionRun` | TC-07, TC-33, B29 | VERIFIED PASS | No clean-up, about 96 rows a day (D-11) |
+| FR-17 | Every collection recorded | `CollectionRun` | TC-07, TC-33, B29 | **PARTIALLY IMPLEMENTED** | Works for successful and normal failed runs. If the database stays locked, the failed run is only in the log (F07). The history can look different from the figures (F12). No clean-up, about 96 rows a day (D-11) |
 | NFR-01 | Safe requests | CSRF, POST, escaping | TC-19, TC-23 | VERIFIED PASS | None known |
-| NFR-02 | Database refuses wrong data | Constraints, 6 triggers | TC-07, TC-21, TC-22, TC-30 | VERIFIED PASS | Triggers work in SQLite only |
+| NFR-02 | Database refuses wrong data | Constraints, 7 triggers | TC-07, TC-21, TC-22, TC-30 | **PARTIALLY IMPLEMENTED** | Duplicates, wrong links, wrong activity types and changes are refused. Text length and whole numbers are checked by Django only (F11). Triggers work in SQLite only |
 | NFR-03 | 320 to 1366 px, keyboard | `portal.css` | TC-27, B09, B14, B15, B17, B30 | VERIFIED PASS | Chrome only. Screen readers, real phones, Firefox and Safari are NOT VERIFIED |
-| NFR-04 | Steady number of queries | `progress.py` | TC-24 | VERIFIED PASS | Very large data is NOT VERIFIED |
+| NFR-04 | Steady number of queries of the progress page | `progress.py` | TC-24 | VERIFIED PASS | The page only. A collection needs more queries when it saves more. Very large data is NOT VERIFIED |
 | NFR-05 | Sri Lanka time | `activity_time.html` | TC-25 | VERIFIED PASS | None known |
-| NFR-06 | Earlier stories still work | No existing test changed | TC-22, TC-28 | VERIFIED PASS | Manual regression M23 is open |
+| NFR-06 | Earlier stories still work | No existing test changed | TC-22, TC-28 | VERIFIED PASS | 346 tests pass. PB02 has one new column in two tables, and its sample loader fills it. Manual regression M23 is open |
 
 TC numbers are explained in the [test cases](03-QA/Test-Cases.xlsx), B numbers in the [browser results](Evidence/browser-checks.txt).
 
@@ -89,10 +94,10 @@ This section checks the result against the workflow approved at Checkpoint 01.
 | Rule from Checkpoint 01 | How it was checked | Result |
 | --- | --- | --- |
 | Viewing progress is never needed for a timesheet | `test_timesheet_never_waits_for_collection_or_the_manager` creates suggestions with no collection and no manager visit, then compares them after a collection | Identical. VERIFIED PASS |
-| Viewing a page never changes data | `test_viewing_never_changes_data`, B05 | VERIFIED PASS |
+| Viewing a page never changes business data | `test_viewing_never_changes_data`, B05 | VERIFIED PASS. The sign-in session can be saved (F05) |
 | One source for each piece of data | Meetings and Jira work exist only in the PB02 tables. `test_activity_links_to_the_pb02_record_without_copying_it`, `test_sample_file_has_no_meetings_or_worklogs` | VERIFIED PASS |
-| Both paths use the same records | `test_complete_scenario` compares the linked records with the suggestions | Same IDs. VERIFIED PASS |
-| A corrected PB02 record is correct on the page | `test_page_follows_corrections_in_the_pb02_record` | VERIFIED PASS |
+| Both paths use the same records | `test_complete_scenario` compares the linked records with the suggestions | Same IDs. VERIFIED PASS. The shown hours can differ when a record is corrected after the employee confirmed it, because confirmed hours never change |
+| A corrected PB02 record is correct on the page | `test_page_follows_corrections_in_the_pb02_record`, `test_meeting_moved_to_a_later_end_no_longer_counts`, `test_work_corrected_to_another_project_is_hidden` | VERIFIED PASS after F02 and F08 |
 | One shared service for schedule, command and button | All three call `collect_activities` | VERIFIED PASS |
 | PB12 does not bypass PB02 and PB03 | After collection the timesheet total is 0.00 h until the employee confirms | VERIFIED PASS |
 | Activity is never changed into working hours | `test_commits_meetings_and_tests_never_add_hours`, B27 | VERIFIED PASS |
@@ -123,7 +128,7 @@ The full comparison is in the [Documentation consistency report](Documentation-C
 | First | 46 | 26 | 2 | 4 | 9 | 5 |
 | Second | 46 | 0 | 28 | 4 | 9 | 5 |
 
-26 + 2 + 4 + 9 + 5 = 46. A separate calculation without portal code gave the same counts, reasons and saved records. The clean clone gave the same counts again.
+26 + 2 + 4 + 9 + 5 = 46. A separate calculation without portal code gave the same counts, reasons and saved records. The clean clone gave the same counts again. They are valid until 15 January 2030, because one sample commit is dated then.
 
 The Checkpoint 01 draft expected 23 new records. The 46 records changed when PB02 records became the only source for meetings and Jira work, so the expected result changed too.
 
@@ -140,27 +145,63 @@ The Checkpoint 01 draft expected 23 new records. The 46 records changed when PB0
 | D-07 | The first version of a commit or test run is kept. PB02 records are shown live | **Not confirmed.** Built as proposed |
 | D-08 | 10 recent activities | **Not confirmed.** Built as proposed |
 | D-09 | The first connected board or calendar is recorded for PB02 records | **New, not confirmed.** Built as proposed |
-| D-10 | After a project is renamed, new PB02 records must use the new name | **New, not confirmed.** Built as proposed |
+| D-10 | PB02 records match by project ID, so renaming a project changes nothing. Without a certain ID they are unmatched | **Changed** after the review, on Sanjay's instruction. BA confirmation open |
 | D-11 | Run history is not cleaned up | **New, not confirmed.** Built as proposed |
 
 ## 7. Known limitations
 
 - The schedule is not registered, so nothing is collected automatically yet.
-- Completion changes only when a task is added as Done or edited in Django admin (D-04).
+- The status of an existing task can only be changed in Django admin (D-04). Adding any task changes completion, because the total grows.
 - There is no "inactive since" date. If a person is made active again, sample work from the gap can be collected.
-- PB02 records name no board or calendar, and only a project name. This is the reason for D-09 and D-10.
-- If a project name in a PB02 record is corrected after collection, the activity stays with the first project.
+- PB02 records name no board or calendar. The first connected one is recorded (D-09).
+- PB02 records without a project ID are never matched. After migration 0012, `load_pb02_data` must run once to complete the sample records.
+- If a PB02 record is corrected to another project after collection, it is hidden and not moved to the other project.
+- **F05.** If many messages are waiting, viewing a page can save the sign-in session. Business data does not change.
+- **F07.** If the database stays locked during the whole run, the failed run is only in the log.
+- **F10.** Two test runs with counts near 2 to the power of 62 are too large for SQLite to add, and the page stops with an error.
+- **F11.** The database itself does not check text length or whole numbers. Direct SQL could save such values.
+- **F12.** A project created during a run, or a project whose activity is all hidden, can show a successful run next to "no activity collected yet".
 - All records are read on every run. This is fine for the sample and slow for hundreds of thousands.
 - The `.drawio` files passed a structure check but were not opened in draw.io.
-- The real database has migration 0011, but no activity has been collected in it.
-- The same AI tool wrote the code, the tests and the separate calculation.
+- The real database has migration 0011 but not 0012, and no activity has been collected in it. With the new code, pages that read meetings or Jira work fail until 0012 is applied.
+- The same AI tool wrote the code, the corrections, the tests and the separate calculation.
+- **Load Jira tasks** of PB11 still compares project names. A reused name has the same risk there. It is outside PB12 and was not changed.
 
 ## 8. What must happen next
 
 | Who | Action |
 | --- | --- |
-| Sanjay | Review the code. Decide about push, pull request and schedule |
+| Sanjay | Review and approve the corrections. Apply migration 0012 to the real database after a backup. Decide about push, pull request and schedule |
 | Warun | Decide D-04. Confirm D-01 and D-06 to D-11 |
 | Nusaiba | Do the 26 [manual checks](03-QA/Manual-Testing-Checklist.xlsx) and sign |
-| Another person or tool | Independent review |
+| Another person or tool | Review the corrections |
 | Miyashi | Close the Definition of Done and update Jira |
+
+## 9. Independent review
+
+Another AI tool reviewed commit `afc5be8` on 19 December 2026 in its own clones. It confirmed the 429 and 346 test results, the sample figures and that D-04 and PB05 are not built. It also reported 13 findings. Sanjay decided which ones to correct.
+
+| ID | Severity | Finding | Result |
+| --- | --- | --- | --- |
+| F01 | High | Old work could reach another manager's project after a rename | Corrected |
+| F02 | High | A record corrected to another project stayed visible | Corrected |
+| F03 | High | Model and database accepted a record of another project | Corrected |
+| F04 | Medium | Employee IDs were changed before matching | Corrected |
+| F05 | Low | A page view can write to the sign-in session | Known limitation |
+| F06 | Medium | The service accepted any user as manager | Corrected |
+| F07 | Medium | A locked database loses the failed run | Known limitation |
+| F08 | Medium | An unfinished meeting could count after a correction | Corrected |
+| F09 | Medium | Malformed content was not handled safely | Corrected |
+| F10 | Medium | Extreme test counts stop the page | Known limitation |
+| F11 | Medium | The database does not check every value | Known limitation |
+| F12 | Low | History and figures can look different | Known limitation |
+| F13 | Low | An empty `--project` collected everything | Corrected |
+
+**How the corrections were checked**
+
+- 19 new tests for the eight findings. On the old code 16 of them fail: 13 because of the findings and 3 only because the new columns are missing there. The other 3 protect behaviour that was already correct. See `Evidence/review-tests-before-fix.txt`.
+- One more test for the upgrade to migration 0012, and a rehearsal on a copy of the real database. See `Evidence/migration-0012-check.txt`.
+- 30 deliberate faults. The first run missed one, so one test was corrected. Then all 30 were noticed.
+- The complete suite, the 40 browser checks, the separate calculation and the overlap check were repeated on the corrected code.
+
+The reviewer could not confirm the browser checks, the fault check, a running schedule or human decisions, because only their written results were available.

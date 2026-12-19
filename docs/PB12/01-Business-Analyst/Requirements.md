@@ -2,9 +2,9 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57 · Epic E1 · Sprint 1 · Medium priority
 
-Review owner: Warun, Business Analyst · v2.0 · 19 December 2026
+Review owner: Warun, Business Analyst · v2.1 · 19 December 2026
 
-> **Status: built, waiting for BA and QA review.** Sanjay approved decisions D-02, D-03 and D-05 with changes at Checkpoint 01. Decision D-04 waits for BA confirmation and is not built. Section 22 lists every decision. Six more (D-06 to D-11) are built as proposed but not confirmed, and D-01 needs a yes for its new sample file.
+> **Status: built, waiting for BA and QA review.** Sanjay approved decisions D-02, D-03 and D-05 with changes at Checkpoint 01. Decision D-04 waits for BA confirmation and is not built. Section 22 lists every decision. Six more (D-06 to D-11) are built as proposed but not confirmed, and D-01 needs a yes for its new sample file. Version 2.1 contains the corrections after the independent review of 19 December 2026.
 
 ## 1. Feature overview
 
@@ -21,8 +21,8 @@ Give each manager one page per project that shows what has happened and how much
 ## 4. Solution
 
 - A **collection service** checks each sample record and saves the valid new ones. It runs on a schedule every 15 minutes, from a command, or from the manager's button.
-- A **run history** records every collection, also when nothing new was found or the run failed.
-- A **progress page** calculates its figures from saved tasks and activity. Opening it never changes data.
+- A **run history** records every collection, also when nothing new was found or the run failed. One exception is listed as E5 in section 18.
+- A **progress page** calculates its figures from saved tasks and activity. Opening it never changes business data.
 
 ## 5. The whole business workflow
 
@@ -50,11 +50,11 @@ Give each manager one page per project that shows what has happened and how much
 | **Meetings** | `CalendarMeeting` | PB02 suggestions and PB12 |
 | **Jira work and logged hours** | `JiraTaskActivity` | PB02 suggestions, PB11 Load Jira tasks and PB12 |
 | Commits and test runs | `ProjectActivity`, collected from `pb12_data.json` | PB12 |
-| Which project a meeting or Jira record belongs to | `ProjectActivity` link | PB12 |
+| Which project a meeting or Jira record belongs to | `project_code` in the PB02 record, the project ID of the tool | PB12 |
 | Collection results | `CollectionRun` | PB12 |
 | Recorded working hours | `Timesheet` and its entries | PB01 to PB04. **PB12 never reads or changes them** |
 
-For a meeting or Jira record PB12 stores only a link, never its title, time or hours. If the source record is corrected, both the suggestion and the progress page show the corrected value.
+For a meeting or Jira record PB12 stores a link and the project name at that time, never the title, time or hours. If the source record is corrected, the progress page shows the corrected value. A suggestion that the employee has not confirmed changes too. A confirmed one keeps the confirmed hours, so the two can differ. If the correction moves the record to another project, the old project no longer shows it.
 
 ## 7. Scope
 
@@ -83,8 +83,8 @@ The last column gives the backlog criterion (AC01, AC02 or AC03) that each requi
 | ID | Requirement | Backlog |
 | --- | --- | --- |
 | PB12-FR-01 | Read commits and test runs from the sample file, and meetings and Jira work from the existing PB02 records, for each connected environment. | AC01 |
-| PB12-FR-02 | Link each activity to the correct project. Never guess when the match is not certain. | AC01 |
-| PB12-FR-03 | Link each activity to an employee by employee ID, and only if that employee is on the project team. | AC01 |
+| PB12-FR-02 | Link each activity to the correct project by its project ID. Never use a project name for this. If the origin is not certain, count the record as unmatched. | AC01 |
+| PB12-FR-03 | Link each activity to an employee by the exact employee ID, and only if that employee is on the project team. | AC01 |
 | PB12-FR-04 | Save the same activity once, however often collection runs, also when two runs overlap. | AC01 |
 | PB12-FR-05 | Leave out records that are invalid, unmatched or not allowed by a rule, and report how many and why. | AC01 |
 | PB12-FR-06 | Let the project's manager start a collection with a button. Viewing the page never starts one. | AC01 |
@@ -98,16 +98,16 @@ The last column gives the backlog criterion (AC01, AC02 or AC03) that each requi
 | PB12-FR-14 | Never read or show timesheets, suggestions, manual entries or their totals. | AC03 |
 | PB12-FR-15 | Keep collected activity when a project is renamed or completed, or an employee leaves the team. | AC01, AC02 |
 | PB12-FR-16 | Collect every open project on a schedule every 15 minutes, with nobody signed in and the web server stopped. | AC01 |
-| PB12-FR-17 | Record every collection with its time, starter, counts and result. Show the last successful one on the page. | AC01, AC02 |
+| PB12-FR-17 | Record every collection with its time, starter, counts and result. Show the last successful one on the page. Known exception: a failure while the database stays locked is only logged. | AC01, AC02 |
 
 ## 10. Non-functional requirements
 
 | ID | Requirement | How it is measured |
 | --- | --- | --- |
 | PB12-NFR-01 | Safe requests | Collection accepts only POST with a CSRF token. Pages are not cached. Text from the sample data is escaped. |
-| PB12-NFR-02 | Data integrity | The database refuses duplicates and bad values even when Django validation is skipped. A failed collection saves no activity. |
+| PB12-NFR-02 | Data integrity | The database refuses duplicates, links to another employee or project, and details that do not fit the activity type, even when Django validation is skipped. A failed collection saves no activity. Known gap: text length and whole numbers are checked by Django only. |
 | PB12-NFR-03 | Usable on every screen | No sideways scrolling or split words from 320 to 1366 px. Controls work by keyboard. Colour always has text beside it. |
-| PB12-NFR-04 | Steady performance | The number of database queries does not grow with the number of employees or activities. |
+| PB12-NFR-04 | Steady performance | The number of database queries of the **progress page** does not grow with the number of employees or activities. A collection needs more queries when it saves more. |
 | PB12-NFR-05 | Consistent time | Every activity time has a time zone. Pages show Sri Lanka time, like the PB04 submission time. |
 | PB12-NFR-06 | No regression | The 346 existing tests still pass, no applied migration is edited and no new dependency is added. |
 
@@ -129,7 +129,7 @@ The migrations are applied. The manager has an active account and manages the pr
 
 ## 15. Postconditions
 
-After a successful collection, each new activity is saved once and the run is recorded. After a failed collection, no activity has changed and the failed run is recorded. Viewing progress never changes any data.
+After a successful collection, each new activity is saved once and the run is recorded. After a failed collection, no activity has changed and the failed run is recorded, with the exception in E5. Viewing progress never changes business data.
 
 ## 16. Main workflow
 
@@ -156,17 +156,19 @@ After a successful collection, each new activity is saved once and the run is re
 | --- | --- | --- |
 | E1 | Signed out | Sent to the sign-in page |
 | E2 | Employee, unknown project or another manager's project | Access denied (403). The last two look identical |
-| E3 | A record has a missing ID or summary, a bad time or bad test counts | Counted as invalid and not saved. The other records continue |
-| E4 | Unknown employee, project or environment | Counted as unmatched. It is never given to someone else |
-| E5 | The sample file is unusable, or the database stays busy | Nothing is saved. The failed run is recorded and the page shows it with the earlier figures |
-| E6 | Two collections overlap | The second waits, then finds everything already collected |
+| E3 | A record has a missing ID or summary, unreadable text, a wrong type of value, a bad time or bad test counts | Counted as invalid and not saved. The other records continue |
+| E4 | Unknown employee, project or environment, or a meeting or Jira record without a certain project ID | Counted as unmatched. It is never given to someone else |
+| E5 | The sample file has no usable structure, or the database stays busy | Nothing is saved. The failed run is recorded and the page shows it with the earlier figures. If the database stays locked the whole time, only the message and the log show the failure |
+| E6 | Two collections overlap | The second waits, then saves only what the first one did not |
 
 ## 19. Validation requirements
 
 | Field | Rule |
 | --- | --- |
 | Commit or test run ID, and summary | Required, not blank. At most 64 and 200 characters |
-| Date and time | A real date and time that includes a time zone |
+| Date and time | A real date and time with a real time zone, such as `+05:30`. `+05:90` is refused |
+| Employee ID | Compared exactly, also capitals and spaces |
+| Project of a meeting or Jira record | The project ID in the PB02 record. Without it the record is unmatched |
 | Passed and failed tests | Whole numbers, 0 or more. Both can be 0 |
 | Meeting times and logged hours | Already checked by the PB02 tables. PB12 does not store them again |
 
@@ -180,6 +182,7 @@ PB01 supplies accounts, roles and reporting lines. PB02 supplies meetings and Ji
 - **A-02.** The environment name identifies the tool's data, so it must match the sample file exactly (for example *portal repository*). The web link is not proof of a match.
 - **A-03.** Activity dated before the project start is kept, because project dates are plans that can change.
 - **A-04.** Tests executed means passed plus failed.
+- **A-05.** The calendar and Jira give the project ID with each record. The sample loader does this too.
 
 ## 22. Decisions
 
@@ -191,10 +194,10 @@ PB01 supplies accounts, roles and reporting lines. PB02 supplies meetings and Ji
 | D-04 | How does a task become Done? | See the proposal below. | **Waiting for BA confirmation. Not built** |
 | D-05 | Which parts of UI mockup 9 are left out? | Approved hours, the weekly commit chart, the month filter and the In review status. | **Approved** 19 December |
 | D-06 | How are percentages rounded? | One decimal place, half up, without a trailing .0: 60%, 33.3%. | **Not confirmed.** Built as proposed |
-| D-07 | What if a saved commit or test run changes later in the source? | Keep the first version. Meetings and Jira work always show the current PB02 record. | **Not confirmed.** Built as proposed |
+| D-07 | What if a saved commit or test run changes later in the source? | Keep the first version. Meetings and Jira work show the current PB02 record, as long as it still belongs to the project. | **Not confirmed.** Built as proposed |
 | D-08 | How many recent activities are shown? | 10 for the project, and the latest one of each team member. | **Not confirmed.** Built as proposed |
-| D-09 | PB02 records do not say which board or calendar they came from. Which environment is recorded? | The first connected one of that type. The project itself is always certain. | **New, not confirmed.** Built as proposed |
-| D-10 | What happens to new meetings and Jira work after a project is renamed? | Saved activity stays with the project. New PB02 records match only the current name, exactly like PB11 Load Jira tasks, which already warns about this. | **New, not confirmed.** Built as proposed |
+| D-09 | PB02 records do not say which board or calendar they came from. Which environment is recorded? | The first connected one of that type. The project comes from the project ID. | **New, not confirmed.** Built as proposed |
+| D-10 | What happens to new meetings and Jira work after a project is renamed? | They still reach the project, because its ID never changes. If the ID is missing, or the name belongs to another project today, the record is unmatched. The first version matched by name, and the independent review showed that this could give old work to another manager. | **Changed** after the review, on Sanjay's instruction. BA confirmation open |
 | D-11 | How long is the run history kept? | No automatic clean-up. The schedule adds about 96 short rows a day. | **New, not confirmed.** Built as proposed |
 
 Decisions D-06 to D-11 can each be changed in one place in the code without a new design.

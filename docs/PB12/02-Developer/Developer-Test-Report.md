@@ -2,9 +2,9 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.0 · 19 December 2026
+Review owner: Sanjay, Developer · v2.1 · 19 December 2026
 
-> **Automated and browser checks passed. Manual QA and independent review are open.** Every result here was really produced on 19 December 2026. The outputs are in [Evidence](../Evidence/).
+> **Automated and browser checks passed on the corrected version. Manual QA and a review of the corrections are open.** Every result here was really produced on 19 December 2026. The outputs are in [Evidence](../Evidence/).
 
 ## 1. Environment
 
@@ -17,21 +17,25 @@ Windows 11, Python 3.14.6, Django 6.0.11, SQLite 3.50.4, Chrome 159. Tests use D
 | `manage.py check` | No issues | `automated-tests.txt` |
 | `makemigrations --check --dry-run` | No changes detected | `automated-tests.txt` |
 | `migrate --check` | Nothing pending | `automated-tests.txt` |
-| `check_records` on the real database | 11 timesheets, 4 projects, no differences | `automated-tests.txt` |
-| Complete test suite | **429 passed, 0 failed** | `automated-tests.txt` |
+| `check_records` on a copy of the real database after migration 0012 | 11 timesheets, 4 projects, no differences | `migration-0012-check.txt` |
+| Complete test suite | **449 passed, 0 failed** | `automated-tests.txt` |
 | Browser checks | **40 passed, 0 failed** | `browser-checks.txt`, screenshots |
 | Sample data against a separate calculation | 6 runs, 7 sets of figures and all 26 saved records equal | `sample-data-comparison.txt` |
-| Deliberate faults | 14 of 14 noticed | `fault-check.txt` |
+| Deliberate faults | 30 of 30 noticed. One only after its test was corrected | `fault-check.txt` |
+| Review tests on the old code | 16 of 19 fail: 13 because of the findings, 3 because the new column is missing there. 3 check behaviour that was already correct | `review-tests-before-fix.txt` |
 
 ## 3. New tests
 
 | File | Tests | Checks |
 | --- | ---: | --- |
 | `test_pb12_collection.py` | 39 | Matching, duplicates, left-out records, run history, command |
-| `test_pb12_database.py` | 14 | Constraints, triggers, admin, upgrade, overlapping runs |
+| `test_pb12_database.py` | 15 | Constraints, triggers, admin, both upgrades, overlapping runs |
 | `test_pb12_progress.py` | 27 | Figures, page, button, access, privacy |
 | `test_pb12_workflow.py` | 3 | The complete workflow and independence of timesheets |
-| **Total** | **83** | |
+| `test_pb12_review.py` | 19 | The eight fixed findings of the independent review |
+| **Total** | **103** | |
+
+Eight PB12 tests of the first version were adapted, because PB02 records now match by project ID and no longer by name. No check was removed. The 346 tests of earlier stories were not changed.
 
 ## 4. Sample data
 
@@ -44,7 +48,7 @@ Windows 11, Python 3.14.6, Django 6.0.11, SQLite 3.50.4, Chrome 159. Tests use D
 | PR001 with E02 inactive | 31 | 0 | 21 | 3 | 2 | 5 |
 | PR002 after completion | 5 | 0 | 4 | 0 | 1 | 0 |
 
-The first draft expected 23 new and 11 unmatched, because it used 46 other records. The number of records is still 46: 23 from PB02 and 23 from the new file.
+The first draft expected 23 new and 11 unmatched, because it used 46 other records. The number of records is still 46: 23 from PB02 and 23 from the new file. These numbers are valid until 15 January 2030, the date of one sample commit in the future.
 
 ## 5. Browser checks
 
@@ -71,4 +75,6 @@ The first draft expected 23 new and 11 unmatched, because it used 46 other recor
 - Firefox, Safari, real phones and screen readers.
 - A registered Windows or Linux schedule. The task definition was only built in memory.
 - Very large amounts of data.
+- Extreme test counts (F10). The page is known to stop with an error.
+- Migration 0012 on the real database. It was tested on a copy only.
 - Anything by QA. See the [QA handover](QA-Handover.md).

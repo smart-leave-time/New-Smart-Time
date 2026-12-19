@@ -1,0 +1,88 @@
+PB12 TESTS OF THE INDEPENDENT REVIEW ON THE OLD CODE
+19 December 2026. portal/test_pb12_review.py was run on commit afc5be8, before the corrections. The tests should fail there.
+
+19 tests: 16 fail, 3 pass. One test can report several cases, so there are 37 lines.
+13 fail because of the findings. 3 fail only because the new columns do not exist there:
+  test_loading_the_sample_again_completes_only_unedited_records, test_work_with_another_project_id_is_hidden,
+  test_database_compares_the_project_id_and_the_saved_name
+3 pass, because they protect behaviour that was already correct:
+  test_renaming_projects_hides_nothing, test_unreadable_employee_and_project_text_is_unmatched, test_valid_offsets_are_still_accepted
+
+F01  ERROR  test_loading_the_sample_again_completes_only_unedited_records
+           KeyError: 'project_code'
+F02  ERROR  test_work_with_another_project_id_is_hidden
+           KeyError: 'project_code'
+F03  ERROR  test_database_compares_the_project_id_and_the_saved_name
+           TypeError: ProjectActivity() got unexpected keyword arguments: 'source_project_name'
+F06  ERROR  test_only_the_active_manager_of_the_project_can_start_it (user='nobody')
+           django.core.exceptions.ValidationError: {'__all__': ['Constraint “valid_run_trigger” is violated.']}
+F06  ERROR  test_only_the_active_manager_of_the_project_can_start_it (user='no project')
+           django.core.exceptions.ValidationError: {'__all__': ['Constraint “valid_run_trigger” is violated.']}
+F09  ERROR  test_malformed_structure_fails_the_run (content='[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[')
+           RecursionError: Stack overflow (used 2912 kB) while decoding a JSON array from a unicode string
+F09  ERROR  test_one_unreadable_record_does_not_stop_the_others (record='summary')
+           UnicodeEncodeError: 'utf-8' codec can't encode character '\ud800' in position 7: surrogates not allowed
+F09  ERROR  test_one_unreadable_record_does_not_stop_the_others (record='id')
+           UnicodeEncodeError: 'utf-8' codec can't encode character '\ud800' in position 2: surrogates not allowed
+F09  ERROR  test_one_unreadable_record_does_not_stop_the_others (record='task')
+           UnicodeEncodeError: 'utf-8' codec can't encode character '\ud800' in position 2: surrogates not allowed
+F01  FAIL   test_name_of_another_project_makes_the_origin_unclear
+           AssertionError: 'JT03' unexpectedly found in {'JT07', 'JT03'}
+F01  FAIL   test_record_without_a_known_origin_is_unmatched
+           AssertionError: 'X1' unexpectedly found in {'MT02', 'MT07', 'MT01', 'MT04', 'MT12', 'JT03', 'JT02', 'JT04', 'X1', 'JT01', 'JT08', 'JT10'}
+F01  FAIL   test_renamed_project_still_receives_its_own_work
+           AssertionError: 0 != 11
+F01  FAIL   test_reused_name_does_not_move_old_work_to_another_manager
+           AssertionError: Items in the first set but not the second:
+F02  FAIL   test_meeting_corrected_to_another_project_is_hidden
+           AssertionError: 5 != 4
+F02  FAIL   test_work_corrected_to_another_project_is_hidden
+           AssertionError: 1 != 0 :'Private Analytics update' unexpectedly found in the following response
+F03  FAIL   test_model_and_database_refuse_a_source_of_another_project (kind='jira', level='model')
+           AssertionError: ValidationError not raised
+F03  FAIL   test_model_and_database_refuse_a_source_of_another_project (kind='jira', level='database')
+           AssertionError: IntegrityError not raised
+F03  FAIL   test_model_and_database_refuse_a_source_of_another_project (kind='calendar', level='model')
+           AssertionError: ValidationError not raised
+F03  FAIL   test_model_and_database_refuse_a_source_of_another_project (kind='calendar', level='database')
+           AssertionError: IntegrityError not raised
+F04  FAIL   test_employee_id_must_match_exactly
+           AssertionError: {'a': 1, 'b': 1, 'c': 1} != {'a': 4, 'c': 1}
+F06  FAIL   test_only_the_active_manager_of_the_project_can_start_it (user='employee')
+           AssertionError: PermissionDenied not raised
+F06  FAIL   test_only_the_active_manager_of_the_project_can_start_it (user='other manager')
+           AssertionError: PermissionDenied not raised
+F06  FAIL   test_only_the_active_manager_of_the_project_can_start_it (user='inactive manager')
+           AssertionError: PermissionDenied not raised
+F06  FAIL   test_only_the_active_manager_of_the_project_can_start_it
+           AssertionError: True is not false
+F08  FAIL   test_meeting_moved_to_a_later_end_no_longer_counts (end=datetime.time(12, 1))
+           AssertionError: True != False
+F08  FAIL   test_meeting_moved_to_a_later_end_no_longer_counts (end=datetime.time(23, 59))
+           AssertionError: True != False
+F09  FAIL   test_malformed_structure_fails_the_run (content='{"environments": {}}')
+           AssertionError: SampleFileError not raised
+F09  FAIL   test_malformed_structure_fails_the_run (content='{"environments": ""}')
+           AssertionError: SampleFileError not raised
+F09  FAIL   test_malformed_structure_fails_the_run (content='{"environments": []}')
+           AssertionError: SampleFileError not raised
+F09  FAIL   test_malformed_structure_fails_the_run
+           AssertionError: True is not false
+F09  FAIL   test_one_unreadable_record_does_not_stop_the_others (record='offset')
+           AssertionError: Tuples differ: ('success', 0) != ('success', 1)
+F09  FAIL   test_one_unreadable_record_does_not_stop_the_others (record='seconds')
+           AssertionError: Tuples differ: ('success', 0) != ('success', 1)
+F09  FAIL   test_one_unreadable_record_does_not_stop_the_others (record='false task')
+           AssertionError: Tuples differ: ('success', 0) != ('success', 1)
+F09  FAIL   test_one_unreadable_record_does_not_stop_the_others (record='number task')
+           AssertionError: Tuples differ: ('success', 0) != ('success', 1)
+F09  FAIL   test_one_unreadable_record_does_not_stop_the_others (record='list task')
+           AssertionError: Tuples differ: ('success', 0) != ('success', 1)
+F13  FAIL   test_empty_project_argument_is_an_error (value='')
+           AssertionError: CommandError not raised
+F13  FAIL   test_empty_project_argument_is_an_error
+           AssertionError: True is not false
+
+Ran 19 tests. FAILED (failures=28, errors=9)
+
+The same 19 tests pass on the corrected code, see automated-tests.txt.

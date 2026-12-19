@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.0 · 19 December 2026
+Review owner: Sanjay, Developer · v2.1 · 19 December 2026
 
 ## 1. Technology
 
@@ -27,7 +27,7 @@ PB12 adds no package. `requirements.txt` is unchanged.
 | Service | `portal/activities.py` | Collects activity. The only PB12 code that writes |
 | Service | `portal/progress.py` | Calculates the figures. Only reads |
 | Model | `portal/models.py` | Describes the tables and their rules |
-| Database | `portal/migrations/0011_pb12_activity.py` | Creates tables, constraints and triggers |
+| Database | `portal/migrations/0011_pb12_activity.py`, `0012_pb12_project_origin.py` | Create tables, columns, constraints and triggers |
 | Page | `portal/templates/portal/project_progress.html` | Shows the figures |
 
 The view stays short because the rules live in the services. The command and the button can then use exactly the same rules.
@@ -51,11 +51,12 @@ Manager ──> View progress (GET) ──> progress.py ──> page      (reads
 
 | Decision | Benefit | Cost |
 | --- | --- | --- |
-| Link to PB02 records instead of copying them | Progress and suggestions can never disagree | A page query needs two joins |
+| Link to PB02 records instead of copying them | Progress and unconfirmed suggestions start from the same record. Confirmed hours stay as the employee confirmed them | A page query needs two joins |
+| Match by project ID, never by name | A renamed project keeps its work, and a reused name gets none of it | The source must send the ID |
 | One table for all activity types | One duplicate rule and one recent list | Some columns are empty, so a check constraint says which ones |
 | Save each run | The page can say when data was last collected | One short row every 15 minutes |
 | Write lock at the start of a run | Two runs cannot save the same activity | The second run waits for the first |
-| Triggers as well as model validation | The rules also hold for bulk updates and direct SQL | The rule exists in two places, and tests check both |
+| Triggers as well as model validation | The main rules also hold for bulk updates and direct SQL. Text length and whole numbers do not (F11) | The rule exists in two places, and tests check both |
 | Operating system schedule | No extra service to install | It must be registered once on each computer |
 
 ## 5. What PB12 reuses

@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Warun, Business Analyst · v2.0 · 19 December 2026
+Review owner: Warun, Business Analyst · v2.1 · 19 December 2026
 
 > **Status: built, waiting for BA and QA review.** The backlog criteria are agreed text. The scenarios explain how each one is checked. This document states what is expected. Test results are in the [Developer test report](../02-Developer/Developer-Test-Report.md).
 
@@ -28,7 +28,9 @@ Review owner: Warun, Business Analyst · v2.0 · 19 December 2026
 
 ### PB12-AC-02 · The right project (FR-02)
 
-**Given** a meeting whose project name is *Portal 2*, *Portals* or *PR001*, **when** activity is collected, **then** it is not linked to the project *Portal*. **And** if two projects had the same name, the record is unmatched instead of guessed.
+**Given** a meeting without a project ID, even if its project name is *Portal*, **when** activity is collected, **then** it is unmatched and not linked to the project *Portal*.
+
+**Given** PR001 was renamed and PR003 of another manager now uses the name *Portal*, **when** activity is collected, **then** no old work of PR001 appears in PR003. **And** if a collected record is later corrected to another project, PR001 no longer shows it.
 
 **Given** the two Portal test runs, **when** PR001 has no environment named *Portal test runs*, **then** both are counted as unmatched.
 
@@ -123,14 +125,14 @@ The same rules apply to Collect activity, and a refused request saves nothing.
 
 ### PB12-AC-24 · Progress and timesheets agree but stay independent (FR-01, FR-14)
 
-**Given** an employee's meetings and Jira work on a project, **when** PB12 collects them, **then** they are exactly the records that PB02 offers as suggestions. **And** the suggestions are the same before, after and without any collection. **And** collecting again never changes confirmed or submitted hours.
+**Given** an employee's meetings and Jira work on a project, **when** PB12 collects them, **then** they are the same records that PB02 offers as suggestions. **And** the suggestions are the same before, after and without any collection. **And** collecting again never changes confirmed or submitted hours. If a record is corrected after the employee confirmed it, the confirmed hours stay and can differ from the progress page.
 
 ## Quality scenarios
 
 | ID | Given / when | Then |
 | --- | --- | --- |
 | PB12-AC-16 (NFR-01) | Collect is requested with GET, or with POST but no CSRF token | 405 or 403. Nothing is saved |
-| PB12-AC-17 (NFR-02) | A duplicate or an invalid row is written straight to the database | The database refuses it |
+| PB12-AC-17 (NFR-02) | A duplicate, a link to another employee or project, or details of the wrong type are written straight to the database | The database refuses them |
 | PB12-AC-18 (NFR-03) | The page is used at 320, 375, 390, 768, 1024 and 1366 px, and by keyboard | No sideways scrolling, split words or unreachable controls |
 | PB12-AC-19 (NFR-04) | A project has 1 or 81 commits and one or two employees | The same number of queries |
 | PB12-AC-20 (NFR-05) | An activity is stored at 20:00 UTC on 14 December | It is shown at 01:30 on 15 December, Sri Lanka time |

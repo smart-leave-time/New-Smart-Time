@@ -2,11 +2,11 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Owner: Sanjay, Developer · v2.0 · 19 December 2026
+Owner: Sanjay, Developer · v2.1 · 19 December 2026
 
 ## 1. Tool
 
-Claude Code with the model Claude Opus 5.5, used inside VS Code on Sanjay's computer.
+Claude Code with the model Claude Opus 5.5, used inside VS Code on Sanjay's computer. A short part of the work after the review used the model Claude Fable 5.2. The independent review was made with another AI tool.
 
 ## 2. What the AI did
 
@@ -14,7 +14,8 @@ Claude Code with the model Claude Opus 5.5, used inside VS Code on Sanjay's comp
 | --- | --- | --- |
 | 00 to 05 | Read the project, wrote draft requirements, rules, sample data, diagrams and a design | Sanjay reviewed them at Checkpoint 01, changed the workflow and the data source, and approved D-02, D-03 and D-05 |
 | 06 to 11 | Wrote models, migration, services, views, page, command and styles | Open: code review by Sanjay |
-| 12 to 14 | Wrote and ran automated tests, browser checks, a fault check and a self-review | Open: independent review |
+| 12 to 14 | Wrote and ran automated tests, browser checks, a fault check and a self-review | Independent review by another AI tool, see the next row |
+| After 18 | Corrected eight findings of that review and updated the documents | Sanjay ordered the review and decided what to fix and what to document. Open: approval of the result |
 | 15 to 17 | Wrote the role documents, study guide and reports | Open: review by each role |
 | 18 | Made local commits on the feature branch | Open: approval to push |
 
@@ -33,13 +34,16 @@ Claude Code with the model Claude Opus 5.5, used inside VS Code on Sanjay's comp
 | --- | --- | --- |
 | The first design copied meetings and worklogs from PB02 | Sanjay's review at Checkpoint 01 | Links instead of copies |
 | The first use case diagram collected activity when a page was opened | Sanjay's review at Checkpoint 01 | Schedule, command and button. Viewing only reads |
+| Eight faults in code and database rules, F01 to F04, F06, F08, F09 and F13 | Independent review | Fixed, each with a test that failed before |
+| Documents claimed more than the tests proved, D01 to D29 | Independent review | Corrected. See the [Consistency report](../Documentation-Consistency-Report.md) |
+| One new test did not protect its rule | Fault check | Test corrected |
 | Three faults in the first code version, CR-01 to CR-03 | Self-review and browser checks | Fixed and checked again. See [Implementation notes](Implementation-Notes.md) |
 
 ## 5. How the results were checked
 
 Expected results of the 46 sample records were calculated by a separate script that uses no portal code. The portal was then run with the same steps. All counts, reasons and figures were equal.
 
-This is a useful check, but the same AI tool wrote both. **It does not replace an independent review.**
+This is a useful check, but the same AI tool wrote both. The independent review found faults that this check could not find. **The corrections have not been reviewed by anybody else yet.**
 
 ## 6. Responsibility
 

@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.0 · 19 December 2026
+Review owner: Sanjay, Developer · v2.1 · 19 December 2026
 
 All of this is in `portal/progress.py`. The function `progress_figures(project)` returns every figure for the page. It only reads.
 
@@ -11,7 +11,7 @@ All of this is in `portal/progress.py`. The function `progress_figures(project)`
 | Figure | Formula | When there is nothing |
 | --- | --- | --- |
 | Completion | Done tasks ÷ all tasks × 100 | "No tasks yet" |
-| Pass rate | Passed ÷ (passed + failed) × 100 | "Not available" |
+| Pass rate | Passed ÷ (passed + failed) × 100 | "No test runs yet". With runs but no executed tests: "Not available" |
 | Tests executed | Passed + failed | 0 |
 | Commits, test runs | Number of saved activities | 0 |
 | Jira worklogs | Linked Jira records with hours above 0 | 0 |
@@ -23,11 +23,17 @@ All of this is in `portal/progress.py`. The function `progress_figures(project)`
 
 ## 2. Which activity counts
 
-`visible_activity` starts with all saved activity of the project. It leaves out a linked meeting that is no longer accepted, and linked Jira work that no longer has hours or activity. This is the same rule PB02 uses for its suggestions. The link stays saved, so the activity returns if the record is corrected back.
+`visible_activity` starts with all saved activity of the project. It leaves out:
+
+- a linked meeting that is no longer accepted, or that was moved to an end in the future,
+- linked Jira work that no longer has hours or activity,
+- a linked record that was corrected to another project.
+
+The first two are the rules PB02 uses for its suggestions. For the third, `same_project` needs the project ID of this project, and either the name from the time of linking or the project's name today. So renaming a project hides nothing, but a corrected record is hidden. It is not moved to the other project. The link stays saved, so the activity returns if the record is corrected back.
 
 ## 3. Meetings with several people
 
-A meeting with three participants is stored as three activities. The project total counts it once, because it counts different meeting ID and date pairs. Each person's own row counts it once for that person.
+A meeting with three participants is stored as three activities. The automated tests use two participants, the browser check uses three. The project total counts it once, because it counts different meeting ID and date pairs. Each person's own row counts it once for that person.
 
 Meeting hours are not added up, because overlapping meetings would be counted twice.
 
@@ -45,7 +51,7 @@ The newest activity is never used for this, because a run can succeed and find n
 
 ## 6. Why the page stays fast
 
-The database counts and adds. Python does not load every activity. The page uses the same number of queries for 1 commit and one employee as for 81 commits and two employees. A test checks this.
+The database counts and adds. Python does not load every activity. The page uses the same number of queries for 1 commit and one employee as for 81 commits and two employees. A test checks this. A collection is different: it checks and saves each new activity, so it needs more queries when it finds more.
 
 ## 7. Example from the brief
 
@@ -57,7 +63,9 @@ The database counts and adds. Python does not load every activity. The page uses
 | Meetings | One with 3 participants and one with 1 | 2 |
 | Tests | 44 passed and 4 failed, 48 passed and 4 failed | 100 tests, 92 passed, 8 failed, 92% |
 
-This example is an automated test and was also checked in the browser.
+This example is an automated test, with two participants in the first meeting. The browser check used three.
+
+**Limit (F10).** SQLite adds whole numbers up to about 9 quintillion. Two test runs with unreal counts near that size would stop the page. Real test counts are far smaller.
 
 ## 8. What the figures do not mean
 
