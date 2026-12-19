@@ -1,14 +1,16 @@
 """PB-11 project rules shared by views, sample data and later monitoring."""
 
+import json
 import re
 from decimal import Decimal
+from pathlib import Path
 
 from django.core.exceptions import ValidationError
 from django.db import connection, transaction
-from django.db.models import Sum
+from django.db.models import Q, Sum
 
 from .models import (
-    READ_ONLY_PROJECT, CalendarMeeting, EmployeeWorkingHours, JiraTaskActivity, Project,
+    READ_ONLY_PROJECT, EmployeeWorkingHours, JiraTaskActivity, Project,
     ProjectAssignment, ProjectStatus, ProjectTask, TaskSource, TaskStatus, project_name_key,
 )
 
@@ -28,19 +30,50 @@ def write_lock():
             cursor.execute("UPDATE portal_project SET id = id WHERE 0")
 
 
-def renamed_activity_warning(old_name, new_name):
-    """Warn when a rename stops Calendar or Jira activity matching the project (N07)."""
-    old_key = project_name_key(old_name)
-    if old_key == project_name_key(new_name):
+def pb02_sample():
+    return json.loads(Path(__file__).with_name("pb02_data.json").read_text(encoding="utf-8"))
+
+
+def matching_jira_work(project, name):
+    """PB11 still matches names, but a reused name must not transfer Jira tasks."""
+    key = project_name_key(name)
+    names = [value for value in JiraTaskActivity.objects.values_list("project_name", flat=True).distinct()
+             if project_name_key(value) == key]
+    records = JiraTaskActivity.objects.filter(project_name__in=names)
+    own = records.filter(project_code=project.project_id)
+    missing_id = Q(project_code=None) | Q(project_code="")
+    if not records.filter(missing_id).exists():
+        return own
+
+    # Before the loader runs, a demo row may have no ID. A name used by another
+    # project in the sample or in saved work is unsafe even after a staff transfer.
+    try:
+        sample_ids = pb02_sample()["project_ids"]
+        if any(project_name_key(n) == key and code != project.project_id for n, code in sample_ids.items()):
+            return own
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return own
+    if records.exclude(missing_id | Q(project_code=project.project_id)).exists():
+        return own
+    # With no source ID, a collected link or a previous team under another
+    # manager makes a name-only match unsafe. Require an explicit correction.
+    other_teams = ProjectAssignment.objects.exclude(project__manager_id=project.manager_id)
+    legacy = records.filter(
+        missing_id, employee__manager_id=project.manager_id, project_activity=None,
+    ).exclude(employee_id__in=other_teams.values("employee_id"))
+    return own | legacy
+
+
+def renamed_activity_warning(project, old_name):
+    """Warn when a rename stops Load Jira tasks from finding the recorded activity (N07)."""
+    if project_name_key(old_name) == project_name_key(project.name):
         return ""
-    names = set(JiraTaskActivity.objects.values_list("project_name", flat=True).distinct())
-    names |= set(CalendarMeeting.objects.values_list("project_name", flat=True).distinct())
-    if not any(project_name_key(name) == old_key for name in names):
+    if not matching_jira_work(project, old_name).exists():
         return ""
     return (
-        f"Calendar and Jira activity is matched by project name. Activity recorded for "
-        f"\u201c{old_name}\u201d no longer matches \u201c{new_name}\u201d, so Load Jira tasks "
-        f"will not find it."
+        f"Load Jira tasks finds tasks by project name. Activity recorded for "
+        f"\u201c{old_name}\u201d no longer matches \u201c{project.name}\u201d, so Load Jira tasks "
+        f"will not find it. The progress page uses the project ID instead."
     )
 
 
@@ -103,7 +136,10 @@ def save_assignment(project, values):
 
 @transaction.atomic
 def load_jira_tasks(project):
-    """Create one task per new Jira task ID with this project's name. Returns the count."""
+    """Create one task per new Jira task ID with this project's name. Returns the count.
+
+    A name can be used again after a rename, so work with another project's ID is left out.
+    """
     write_lock()
     project = Project.objects.get(pk=project.pk)  # Recheck the saved status.
     if project.is_read_only:
@@ -111,16 +147,8 @@ def load_jira_tasks(project):
 
     team = set(project.assignments.values_list("employee_id", flat=True))
     existing = set(project.tasks.values_list("task_key", flat=True))
-    # Match names the same way as project uniqueness. SQLite iexact folds ASCII only.
-    key = project_name_key(project.name)
-    names = [
-        name for name in JiraTaskActivity.objects.values_list("project_name", flat=True).distinct()
-        if project_name_key(name) == key
-    ]
     grouped = {}
-    for activity in JiraTaskActivity.objects.filter(project_name__in=names).order_by(
-        "activity_date", "pk",
-    ):
+    for activity in matching_jira_work(project, project.name).order_by("activity_date", "pk"):
         grouped.setdefault(activity.task_id, []).append(activity)
 
     created = 0

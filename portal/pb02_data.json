@@ -1,4 +1,10 @@
 {
+  "project_ids": {
+    "Portal": "PR001",
+    "Mobile": "PR002",
+    "Analytics": "PR003",
+    "Internal": "PR004"
+  },
   "meetings": [
     [
       "MT01",

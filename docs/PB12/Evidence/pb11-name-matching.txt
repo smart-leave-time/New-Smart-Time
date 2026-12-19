@@ -1,0 +1,53 @@
+PB11 LOAD JIRA TASKS AND REUSED PROJECT NAMES
+19 December 2026. The real pages, on a copy of the project database. Every case was undone afterwards. PB11 was not changed.
+
+PART 1. The code as it is, commit ea4ca03. This code is the same in dafd63c
+
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Added the missing project ID to 23 sample records.
+== TODAY'S DATA
+tasks loaded from Jira: 7 | in the wrong project: none
+names that do not fit their project ID: none
+== 1. M01 renames Portal, M02 takes the old name
+  PR003 before: {'total': 1, 'done': 1, 'by_status': [('to_do', 'To do', 0), ('in_progress', 'In progress', 0), ('done', 'Done', 1)], 'completion': Decimal('100.0')}
+  PR001 is now 'Portal V2' 200 | message: ['Project details saved.', 'Calendar and Jira activity is matched by project name. Activity recorded for “Portal” no longer matches “Portal V2”, so Load Jira tasks will not find it.']
+  PR003 is now 'Portal' 200 | message: ['Project details saved.', 'Calendar and Jira activity is matched by project name. Activity recorded for “Analytics” no longer matches “Portal”, so Load Jira tasks will not find it.']
+  M02 selects Load Jira tasks: ['7 Jira tasks loaded.']
+  tasks now in PR003: [('AN1', 'Own task', 'manual', None), ('JT01', 'Build sign-in form', 'jira', None), ('JT02', 'Style dashboard', 'jira', None), ('JT03', 'Test navigation', 'jira', None), ('JT04', 'Fix validation', 'jira', None), ('JT05', 'Export report', 'jira', None), ('JT08', 'Review styles', 'jira', None), ('JT10', 'Future activity', 'jira', None)]
+  PR003 after: {'total': 8, 'done': 1, 'by_status': [('to_do', 'To do', 1), ('in_progress', 'In progress', 6), ('done', 'Done', 1)], 'completion': Decimal('12.5')}
+  M02 sees a title of M01's project: True
+  PB12 activity of PR003 from PR001: 0 worklogs
+  timesheets and suggestions unchanged: True
+== 2. M01 renames Portal and loads the tasks of their own project
+  PR001 is now 'Portal V2' 200 | message: ['Project details saved.', 'Calendar and Jira activity is matched by project name. Activity recorded for “Portal” no longer matches “Portal V2”, so Load Jira tasks will not find it.']
+  M01 selects Load Jira tasks: ['No new Jira tasks found for Portal V2.']
+  timesheets and suggestions unchanged: True
+== 3. No rename
+  new project with an unused name: ['No new Jira tasks found for Payroll.']
+  timesheets and suggestions unchanged: True
+
+
+PART 2. The same with the proposed correction, in a separate copy of the code
+
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Added the missing project ID to 23 sample records.
+== TODAY'S DATA
+tasks loaded from Jira: 7 | in the wrong project: none
+names that do not fit their project ID: none
+== 1. M01 renames Portal, M02 takes the old name
+  PR003 before: {'total': 1, 'done': 1, 'by_status': [('to_do', 'To do', 0), ('in_progress', 'In progress', 0), ('done', 'Done', 1)], 'completion': Decimal('100.0')}
+  PR001 is now 'Portal V2' 200 | message: ['Project details saved.', 'Calendar and Jira activity is matched by project name. Activity recorded for “Portal” no longer matches “Portal V2”, so Load Jira tasks will not find it.']
+  PR003 is now 'Portal' 200 | message: ['Project details saved.', 'Calendar and Jira activity is matched by project name. Activity recorded for “Analytics” no longer matches “Portal”, so Load Jira tasks will not find it.']
+  M02 selects Load Jira tasks: ['No new Jira tasks found for Portal.']
+  tasks now in PR003: [('AN1', 'Own task', 'manual', None)]
+  PR003 after: {'total': 1, 'done': 1, 'by_status': [('to_do', 'To do', 0), ('in_progress', 'In progress', 0), ('done', 'Done', 1)], 'completion': Decimal('100.0')}
+  M02 sees a title of M01's project: False
+  PB12 activity of PR003 from PR001: 0 worklogs
+  timesheets and suggestions unchanged: True
+== 2. M01 renames Portal and loads the tasks of their own project
+  PR001 is now 'Portal V2' 200 | message: ['Project details saved.', 'Calendar and Jira activity is matched by project name. Activity recorded for “Portal” no longer matches “Portal V2”, so Load Jira tasks will not find it.']
+  M01 selects Load Jira tasks: ['No new Jira tasks found for Portal V2.']
+  timesheets and suggestions unchanged: True
+== 3. No rename
+  new project with an unused name: ['No new Jira tasks found for Payroll.']
+  timesheets and suggestions unchanged: True

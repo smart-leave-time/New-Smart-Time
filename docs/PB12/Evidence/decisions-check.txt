@@ -1,0 +1,92 @@
+PB12 CHECKS AFTER THE DECISIONS ABOUT N01, N02, N03 AND PB11
+19 December 2026. Separate copies of the code and of the project database. Fictional data.
+
+PART 1. The 4 new tests on the version before, commit f42cf15
+
+FAIL  test_renamed_project_gets_no_tasks_of_another_project
+FAIL  test_new_project_gets_no_tasks_even_if_the_employee_moved_too
+ok    test_own_records_and_records_without_an_id_are_still_loaded
+FAIL  test_rename_message_speaks_only_about_load_jira_tasks
+
+test_new_project_gets_no_tasks_even_if_the_employee_moved_too
+      AssertionError: False is not true : Couldn't find 'No new Jira tasks found for portal.' in the following response
+test_renamed_project_gets_no_tasks_of_another_project
+      AssertionError: False is not true : Couldn't find 'No new Jira tasks found for Portal.' in the following response
+test_rename_message_speaks_only_about_load_jira_tasks
+      AssertionError: False is not true : Couldn't find 'Load Jira tasks finds tasks by project name.' in the following response
+
+Ran 4 tests. FAILED (failures=3). One test passes, because it protects behaviour that was already correct.
+
+
+PART 2. The same tests on the corrected code, commit e8600c9
+
+ok    test_renamed_project_gets_no_tasks_of_another_project
+ok    test_new_project_gets_no_tasks_even_if_the_employee_moved_too
+ok    test_own_records_and_records_without_an_id_are_still_loaded
+ok    test_rename_message_speaks_only_about_load_jira_tasks
+
+
+PART 3. The complete test suite on the corrected code
+
+> python manage.py test --verbosity 2
+Ran 462 tests
+OK
+exit code 0
+
+   3  PB11 correction
+ 113  PB12
+ 346  older tests
+
+Tests in each file
+   4  test_acceptance.py
+  15  test_access.py
+  11  test_auth.py
+   9  test_dashboard.py
+   6  test_health_fixes.py
+  19  test_pb02_data.py
+   8  test_pb02_regression.py
+  16  test_pb02_suggestions.py
+  10  test_pb02_ui.py
+  14  test_pb02_week.py
+  17  test_pb03_data.py
+  12  test_pb03_decisions.py
+  11  test_pb03_manual.py
+   8  test_pb03_ui.py
+   6  test_pb03_workflow.py
+  28  test_pb04_protection.py
+  24  test_pb04_submission.py
+  11  test_pb11_access.py
+   6  test_pb11_details.py
+  20  test_pb11_fixes.py
+  16  test_pb11_models.py
+   3  test_pb11_name_reuse.py
+  24  test_pb11_views.py
+  39  test_pb12_collection.py
+  16  test_pb12_database.py
+  27  test_pb12_progress.py
+  27  test_pb12_review.py
+   4  test_pb12_workflow.py
+  10  test_pre_pb04_admin.py
+  16  test_pre_pb04_projects.py
+   6  test_pre_pb04_week.py
+   1  test_pre_pb04_workflow.py
+  18  tests.py
+
+> python manage.py makemigrations --check --dry-run
+No changes detected
+
+
+PART 4. Load Jira tasks on a copy of the project database, with migrations 0012 and 0013 and the sample loader
+
+The real pages were used. Every case was undone afterwards. The result before the correction is in pb11-name-matching.txt.
+In the case "before the loader has filled the IDs" the script itself empties the project IDs. So the source records are
+different there. This case shows the known limit: records without an ID are still found by name.
+
+today: wrongly loaded tasks 0 of 7 | records without ID 0
+- no rename by M01 | M02 cannot take the name while it is used: True | timesheets and source records unchanged: True
+- rename, then M02 renames PR003 | No new Jira tasks found for Portal. | foreign tasks in PR003: 0 | title visible to M02: False | timesheets and source records unchanged: True
+- rename, then M02 creates a new project with other capital letters | new project PR005 'portal': No new Jira tasks found for portal. | foreign: 0 | timesheets and source records unchanged: True
+- the same after the employee moved to M02 | with E01 on the new team, tasks with a person: 0 | E01 sees them in My projects: False | timesheets and source records unchanged: True
+- the same before the loader has filled the IDs | records without ID: 7 tasks loaded into PR003 | timesheets and source records unchanged: False
+- normal use | normal use, no rename: 7 Jira tasks loaded. | again: No new Jira tasks found for Portal. | timesheets and source records unchanged: True
+- M01 after the own rename | own tasks after the own rename: No new Jira tasks found for Portal V2. | timesheets and source records unchanged: True

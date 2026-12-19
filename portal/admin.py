@@ -4,8 +4,8 @@ from django.template.loader import render_to_string
 from .entries import hours_breakdown
 from .submission import latest_submission
 from .models import (
-    EmployeeProfile, ManagerProfile, Project, ProjectAssignment, ProjectStatus, ProjectTask,
-    Timesheet, WorkEnvironment,
+    CollectionRun, EmployeeProfile, ManagerProfile, Project, ProjectActivity, ProjectAssignment,
+    ProjectStatus, ProjectTask, Timesheet, WorkEnvironment,
 )
 
 
@@ -209,4 +209,39 @@ class ProjectTaskAdmin(OpenProjectAdmin):
 class WorkEnvironmentAdmin(OpenProjectAdmin):
     list_display = ("name", "environment_type", "project", "url")
     list_filter = ("environment_type", "project")
+    list_select_related = ("project",)
+
+
+# PB-12: collected activity and the run history are evidence, so staff can only read them.
+
+class ViewOnlyAdmin(admin.ModelAdmin):
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(ProjectActivity)
+class ProjectActivityAdmin(ViewOnlyAdmin):
+    list_display = ("__str__", "project", "environment", "employee", "activity_type", "collected_at")
+    list_filter = ("activity_type", "environment__project")
+    list_select_related = ("environment__project", "employee")
+    search_fields = ("source_id", "summary", "environment__project__project_id", "employee__employee_id")
+
+    @admin.display(description="Project", ordering="environment__project__project_id")
+    def project(self, obj):
+        return obj.environment.project
+
+
+@admin.register(CollectionRun)
+class CollectionRunAdmin(ViewOnlyAdmin):
+    list_display = (
+        "finished_at", "outcome", "trigger", "project", "read_count", "new_count", "duplicate_count",
+        "invalid_count", "unmatched_count", "skipped_count", "message",
+    )
+    list_filter = ("outcome", "trigger", "project")
     list_select_related = ("project",)

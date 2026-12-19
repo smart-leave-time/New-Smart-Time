@@ -1,0 +1,50 @@
+PB12 FAULT CHECK
+19 December 2026, code of commit dafd63c. Each fault was put into a separate copy of the code.
+CAUGHT means that the PB12 tests failed, as they should. MISSED means that no test noticed the fault.
+
+42 faults: 42 caught, 0 missed
+CAUGHT duplicate check removed | FAIL: test_command_reports_counts_and_reasons
+CAUGHT PB-02 link check removed | FAIL: test_command_reports_counts_and_reasons
+CAUGHT inactive assignment allowed | FAIL: test_employee_who_moves_to_another_manager
+CAUGHT unaccepted meetings allowed | FAIL: test_command_reports_counts_and_reasons
+CAUGHT future activity allowed | FAIL: test_command_reports_counts_and_reasons
+CAUGHT F01 missing project ID matched by name | FAIL: test_only_the_exact_project_id_matches
+CAUGHT F01 missing project ID not refused | ERROR: test_only_the_exact_project_id_matches
+CAUGHT F01 name of another project ignored | FAIL: test_name_of_another_project_makes_the_origin_unclear
+CAUGHT F02 corrected name still shown | FAIL: test_meeting_corrected_to_another_project_is_hidden
+CAUGHT F02 corrected project ID still shown | FAIL: test_work_with_another_project_id_is_hidden
+CAUGHT F02 renaming a project hides its work | FAIL: test_renaming_projects_hides_nothing
+CAUGHT F03 model accepts another project | ERROR: test_model_and_database_refuse_a_source_of_another_project
+CAUGHT F03 database accepts another project | FAIL: test_database_compares_the_project_id_and_the_saved_name
+CAUGHT F04 spaces removed from employee ID | FAIL: test_employee_id_must_match_exactly
+CAUGHT F06 service accepts any user | FAIL: test_only_the_active_manager_of_the_project_can_start_it
+CAUGHT F06 inactive manager accepted | FAIL: test_only_the_active_manager_of_the_project_can_start_it
+CAUGHT F08 unfinished meeting still counted | FAIL: test_meeting_moved_to_a_later_end_no_longer_counts
+CAUGHT F09 empty structure accepted | FAIL: test_malformed_structure_fails_the_run
+CAUGHT F09 broken Unicode not checked | ERROR: test_one_unreadable_record_does_not_stop_the_others
+CAUGHT F09 wrong offset accepted | FAIL: test_one_unreadable_record_does_not_stop_the_others
+CAUGHT F09 wrong task type ignored | FAIL: test_one_unreadable_record_does_not_stop_the_others
+CAUGHT F13 empty project means all projects | FAIL: test_empty_project_argument_is_an_error
+CAUGHT write lock removed | FAIL: test_busy_database_is_reported
+CAUGHT failed run not recorded | FAIL: test_unknown_project_and_failed_run_end_with_an_error
+CAUGHT shared meeting counted twice | FAIL: test_brief_example
+CAUGHT rounding down | FAIL: test_page_shows_every_section
+CAUGHT cancelled meetings still counted | FAIL: test_page_follows_corrections_in_the_pb02_record
+CAUGHT any manager may collect | FAIL: test_managers_open_only_their_own_projects
+CAUGHT activity may be edited in the database | FAIL: test_saved_activity_cannot_be_changed
+CAUGHT completed project loses activity | FAIL: test_completed_project_keeps_its_activity
+CAUGHT F10 collector accepts very large counts | FAIL: test_extreme_test_counts_do_not_stop_the_page
+CAUGHT F10 no limit in the code | ERROR: test_extreme_test_counts_do_not_stop_the_page
+CAUGHT F10 model accepts a very large failed count | FAIL: test_extreme_test_counts_do_not_stop_the_page
+CAUGHT F11 database accepts long text | FAIL: test_activity_values
+CAUGHT F11 database accepts fractions | FAIL: test_activity_values
+CAUGHT F11 database accepts very large numbers | FAIL: test_activity_values
+CAUGHT F11 database accepts impossible times | FAIL: test_activity_values
+CAUGHT F11 database accepts text after the time | FAIL: test_activity_values
+CAUGHT F11 saved run can get a bad value | FAIL: test_run_values
+CAUGHT Loader does not check the project name | FAIL: test_loader_gives_new_records_no_unclear_id
+CAUGHT Loader replaces an existing project ID | FAIL: test_loading_the_sample_again_completes_only_unedited_records
+CAUGHT Loader completes records with an edited name | FAIL: test_loading_the_sample_again_completes_only_unedited_records
+
+An earlier run on commit c207c09 had 30 faults. 29 were caught and 1 was missed: F01 name of another project ignored.
+Its test test_name_of_another_project_makes_the_origin_unclear was corrected then.

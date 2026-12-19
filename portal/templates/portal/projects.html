@@ -29,7 +29,7 @@
             <tr>
                 <th scope="row">{{ project.project_id }}</th>
                 <td data-label="Name">{{ project.name }}</td>
-                <td data-label="Status"><span class="badge {{ project.status }}">{{ project.get_status_display }}</span></td>
+                <td data-label="Status">{% include "portal/project_status.html" %}</td>
                 <td data-label="Dates">{{ project.start_date|date:"j M Y" }} &ndash; {{ project.end_date|date:"j M Y"|default:"Open" }}</td>
                 <td data-label="Team">{{ project.team_size }}</td>
                 <td data-label="Tasks">{{ project.task_count }}</td>

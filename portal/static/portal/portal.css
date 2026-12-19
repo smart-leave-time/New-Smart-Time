@@ -175,7 +175,7 @@ nav { align-self: stretch; display: flex; margin-right: auto; }
 .draft { color: var(--muted); background: #eef2f7; }
 .pending, .pending_review { color: var(--amber); background: #fff4d6; }
 .approved { color: #166534; background: #dcfce7; }
-.rejected { color: #b91c1c; background: #fee2e2; }
+.rejected, .badge.delayed { color: #b91c1c; background: #fee2e2; }
 
 /* Timesheet table */
 .panel h2 { font-size: 1.2rem; margin: 0; padding: 22px 26px; }
@@ -546,6 +546,8 @@ td a:hover { text-decoration: underline; }
    and the badge moves below them instead of squeezing them. */
 .load-line { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 6px; overflow-wrap: normal; }
 .project-section td .load-line .badge { margin-left: 0; }
+/* PB12: the status and the Delayed label stay together, one below the other in a narrow column. */
+.status-line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .section-empty { padding: 0 26px; }
 .link-list, .task-list { list-style: none; margin: 0; padding: 0 26px; }
 .link-list li, .task-list li { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
@@ -610,4 +612,27 @@ td a:hover { text-decoration: underline; }
 @media (max-width: 420px) {
     .week-notice > div { flex-basis: 100%; }
     .detail-title h1 { font-size: clamp(1.3rem, 7vw, 1.6rem); }
+}
+
+/* PB-12 · Project progress. Reuses the PB-11 sections and the PB-04 totals. */
+.text-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--action); font-weight: 600; text-decoration: none; }
+.text-link:hover { text-decoration: underline; }
+.project-title + .project-messages { margin-top: 14px; }
+.project-section td:last-child div { margin-left: auto; }
+.workspace .collection-note { margin: 0 0 18px; font-size: .92rem; }
+.workspace .collection-failed { margin: 0 0 14px; }
+.collection-note strong { color: var(--ink); }
+.completion { padding: 0 26px; }
+.completion p { margin: 0 0 8px; }
+.completion p strong { color: var(--ink); font-size: 1.3rem; }
+.completion progress { display: block; width: 100%; height: 14px; border: 0; border-radius: 7px; overflow: hidden; background: #e2e8f0; accent-color: #166534; }
+.completion progress::-webkit-progress-bar { background: #e2e8f0; }
+.completion progress::-webkit-progress-value { background: #166534; }
+.completion progress::-moz-progress-bar { background: #166534; }
+.completion + .task-totals { margin-top: 14px; }
+.activity-totals { margin: 4px 26px 0; }
+.workspace .activity-totals + .section-empty { margin: 12px 0 0; font-size: .9rem; }
+@media (max-width: 680px) {
+    .completion { padding-inline: 16px; }
+    .activity-totals { margin-inline: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

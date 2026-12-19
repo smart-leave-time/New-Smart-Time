@@ -1,11 +1,13 @@
 import unicodedata
 from datetime import date, time
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator, URLValidator
 from django.db import models
 from django.db.models.functions import Lower, Round
+from django.utils import timezone
 
 
 class Profile(models.Model):
@@ -133,6 +135,9 @@ class CalendarMeeting(ValidatedRecord):
     end_time = models.TimeField()
     activity_name = models.CharField(max_length=200)
     project_name = models.CharField(max_length=100)
+    # PB-12: the project ID in the source tool. A name can change or be used again, an ID cannot.
+    # It stays empty for older records, and then the origin is unknown.
+    project_code = models.CharField(max_length=16, null=True, blank=True, help_text="For example PR001.")
     response_status = models.CharField(max_length=12, choices=MeetingResponse)
 
     def clean(self):
@@ -163,6 +168,7 @@ class JiraTaskActivity(ValidatedRecord):
     activity_date = models.DateField()
     task_title = models.CharField(max_length=200)
     project_name = models.CharField(max_length=100)
+    project_code = models.CharField(max_length=16, null=True, blank=True, help_text="For example PR001.")  # As above.
     has_activity = models.BooleanField()
     # An unknown worklog is different from a recorded zero.
     logged_hours = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
@@ -503,6 +509,12 @@ class Project(ValidatedRecord):
     def is_read_only(self):
         return self.status == ProjectStatus.COMPLETED
 
+    @property
+    def is_delayed(self):
+        """PB12-BR-26: the end date has passed in Sri Lanka and the project is not completed."""
+        today = timezone.localdate(timezone=ZoneInfo("Asia/Colombo"))
+        return not self.is_read_only and self.end_date is not None and self.end_date < today
+
     def __str__(self):
         return f"{self.project_id} {self.name}"
 
@@ -545,6 +557,14 @@ class WorkEnvironment(ValidatedRecord):
             self.url = f"{scheme.lower()}{separator}{rest}"
         super().clean()
         validate_open_project(self.project_id)
+        # PB-12: a renamed or moved environment would no longer match its saved activity.
+        saved = None if self._state.adding else WorkEnvironment.objects.filter(
+            pk=self.pk, activities__isnull=False,
+        ).values_list("project_id", "environment_type", "name").first()
+        if saved and saved != (self.project_id, self.environment_type, self.name):
+            raise ValidationError(
+                "Activity was collected from this environment, so it keeps its project, type and name."
+            )
 
     def __str__(self):
         return self.name
@@ -640,3 +660,182 @@ class ProjectTask(ValidatedRecord):
 
     def __str__(self):
         return f"{self.task_key} {self.title}"
+
+
+# PB-12 · Collected project activity. Meetings and Jira work stay in the two PB-02 tables,
+# which also feed the timesheet suggestions. PB-12 only links to them, so the portal never
+# holds two versions of the same meeting or worklog.
+
+class ActivityType(models.TextChoices):
+    COMMIT = "commit", "Commit"
+    JIRA = "jira", "Jira work"
+    MEETING = "meeting", "Meeting"
+    TEST_RUN = "test_run", "Test run"
+
+
+# Each kind of activity can only come from one kind of work environment.
+ACTIVITY_TYPES = {
+    EnvironmentType.GITHUB: ActivityType.COMMIT,
+    EnvironmentType.JIRA: ActivityType.JIRA,
+    EnvironmentType.CALENDAR: ActivityType.MEETING,
+    EnvironmentType.TESTS: ActivityType.TEST_RUN,
+}
+
+
+# One run never has more tests than this. SQLite could not add up unlimited numbers.
+MAX_TEST_COUNT = 1_000_000
+
+
+class ProjectActivity(ValidatedRecord):
+    """One activity collected for a project. Saved once and never changed."""
+    environment = models.ForeignKey(WorkEnvironment, on_delete=models.PROTECT, related_name="activities")
+    employee = models.ForeignKey(EmployeeProfile, on_delete=models.PROTECT, related_name="project_activities")
+    activity_type = models.CharField(max_length=8, choices=ActivityType)
+    # Links to the PB-02 records. One record can belong to only one project.
+    meeting = models.OneToOneField(
+        CalendarMeeting, on_delete=models.PROTECT, null=True, blank=True, related_name="project_activity",
+    )
+    jira_work = models.OneToOneField(
+        JiraTaskActivity, on_delete=models.PROTECT, null=True, blank=True, related_name="project_activity",
+    )
+    # The project name in that record when it was linked. A later difference means the record was
+    # corrected, so progress.py can hide it. Empty for commits and test runs.
+    source_project_name = models.CharField(max_length=100, null=True, blank=True)
+    # Commits and test runs have no PB-02 table, so their details are stored here.
+    source_id = models.CharField(max_length=64, blank=True, help_text="Commit or test run ID in the source.")
+    summary = models.CharField(max_length=200, blank=True)
+    occurred_at = models.DateTimeField(null=True, blank=True)
+    task_key = models.CharField(max_length=64, blank=True, help_text="Jira task named in the commit.")
+    tests_passed = models.PositiveIntegerField(
+        null=True, blank=True, validators=[MaxValueValidator(MAX_TEST_COUNT)],
+    )
+    tests_failed = models.PositiveIntegerField(
+        null=True, blank=True, validators=[MaxValueValidator(MAX_TEST_COUNT)],
+    )
+    collected_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name_plural = "project activities"
+        constraints = [
+            # Meetings and Jira work are already unique through their one-to-one links.
+            models.UniqueConstraint(
+                fields=["environment", "source_id"], condition=~models.Q(source_id=""),
+                name="unique_source_activity",
+                violation_error_message="This activity has already been collected.",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        activity_type=ActivityType.MEETING, meeting__isnull=False, jira_work__isnull=True,
+                        source_id="", summary="", occurred_at__isnull=True, task_key="",
+                        tests_passed__isnull=True, tests_failed__isnull=True,
+                    )
+                    | models.Q(
+                        activity_type=ActivityType.JIRA, meeting__isnull=True, jira_work__isnull=False,
+                        source_id="", summary="", occurred_at__isnull=True, task_key="",
+                        tests_passed__isnull=True, tests_failed__isnull=True,
+                    )
+                    | models.Q(
+                        activity_type=ActivityType.COMMIT, meeting__isnull=True, jira_work__isnull=True,
+                        source_id__regex=r"\S", summary__regex=r"\S", occurred_at__isnull=False,
+                        tests_passed__isnull=True, tests_failed__isnull=True,
+                    )
+                    | models.Q(
+                        activity_type=ActivityType.TEST_RUN, meeting__isnull=True, jira_work__isnull=True,
+                        source_id__regex=r"\S", summary__regex=r"\S", occurred_at__isnull=False, task_key="",
+                        tests_passed__isnull=False, tests_failed__isnull=False,
+                    )
+                ),
+                name="activity_fields_match_type",
+                violation_error_message="The details do not fit this type of activity.",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if not self._state.adding:
+            raise ValidationError("Collected activity cannot be changed.")
+        environment = WorkEnvironment.objects.select_related("project").filter(pk=self.environment_id).first()
+        if environment is None or not self.employee_id:
+            return  # Field validation reports missing values.
+        validate_open_project(environment.project_id)
+        if ACTIVITY_TYPES.get(environment.environment_type) != self.activity_type:
+            raise ValidationError({"activity_type": "This activity does not fit the work environment."})
+        if not ProjectAssignment.objects.filter(
+            project_id=environment.project_id, employee_id=self.employee_id, is_active=True,
+        ).exists():
+            raise ValidationError({"employee": "The employee must be active on the project team."})
+        source = self.meeting or self.jira_work
+        if source and source.employee_id != self.employee_id:
+            raise ValidationError({"employee": "The source record belongs to another employee."})
+        if source and source.project_code != environment.project.project_id:
+            raise ValidationError({"environment": "The source record belongs to another project."})
+        self.source_project_name = source.project_name if source else None
+
+    def __str__(self):
+        return f"{self.get_activity_type_display()} {self.source_id or self.meeting_id or self.jira_work_id}"
+
+
+class RunTrigger(models.TextChoices):
+    SCHEDULED = "scheduled", "Schedule"
+    MANAGER = "manager", "Manager"
+    COMMAND = "command", "Command"
+
+
+class RunOutcome(models.TextChoices):
+    SUCCESS = "success", "Successful"
+    FAILED = "failed", "Failed"
+
+
+class CollectionRun(ValidatedRecord):
+    """What one collection did, also when it found nothing new or failed."""
+    started_at = models.DateTimeField()
+    finished_at = models.DateTimeField()
+    trigger = models.CharField(max_length=10, choices=RunTrigger)
+    started_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+",
+    )
+    project = models.ForeignKey(
+        Project, on_delete=models.CASCADE, null=True, blank=True, related_name="collection_runs",
+        help_text="Empty when every project was collected.",
+    )
+    outcome = models.CharField(max_length=8, choices=RunOutcome)
+    read_count = models.PositiveIntegerField(default=0)
+    new_count = models.PositiveIntegerField(default=0)
+    duplicate_count = models.PositiveIntegerField("already collected", default=0)
+    invalid_count = models.PositiveIntegerField(default=0)
+    unmatched_count = models.PositiveIntegerField(default=0)
+    skipped_count = models.PositiveIntegerField(default=0)
+    message = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["-finished_at"], name="collection_run_finished")]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(finished_at__gte=models.F("started_at")), name="run_times_in_order",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    read_count=models.F("new_count") + models.F("duplicate_count") + models.F("invalid_count")
+                    + models.F("unmatched_count") + models.F("skipped_count"),
+                ),
+                name="run_counts_add_up",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(outcome=RunOutcome.SUCCESS)
+                | models.Q(outcome=RunOutcome.FAILED, read_count=0, message__regex=r"\S"),
+                name="failed_run_has_reason",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(trigger=RunTrigger.MANAGER, started_by__isnull=False, project__isnull=False)
+                    | models.Q(
+                        trigger__in=[RunTrigger.SCHEDULED, RunTrigger.COMMAND], started_by__isnull=True,
+                    )
+                ),
+                name="valid_run_trigger",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_outcome_display()} collection {self.finished_at:%Y-%m-%d %H:%M}"

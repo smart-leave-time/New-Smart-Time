@@ -1,0 +1,255 @@
+PB12 FINAL DEVELOPER CHECKS | 19 December 2026 | working tree based on 1ed2a87
+The shared database stayed at 0011. Matching SHA-256 before and after
+3FF435B7CE8FA601FABEBEA9ECA82AD19F00875E5CC85D0CD1EF926EE39E0D5C
+Copies and new test files only. All original columns were compared row by row.
+Trigger definitions were compared by name and full SQL. Excluded SQLite internal tables.
+Session and login tests followed migration, collection and rollback comparisons.
+
+Existing copy, migration through 0014 and loader twice, default collection,
+--scheduled repeat, --project PR001 repeat, downgrade to 0013, reapply 0014,
+downgrade to 0011 then reapply, reload and test GET with queued messages
+Initial 52 triggers 26 tables 251 rows
+0013 all initial columns and trigger definitions preserved 56 triggers
+0014 new triggers ['pb12_calendarmeeting_replace', 'pb12_jirataskactivity_replace', 'pb12_workenvironment_replace'] revised ['pb12_activity_values', 'pb12_run_insert', 'pb12_run_update'] total 59
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Added the missing project ID to 23 sample records.
+Loader changed only project_code on 23 rows
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Repeat load changed 0 rows
+Checked 11 timesheets and 4 projects. No differences found. No records were changed.
+Read 46 records for all projects: 27 new, 2 already collected, 4 invalid, 8 unmatched, 5 skipped.
+Read 46 records for all projects: 0 new, 29 already collected, 4 invalid, 8 unmatched, 5 skipped.
+Read 31 records for PR001: 0 new, 19 already collected, 3 invalid, 4 unmatched, 5 skipped.
+PR001 totals {'commits': 6, 'worklogs': 5, 'logged_hours': Decimal('15.5'), 'without_hours': 2, 'test_runs': 0, 'meetings': 5} tasks {'total': 7, 'done': 0, 'by_status': [('to_do', 'To do', 1), ('in_progress', 'In progress', 6), ('done', 'Done', 0)], 'completion': Decimal('0.0')}
+PR003 testing {'passed': 38, 'failed': 2, 'executed': 40, 'pass_rate': Decimal('95.0')}
+Collections changed only 2 PB12 tables. Schedule and project repeats inserted 0 activities.
+Checked 11 timesheets and 4 projects. No differences found. No records were changed.
+PRAGMA integrity_check = ok, foreign_key_check = 0 rows
+Rollback 0014 with activity: 0013 triggers exactly restored. All business rows unchanged.
+Reapplied 0014, same triggers
+Rollback to 0011: original triggers identical, changed tables ['portal_collectionrun', 'portal_projectactivity']
+PRAGMA integrity_check = ok, foreign_key_check = 0 rows
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Added the missing project ID to 23 sample records.
+PRAGMA integrity_check = ok, foreign_key_check = 0 rows
+F05 GET with queued session message changed ['django_session']
+GET executed 21 statements, 0 timesheet reads
+
+Fresh installation, demo loaders twice and the same three collection commands
+PB-01 profiles and timesheets created: 9.
+PB-11 projects, assignments and environments created: 16.
+Created 12 meetings, 11 Jira activities, 21 schedules.
+fresh trigger count 59
+PB-01 profiles and timesheets created: 0.
+PB-11 projects, assignments and environments created: 0.
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Repeat load changed 0 rows
+Checked 4 timesheets and 4 projects. No differences found. No records were changed.
+Read 46 records for all projects: 26 new, 2 already collected, 4 invalid, 9 unmatched, 5 skipped.
+Read 46 records for all projects: 0 new, 28 already collected, 4 invalid, 9 unmatched, 5 skipped.
+Read 31 records for PR001: 0 new, 18 already collected, 3 invalid, 5 unmatched, 5 skipped.
+PR001 totals {'commits': 5, 'worklogs': 5, 'logged_hours': Decimal('15.5'), 'without_hours': 2, 'test_runs': 0, 'meetings': 5} tasks {'total': 0, 'done': 0, 'by_status': [('to_do', 'To do', 0), ('in_progress', 'In progress', 0), ('done', 'Done', 0)], 'completion': None}
+PR003 testing {'passed': 38, 'failed': 2, 'executed': 40, 'pass_rate': Decimal('95.0')}
+Collections changed only 2 PB12 tables. Schedule and project repeats inserted 0 activities.
+Checked 4 timesheets and 4 projects. No differences found. No records were changed.
+PRAGMA integrity_check = ok, foreign_key_check = 0 rows
+F05 GET with queued session message changed ['django_session']
+GET executed 21 statements, 0 timesheet reads
+
+Separate rollback-only probes on copies
+Before and after the loader, PR001 renamed, PR003 took its name.
+Before patch, imported 7 foreign tasks before reload and 0 after.
+After patch, 0 in both states, including after the employee moved.
+Changing the title and hours of JT03 before reload left its code null. Other 22 filled.
+Before the patch SQLite accepted replacement of saved activity, linked environment,
+meeting and Jira work. The same statements failed at 0014.
+NULs, 24:00:00, year zero, a bare fraction separator and file activity with a
+source project name were refused. Updated collection rows were checked too.
+With a second SQLite writer holding BEGIN IMMEDIATE and a reduced busy timeout,
+the manager received a warning and the log recorded the scope, trigger and start.
+The failure could not be written while the lock was held. The page returned HTTP 200.
+
+Additional transaction probes on the fresh temporary database
+PASS Swapped Portal and Analytics names. The loader left all 19 ambiguous IDs
+     blank. Both task imports returned zero.
+PASS Only the eligible Jira owner saw the rename warning. No warning for
+     another project with the reused name or for a calendar alone.
+PASS With a missing sample file the scheduled command raised CommandError.
+     It saved a failed run and no activity changed.
+PASS SQLite integrity and foreign keys after the probes.
+
+--- EARLIER EVIDENCE FOLLOWS ---
+
+PB12 MIGRATIONS 0012 AND 0013 AND THE SAMPLE LOADER ON COPIES OF THE PROJECT DATABASE
+19 December 2026, code of commit dafd63c. The real database was only copied. Nothing was applied to it. All people and projects are fictional.
+
+PART 1. A fresh copy of the current database
+
+Start: last migration 0011_pb12_activity | triggers 52 | integrity ok | broken links 0
+
+STEP 1. python manage.py migrate
+Operations to perform:
+  Apply all migrations: admin, auth, contenttypes, portal, sessions
+Running migrations:
+  Applying portal.0012_pb12_project_origin... OK
+  Applying portal.0013_pb12_value_checks... OK
+Tables with a changed old value: none
+Missing project IDs filled by the migration: 0 of 23
+Triggers: 52 -> 56 | the old ones are identical: True | new: pb12_activity_source, pb12_activity_values, pb12_run_insert, pb12_run_update
+
+STEP 2. python manage.py load_pb02_data
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Added the missing project ID to 23 sample records.
+Changed tables: portal_calendarmeeting, portal_jirataskactivity
+Changed columns: [('project_code', 'empty before')]
+  16 records named Portal    got PR001, which is the project Portal
+   3 records named Mobile    got PR002, which is the project Mobile
+   3 records named Analytics got PR003, which is the project Analytics
+   1 records named Internal  got PR004, which is the project Internal
+
+STEP 3. The loader again
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Changed tables: none
+
+STEP 4. python manage.py check_records
+Checked 11 timesheets and 4 projects. No differences found. No records were changed.
+integrity ok | broken links 0
+
+RECORDS BEFORE AND AFTER STEPS 1 TO 3 (every row and every old column is compared)
+Record                          Before         After  Result
+User accounts                        6             6  identical
+Employees                            3             3  identical
+Managers                             2             2  identical
+Projects                             4             4  identical
+Employee assignments                 5             5  identical
+Project tasks                        7             7  identical
+Work environments                    8             8  identical
+Calendar meetings                   12            12  identical
+Jira activities                     11            11  identical
+Timesheet suggestions               14            14  identical
+Manual entries                       3             3  identical
+Submission history                   0             0  identical
+Older pending sheets                 3             3  identical
+Working hours                       21            21  identical
+Confirmed hours             3 / 5.00 h    3 / 5.00 h  identical
+Draft timesheets           8 / 19.25 h   8 / 19.25 h  identical
+Submitted timesheets       3 / 17.00 h   3 / 17.00 h  identical
+Every other table is identical too. Django's list of migrations has two new rows, and SQLite's counter of that list is two higher.
+
+STEP 5. python manage.py collect_project_activities (twice)
+Read 46 records for all projects: 27 new, 2 already collected, 4 invalid, 8 unmatched, 5 skipped.
+  duplicate: Already collected (2)
+  invalid: Date or time is not valid (1)
+  invalid: Missing summary (1)
+  invalid: Test counts must be whole numbers, 0 or more (1)
+  invalid: Time zone is missing (1)
+  skipped: Has not happened yet (1)
+  skipped: Meeting was not accepted (3)
+  skipped: No work was recorded (1)
+  unmatched: Employee is not on the project team (1)
+  unmatched: Environment is not connected (5)
+  unmatched: Unknown employee (1)
+  unmatched: Unknown project (1)
+Read 46 records for all projects: 0 new, 29 already collected, 4 invalid, 8 unmatched, 5 skipped.
+  duplicate: Already collected (29)
+  invalid: Date or time is not valid (1)
+  invalid: Missing summary (1)
+  invalid: Test counts must be whole numbers, 0 or more (1)
+  invalid: Time zone is missing (1)
+  skipped: Has not happened yet (1)
+  skipped: Meeting was not accepted (3)
+  skipped: No work was recorded (1)
+  unmatched: Employee is not on the project team (1)
+  unmatched: Environment is not connected (5)
+  unmatched: Unknown employee (1)
+  unmatched: Unknown project (1)
+Changed tables: portal_collectionrun, portal_projectactivity, sqlite_sequence | integrity ok | broken links 0
+
+STEP 6. Back to migration 0011 (only to prove that it is possible)
+Triggers identical to the start: True | old tables identical: yes | integrity ok
+
+
+PART 2. Records whose project is not clear. Each case uses a new copy
+
+CASE A. A record already has another valid ID (PR002)
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Added the missing project ID to 22 sample records.
+  Values that were replaced: none | changed columns: ['project_code']
+  Now: Analytics PR003 = 3, Internal PR004 = 1, Mobile PR002 = 3, Portal PR001 = 15, Portal PR002 = 1
+  Record JT03: [('Portal', 'PR002')]
+
+CASE B. The project name of a record was edited by hand
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Added the missing project ID to 22 sample records.
+Meetings and Jira records without a project ID: 1. Their project is not certain, so PB-12 does not collect them.
+  Values that were replaced: none | changed columns: ['project_code']
+  Now: Analytics PR003 = 3, Internal PR004 = 1, Mobile PR002 = 3, Mobile no ID = 1, Portal PR001 = 15
+  Record JT03: [('Mobile', None)]
+
+CASE C. PR001 has been renamed to Portal V2
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Added the missing project ID to 7 sample records.
+Meetings and Jira records without a project ID: 16. Their project is not certain, so PB-12 does not collect them.
+  Values that were replaced: none | changed columns: ['project_code']
+  Now: Analytics PR003 = 3, Internal PR004 = 1, Mobile PR002 = 3, Portal no ID = 16
+  Record JT03: [('Portal', None)]
+
+CASE D. PR001 is now called Portal V2, and PR003 took the name Portal
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Added the missing project ID to 4 sample records.
+Meetings and Jira records without a project ID: 19. Their project is not certain, so PB-12 does not collect them.
+  Values that were replaced: none | changed columns: ['project_code']
+  Now: Analytics no ID = 3, Internal PR004 = 1, Mobile PR002 = 3, Portal no ID = 16
+  Record JT03: [('Portal', None)]
+
+CASE E. A record added by hand, without a project ID
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Added the missing project ID to 23 sample records.
+Meetings and Jira records without a project ID: 1. Their project is not certain, so PB-12 does not collect them.
+  Values that were replaced: none | changed columns: ['project_code']
+  Now: Analytics PR003 = 3, Internal PR004 = 1, Mobile PR002 = 3, Portal PR001 = 16, Portal no ID = 1
+  Record JT03: [('Portal', 'PR001')] | own record: [None]
+
+CASE F. PR001 is called PORTAL (only other capital letters)
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Added the missing project ID to 23 sample records.
+  Values that were replaced: none | changed columns: ['project_code']
+  Now: Analytics PR003 = 3, Internal PR004 = 1, Mobile PR002 = 3, Portal PR001 = 16
+  Record JT03: [('Portal', 'PR001')]
+
+
+PART 3. A copy in which activity was collected before migration 0012
+
+Collected with the code of commit afc5be8: Read 46 records for all projects: 27 new, 2 already collected, 4 invalid, 8 unmatched, 5 skipped.
+  duplicate: Already collected (2)
+  invalid: Date or time is not valid (1)
+  invalid: Missing summary (1)
+  invalid: Test counts must be whole numbers, 0 or more (1)
+  invalid: Time zone is missing (1)
+  skipped: Has not happened yet (1)
+  skipped: Meeting was not accepted (3)
+  skipped: No work was recorded (1)
+  unmatched: Employee is not on the project team (1)
+  unmatched: Environment is not connected (5)
+  unmatched: Unknown employee (1)
+  unmatched: Unknown project (1)
+Saved activities 27 -> 27 | old values changed in: ['sqlite_sequence']
+Visible worklogs and meetings by project before the loader: {'PR001': (0, 0), 'PR002': (0, 0), 'PR003': (0, 0), 'PR004': (0, 0)}
+Created 0 meetings, 0 Jira activities, 0 schedules.
+Added the missing project ID to 23 sample records.
+Changed tables: ['portal_calendarmeeting', 'portal_jirataskactivity']
+Visible after the loader: {'PR001': (5, 5), 'PR002': (1, 0), 'PR003': (1, 0), 'PR004': (0, 1)}
+Read 46 records for all projects: 0 new, 29 already collected, 4 invalid, 8 unmatched, 5 skipped.
+  duplicate: Already collected (29)
+  invalid: Date or time is not valid (1)
+  invalid: Missing summary (1)
+  invalid: Test counts must be whole numbers, 0 or more (1)
+  invalid: Time zone is missing (1)
+  skipped: Has not happened yet (1)
+  skipped: Meeting was not accepted (3)
+  skipped: No work was recorded (1)
+  unmatched: Employee is not on the project team (1)
+  unmatched: Environment is not connected (5)
+  unmatched: Unknown employee (1)
+  unmatched: Unknown project (1)
+integrity ('ok', 0)

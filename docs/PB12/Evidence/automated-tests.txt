@@ -1,0 +1,744 @@
+PB12 | COMPLETE SUITE AFTER THE CORRECTIONS R03 AND R06 TO R09 | 19 December 2026
+Clean clone of commit 4a88bdb, the last change of the code. Later commits change
+documents only. Django creates a separate empty test database.
+476 tests: 346 earlier tests, 125 for PB12 and 5 for the PB11 correction.
+
+commit 4a88bdb, changed files: 0
+python manage.py check
+System check identified no issues (0 silenced).
+python manage.py makemigrations --check --dry-run
+No changes detected
+python manage.py test
+Creating test database for alias 'default'...
+
+............................................................ (shortened)PB04 rolled back after 6 attempt(s) (OperationalError)
+..PB04 rolled back after 1 attempt(s) (IntegrityError)
+............................................................ (shortened)
+----------------------------------------------------------------------
+Ran 476 tests in 160.443s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 476 test(s).
+System check identified no issues (0 silenced).
+exit 0
+
+------------------------------------------------------------------------
+Earlier runs. The text below is unchanged. "Final" describes the state of that time.
+------------------------------------------------------------------------
+
+PB12 | Product Backlog.xlsx, Product backlog D8 | 19 December 2026
+Working tree on feature/pb12-activity-monitoring. All tests in isolated databases.
+The temporary copy started at 0011. On that copy 0012, 0013 and 0014 applied.
+load_pb02_data filled 23 IDs. check_records found no differences across 11
+timesheets and 4 projects. No migration is needed for the display flag.
+
+AC01, fresh isolated demo
+collect_project_activities read 46, added 26, already collected 2, invalid 4,
+unmatched 9, skipped 5. The scheduled repeat added 0 and found 28 already collected.
+The same 26 primary keys remained with 7 commits, 10 Jira activities, 6 meeting
+links and 3 test runs. PR003 showed 38 passed and 2 failed (95%).
+Jira task import is separate. See browser-checks.txt for the 7 then 0 task loads.
+
+AC02, progress page
+Chrome showed To do, In progress and Done with one task in each status. Completion
+was 33.3%. PR001 displayed 10 recent rows. The suite checks local time ordering
+in test_recent_activity_is_newest_first_in_local_time and covers an empty project.
+
+AC03, focused checks
+python manage.py test portal.test_pb12_progress.ProgressPageTests -k delayed
+Before the fix, both methods failed with four missing-label assertions in total.
+  test_delayed_starts_after_the_local_end_date
+  test_delayed_uses_project_status_and_preserves_it
+After the fix, both passed in 1.495s. The first moves from 23:59:59 on the end
+date to 00:00:00 in Sri Lanka using UTC instants. It covers no date, today and
+tomorrow. The second checks every project status when all tasks are Done.
+The complete suite also passed test_page_reads_no_timesheet_table and
+test_draft_changes_do_not_change_the_page. D-12 awaits BA confirmation.
+
+python manage.py check
+System check identified no issues (0 silenced).
+python manage.py makemigrations --check --dry-run
+No changes detected
+python manage.py migrate --check
+Exit 0 on the copy at 0014.
+
+python manage.py test
+Creating test database for alias 'default'...
+
+..............................................................................................................................................................................................................PB04 rolled back after 6 attempt(s) (OperationalError)
+..PB04 rolled back after 1 attempt(s) (IntegrityError)
+.......................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 471 tests in 150.549s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 471 test(s).
+System check identified no issues (0 silenced).
+
+------------------------------------------------------------------------
+Earlier developer evidence (before the Delayed change)
+
+PB12 FINAL DEVELOPER CHECKS | 19 December 2026 | working tree based on 1ed2a87
+Windows, Python 3.14.6, Django 6.0.11, SQLite 3.50.4
+Django settings overridden outside the project. SQLite files in a temporary directory.
+Django tests used a separate in-memory database. No password hasher override.
+
+Unmodified baseline, python manage.py test --verbosity 2
+Ran 462 tests in 174.072s
+
+OK
+
+All 346 test methods from the pre-PB12 branch remain in unchanged files.
+Replayed the four Jira and rename tests against f42cf15 in a temporary export.
+Four ran, three failed. All four passed in the final suite.
+
+python manage.py check
+System check identified no issues (0 silenced).
+python manage.py makemigrations --check --dry-run
+No changes detected
+python manage.py migrate --check
+Exit 0. No output. Upgraded copy at 0014.
+
+python manage.py test
+Creating test database for alias 'default'...
+
+..............................................................................................................................................................................................................PB04 rolled back after 6 attempt(s) (OperationalError)
+..PB04 rolled back after 1 attempt(s) (IntegrityError)
+.....................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 469 tests in 137.876s
+
+OK
+Destroying test database for alias 'default'...
+
+Found 469 test(s).
+System check identified no issues (0 silenced).
+Exit 0. The PB04 rollback lines are the existing failure simulations.
+346 earlier + 118 PB12 + 5 PB11 isolation = 469. No manual QA result.
+
+--- EARLIER EVIDENCE FOLLOWS ---
+
+PB12 AUTOMATED TESTS AND CHECKS
+Date: 19 December 2026, 16:40 (time of this computer)
+Python 3.14.6
+Django 6.0.11 / SQLite 3.50.4
+
+PART 1. A clean clone of commit dafd63c with a new, empty database
+
+> python manage.py check
+System check identified no issues (0 silenced).
+exit code 0
+
+> python manage.py makemigrations --check --dry-run
+No changes detected
+exit code 0
+
+> python manage.py migrate --verbosity 0
+exit code 0
+
+> python manage.py migrate --check
+exit code 0
+
+> python manage.py load_demo_data
+PB-01 profiles and timesheets created: 9.
+PB-11 projects, assignments and environments created: 16.
+exit code 0
+
+> python manage.py load_pb02_data
+Created 12 meetings, 11 Jira activities, 21 schedules.
+exit code 0
+
+> python manage.py collect_project_activities
+Read 46 records for all projects: 26 new, 2 already collected, 4 invalid, 9 unmatched, 5 skipped.
+  duplicate: Already collected (2)
+  invalid: Date or time is not valid (1)
+  invalid: Missing summary (1)
+  invalid: Test counts must be whole numbers, 0 or more (1)
+  invalid: Time zone is missing (1)
+  skipped: Has not happened yet (1)
+  skipped: Meeting was not accepted (3)
+  skipped: No work was recorded (1)
+  unmatched: Employee is not on the project team (2)
+  unmatched: Environment is not connected (5)
+  unmatched: Unknown employee (1)
+  unmatched: Unknown project (1)
+exit code 0
+
+> python manage.py collect_project_activities
+Read 46 records for all projects: 0 new, 28 already collected, 4 invalid, 9 unmatched, 5 skipped.
+  duplicate: Already collected (28)
+  invalid: Date or time is not valid (1)
+  invalid: Missing summary (1)
+  invalid: Test counts must be whole numbers, 0 or more (1)
+  invalid: Time zone is missing (1)
+  skipped: Has not happened yet (1)
+  skipped: Meeting was not accepted (3)
+  skipped: No work was recorded (1)
+  unmatched: Employee is not on the project team (2)
+  unmatched: Environment is not connected (5)
+  unmatched: Unknown employee (1)
+  unmatched: Unknown project (1)
+exit code 0
+
+> python manage.py check_records
+Checked 4 timesheets and 4 projects. No differences found. No records were changed.
+exit code 0
+
+> python manage.py collect_project_activities --project
+CommandError: --project needs a project ID, for example PR001.
+exit code 1
+
+PART 2. The complete suite in the same clean clone
+
+> python manage.py test --verbosity 2 (test names and result, setup lines left out)
+Found 458 test(s).
+test_admin_account_creation_and_no_public_signup (portal.test_acceptance.PortalAcceptanceTests.test_admin_account_creation_and_no_public_signup) ... ok
+test_saved_link_after_account_switch (portal.test_acceptance.PortalAcceptanceTests.test_saved_link_after_account_switch) ... ok
+test_shared_error_for_both_inputs (portal.test_acceptance.PortalAcceptanceTests.test_shared_error_for_both_inputs) ... ok
+test_workbook_access_matrix (portal.test_acceptance.PortalAcceptanceTests.test_workbook_access_matrix) ... ok
+test_anonymous_and_signed_out_detail (portal.test_access.TimesheetAccessTests.test_anonymous_and_signed_out_detail) ... ok
+test_detail_is_read_only (portal.test_access.TimesheetAccessTests.test_detail_is_read_only) ... ok
+test_employee_cannot_open_colleague_or_other_team (portal.test_access.TimesheetAccessTests.test_employee_cannot_open_colleague_or_other_team) ... ok
+test_employee_sees_own_approved_and_rejected (portal.test_access.TimesheetAccessTests.test_employee_sees_own_approved_and_rejected) ... ok
+test_employee_sees_own_pending_and_draft (portal.test_access.TimesheetAccessTests.test_employee_sees_own_pending_and_draft) ... ok
+test_empty_employee_and_manager (portal.test_access.TimesheetAccessTests.test_empty_employee_and_manager) ... ok
+test_invalid_profiles_get_no_data (portal.test_access.TimesheetAccessTests.test_invalid_profiles_get_no_data) ... ok
+test_manager_cannot_open_approved_or_rejected (portal.test_access.TimesheetAccessTests.test_manager_cannot_open_approved_or_rejected) ... ok
+test_manager_cannot_open_draft (portal.test_access.TimesheetAccessTests.test_manager_cannot_open_draft) ... ok
+test_manager_cannot_open_other_team (portal.test_access.TimesheetAccessTests.test_manager_cannot_open_other_team) ... ok
+test_manager_pending_only (portal.test_access.TimesheetAccessTests.test_manager_pending_only) ... ok
+test_other_employees_have_separate_totals (portal.test_access.TimesheetAccessTests.test_other_employees_have_separate_totals) ... ok
+test_permitted_detail_fields_and_cache (portal.test_access.TimesheetAccessTests.test_permitted_detail_fields_and_cache) ... ok
+test_record_rechecked_after_reassignment_and_status_change (portal.test_access.TimesheetAccessTests.test_record_rechecked_after_reassignment_and_status_change) ... ok
+test_unknown_and_forbidden_are_indistinguishable (portal.test_access.TimesheetAccessTests.test_unknown_and_forbidden_are_indistinguishable) ... ok
+test_admin_without_profile_can_only_use_admin (portal.test_auth.SignInTests.test_admin_without_profile_can_only_use_admin) ... ok
+test_anonymous_access (portal.test_auth.SignInTests.test_anonymous_access) ... ok
+test_conflicting_profiles (portal.test_auth.SignInTests.test_conflicting_profiles) ... ok
+test_csrf_required_for_sign_in_and_sign_out (portal.test_auth.SignInTests.test_csrf_required_for_sign_in_and_sign_out) ... ok
+test_form (portal.test_auth.SignInTests.test_form) ... ok
+test_inactive_user (portal.test_auth.SignInTests.test_inactive_user) ... ok
+test_invalid_credentials_and_blank_fields (portal.test_auth.SignInTests.test_invalid_credentials_and_blank_fields) ... ok
+test_logout_invalidates_session_and_disallows_get (portal.test_auth.SignInTests.test_logout_invalidates_session_and_disallows_get) ... ok
+test_profile_rechecked_after_sign_in (portal.test_auth.SignInTests.test_profile_rechecked_after_sign_in) ... ok
+test_role_redirects_and_dashboard_details (portal.test_auth.SignInTests.test_role_redirects_and_dashboard_details) ... ok
+test_wrong_role_and_cache_headers (portal.test_auth.SignInTests.test_wrong_role_and_cache_headers) ... ok
+test_all_status_badges_and_manager_filter (portal.test_dashboard.DashboardTests.test_all_status_badges_and_manager_filter) ... ok
+test_denial_has_navigation_without_private_identity (portal.test_dashboard.DashboardTests.test_denial_has_navigation_without_private_identity) ... ok
+test_detail_links_dates_and_return_navigation (portal.test_dashboard.DashboardTests.test_detail_links_dates_and_return_navigation) ... ok
+test_employee_identity_and_summary (portal.test_dashboard.DashboardTests.test_employee_identity_and_summary) ... ok
+test_empty_employee (portal.test_dashboard.DashboardTests.test_empty_employee) ... ok
+test_empty_manager (portal.test_dashboard.DashboardTests.test_empty_manager) ... ok
+test_manager_identity_and_summary (portal.test_dashboard.DashboardTests.test_manager_identity_and_summary) ... ok
+test_missing_name_fallback (portal.test_dashboard.DashboardTests.test_missing_name_fallback) ... ok
+test_multiple_weeks_count_one_employee_once (portal.test_dashboard.DashboardTests.test_multiple_weeks_count_one_employee_once) ... ok
+test_account_without_a_portal_role_is_unchanged (portal.test_health_fixes.DeniedTimesheetPageTests.test_account_without_a_portal_role_is_unchanged) ... ok
+test_allowed_detail_still_shows_the_viewer (portal.test_health_fixes.DeniedTimesheetPageTests.test_allowed_detail_still_shows_the_viewer) ... ok
+test_employee_keeps_menu_and_sign_out_without_identity (portal.test_health_fixes.DeniedTimesheetPageTests.test_employee_keeps_menu_and_sign_out_without_identity) ... ok
+test_manager_keeps_menu_and_sign_out_without_identity (portal.test_health_fixes.DeniedTimesheetPageTests.test_manager_keeps_menu_and_sign_out_without_identity) ... ok
+test_missing_and_forbidden_look_the_same_for_each_role (portal.test_health_fixes.DeniedTimesheetPageTests.test_missing_and_forbidden_look_the_same_for_each_role) ... ok
+test_sign_out_works_from_the_denied_page (portal.test_health_fixes.DeniedTimesheetPageTests.test_sign_out_works_from_the_denied_page) ... ok
+test_daily_limits (portal.test_pb02_data.SampleTests.test_daily_limits) ... ok
+test_database_rejects_duplicate_sources_and_schedules (portal.test_pb02_data.SampleTests.test_database_rejects_duplicate_sources_and_schedules) ... ok
+test_invalid_meeting_interval (portal.test_pb02_data.SampleTests.test_invalid_meeting_interval) ... ok
+test_jira_logs (portal.test_pb02_data.SampleTests.test_jira_logs) ... ok
+test_meetings (portal.test_pb02_data.SampleTests.test_meetings) ... ok
+test_missing_profile (portal.test_pb02_data.SampleTests.test_missing_profile) ... ok
+test_reload_preserves_edits_and_timesheets (portal.test_pb02_data.SampleTests.test_reload_preserves_edits_and_timesheets) ... ok
+test_same_task_on_two_dates (portal.test_pb02_data.SampleTests.test_same_task_on_two_dates) ... ok
+test_schedules (portal.test_pb02_data.SampleTests.test_schedules) ... ok
+test_bulk_insert_checks_source_week_and_status (portal.test_pb02_data.SuggestionTests.test_bulk_insert_checks_source_week_and_status) ... ok
+test_bulk_update_and_duplicate_on_sunday (portal.test_pb02_data.SuggestionTests.test_bulk_update_and_duplicate_on_sunday) ... ok
+test_cannot_start_confirmed (portal.test_pb02_data.SuggestionTests.test_cannot_start_confirmed) ... ok
+test_non_draft_even_if_cached (portal.test_pb02_data.SuggestionTests.test_non_draft_even_if_cached) ... ok
+test_other_employee_sources (portal.test_pb02_data.SuggestionTests.test_other_employee_sources) ... ok
+test_outside_week (portal.test_pb02_data.SuggestionTests.test_outside_week) ... ok
+test_recorded_hours_and_duplicate_suggestion (portal.test_pb02_data.SuggestionTests.test_recorded_hours_and_duplicate_suggestion) ... ok
+test_referenced_sources_protected_until_suggestion_removed (portal.test_pb02_data.SuggestionTests.test_referenced_sources_protected_until_suggestion_removed) ... ok
+test_sheet_owner_and_week_protected_but_status_can_change (portal.test_pb02_data.SuggestionTests.test_sheet_owner_and_week_protected_but_status_can_change) ... ok
+test_unknown_hours_and_default_status (portal.test_pb02_data.SuggestionTests.test_unknown_hours_and_default_status) ... ok
+test_busy_database_shows_retry_message_then_reuses_the_draft (portal.test_pb02_regression.TimesheetRegressionTests.test_busy_database_shows_retry_message_then_reuses_the_draft) ... ok
+test_empty_week_reuses_one_draft_for_the_second_employee (portal.test_pb02_regression.TimesheetRegressionTests.test_empty_week_reuses_one_draft_for_the_second_employee) ... ok
+test_import_matches_workbook_including_excluded_sources (portal.test_pb02_regression.TimesheetRegressionTests.test_import_matches_workbook_including_excluded_sources) ... ok
+test_later_refresh_adds_weekend_activity_without_recording_it (portal.test_pb02_regression.TimesheetRegressionTests.test_later_refresh_adds_weekend_activity_without_recording_it) ... ok
+test_populated_week_is_private_after_logout_and_account_switch (portal.test_pb02_regression.TimesheetRegressionTests.test_populated_week_is_private_after_logout_and_account_switch) ... ok
+test_reimport_after_generation_keeps_rows_and_draft (portal.test_pb02_regression.TimesheetRegressionTests.test_reimport_after_generation_keeps_rows_and_draft) ... ok
+test_same_id_on_the_same_day_in_calendar_and_jira (portal.test_pb02_regression.TimesheetRegressionTests.test_same_id_on_the_same_day_in_calendar_and_jira) ... ok
+test_switch_weeks_and_return_preserves_dashboard_hours (portal.test_pb02_regression.TimesheetRegressionTests.test_switch_weeks_and_return_preserves_dashboard_hours) ... ok
+test_chain_of_overlaps (portal.test_pb02_suggestions.SuggestionTests.test_chain_of_overlaps) ... ok
+test_empty_week (portal.test_pb02_suggestions.SuggestionTests.test_empty_week) ... ok
+test_end_boundary_rounding_and_weekend (portal.test_pb02_suggestions.SuggestionTests.test_end_boundary_rounding_and_weekend) ... ok
+test_get_never_refreshes_changed_sources (portal.test_pb02_suggestions.SuggestionTests.test_get_never_refreshes_changed_sources) ... ok
+test_identical_and_contained_meetings (portal.test_pb02_suggestions.SuggestionTests.test_identical_and_contained_meetings) ... ok
+test_inactive_task_without_worklog (portal.test_pb02_suggestions.SuggestionTests.test_inactive_task_without_worklog) ... ok
+test_invalid_interval_identifies_end_time (portal.test_pb02_suggestions.SuggestionTests.test_invalid_interval_identifies_end_time) ... ok
+test_missing_schedule (portal.test_pb02_suggestions.SuggestionTests.test_missing_schedule) ... ok
+test_non_drafts_ignore_refresh_even_with_cached_draft (portal.test_pb02_suggestions.SuggestionTests.test_non_drafts_ignore_refresh_even_with_cached_draft) ... ok
+test_refresh_resolves_overlap_and_removes_inactive_sources (portal.test_pb02_suggestions.SuggestionTests.test_refresh_resolves_overlap_and_removes_inactive_sources) ... ok
+test_refresh_rolls_back_partial_writes (portal.test_pb02_suggestions.SuggestionTests.test_refresh_rolls_back_partial_writes) ... ok
+test_same_reference_and_date_for_two_employees (portal.test_pb02_suggestions.SuggestionTests.test_same_reference_and_date_for_two_employees) ... ok
+test_sunday_starts_in_colombo_before_utc (portal.test_pb02_suggestions.SuggestionTests.test_sunday_starts_in_colombo_before_utc) ... ok
+test_week_totals_display_and_repeat_load (portal.test_pb02_suggestions.SuggestionTests.test_week_totals_display_and_repeat_load) ... ok
+test_workbook_expected_excluded_and_daily_checks (portal.test_pb02_suggestions.SuggestionTests.test_workbook_expected_excluded_and_daily_checks) ... ok
+test_daily_capacity_and_missing_schedule (portal.test_pb02_ui.TimesheetUITests.test_daily_capacity_and_missing_schedule) ... ok
+test_employee_header_and_week_navigation (portal.test_pb02_ui.TimesheetUITests.test_employee_header_and_week_navigation) ... ok
+test_grouped_table_and_unknown_durations (portal.test_pb02_ui.TimesheetUITests.test_grouped_table_and_unknown_durations) ... ok
+test_manager_has_no_employee_navigation_or_access (portal.test_pb02_ui.TimesheetUITests.test_manager_has_no_employee_navigation_or_access) ... ok
+test_manager_viewing_saved_sheet_has_own_identity_and_navigation (portal.test_pb02_ui.TimesheetUITests.test_manager_viewing_saved_sheet_has_own_identity_and_navigation) ... ok
+test_non_draft_states_link_to_saved_sheet_without_row_actions (portal.test_pb02_ui.TimesheetUITests.test_non_draft_states_link_to_saved_sheet_without_row_actions) ... ok
+test_other_employee_totals_and_single_missing_duration (portal.test_pb02_ui.TimesheetUITests.test_other_employee_totals_and_single_missing_duration) ... ok
+test_saved_sheet_keeps_employee_navigation_and_sign_out (portal.test_pb02_ui.TimesheetUITests.test_saved_sheet_keeps_employee_navigation_and_sign_out) ... ok
+test_summary_separates_suggestions_from_saved_hours (portal.test_pb02_ui.TimesheetUITests.test_summary_separates_suggestions_from_saved_hours) ... ok
+test_week_preview_empty_draft_and_invalid_date (portal.test_pb02_ui.TimesheetUITests.test_week_preview_empty_draft_and_invalid_date) ... ok
+test_all_non_draft_states_are_read_only (portal.test_pb02_week.WeekSelectionTests.test_all_non_draft_states_are_read_only) ... ok
+test_csrf_required (portal.test_pb02_week.WeekSelectionTests.test_csrf_required) ... ok
+test_default_uses_colombo_monday_while_utc_is_sunday (portal.test_pb02_week.WeekSelectionTests.test_default_uses_colombo_monday_while_utc_is_sunday) ... ok
+test_employee_cannot_choose_another_owner (portal.test_pb02_week.WeekSelectionTests.test_employee_cannot_choose_another_owner) ... ok
+test_employee_navigation_and_private_page (portal.test_pb02_week.WeekSelectionTests.test_employee_navigation_and_private_page) ... ok
+test_existing_draft_and_pending_sheet_unchanged (portal.test_pb02_week.WeekSelectionTests.test_existing_draft_and_pending_sheet_unchanged) ... ok
+test_invalid_or_missing_dates_do_not_write (portal.test_pb02_week.WeekSelectionTests.test_invalid_or_missing_dates_do_not_write) ... ok
+test_logout_and_sign_in_preserve_draft (portal.test_pb02_week.WeekSelectionTests.test_logout_and_sign_in_preserve_draft) ... ok
+test_manager_and_unprofiled_account_denied (portal.test_pb02_week.WeekSelectionTests.test_manager_and_unprofiled_account_denied) ... ok
+test_navigation_only_previews_weeks (portal.test_pb02_week.WeekSelectionTests.test_navigation_only_previews_weeks) ... ok
+test_post_creates_own_zero_hour_draft_then_redirects (portal.test_pb02_week.WeekSelectionTests.test_post_creates_own_zero_hour_draft_then_redirects) ... ok
+test_repeat_load_and_refresh_reuse_id (portal.test_pb02_week.WeekSelectionTests.test_repeat_load_and_refresh_reuse_id) ... ok
+test_week_boundaries (portal.test_pb02_week.WeekSelectionTests.test_week_boundaries) ... ok
+test_corrected_values_keep_the_source_and_only_count_one_row (portal.test_pb03_data.EntryStorageTests.test_corrected_values_keep_the_source_and_only_count_one_row) ... ok
+test_entries_cannot_move_even_if_the_other_employee_has_the_same_source (portal.test_pb03_data.EntryStorageTests.test_entries_cannot_move_even_if_the_other_employee_has_the_same_source) ... ok
+test_invalid_decisions_fail_validation_and_database_checks (portal.test_pb03_data.EntryStorageTests.test_invalid_decisions_fail_validation_and_database_checks) ... ok
+test_locked_sheets_reject_writes_even_with_cached_drafts (portal.test_pb03_data.EntryStorageTests.test_locked_sheets_reject_writes_even_with_cached_drafts) ... ok
+test_manual_date_must_be_within_its_week (portal.test_pb03_data.EntryStorageTests.test_manual_date_must_be_within_its_week) ... ok
+test_manual_only_sheet_keeps_its_owner_and_week (portal.test_pb03_data.EntryStorageTests.test_manual_only_sheet_keeps_its_owner_and_week) ... ok
+test_manual_work_uses_the_sheet_owner_and_no_suggestion (portal.test_pb03_data.EntryStorageTests.test_manual_work_uses_the_sheet_owner_and_no_suggestion) ... ok
+test_missing_manual_fields_and_invalid_hours (portal.test_pb03_data.EntryStorageTests.test_missing_manual_fields_and_invalid_hours) ... ok
+test_new_suggestions_start_unconfirmed_even_with_final_values (portal.test_pb03_data.EntryStorageTests.test_new_suggestions_start_unconfirmed_even_with_final_values) ... ok
+test_opening_amount_is_copied_once_on_fresh_import (portal.test_pb03_data.EntryStorageTests.test_opening_amount_is_copied_once_on_fresh_import) ... ok
+test_rejection_and_confirmation_survive_source_changes_and_refresh (portal.test_pb03_data.EntryStorageTests.test_rejection_and_confirmation_survive_source_changes_and_refresh) ... ok
+test_repeated_manual_identifier_is_unique_per_sheet (portal.test_pb03_data.EntryStorageTests.test_repeated_manual_identifier_is_unique_per_sheet) ... ok
+test_source_cannot_be_overwritten_during_or_after_review (portal.test_pb03_data.EntryStorageTests.test_source_cannot_be_overwritten_during_or_after_review) ... ok
+test_stale_unconfirmed_copy_cannot_erase_a_decision (portal.test_pb03_data.EntryStorageTests.test_stale_unconfirmed_copy_cannot_erase_a_decision) ... ok
+test_storage_does_not_decide_the_pending_hours_policy (portal.test_pb03_data.EntryStorageTests.test_storage_does_not_decide_the_pending_hours_policy) ... ok
+test_worked_example_can_be_summed_without_changing_the_cached_total (portal.test_pb03_data.EntryStorageTests.test_worked_example_can_be_summed_without_changing_the_cached_total) ... ok
+test_direct_confirmation_uses_the_stored_values_once (portal.test_pb03_decisions.DecisionTests.test_direct_confirmation_uses_the_stored_values_once) ... ok
+test_existing_total_discrepancy_blocks_write (portal.test_pb03_decisions.DecisionTests.test_existing_total_discrepancy_blocks_write) ... ok
+test_explicit_confirmation_preserves_source_and_friday (portal.test_pb03_decisions.DecisionTests.test_explicit_confirmation_preserves_source_and_friday) ... ok
+test_failed_parent_write_undoes_decision (portal.test_pb03_decisions.DecisionTests.test_failed_parent_write_undoes_decision) ... ok
+test_invalid_edit_leaves_draft_alone (portal.test_pb03_decisions.DecisionTests.test_invalid_edit_leaves_draft_alone) ... ok
+test_no_pending_edit_or_reopening (portal.test_pb03_decisions.DecisionTests.test_no_pending_edit_or_reopening) ... ok
+test_reject_and_refresh_survive_new_session (portal.test_pb03_decisions.DecisionTests.test_reject_and_refresh_survive_new_session) ... ok
+test_stale_tab_after_refresh_cannot_confirm_changed_hours (portal.test_pb03_decisions.DecisionTests.test_stale_tab_after_refresh_cannot_confirm_changed_hours) ... ok
+test_unknown_duration_requires_input (portal.test_pb03_decisions.DecisionTests.test_unknown_duration_requires_input) ... ok
+test_user_role_owner_and_method (portal.test_pb03_decisions.DecisionTests.test_user_role_owner_and_method) ... ok
+test_weekly_overflow_rolls_back_confirmation (portal.test_pb03_decisions.DecisionTests.test_weekly_overflow_rolls_back_confirmation) ... ok
+test_wrong_sheet_and_locked_sheets (portal.test_pb03_decisions.DecisionTests.test_wrong_sheet_and_locked_sheets) ... ok
+test_every_field_required (portal.test_pb03_manual.ManualTests.test_every_field_required) ... ok
+test_invalid_dates_project_identifier_and_hours (portal.test_pb03_manual.ManualTests.test_invalid_dates_project_identifier_and_hours) ... ok
+test_locked_status_rechecked (portal.test_pb03_manual.ManualTests.test_locked_status_rechecked) ... ok
+test_manual_rollback_if_week_cannot_save (portal.test_pb03_manual.ManualTests.test_manual_rollback_if_week_cannot_save) ... ok
+test_no_access_without_correct_role_owner_or_csrf (portal.test_pb03_manual.ManualTests.test_no_access_without_correct_role_owner_or_csrf) ... ok
+test_old_draft_with_no_suggestions (portal.test_pb03_manual.ManualTests.test_old_draft_with_no_suggestions) ... ok
+test_retry_and_changed_payload (portal.test_pb03_manual.ManualTests.test_retry_and_changed_payload) ... ok
+test_two_intended_entries_and_multiple_suggestions (portal.test_pb03_manual.ManualTests.test_two_intended_entries_and_multiple_suggestions) ... ok
+test_week_edges_capacity_and_no_unapproved_daily_limit (portal.test_pb03_manual.ManualTests.test_week_edges_capacity_and_no_unapproved_daily_limit) ... ok
+test_weekly_limit_includes_prior_work_and_allows_exact_retry (portal.test_pb03_manual.ManualTests.test_weekly_limit_includes_prior_work_and_allows_exact_retry) ... ok
+test_worked_example_and_dashboard (portal.test_pb03_manual.ManualTests.test_worked_example_and_dashboard) ... ok
+test_all_reviewed_keeps_manual_action_and_history (portal.test_pb03_ui.EntryPageTests.test_all_reviewed_keeps_manual_action_and_history) ... ok
+test_busy_save_can_be_retried (portal.test_pb03_ui.EntryPageTests.test_busy_save_can_be_retried) ... ok
+test_decision_csrf_checks_signed_in_and_valid_post (portal.test_pb03_ui.EntryPageTests.test_decision_csrf_checks_signed_in_and_valid_post) ... ok
+test_editor_is_read_only_until_explicit_confirmation (portal.test_pb03_ui.EntryPageTests.test_editor_is_read_only_until_explicit_confirmation) ... ok
+test_manual_form_issues_distinct_ids_and_bounds (portal.test_pb03_ui.EntryPageTests.test_manual_form_issues_distinct_ids_and_bounds) ... ok
+test_recorded_warning_and_missing_schedule (portal.test_pb03_ui.EntryPageTests.test_recorded_warning_and_missing_schedule) ... ok
+test_unknown_confirmation_feedback_and_final_states (portal.test_pb03_ui.EntryPageTests.test_unknown_confirmation_feedback_and_final_states) ... ok
+test_validation_retains_values_and_correct_week_links (portal.test_pb03_ui.EntryPageTests.test_validation_retains_values_and_correct_week_links) ... ok
+test_edited_entry_does_not_change_other_weeks_or_manager (portal.test_pb03_workflow.WorkflowTests.test_edited_entry_does_not_change_other_weeks_or_manager) ... ok
+test_no_role_and_lost_access (portal.test_pb03_workflow.WorkflowTests.test_no_role_and_lost_access) ... ok
+test_overlap_and_no_worklog_have_separate_choices (portal.test_pb03_workflow.WorkflowTests.test_overlap_and_no_worklog_have_separate_choices) ... ok
+test_second_employee_never_sees_first_employees_choices (portal.test_pb03_workflow.WorkflowTests.test_second_employee_never_sees_first_employees_choices) ... ok
+test_damaged_history_diagnostics_do_not_repair (portal.test_pb04_protection.HistoryDiagnostics.test_damaged_history_diagnostics_do_not_repair) ... ok
+test_missing_event_while_legacy_records_stay_readable (portal.test_pb04_protection.HistoryDiagnostics.test_missing_event_while_legacy_records_stay_readable) ... ok
+test_missing_evidence_after_damaged_import (portal.test_pb04_protection.HistoryDiagnostics.test_missing_evidence_after_damaged_import) ... ok
+test_wrong_event_state (portal.test_pb04_protection.HistoryDiagnostics.test_wrong_event_state) ... ok
+test_bulk_update_and_direct_delete (portal.test_pb04_protection.RecordGuards.test_bulk_update_and_direct_delete) ... ok
+test_draft_cannot_receive_bulk_history (portal.test_pb04_protection.RecordGuards.test_draft_cannot_receive_bulk_history) ... ok
+test_draft_work_still_saves_and_submits (portal.test_pb04_protection.RecordGuards.test_draft_work_still_saves_and_submits) ... ok
+test_duplicate_and_conflicting_event_denied (portal.test_pb04_protection.RecordGuards.test_duplicate_and_conflicting_event_denied) ... ok
+test_history_bulk_update_and_replacement (portal.test_pb04_protection.RecordGuards.test_history_bulk_update_and_replacement) ... ok
+test_history_delete_instance_and_queryset (portal.test_pb04_protection.RecordGuards.test_history_delete_instance_and_queryset) ... ok
+test_inconsistent_work_cannot_back_an_event (portal.test_pb04_protection.RecordGuards.test_inconsistent_work_cannot_back_an_event) ... ok
+test_insert_validates_first_event_identity_time_and_total (portal.test_pb04_protection.RecordGuards.test_insert_validates_first_event_identity_time_and_total) ... ok
+test_replacement_insert_cannot_overwrite_sent_week (portal.test_pb04_protection.RecordGuards.test_replacement_insert_cannot_overwrite_sent_week) ... ok
+test_save_cannot_change_submitted_total_and_manager_amount (portal.test_pb04_protection.RecordGuards.test_save_cannot_change_submitted_total_and_manager_amount) ... ok
+test_seed_marks_only_legacy_weeks_and_never_makes_fake_events (portal.test_pb04_protection.RecordGuards.test_seed_marks_only_legacy_weeks_and_never_makes_fake_events) ... ok
+test_sender_cannot_be_detached_or_cascaded (portal.test_pb04_protection.RecordGuards.test_sender_cannot_be_detached_or_cascaded) ... ok
+test_update_cannot_replace_owner_week_status_time_or_amount (portal.test_pb04_protection.RecordGuards.test_update_cannot_replace_owner_week_status_time_or_amount) ... ok
+test_non_lock_error_rolls_back_without_retry_or_disclosure (portal.test_pb04_protection.SendRecoveryTests.test_non_lock_error_rolls_back_without_retry_or_disclosure) ... ok
+test_programming_error_is_not_hidden (portal.test_pb04_protection.SendRecoveryTests.test_programming_error_is_not_hidden) ... ok
+test_single_transient_lock_then_success (portal.test_pb04_protection.SendRecoveryTests.test_single_transient_lock_then_success) ... ok
+test_success_has_no_refresh_failure_window (portal.test_pb04_protection.SendRecoveryTests.test_success_has_no_refresh_failure_window) ... ok
+test_uncertain_commit_gives_neutral_feedback_without_retry (portal.test_pb04_protection.SendRecoveryTests.test_uncertain_commit_gives_neutral_feedback_without_retry) ... ok
+test_changed_manager_requires_fresh_confirmation (portal.test_pb04_protection.StaleReviewTests.test_changed_manager_requires_fresh_confirmation) ... ok
+test_changed_opening_only_week (portal.test_pb04_protection.StaleReviewTests.test_changed_opening_only_week) ... ok
+test_changed_owner_loses_access (portal.test_pb04_protection.StaleReviewTests.test_changed_owner_loses_access) ... ok
+test_changed_schedule (portal.test_pb04_protection.StaleReviewTests.test_changed_schedule) ... ok
+test_missing_or_invalid_version_and_method (portal.test_pb04_protection.StaleReviewTests.test_missing_or_invalid_version_and_method) ... ok
+test_unchanged_summary_sends_once (portal.test_pb04_protection.StaleReviewTests.test_unchanged_summary_sends_once) ... ok
+test_a_day_without_a_schedule_is_named (portal.test_pb04_submission.ApprovedRuleTests.test_a_day_without_a_schedule_is_named) ... ok
+test_daily_warnings_are_shown_and_do_not_block (portal.test_pb04_submission.ApprovedRuleTests.test_daily_warnings_are_shown_and_do_not_block) ... ok
+test_empty_week_cannot_be_sent (portal.test_pb04_submission.ApprovedRuleTests.test_empty_week_cannot_be_sent) ... ok
+test_missing_schedule_is_a_warning_not_a_block (portal.test_pb04_submission.ApprovedRuleTests.test_missing_schedule_is_a_warning_not_a_block) ... ok
+test_opening_hours_count_in_the_sent_total (portal.test_pb04_submission.ApprovedRuleTests.test_opening_hours_count_in_the_sent_total) ... ok
+test_short_week_is_warned_but_can_be_sent (portal.test_pb04_submission.ApprovedRuleTests.test_short_week_is_warned_but_can_be_sent) ... ok
+test_total_that_differs_from_its_entries_is_refused (portal.test_pb04_submission.ApprovedRuleTests.test_total_that_differs_from_its_entries_is_refused) ... ok
+test_unconfirmed_suggestions_alone_do_not_count (portal.test_pb04_submission.ApprovedRuleTests.test_unconfirmed_suggestions_alone_do_not_count) ... ok
+test_detail_page_says_when_there_is_no_record (portal.test_pb04_submission.ReviewAndSendTests.test_detail_page_says_when_there_is_no_record) ... ok
+test_manager_sees_the_sent_week_in_the_approval_list (portal.test_pb04_submission.ReviewAndSendTests.test_manager_sees_the_sent_week_in_the_approval_list) ... ok
+test_review_shows_the_e01_week_and_changes_nothing (portal.test_pb04_submission.ReviewAndSendTests.test_review_shows_the_e01_week_and_changes_nothing) ... ok
+test_second_send_and_other_tab_change_nothing (portal.test_pb04_submission.ReviewAndSendTests.test_second_send_and_other_tab_change_nothing) ... ok
+test_send_moves_the_draft_to_pending_review_once (portal.test_pb04_submission.ReviewAndSendTests.test_send_moves_the_draft_to_pending_review_once) ... ok
+test_sent_week_is_locked_everywhere (portal.test_pb04_submission.ReviewAndSendTests.test_sent_week_is_locked_everywhere) ... ok
+test_a_rejection_after_review_also_counts_as_a_change (portal.test_pb04_submission.SafetyTests.test_a_rejection_after_review_also_counts_as_a_change) ... ok
+test_a_week_changed_after_review_is_not_sent (portal.test_pb04_submission.SafetyTests.test_a_week_changed_after_review_is_not_sent) ... ok
+test_admin_shows_the_record_and_stays_view_only (portal.test_pb04_submission.SafetyTests.test_admin_shows_the_record_and_stays_view_only) ... ok
+test_busy_database_gives_feedback_and_changes_nothing (portal.test_pb04_submission.SafetyTests.test_busy_database_gives_feedback_and_changes_nothing) ... PB04 rolled back after 6 attempt(s) (OperationalError)
+test_existing_timesheet_triggers_are_unchanged (portal.test_pb04_submission.SafetyTests.test_existing_timesheet_triggers_are_unchanged) ... ok
+test_failed_transaction_leaves_the_week_unchanged (portal.test_pb04_submission.SafetyTests.test_failed_transaction_leaves_the_week_unchanged) ... PB04 rolled back after 1 attempt(s) (IntegrityError)
+test_only_the_owner_can_open_or_send_the_week (portal.test_pb04_submission.SafetyTests.test_only_the_owner_can_open_or_send_the_week) ... ok
+test_submission_records_are_only_added (portal.test_pb04_submission.SafetyTests.test_submission_records_are_only_added) ... ok
+test_employee_cannot_open_manager_pages (portal.test_pb11_access.ProjectPageAccessTests.test_employee_cannot_open_manager_pages)
+AC12 ... ok
+test_manager_cannot_open_employee_page (portal.test_pb11_access.ProjectPageAccessTests.test_manager_cannot_open_employee_page)
+AC12 ... ok
+test_navigation_links_by_role (portal.test_pb11_access.ProjectPageAccessTests.test_navigation_links_by_role)
+AC5, AC11 ... ok
+test_other_managers_project_is_denied_and_unchanged (portal.test_pb11_access.ProjectPageAccessTests.test_other_managers_project_is_denied_and_unchanged)
+AC12 ... ok
+test_signed_out_users_go_to_sign_in (portal.test_pb11_access.ProjectPageAccessTests.test_signed_out_users_go_to_sign_in)
+AC12 ... ok
+test_unknown_and_forbidden_projects_look_the_same (portal.test_pb11_access.ProjectPageAccessTests.test_unknown_and_forbidden_projects_look_the_same)
+AC12 ... ok
+test_writes_need_post_and_csrf (portal.test_pb11_access.ProjectPageAccessTests.test_writes_need_post_and_csrf)
+AC12 ... ok
+test_employee_sees_only_active_assignments (portal.test_pb11_access.VisibleProjectTests.test_employee_sees_only_active_assignments)
+AC11 ... ok
+test_managed_project_only_for_its_manager (portal.test_pb11_access.VisibleProjectTests.test_managed_project_only_for_its_manager)
+AC12 ... ok
+test_manager_sees_only_managed_projects (portal.test_pb11_access.VisibleProjectTests.test_manager_sees_only_managed_projects)
+AC5, AC12 ... ok
+test_no_projects_without_a_valid_role (portal.test_pb11_access.VisibleProjectTests.test_no_projects_without_a_valid_role)
+AC12 ... ok
+test_another_manager_cannot_edit_details (portal.test_pb11_details.ProjectDetailsTests.test_another_manager_cannot_edit_details) ... ok
+test_blank_id_uses_generated_code_even_after_largest_custom_code (portal.test_pb11_details.ProjectDetailsTests.test_blank_id_uses_generated_code_even_after_largest_custom_code) ... ok
+test_create_custom_id_and_display_details (portal.test_pb11_details.ProjectDetailsTests.test_create_custom_id_and_display_details) ... ok
+test_duplicate_or_invalid_ids_do_not_fall_back_to_generated_ids (portal.test_pb11_details.ProjectDetailsTests.test_duplicate_or_invalid_ids_do_not_fall_back_to_generated_ids) ... ok
+test_edit_keeps_id_and_preserves_values_absent_from_old_form (portal.test_pb11_details.ProjectDetailsTests.test_edit_keeps_id_and_preserves_values_absent_from_old_form) ... ok
+test_invalid_hours_block_save (portal.test_pb11_details.ProjectDetailsTests.test_invalid_hours_block_save) ... ok
+test_admin_delete_page_names_the_tasks_that_become_unassigned (portal.test_pb11_fixes.AssignmentDeleteTests.test_admin_delete_page_names_the_tasks_that_become_unassigned) ... ok
+test_deleting_an_assignment_unassigns_only_that_employees_tasks_on_that_project (portal.test_pb11_fixes.AssignmentDeleteTests.test_deleting_an_assignment_unassigns_only_that_employees_tasks_on_that_project) ... ok
+test_busy_database_shows_a_message_keeps_input_and_saves_nothing (portal.test_pb11_fixes.BusyDatabaseTests.test_busy_database_shows_a_message_keeps_input_and_saves_nothing) ... ok
+test_every_write_takes_the_write_lock_first (portal.test_pb11_fixes.BusyDatabaseTests.test_every_write_takes_the_write_lock_first) ... ok
+test_hours_and_badge_share_one_wrapping_group (portal.test_pb11_fixes.CapacityCellTests.test_hours_and_badge_share_one_wrapping_group) ... ok
+test_admin_shows_completed_projects_view_only (portal.test_pb11_fixes.DeleteGuardTests.test_admin_shows_completed_projects_view_only) ... ok
+test_an_open_project_with_team_and_tasks_can_still_be_deleted (portal.test_pb11_fixes.DeleteGuardTests.test_an_open_project_with_team_and_tasks_can_still_be_deleted) ... ok
+test_database_refuses_deleting_a_completed_project_or_its_items (portal.test_pb11_fixes.DeleteGuardTests.test_database_refuses_deleting_a_completed_project_or_its_items) ... ok
+test_items_of_open_projects_can_still_be_deleted (portal.test_pb11_fixes.DeleteGuardTests.test_items_of_open_projects_can_still_be_deleted) ... ok
+test_no_bulk_delete_for_project_records (portal.test_pb11_fixes.DeleteGuardTests.test_no_bulk_delete_for_project_records) ... ok
+test_a_direct_update_is_handled_by_the_database (portal.test_pb11_fixes.EmployeeMoveTests.test_a_direct_update_is_handled_by_the_database) ... ok
+test_a_former_report_cannot_be_made_active_again (portal.test_pb11_fixes.EmployeeMoveTests.test_a_former_report_cannot_be_made_active_again) ... ok
+test_admin_says_which_assignments_ended (portal.test_pb11_fixes.EmployeeMoveTests.test_admin_says_which_assignments_ended) ... ok
+test_moving_an_employee_ends_assignments_on_the_old_teams_open_projects (portal.test_pb11_fixes.EmployeeMoveTests.test_moving_an_employee_ends_assignments_on_the_old_teams_open_projects) ... ok
+test_moving_back_keeps_the_assignments_inactive_until_the_manager_reactivates_them (portal.test_pb11_fixes.EmployeeMoveTests.test_moving_back_keeps_the_assignments_inactive_until_the_manager_reactivates_them) ... ok
+test_older_stuck_rows_can_be_marked_inactive (portal.test_pb11_fixes.EmployeeMoveTests.test_older_stuck_rows_can_be_marked_inactive) ... ok
+test_other_schemes_are_still_refused (portal.test_pb11_fixes.LinkSchemeTests.test_other_schemes_are_still_refused) ... ok
+test_upper_case_scheme_is_saved_in_lower_case (portal.test_pb11_fixes.LinkSchemeTests.test_upper_case_scheme_is_saved_in_lower_case) ... ok
+test_no_warning_for_case_changes_or_names_without_activity (portal.test_pb11_fixes.RenameWarningTests.test_no_warning_for_case_changes_or_names_without_activity) ... ok
+test_rename_away_from_matched_activity_warns (portal.test_pb11_fixes.RenameWarningTests.test_rename_away_from_matched_activity_warns) ... ok
+test_capacity_uses_active_assignments_and_schedule (portal.test_pb11_models.CapacityTests.test_capacity_uses_active_assignments_and_schedule)
+AC8 ... ok
+test_inactive_and_completed_assignments_do_not_count (portal.test_pb11_models.CapacityTests.test_inactive_and_completed_assignments_do_not_count)
+AC8 ... ok
+test_missing_schedule_is_unknown_capacity (portal.test_pb11_models.CapacityTests.test_missing_schedule_is_unknown_capacity)
+AC8 ... ok
+test_completed_project_rejects_database_writes (portal.test_pb11_models.CompletedProjectTests.test_completed_project_rejects_database_writes)
+AC9 ... ok
+test_completed_project_rejects_model_writes (portal.test_pb11_models.CompletedProjectTests.test_completed_project_rejects_model_writes)
+AC9 ... ok
+test_assignment_unique_hours_and_team (portal.test_pb11_models.ProjectRecordTests.test_assignment_unique_hours_and_team)
+AC3 ... ok
+test_dates_status_and_name_rules (portal.test_pb11_models.ProjectRecordTests.test_dates_status_and_name_rules)
+AC1 ... ok
+test_environment_type_link_and_duplicate (portal.test_pb11_models.ProjectRecordTests.test_environment_type_link_and_duplicate)
+AC2 ... ok
+test_generated_ids_continue_the_sequence (portal.test_pb11_models.ProjectRecordTests.test_generated_ids_continue_the_sequence)
+AC1 ... ok
+test_name_is_unique_ignoring_case (portal.test_pb11_models.ProjectRecordTests.test_name_is_unique_ignoring_case)
+AC1 ... ok
+test_project_keeps_id_and_manager (portal.test_pb11_models.ProjectRecordTests.test_project_keeps_id_and_manager)
+AC6 ... ok
+test_task_key_and_assignee_must_be_on_team (portal.test_pb11_models.ProjectRecordTests.test_task_key_and_assignee_must_be_on_team)
+AC4 ... ok
+test_admin_registration (portal.test_pb11_models.SampleProjectTests.test_admin_registration) ... ok
+test_demo_data_keeps_manager_edits (portal.test_pb11_models.SampleProjectTests.test_demo_data_keeps_manager_edits)
+AC13 ... ok
+test_demo_data_twice_creates_nothing (portal.test_pb11_models.SampleProjectTests.test_demo_data_twice_creates_nothing)
+AC13 ... ok
+test_demo_projects_assignments_and_environments (portal.test_pb11_models.SampleProjectTests.test_demo_projects_assignments_and_environments)
+AC13 ... ok
+test_assigning_again_updates_role_hours_and_status (portal.test_pb11_views.CapacityWarningTests.test_assigning_again_updates_role_hours_and_status)
+AC3 ... ok
+test_missing_schedule_warns_but_saves (portal.test_pb11_views.CapacityWarningTests.test_missing_schedule_warns_but_saves)
+AC8 ... ok
+test_over_capacity_is_saved_with_warning (portal.test_pb11_views.CapacityWarningTests.test_over_capacity_is_saved_with_warning)
+AC8 ... ok
+test_within_capacity_has_no_warning (portal.test_pb11_views.CapacityWarningTests.test_within_capacity_has_no_warning)
+AC8 ... ok
+test_completed_project_has_no_forms (portal.test_pb11_views.CompletedProjectPageTests.test_completed_project_has_no_forms)
+AC9 ... ok
+test_completed_project_refuses_every_write (portal.test_pb11_views.CompletedProjectPageTests.test_completed_project_refuses_every_write)
+AC9 ... ok
+test_employee_sees_role_hours_links_and_own_tasks (portal.test_pb11_views.EmployeeProjectTests.test_employee_sees_role_hours_links_and_own_tasks)
+AC11 ... ok
+test_employee_without_projects (portal.test_pb11_views.EmployeeProjectTests.test_employee_without_projects)
+AC11 ... ok
+test_inactive_assignment_is_hidden (portal.test_pb11_views.EmployeeProjectTests.test_inactive_assignment_is_hidden)
+AC11 ... ok
+test_load_creates_one_task_per_jira_id (portal.test_pb11_views.JiraTaskTests.test_load_creates_one_task_per_jira_id)
+AC10 ... ok
+test_manual_task_with_same_key_is_kept (portal.test_pb11_views.JiraTaskTests.test_manual_task_with_same_key_is_kept)
+AC10 ... ok
+test_match_ignores_case_and_skips_unassigned_employee (portal.test_pb11_views.JiraTaskTests.test_match_ignores_case_and_skips_unassigned_employee)
+AC10 ... ok
+test_project_without_jira_activity (portal.test_pb11_views.JiraTaskTests.test_project_without_jira_activity)
+AC10 ... ok
+test_second_load_creates_no_duplicates_and_keeps_edits (portal.test_pb11_views.JiraTaskTests.test_second_load_creates_no_duplicates_and_keeps_edits)
+AC10 ... ok
+test_task_counts_by_status (portal.test_pb11_views.JiraTaskTests.test_task_counts_by_status)
+AC7, AC10 ... ok
+test_activity (portal.test_pb11_views.JiraTaskTests.test_title_comes_from_latest_activity)
+AC10 ... ok
+test_add_environment_and_task (portal.test_pb11_views.ManagerProjectTests.test_add_environment_and_task)
+AC2, AC4, AC7 ... ok
+test_create_project (portal.test_pb11_views.ManagerProjectTests.test_create_project)
+AC1, AC6 ... ok
+test_detail_shows_three_sections_with_forms (portal.test_pb11_views.ManagerProjectTests.test_detail_shows_three_sections_with_forms)
+AC7 ... ok
+test_edit_project_keeps_id_and_manager (portal.test_pb11_views.ManagerProjectTests.test_edit_project_keeps_id_and_manager)
+AC6 ... ok
+test_invalid_edit_keeps_input_and_saves_nothing (portal.test_pb11_views.ManagerProjectTests.test_invalid_edit_keeps_input_and_saves_nothing)
+AC6 ... ok
+test_invalid_items_show_errors_and_save_nothing (portal.test_pb11_views.ManagerProjectTests.test_invalid_items_show_errors_and_save_nothing)
+AC2, AC4, AC7 ... ok
+test_invalid_project_keeps_input_and_saves_nothing (portal.test_pb11_views.ManagerProjectTests.test_invalid_project_keeps_input_and_saves_nothing)
+AC6 ... ok
+test_list_shows_own_projects_with_team_and_tasks (portal.test_pb11_views.ManagerProjectTests.test_list_shows_own_projects_with_team_and_tasks)
+AC5 ... ok
+test_command_never_touches_pb02_or_timesheet_records (portal.test_pb12_collection.CommandTests.test_command_never_touches_pb02_or_timesheet_records) ... ok
+test_command_records_how_it_was_started (portal.test_pb12_collection.CommandTests.test_command_records_how_it_was_started)
+The schedule needs no manager: there is no account on the run. ... ok
+test_command_reports_counts_and_reasons (portal.test_pb12_collection.CommandTests.test_command_reports_counts_and_reasons) ... ok
+test_unknown_project_and_failed_run_end_with_an_error (portal.test_pb12_collection.CommandTests.test_unknown_project_and_failed_run_end_with_an_error) ... ok
+test_completed_project (portal.test_pb12_collection.EligibilityTests.test_completed_project) ... ok
+test_employee_who_moves_to_another_manager (portal.test_pb12_collection.EligibilityTests.test_employee_who_moves_to_another_manager) ... ok
+test_inactive_assignment (portal.test_pb12_collection.EligibilityTests.test_inactive_assignment) ... ok
+test_planned_and_on_hold_projects_are_collected (portal.test_pb12_collection.EligibilityTests.test_planned_and_on_hold_projects_are_collected) ... ok
+test_activity_is_collected_only_after_it_happened (portal.test_pb12_collection.FileRecordTests.test_activity_is_collected_only_after_it_happened) ... ok
+test_first_saved_version_is_kept (portal.test_pb12_collection.FileRecordTests.test_first_saved_version_is_kept)
+D-07 ... ok
+test_invalid_records_are_left_out_and_the_rest_is_saved (portal.test_pb12_collection.FileRecordTests.test_invalid_records_are_left_out_and_the_rest_is_saved)
+AC01 ... ok
+test_meetings_and_worklogs_in_the_file_are_refused (portal.test_pb12_collection.FileRecordTests.test_meetings_and_worklogs_in_the_file_are_refused) ... ok
+test_same_id_in_two_environments_is_two_activities (portal.test_pb12_collection.FileRecordTests.test_same_id_in_two_environments_is_two_activities) ... ok
+test_counts_must_be_whole_numbers (portal.test_pb12_collection.FileRecordTests.test_test_counts_must_be_whole_numbers) ... ok
+test_time_is_stored_as_the_same_moment (portal.test_pb12_collection.FileRecordTests.test_time_is_stored_as_the_same_moment) ... ok
+test_unknown_records_are_never_given_to_someone_else (portal.test_pb12_collection.FileRecordTests.test_unknown_records_are_never_given_to_someone_else)
+AC01 ... ok
+test_values_that_do_not_fit_the_database_are_invalid (portal.test_pb12_collection.FileRecordTests.test_values_that_do_not_fit_the_database_are_invalid) ... ok
+test_activity_links_to_the_pb02_record_without_copying_it (portal.test_pb12_collection.Pb02RecordTests.test_activity_links_to_the_pb02_record_without_copying_it) ... ok
+test_first_connected_environment_of_the_type_is_recorded (portal.test_pb12_collection.Pb02RecordTests.test_first_connected_environment_of_the_type_is_recorded) ... ok
+test_meeting_rules (portal.test_pb12_collection.Pb02RecordTests.test_meeting_rules) ... ok
+test_only_the_exact_project_id_matches (portal.test_pb12_collection.Pb02RecordTests.test_only_the_exact_project_id_matches)
+F01: a name, also the right one, never replaces the project ID. ... ok
+test_renaming_a_project_keeps_its_collected_activity (portal.test_pb12_collection.Pb02RecordTests.test_renaming_a_project_keeps_its_collected_activity)
+Renames never move or lose history, and never collect it a second time. ... ok
+test_same_eligibility_as_the_timesheet_suggestions (portal.test_pb12_collection.Pb02RecordTests.test_same_eligibility_as_the_timesheet_suggestions)
+The meetings and Jira work on the progress page are the ones PB-02 can suggest. ... ok
+test_shared_meeting_is_linked_once_for_each_participant (portal.test_pb12_collection.Pb02RecordTests.test_shared_meeting_is_linked_once_for_each_participant)
+AC01 ... ok
+test_two_projects_with_one_name_are_never_guessed (portal.test_pb12_collection.Pb02RecordTests.test_two_projects_with_one_name_are_never_guessed) ... ok
+test_a_later_success_clears_the_failure (portal.test_pb12_collection.RunHistoryTests.test_a_later_success_clears_the_failure) ... ok
+test_a_run_without_new_records_is_stored (portal.test_pb12_collection.RunHistoryTests.test_a_run_without_new_records_is_stored) ... ok
+test_an_error_part_way_saves_nothing (portal.test_pb12_collection.RunHistoryTests.test_an_error_part_way_saves_nothing) ... ok
+test_busy_database_is_reported (portal.test_pb12_collection.RunHistoryTests.test_busy_database_is_reported) ... ok
+test_last_success_is_the_run_time_not_the_activity_time (portal.test_pb12_collection.RunHistoryTests.test_last_success_is_the_run_time_not_the_activity_time) ... ok
+test_only_runs_that_covered_the_project_count (portal.test_pb12_collection.RunHistoryTests.test_only_runs_that_covered_the_project_count) ... ok
+test_runs_after_completion_do_not_count_for_the_project (portal.test_pb12_collection.RunHistoryTests.test_runs_after_completion_do_not_count_for_the_project) ... ok
+test_unusable_file_fails_the_run_and_keeps_earlier_data (portal.test_pb12_collection.RunHistoryTests.test_unusable_file_fails_the_run_and_keeps_earlier_data) ... ok
+test_write_lock_comes_first (portal.test_pb12_collection.RunHistoryTests.test_write_lock_comes_first) ... ok
+test_each_activity_has_the_correct_project_and_employee (portal.test_pb12_collection.SampleRunTests.test_each_activity_has_the_correct_project_and_employee)
+AC01 ... ok
+test_every_sample_reason (portal.test_pb12_collection.SampleRunTests.test_every_sample_reason) ... ok
+test_sample_file_has_no_meetings_or_worklogs (portal.test_pb12_collection.SampleRunTests.test_sample_file_has_no_meetings_or_worklogs)
+One source: the file must never hold a second copy of PB-02 records. ... ok
+test_walkthrough_counts (portal.test_pb12_collection.SampleRunTests.test_walkthrough_counts)
+AC01: the six steps of the sample data workbook. ... ok
+test_completed_project_keeps_its_activity (portal.test_pb12_database.ActivityRuleTests.test_completed_project_keeps_its_activity) ... ok
+test_details_must_fit_the_type (portal.test_pb12_database.ActivityRuleTests.test_details_must_fit_the_type) ... ok
+test_relationships_must_agree (portal.test_pb12_database.ActivityRuleTests.test_relationships_must_agree)
+AC01: the environment, project team and source all have to fit. ... ok
+test_same_activity_twice_is_refused (portal.test_pb12_database.ActivityRuleTests.test_same_activity_twice_is_refused)
+AC01 ... ok
+test_saved_activity_cannot_be_changed (portal.test_pb12_database.ActivityRuleTests.test_saved_activity_cannot_be_changed) ... ok
+test_valid_activity_of_each_type (portal.test_pb12_database.ActivityRuleTests.test_valid_activity_of_each_type) ... ok
+test_admin_shows_why_an_environment_cannot_be_renamed (portal.test_pb12_database.AdminTests.test_admin_shows_why_an_environment_cannot_be_renamed) ... ok
+test_staff_can_only_view_activity_and_runs (portal.test_pb12_database.AdminTests.test_staff_can_only_view_activity_and_runs) ... ok
+test_environment_with_activity_keeps_its_identity (portal.test_pb12_database.ProtectedSourceTests.test_environment_with_activity_keeps_its_identity) ... ok
+test_linked_pb02_record_keeps_its_employee_id_and_date (portal.test_pb12_database.ProtectedSourceTests.test_linked_pb02_record_keeps_its_employee_id_and_date) ... ok
+test_project_or_environment_with_activity_cannot_be_deleted (portal.test_pb12_database.ProtectedSourceTests.test_project_or_environment_with_activity_cannot_be_deleted) ... ok
+test_run_rules (portal.test_pb12_database.RunRuleTests.test_run_rules) ... ok
+test_employee_and_signed_out_users (portal.test_pb12_progress.AccessTests.test_employee_and_signed_out_users) ... ok
+test_employee_pages_have_no_link_to_progress (portal.test_pb12_progress.AccessTests.test_employee_pages_have_no_link_to_progress) ... ok
+test_managers_open_only_their_own_projects (portal.test_pb12_progress.AccessTests.test_managers_open_only_their_own_projects)
+AC02: M01 own project, M01 to M02, M02 to M01, and an unknown project. ... ok
+test_methods_and_csrf (portal.test_pb12_progress.AccessTests.test_methods_and_csrf)
+NFR-01 ... ok
+test_unauthorised_collection_saves_nothing (portal.test_pb12_progress.AccessTests.test_unauthorised_collection_saves_nothing) ... ok
+test_button_collects_only_this_project (portal.test_pb12_progress.CollectButtonTests.test_button_collects_only_this_project) ... ok
+test_completed_project_is_refused (portal.test_pb12_progress.CollectButtonTests.test_completed_project_is_refused) ... ok
+test_failure_is_shown_without_details (portal.test_pb12_progress.CollectButtonTests.test_failure_is_shown_without_details) ... ok
+test_activity_does_not_change_task_completion (portal.test_pb12_progress.FigureTests.test_activity_does_not_change_task_completion) ... ok
+test_brief_example (portal.test_pb12_progress.FigureTests.test_brief_example)
+AC02: 10 tasks with 6 done, 5 commits, 4 worklogs, 2 meetings, 92 of 100 tests passed. ... ok
+test_commits_meetings_and_tests_never_add_hours (portal.test_pb12_progress.FigureTests.test_commits_meetings_and_tests_never_add_hours)
+A commit for JT01 adds nothing to the hours already logged on JT01. ... ok
+test_empty_project (portal.test_pb12_progress.FigureTests.test_empty_project) ... ok
+test_former_members_stay_in_the_team_table (portal.test_pb12_progress.FigureTests.test_former_members_stay_in_the_team_table)
+D-03 ... ok
+test_number_of_queries_does_not_grow (portal.test_pb12_progress.FigureTests.test_number_of_queries_does_not_grow)
+NFR-04 ... ok
+test_page_follows_corrections_in_the_pb02_record (portal.test_pb12_progress.FigureTests.test_page_follows_corrections_in_the_pb02_record)
+One source: no old copy of a meeting or worklog can remain. ... ok
+test_recent_activity_is_newest_first_in_local_time (portal.test_pb12_progress.FigureTests.test_recent_activity_is_newest_first_in_local_time) ... ok
+test_sample_figures (portal.test_pb12_progress.FigureTests.test_sample_figures)
+AC02: the figures in the sample data workbook. ... ok
+test_collection_leaves_projects_and_pb11_records_alone (portal.test_pb12_progress.PrivacyTests.test_collection_leaves_projects_and_pb11_records_alone) ... ok
+test_draft_changes_do_not_change_the_page (portal.test_pb12_progress.PrivacyTests.test_draft_changes_do_not_change_the_page) ... ok
+test_page_reads_no_timesheet_table (portal.test_pb12_progress.PrivacyTests.test_page_reads_no_timesheet_table) ... ok
+test_completed_project_is_read_only_but_visible (portal.test_pb12_progress.ProgressPageTests.test_completed_project_is_read_only_but_visible) ... ok
+test_empty_states (portal.test_pb12_progress.ProgressPageTests.test_empty_states) ... ok
+test_page_is_reached_from_the_project_page (portal.test_pb12_progress.ProgressPageTests.test_page_is_reached_from_the_project_page) ... ok
+test_page_shows_every_section (portal.test_pb12_progress.ProgressPageTests.test_page_shows_every_section)
+AC02 ... ok
+test_source_text_is_escaped (portal.test_pb12_progress.ProgressPageTests.test_source_text_is_escaped)
+NFR-01 ... ok
+test_viewing_never_changes_data (portal.test_pb12_progress.ProgressPageTests.test_viewing_never_changes_data)
+D-02: opening the page is not a collection. ... ok
+test_loader_changes_only_the_missing_id (portal.test_pb12_review.F01OriginTests.test_loader_changes_only_the_missing_id) ... ok
+test_loader_gives_new_records_no_unclear_id (portal.test_pb12_review.F01OriginTests.test_loader_gives_new_records_no_unclear_id) ... ok
+test_loader_gives_no_id_when_another_project_uses_the_name (portal.test_pb12_review.F01OriginTests.test_loader_gives_no_id_when_another_project_uses_the_name) ... ok
+test_loader_gives_no_id_when_the_project_has_another_name (portal.test_pb12_review.F01OriginTests.test_loader_gives_no_id_when_the_project_has_another_name)
+PR001 can be another project in this database. The sample file cannot know that. ... ok
+test_loading_the_sample_again_completes_only_unedited_records (portal.test_pb12_review.F01OriginTests.test_loading_the_sample_again_completes_only_unedited_records)
+Records from before migration 0012 have no project ID. ... ok
+test_name_of_another_project_makes_the_origin_unclear (portal.test_pb12_review.F01OriginTests.test_name_of_another_project_makes_the_origin_unclear) ... ok
+test_record_without_a_known_origin_is_unmatched (portal.test_pb12_review.F01OriginTests.test_record_without_a_known_origin_is_unmatched) ... ok
+test_renamed_project_still_receives_its_own_work (portal.test_pb12_review.F01OriginTests.test_renamed_project_still_receives_its_own_work) ... ok
+test_reused_name_does_not_move_old_work_to_another_manager (portal.test_pb12_review.F01OriginTests.test_reused_name_does_not_move_old_work_to_another_manager) ... ok
+test_meeting_corrected_to_another_project_is_hidden (portal.test_pb12_review.F02CorrectedSourceTests.test_meeting_corrected_to_another_project_is_hidden) ... ok
+test_renaming_projects_hides_nothing (portal.test_pb12_review.F02CorrectedSourceTests.test_renaming_projects_hides_nothing) ... ok
+test_work_corrected_to_another_project_is_hidden (portal.test_pb12_review.F02CorrectedSourceTests.test_work_corrected_to_another_project_is_hidden) ... ok
+test_work_with_another_project_id_is_hidden (portal.test_pb12_review.F02CorrectedSourceTests.test_work_with_another_project_id_is_hidden) ... ok
+test_database_compares_the_project_id_and_the_saved_name (portal.test_pb12_review.F03CrossProjectLinkTests.test_database_compares_the_project_id_and_the_saved_name) ... ok
+test_model_and_database_refuse_a_source_of_another_project (portal.test_pb12_review.F03CrossProjectLinkTests.test_model_and_database_refuse_a_source_of_another_project) ... ok
+test_employee_id_must_match_exactly (portal.test_pb12_review.F04EmployeeTests.test_employee_id_must_match_exactly) ... ok
+test_only_the_active_manager_of_the_project_can_start_it (portal.test_pb12_review.F06ServiceAccessTests.test_only_the_active_manager_of_the_project_can_start_it) ... ok
+test_meeting_moved_to_a_later_end_no_longer_counts (portal.test_pb12_review.F08UnfinishedMeetingTests.test_meeting_moved_to_a_later_end_no_longer_counts)
+The progress page and the timesheet suggestions leave out the same meeting. ... ok
+test_malformed_structure_fails_the_run (portal.test_pb12_review.F09SampleFileTests.test_malformed_structure_fails_the_run) ... ok
+test_one_unreadable_record_does_not_stop_the_others (portal.test_pb12_review.F09SampleFileTests.test_one_unreadable_record_does_not_stop_the_others)
+The records go through a real file, and the manager's button answers normally. ... ok
+test_unreadable_employee_and_project_text_is_unmatched (portal.test_pb12_review.F09SampleFileTests.test_unreadable_employee_and_project_text_is_unmatched) ... ok
+test_valid_offsets_are_still_accepted (portal.test_pb12_review.F09SampleFileTests.test_valid_offsets_are_still_accepted) ... ok
+test_counts_do_not_stop_the_page (portal.test_pb12_review.F10TestCountTests.test_extreme_test_counts_do_not_stop_the_page) ... ok
+test_activity_values (portal.test_pb12_review.F11DatabaseValueTests.test_activity_values) ... ok
+test_commit_task_key_and_source_name (portal.test_pb12_review.F11DatabaseValueTests.test_commit_task_key_and_source_name) ... ok
+test_run_values (portal.test_pb12_review.F11DatabaseValueTests.test_run_values) ... ok
+test_empty_project_argument_is_an_error (portal.test_pb12_review.F13EmptyProjectTests.test_empty_project_argument_is_an_error) ... ok
+test_complete_scenario (portal.test_pb12_workflow.WholeWorkflowTests.test_complete_scenario) ... ok
+test_load_jira_tasks_still_works_and_keeps_manager_decisions (portal.test_pb12_workflow.WholeWorkflowTests.test_load_jira_tasks_still_works_and_keeps_manager_decisions)
+PB-11: collection creates no tasks and changes no task status. ... ok
+test_timesheet_never_waits_for_collection_or_the_manager (portal.test_pb12_workflow.WholeWorkflowTests.test_timesheet_never_waits_for_collection_or_the_manager)
+Suggestions are the same before and after collection, and with no collection at all. ... ok
+test_i48_draft_supported_by_450_cannot_become_500 (portal.test_pre_pb04_admin.AdminTotalTests.test_i48_draft_supported_by_450_cannot_become_500) ... ok
+test_i49_pending_sheet_supported_by_600_cannot_become_700 (portal.test_pre_pb04_admin.AdminTotalTests.test_i49_pending_sheet_supported_by_600_cannot_become_700) ... ok
+test_legacy_opening_hours_stay_intact (portal.test_pre_pb04_admin.AdminTotalTests.test_legacy_opening_hours_stay_intact) ... ok
+test_no_add_delete_or_bulk_delete (portal.test_pre_pb04_admin.AdminTotalTests.test_no_add_delete_or_bulk_delete) ... ok
+test_owner_week_and_status_cannot_be_changed (portal.test_pre_pb04_admin.AdminTotalTests.test_owner_week_and_status_cannot_be_changed) ... ok
+test_portal_users_cannot_change_pending_sheet (portal.test_pre_pb04_admin.AdminTotalTests.test_portal_users_cannot_change_pending_sheet) ... ok
+test_staff_without_timesheet_permission_is_denied (portal.test_pre_pb04_admin.AdminTotalTests.test_staff_without_timesheet_permission_is_denied) ... ok
+test_view_page_shows_read_only_breakdown (portal.test_pre_pb04_admin.AdminTotalTests.test_view_page_shows_read_only_breakdown) ... ok
+test_every_total_matches_its_components (portal.test_pre_pb04_admin.RecordCheckTests.test_every_total_matches_its_components) ... ok
+test_older_difference_is_reported_but_never_overwritten (portal.test_pre_pb04_admin.RecordCheckTests.test_older_difference_is_reported_but_never_overwritten) ... ok
+test_b09_completed_empty_task_list (portal.test_pre_pb04_projects.CompletedProjectWordingTests.test_b09_completed_empty_task_list) ... ok
+test_completed_project_with_no_items (portal.test_pre_pb04_projects.CompletedProjectWordingTests.test_completed_project_with_no_items) ... ok
+test_open_project_keeps_task_instructions (portal.test_pre_pb04_projects.CompletedProjectWordingTests.test_open_project_keeps_task_instructions) ... ok
+test_accent_difference_stays_a_different_name (portal.test_pre_pb04_projects.ProjectNameTests.test_accent_difference_stays_a_different_name) ... ok
+test_b10_accented_case_variant_is_refused (portal.test_pre_pb04_projects.ProjectNameTests.test_b10_accented_case_variant_is_refused) ... ok
+test_jira_import_matches_accented_case_variants_only (portal.test_pre_pb04_projects.ProjectNameTests.test_jira_import_matches_accented_case_variants_only) ... ok
+test_model_admin_and_import_paths_use_the_same_rule (portal.test_pre_pb04_projects.ProjectNameTests.test_model_admin_and_import_paths_use_the_same_rule) ... ok
+test_name_key_ignores_case_including_accented_letters (portal.test_pre_pb04_projects.ProjectNameTests.test_name_key_ignores_case_including_accented_letters) ... ok
+test_older_matching_pair_is_kept_editable_and_reported (portal.test_pre_pb04_projects.ProjectNameTests.test_older_matching_pair_is_kept_editable_and_reported) ... ok
+test_rename_rules (portal.test_pre_pb04_projects.ProjectNameTests.test_rename_rules) ... ok
+test_sample_portal_import_is_unchanged (portal.test_pre_pb04_projects.ProjectNameTests.test_sample_portal_import_is_unchanged) ... ok
+test_b07_pr001_e02_overload_warning_is_in_the_team_section (portal.test_pre_pb04_projects.SectionFeedbackTests.test_b07_pr001_e02_overload_warning_is_in_the_team_section) ... ok
+test_environment_and_task_feedback_follow_their_sections (portal.test_pre_pb04_projects.SectionFeedbackTests.test_environment_and_task_feedback_follow_their_sections) ... ok
+test_missing_schedule_warning_is_in_the_team_section (portal.test_pre_pb04_projects.SectionFeedbackTests.test_missing_schedule_warning_is_in_the_team_section) ... ok
+test_page_level_messages_stay_at_the_top (portal.test_pre_pb04_projects.SectionFeedbackTests.test_page_level_messages_stay_at_the_top) ... ok
+test_within_capacity_save_has_no_warning (portal.test_pre_pb04_projects.SectionFeedbackTests.test_within_capacity_save_has_no_warning) ... ok
+test_i30_second_week_gets_a_fresh_reference (portal.test_pre_pb04_week.ReferenceCollisionTests.test_i30_second_week_gets_a_fresh_reference) ... ok
+test_other_validation_errors_are_not_hidden (portal.test_pre_pb04_week.ReferenceCollisionTests.test_other_validation_errors_are_not_hidden) ... ok
+test_reference_used_by_another_employee (portal.test_pre_pb04_week.ReferenceCollisionTests.test_reference_used_by_another_employee) ... ok
+test_reopening_the_same_week_reuses_the_sheet (portal.test_pre_pb04_week.ReferenceCollisionTests.test_reopening_the_same_week_reuses_the_sheet) ... ok
+test_retry_exhaustion_shows_feedback_and_saves_nothing (portal.test_pre_pb04_week.ReferenceCollisionTests.test_retry_exhaustion_shows_feedback_and_saves_nothing) ... ok
+test_recorded_total_reaches_and_keeps_425 (portal.test_pre_pb04_workflow.E01WorkedExampleTests.test_recorded_total_reaches_and_keeps_425) ... ok
+test_account_conflict_rolls_back_import (portal.tests.EnvironmentTest.test_account_conflict_rolls_back_import) ... ok
+test_user_creation (portal.tests.EnvironmentTest.test_user_creation) ... ok
+test_account_mismatch_preserves_edits (portal.tests.PortalTests.test_account_mismatch_preserves_edits) ... ok
+test_admin_configuration (portal.tests.PortalTests.test_admin_configuration) ... ok
+test_database_constraints (portal.tests.PortalTests.test_database_constraints) ... ok
+test_duplicate_codes_and_accounts (portal.tests.PortalTests.test_duplicate_codes_and_accounts) ... ok
+test_exclusive_roles (portal.tests.PortalTests.test_exclusive_roles) ... ok
+test_hours_boundaries_and_round_trip (portal.tests.PortalTests.test_hours_boundaries_and_round_trip) ... ok
+test_hours_precision (portal.tests.PortalTests.test_hours_precision) ... ok
+test_reload_preserves_edits (portal.tests.PortalTests.test_reload_preserves_edits) ... ok
+test_renamed_sheet_conflict_preserves_data (portal.tests.PortalTests.test_renamed_sheet_conflict_preserves_data) ... ok
+test_reporting_and_ownership (portal.tests.PortalTests.test_reporting_and_ownership) ... ok
+test_required_manager_and_protection (portal.tests.PortalTests.test_required_manager_and_protection) ... ok
+test_role_conflicts_on_bulk_insert (portal.tests.PortalTests.test_role_conflicts_on_bulk_insert) ... ok
+test_role_conflicts_on_update (portal.tests.PortalTests.test_role_conflicts_on_update) ... ok
+test_valid_statuses_and_timestamps (portal.tests.PortalTests.test_valid_statuses_and_timestamps) ... ok
+test_workbook (portal.tests.PortalTests.test_workbook) ... ok
+test_workbook_accounts_and_repeated_imports (portal.tests.PortalTests.test_workbook_accounts_and_repeated_imports) ... ok
+test_two_requests_generate_one_populated_week (portal.test_pb02_suggestions.ConcurrentSuggestionTests.test_two_requests_generate_one_populated_week) ... ok
+test_two_connections_load_one_draft (portal.test_pb02_week.ConcurrentDraftTests.test_two_connections_load_one_draft) ... ok
+test_upgrade_preserves_existing_sheet_suggestion_and_triggers (portal.test_pb03_data.StorageMigrationTests.test_upgrade_preserves_existing_sheet_suggestion_and_triggers) ... ok
+test_one_save_from_two_tabs (portal.test_pb03_workflow.ConcurrentManualTests.test_one_save_from_two_tabs) ... ok
+test_two_different_saves (portal.test_pb03_workflow.ConcurrentManualTests.test_two_different_saves) ... ok
+test_manual_save_racing_with_send (portal.test_pb04_submission.ConcurrentSendTests.test_manual_save_racing_with_send) ... ok
+test_two_tabs_send_at_the_same_moment (portal.test_pb04_submission.ConcurrentSendTests.test_two_tabs_send_at_the_same_moment) ... ok
+test_file_is_plain_json_with_fictional_data (portal.test_pb12_collection.SampleFileTests.test_file_is_plain_json_with_fictional_data) ... ok
+test_two_runs_at_once_save_each_activity_once (portal.test_pb12_database.OverlappingRunTests.test_two_runs_at_once_save_each_activity_once) ... ok
+test_upgrade_0012_only_adds_columns_and_one_trigger (portal.test_pb12_database.UpgradeTests.test_upgrade_0012_only_adds_columns_and_one_trigger)
+The corrections after the review: 0011 to 0012 and back, with collected activity. ... ok
+test_upgrade_0013_only_adds_three_triggers (portal.test_pb12_database.UpgradeTests.test_upgrade_0013_only_adds_three_triggers)
+The value checks: 0012 to 0013 and back. No table is rebuilt. ... ok
+test_upgrade_keeps_every_record_and_trigger (portal.test_pb12_database.UpgradeTests.test_upgrade_keeps_every_record_and_trigger)
+Stage 06: 0010 to 0011 and back, with existing PB-01 to PB-11 records. ... ok
+test_percentages (portal.test_pb12_progress.PercentageTests.test_percentages)
+AC02 ... ok
+test_two_requests_for_one_week_after_a_reference_collision (portal.test_pre_pb04_week.ConcurrentCollisionTests.test_two_requests_for_one_week_after_a_reference_collision) ... ok
+Ran 458 tests in 239.583s
+OK
+System check identified no issues (0 silenced).
+exit code 0

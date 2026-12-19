@@ -47,5 +47,7 @@ urlpatterns = [
         "manager/projects/<str:project_id>/tasks/load-jira/",
         views.project_load_jira, name="project_load_jira",
     ),
+    path("manager/projects/<str:project_id>/progress/", views.project_progress, name="project_progress"),
+    path("manager/projects/<str:project_id>/progress/collect/", views.project_collect, name="project_collect"),
     path("sign-out/", views.sign_out, name="sign_out"),
 ]
