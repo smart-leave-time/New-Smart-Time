@@ -324,6 +324,24 @@ class F09SampleFileTests(ReviewCase):
                 saved = ProjectActivity.objects.filter(activity_type="commit").values_list("source_id", flat=True)
                 self.assertEqual(set(saved), {"before", "after"})
 
+    def test_unreadable_project_name_in_a_pb02_record_does_not_stop_the_others(self):
+        """BR-10 also applies to meetings and Jira work, not only to the sample file."""
+        names = {"embedded NUL": "Portal\x00hidden", "too long": "P" * 101, "empty": ""}
+        for records in (CalendarMeeting.objects.filter(meeting_id="MT01"),
+                        JiraTaskActivity.objects.filter(task_id="JT03")):
+            self.assertEqual(records.count(), 1)
+            for problem, name in names.items():
+                with self.subTest(source=records.model.__name__, problem=problem):
+                    ProjectActivity.objects.all().delete()
+                    CollectionRun.objects.all().delete()
+                    records.update(project_name=name)
+                    self.collect()
+                    run = CollectionRun.objects.get()
+                    self.assertEqual((run.outcome, run.read_count), ("success", 46))
+                    self.assertEqual((run.new_count, run.invalid_count), (25, 5))
+            ProjectActivity.objects.all().delete()
+            records.update(project_name="Portal")
+
     def test_unreadable_employee_and_project_text_is_unmatched(self):
         self.use_file(json.dumps({"environments": [
             group([commit("a", employee="E01\ud800"), commit("b")]), group([commit("c")], project="PR\ud800"),

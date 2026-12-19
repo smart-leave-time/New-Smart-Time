@@ -185,6 +185,8 @@ def pb02_activity(lookups, source, now):
     project = lookups.projects.get(source.project_code)
     if project is None:
         raise LeftOut(UNMATCHED, "Unknown project")
+    # The link keeps a copy of this name, so the database must be able to store it (BR-10).
+    text({"project name": source.project_name}, "project name")
     if project.pk not in lookups.names.get(project_name_key(source.project_name), {project.pk}):
         raise LeftOut(UNMATCHED, "Project ID and name do not agree")
     meeting = isinstance(source, CalendarMeeting)
@@ -203,13 +205,15 @@ def pb02_activity(lookups, source, now):
         if datetime.combine(source.meeting_date, source.end_time, SRI_LANKA) > local:
             raise LeftOut(SKIPPED, "Has not happened yet")
         return ProjectActivity(environment=environment, employee_id=source.employee_id,
-                               activity_type=ActivityType.MEETING, meeting=source)
+                               activity_type=ActivityType.MEETING, meeting=source,
+                               source_project_name=source.project_name)
     if not source.logged_hours and not source.has_activity:
         raise LeftOut(SKIPPED, "No work was recorded")
     if source.activity_date > local.date():
         raise LeftOut(SKIPPED, "Has not happened yet")
     return ProjectActivity(environment=environment, employee_id=source.employee_id,
-                           activity_type=ActivityType.JIRA, jira_work=source)
+                           activity_type=ActivityType.JIRA, jira_work=source,
+                           source_project_name=source.project_name)
 
 
 def pb02_records(project):
