@@ -12,7 +12,7 @@
         {% endfor %}
     </dl>
     {% if sheet.opening_hours %}
-        <p>The weekly total also includes {{ sheet.opening_hours|floatformat:2 }} h of earlier work without daily dates.</p>
+        <p>The weekly total also includes {{ sheet.opening_hours|floatformat:2 }} h of earlier work without daily dates. Do not add or confirm that work again.</p>
     {% endif %}
     {% if calculated_total != sheet.total_hours %}
         <p class="feedback error" role="alert">The stored total differs from the entries. Please ask for a review before saving.</p>
