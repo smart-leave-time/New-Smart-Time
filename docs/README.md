@@ -1,21 +1,23 @@
-# Smart Time and Leave Assistance
+# Project documentation
 
-**[Download all three study packs](PB01-PB03-Study-Materials.zip)** · [Project setup](../README.md)
+[Run the portal](../README.md) · [Overall use case](Overall-Diagrams/Sprint-1-Use-Case.drawio) · [Diagram notes](Overall-Diagrams/README.md) · [Study plan](Planning/Study-Plan.md)
 
-Start with PB-01 and follow Ravi’s timesheet through all three features. Each two-page guide includes a worked example, a map of the Django code and four viva questions.
+| Feature | Scope | Requirements | Design | Development | Testing | Study |
+| --- | --- | --- | --- | --- | --- | --- |
+| [PB01](PB01/README.md) | Implemented | [Rules](PB01/01-Requirements/) | [Diagrams](PB01/02-Design/) | [Code notes](PB01/03-Development/) | [QA](PB01/04-Testing/) | [Guides](PB01/05-Study-Materials/) |
+| [PB02](PB02/README.md) | Implemented | [Rules](PB02/01-Requirements/) | [Diagrams](PB02/02-Design/) | [Code notes](PB02/03-Development/) | [QA](PB02/04-Testing/) | [Guides](PB02/05-Study-Materials/) |
+| [PB03](PB03/README.md) | Implemented | [Rules](PB03/01-Requirements/) | [Diagrams](PB03/02-Design/) | [Code notes](PB03/03-Development/) | [QA](PB03/04-Testing/) | [Guides](PB03/05-Study-Materials/) |
+| [PB04](PB04/README.md) | Implemented | [Rules](PB04/01-Requirements/) | [Diagrams](PB04/02-Design/) | [Code notes](PB04/03-Development/) | [QA](PB04/04-Testing/) | [Guides](PB04/05-Study-Materials/) |
+| [PB05](PB05/README.md) | Planned | — | [Diagrams](PB05/02-Design/) | — | — | — |
+| [PB11](PB11/README.md) | Implemented | [Rules](PB11/01-Requirements/) | [Diagrams](PB11/02-Design/) | [Code notes](PB11/03-Development/) | [QA](PB11/04-Testing/) | [Guides](PB11/05-Study-Materials/) |
+| [PB12](PB12/README.md) | Implemented | [Rules](PB12/01-Requirements/) | [Diagrams](PB12/02-Design/) | [Code notes](PB12/03-Development/) | [QA](PB12/04-Testing/) | [Guides](PB12/05-Study-Materials/) |
 
-| Backlog | First question to answer | Study materials |
-| --- | --- | --- |
-| [PB-01 · Sign-in and access](PB01/Requirements.md) | Why can Ravi open his draft while his manager cannot? | [Quick PDF](PB01/Study-Materials/00-Start-Here.pdf) · [Lessons](PB01/Study-Materials/README.md) · [ZIP](PB01/PB01-Study-Materials.zip) |
-| [PB-02 · Weekly suggestions](PB02/Requirements.md) | How can a fresh draft have 16 suggested hours and zero recorded hours? | [Quick PDF](PB02/Study-Materials/00-Start-Here.pdf) · [Lessons](PB02/Study-Materials/README.md) · [ZIP](PB02/PB02-Study-Materials.zip) |
-| [PB-03 · Employee decisions](PB03/README.md) | Why does Ravi see 4.25 hours for one week and 12.25 hours on his dashboard? | [Quick PDF](PB03/Study-Materials/00-Start-Here.pdf) · [Lessons](PB03/Study-Materials/README.md) · [ZIP](PB03/PB03-Study-Materials.zip) |
+## Proposed scope · awaiting review
 
-## Find project documents
+[Product backlog](Planning/Product%20Backlog%20-%20Sprint%202%20Proposal.xlsx) · [Sprint backlog and Jira wording](Planning/Sprint-Backlog.md)
 
-| Backlog | Requirements and examples | Reports and review |
-| --- | --- | --- |
-| PB-01 | [Access rules and diagrams](PB01/Planning/) · [Sample records](PB01/Sample-Data.xlsx) | [Stage 07 review](PB01/Stage-07-Review/Review-and-demo.md) · [Viva questions](PB01/Stage-07-Review/Viva.md) |
-| PB-02 | [Business rules, UML and wireframe](PB02/Planning/) · [Sample records](PB02/PB02-Sample-Data.xlsx) | [Developer tests](PB02/Reports/Stage-06-Developer-Test-Report.md) · [Screenshots](PB02/Reports/Stage-05-Screenshots/) |
-| PB-03 | [Requirements](PB03/Requirements.md) · [BA materials](PB03/Planning/BA/) · [Sprint tracker](PB03/Planning/Scrum-Master/01-Sprint-Tracker.md) | [Completion report](PB03/Reports/Completion-Report.md) · [Developer overview](PB03/Developer-Documents/Technical-Overview.md) · [QA instructions](PB03/QA-Handover/QA-README.md) · [Team ZIPs](PB03/Reports/Handovers/) |
+## Reading the records
 
-The **Study-Materials** folders hold the PDFs. PB-02 and PB-03 also have searchable copies under **Markdown**. The original files in the [PB-01 archive](PB01/Archive/) and [PB-03 archive](PB03/Archive/) are useful for tracing earlier decisions. Start with the lessons for the finished examples.
+PB05 has design material only. Leave features are planned for Sprint 2. QA sign-off is separate from implementation.
+
+[Historical audits and archives](audits/) retain earlier reports, original evidence and superseded files. Older PDFs, command output and ZIPs may show earlier paths or test counts. Use the current feature links above for navigation.

@@ -6,7 +6,7 @@ Version 2.6 · 19 December 2026 · Branch `feature/pb12-activity-monitoring`. Ea
 
 PB12 collects commits, Jira work, meetings and test runs from sample data. Each project manager sees one progress page with task completion, activity, test results and the latest work of each team member.
 
-The three criteria in *Product Backlog.xlsx*, D8, passed the [developer checks](Final-Verification-Report.md). For AC03 the manager sees **Delayed** in the project list, on the project page and on the progress page after the local project end date until the project is Completed. This reading is pending BA confirmation. Tasks have no deadlines.
+The three criteria in *Product Backlog.xlsx*, D8, passed the [developer checks](04-Testing/Final-Verification-Report.md). For AC03 the manager sees **Delayed** in the project list, on the project page and on the progress page after the local project end date until the project is Completed. This reading is pending BA confirmation. Tasks have no deadlines.
 
 ## Status
 
@@ -16,29 +16,29 @@ The three criteria in *Product Backlog.xlsx*, D8, passed the [developer checks](
 | Automated tests | 476 passed: 346 earlier, 125 for PB12, 5 for PB11 |
 | Browser checks | Chrome at 320 to 1366 px. Edge for the version before the last corrections |
 | Manual QA | **Not done.** 26 checks are ready for Nusaiba |
-| BA confirmation | **Open.** D-01, D-04 and D-06 through D-12. [Decision list](01-Business-Analyst/Requirements.md) |
+| BA confirmation | **Open.** D-01, D-04 and D-06 through D-12. [Decision list](01-Requirements/Requirements.md) |
 | Review | The first version was reviewed independently. The last review (R01 to R13) was made by the tool that wrote most of the code. **No independent sign-off on this version** |
-| Known limitations | Session messages (F05), a database that stays locked (F07), two commands typed directly into the database file (R04, R05) and seven rules without their own test (R10). See [Implementation notes](02-Developer/Implementation-Notes.md), section 7 |
+| Known limitations | Session messages (F05), a database that stays locked (F07), two commands typed directly into the database file (R04, R05) and seven rules without their own test (R10). See [Implementation notes](03-Development/Implementation-Notes.md), section 7 |
 | Database on Sanjay's computer | At migration 0014 with complete project IDs. Nothing collected there yet |
-| GitHub and Jira | Branch pushed. **No pull request, not merged, Jira not changed** |
+| GitHub and Jira | Merged in [PR #10](https://github.com/smart-leave-time/New-Smart-Time/pull/10). See Jira for the current board. |
 
-Details and limitations are in the [Final verification report](Final-Verification-Report.md).
+Details and limitations are in the [Final verification report](04-Testing/Final-Verification-Report.md).
 
 ## Where to start
 
 | You are | Read first | Then |
 | --- | --- | --- |
-| Warun, Business Analyst | [Requirements](01-Business-Analyst/Requirements.pdf), section 22 | [Business rules](01-Business-Analyst/Business-Rules.pdf), [Activity diagram](01-Business-Analyst/Activity-Diagram.pdf) |
-| Sanjay, Developer | [Technical study guide](02-Developer/Technical-Study-Guide.pdf) | [Demo and viva guide](02-Developer/Demo-and-Viva-Guide.pdf) |
-| Nusaiba, QA | [QA handover](02-Developer/QA-Handover.pdf) | [Manual testing checklist](03-QA/Manual-Testing-Checklist.xlsx) |
-| Miyashi, Scrum Master | [Definition of Done](04-Scrum-Master/Definition-of-Done.pdf) | [Risk and impediment register](04-Scrum-Master/Risk-and-Impediment-Register.xlsx) |
-| Reviewer or lecturer | [Final verification report](Final-Verification-Report.md) | [Technical design](02-Developer/Technical-Design.pdf) |
+| Warun, Business Analyst | [Requirements](01-Requirements/Requirements.pdf), section 22 | [Business rules](01-Requirements/Business-Rules.pdf), [Activity diagram](02-Design/Activity-Diagram.pdf) |
+| Sanjay, Developer | [Technical study guide](05-Study-Materials/Technical-Study-Guide.pdf) | [Demo and viva guide](05-Study-Materials/Demo-and-Viva-Guide.pdf) |
+| Nusaiba, QA | [QA handover](04-Testing/QA-Handover.pdf) | [Manual testing checklist](04-Testing/Manual-Testing-Checklist.xlsx) |
+| Miyashi, Scrum Master | [Definition of Done](01-Requirements/04-Scrum-Master/Definition-of-Done.pdf) | [Risk and impediment register](01-Requirements/04-Scrum-Master/Risk-and-Impediment-Register.xlsx) |
+| Reviewer or lecturer | [Final verification report](04-Testing/Final-Verification-Report.md) | [Technical design](02-Design/Technical-Design.pdf) |
 
 ## How PB12 fits into the system
 
 The manager creates a project and the employees work in their tools. From there two separate paths read the same meeting and Jira records:
 
-- **Progress:** the schedule collects activity and the manager monitors the project (PB12).
+- **Progress:** the manager or a separately configured schedule collects activity and the manager monitors the project (PB12).
 - **Timesheet:** the portal offers suggestions, the employee reviews them and submits the week (PB02 to PB04).
 
 Neither path waits for the other.
@@ -79,22 +79,10 @@ Copy-Item -LiteralPath db.sqlite3 -Destination "backups\db-before-pb12-$(Get-Dat
 
 ### See the page
 
-Sign in as the project's manager, open **Projects**, a project, then **View progress**. For testing, follow the [QA handover](02-Developer/QA-Handover.md), because two checks come before the first collection.
+Sign in as the project's manager, open **Projects**, a project, then **View progress**. For testing, follow the [QA handover](04-Testing/QA-Handover.md), because two checks come before the first collection.
 
-To collect every 15 minutes, follow the [Scheduling guide](02-Developer/Scheduling-Guide.pdf). No schedule has been registered.
+To collect every 15 minutes, follow the [Scheduling guide](03-Development/Scheduling-Guide.pdf). No schedule has been registered.
 
 ## Contents
 
-| Folder or file | Contents |
-| --- | --- |
-| [01-Business-Analyst](01-Business-Analyst/) | Requirements, stories, rules, access, sample data, diagrams, wireframes |
-| [02-Developer](02-Developer/) | Design, database, logic, scheduling, tests, study guide, viva guide, Git history |
-| [03-QA](03-QA/) | Test plan, cases, traceability, execution, checklist, defects, evidence, sign-off form |
-| [04-Scrum-Master](04-Scrum-Master/) | Backlog extract, tasks, Ready, Done, risks, review, retrospective |
-| [Evidence](Evidence/) | Original test output and screenshots |
-| [Development progress](Development-Progress.md) | Stages 00 to 18 |
-| [Documentation consistency report](Documentation-Consistency-Report.pdf) | How the documents were compared |
-| [Final verification report](Final-Verification-Report.md) | Every requirement with evidence and status |
-| [Independent reassessment brief](Independent-Reassessment-Brief.md) | Task for the second independent review |
-
-Edit the `.md`, `.drawio` and `.xlsx` files. The PDFs are made from them.
+See the [feature index](../README.md) for requirements, design, development, tests and study materials.
