@@ -53,7 +53,7 @@ The phrase “only confirmed and manual hours” describes new work. Migration 0
 
 ## PB011 / PB11
 
-The [original criteria](../PB11/Requirements.md) dated 16 December define AC1–AC13. The [PB011 requirements](../PB011/01-Business-Analyst/Requirements.md), [stories](../PB011/01-Business-Analyst/User-Stories-and-Acceptance-Criteria.md), [rules](../PB011/01-Business-Analyst/Business-Rules.md), access tables, use-case, sequence, activity, wireframes, developer design and QA and Scrum workbooks expand this record. The number on FR, BR and AC corresponds for 01–13. US-01 covers the manager, US-02 the employee, US-03 the demo operator. AC14–16 correspond to NFR01–03 and BR14–16 and remain proposals.
+The [original criteria](../PB11/Requirements.md) dated 16 December define AC1–AC13. The [PB011 requirements](../PB11/Archive/2026-12-17/01-Business-Analyst/Requirements.md), [stories](../PB11/Archive/2026-12-17/01-Business-Analyst/User-Stories-and-Acceptance-Criteria.md), [rules](../PB11/Archive/2026-12-17/01-Business-Analyst/Business-Rules.md), access tables, use-case, sequence, activity, wireframes, developer design and QA and Scrum workbooks expand this record. The number on FR, BR and AC corresponds for 01–13. US-01 covers the manager, US-02 the employee, US-03 the demo operator. AC14–16 correspond to NFR01–03 and BR14–16 and remain proposals.
 
 | Criteria | Expected workflow or exception | Observed implementation | Checks | Result |
 | --- | --- | --- | --- | --- |
@@ -77,7 +77,7 @@ The [original criteria](../PB11/Requirements.md) dated 16 December define AC1–
 
 The case-insensitive name rule fails for the accented pair. Overload is advisory and still saves. AC8's warning exists but can land above the viewport, so proposed feedback quality fails. Completion prevents five manager operations. Archived members can still be selected for a task because the assignment row still exists. The employee view filters inactive assignments, so the task can be invisible. Active membership on a completed project can still display links. No policy establishes broader deletion prevention. Confirm eligibility and retention before changing behaviour.
 
-The separate `PB-11-Manual-Test-Cases-Sprint-1.xlsx` has 26 earlier cases. It expects typed IDs, mandatory end dates, client, budget or billing fields, refusal of duplicate assignments, an End action and task reassignment. The working design uses generated IDs, optional end dates, assignment updates and an active flag. PR004 starts with E01. The older case uses E02. Retain both versions and identify which will govern acceptance. The original guide's 27-file description differs from the 28-file Git change. See the earlier [consistency review](../PB011/Documentation-Consistency-Report.pdf).
+The separate `PB-11-Manual-Test-Cases-Sprint-1.xlsx` has 26 earlier cases. It expects typed IDs, mandatory end dates, client, budget or billing fields, refusal of duplicate assignments, an End action and task reassignment. The working design uses generated IDs, optional end dates, assignment updates and an active flag. PR004 starts with E01. The older case uses E02. Retain both versions and identify which will govern acceptance. The original guide's 27-file description differs from the 28-file Git change. See the earlier [consistency review](../PB11/Archive/2026-12-17/Documentation-Consistency-Report.pdf).
 
 ## Data definitions and diagrams
 

@@ -1,3 +1,5 @@
+> Historical draft from 17 December 2026. For current field definitions, project ID rules and links, see the [PB11 index](../../README.md). The release and Jira statements below describe the original review date.
+
 # PB011 · Project setup, work environments and assignment
 
 **Smart Time and Leave Assistance** · v1.0 · 17 December 2026 · AI draft pending role review
@@ -20,7 +22,7 @@ The repository uses PB-11. Its requirements, migration 0006, feature commit and 
 
 ## Current status
 
-The implementation commit 6f1b73b5413f5252801e4ee223cb071e585f2da4 was merged via pull request #5 into main at 1fe2e228db1a3da2a6a9524ad5a2f02cb4c26ab6. This documentation is uncommitted. The original [PB-11 requirements](../PB11/Requirements.md) and older packages remain intact.
+The implementation commit 6f1b73b5413f5252801e4ee223cb071e585f2da4 was merged via pull request #5 into main at 1fe2e228db1a3da2a6a9524ad5a2f02cb4c26ab6. This documentation is uncommitted. The original [PB-11 requirements](../../Requirements.md) and older packages remain intact.
 
 229 Django tests passed, including 51 PB-11 tests and 178 earlier tests. Zero failures, errors or skips. Chrome produced five passing observations and three findings. All 48 independent manual cases are Not Run. **Ready for QA handover. Release and sprint closure are pending.**
 
@@ -47,7 +49,7 @@ Counts refer to physical files. Verification covers format, layout and cross-ref
 
 ## File index
 
-All links are relative to docs/PB011/. This index is [docs/PB011/README.md](README.md). The shared report is [docs/PB011/Documentation-Consistency-Report.pdf](Documentation-Consistency-Report.pdf).
+All links are relative to docs/PB11/Archive/2026-12-17/. This index is [docs/PB11/Archive/2026-12-17/README.md](README.md). The shared report is [docs/PB11/Archive/2026-12-17/Documentation-Consistency-Report.pdf](Documentation-Consistency-Report.pdf).
 
 ### 01-Business-Analyst · Warun
 
