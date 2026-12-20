@@ -46,10 +46,42 @@ These questions cannot be answered from the code or from the approved documents.
 
 | # | Question | What the portal does today |
 | --- | --- | --- |
-| P11-1 | **Wording changed on 20 December 2026 and not confirmed by the BA:** AC3 and AC4 (only an active member receives a new task) and AC10 (Load Jira tasks needs the project ID and the name) | The code follows the stricter wording. Older tasks of an inactive member stay |
+| P11-1 | AC3, AC4 and AC10: the approved wording is unchanged, but the code follows a stricter reading. See the three decisions below | See D1, D2 and D3 |
 | P11-2 | The environment "reference" in the BA diagram | Not stored |
 | P11-3 | May an employee whose account is deactivated still be assigned to a project? | They are offered for the team |
 | P11-4 | After a rename, should matching use the project ID alone? | ID and name must both match |
+
+### The three PB11 decisions (D1 to D3)
+
+The approved wording of AC3, AC4 and AC10 was **not** changed in the documents. The code of pull request 14 follows the stricter reading in the right-hand column. The BA decides each point; the developer recommends the first option each time. If the BA chooses another option, the code is changed before the pull request is merged.
+
+**D1 · AC3: can an inactive member receive a new task?**
+Approved: "Assignments can be marked inactive."
+
+| Option | Effect |
+| --- | --- |
+| **A. No (recommended, built)** | An inactive member is not offered in the task form, and the form, the model and the database refuse the task. Tasks they already have stay and can be updated |
+| B. Yes | The old behaviour. A manager can give a task to somebody who cannot open the project, so nobody sees it |
+
+**D2 · AC4: does an inactive assignment count as "on the project team", and what happens to open tasks when a member becomes inactive?**
+Approved: "The assignee must be on the project team."
+
+| Option | Effect |
+| --- | --- |
+| **A. Active members only; old tasks keep their assignee (recommended, built)** | The manager sees the task and can reassign it |
+| B. Inactive members count as on the team | Same as D1 option B |
+| C. Open tasks are unassigned when the member becomes inactive | Needs new code and a rule for the history of the task |
+
+**D3 · AC10: may Load Jira tasks use Jira work that has no project ID?**
+Approved: the Jira `project_name` matches the project name, ignoring case; a recorded project ID must also agree; older name-only rows pass additional ownership checks.
+
+| Option | Effect |
+| --- | --- |
+| **A. The project ID and the name must both match; work without an ID is not loaded (recommended, built)** | A project name that is used again after a rename cannot take over another project's private work. The work stays in the database and is used as soon as it has an ID. After a rename the Jira name must be updated too (P11-4) |
+| B. Keep the name-only fallback with the ownership checks | The older behaviour. It needed about 30 lines of guesses (sample file, manager, old teams), and still depended on the order in which the sample data was loaded |
+| C. The project ID alone | Survives a rename. The name is no longer a check |
+
+Tests: `UnidentifiedJiraWorkTests` and `JiraWorkOfAnotherProjectTests` (a name used again, and work with the ID of another project) fail when the ID check is removed.
 
 ## 6. PB12
 

@@ -15,7 +15,7 @@ Sprint 1 review · 20 December 2026 · branch `docs/sprint1-corrections`, built 
 | Problem | Where | Action |
 | --- | --- | --- |
 | Trigger counts and migration numbers did not include the two migrations of this review | PB11 and PB12 documents, root README | 59 became 62 triggers, and the newest migration is `0016_pb12_linked_ids` on the Sprint 1 branch |
-| An inactive team member could be given a new task, and the documents did not say who may receive one | PB11 Requirements (AC3, AC4), Data dictionary, Validation rules, tests list | Rule documented and tested (migration `0015_pb11_active_assignee`) |
+| An inactive team member could be given a new task, and the documents did not say who may receive one | PB11 Data dictionary, Validation rules, tests list; PB11 Requirements keep the approved AC3 and AC4 and list open decisions D1 to D3 | Rule documented as the code behaves, and tested (migration `0015_pb11_active_assignee`) |
 | Jira work was matched by project name alone in some cases, and the documents promised ID and name | PB11, PB12 | Now true in the code, and the documents say "ID and name both" |
 | REPLACE could skip the delete rules, and the linked record IDs could change | PB12 Business rules R04 and R05, Database design | Documented, with the `recursive_triggers` setting (migration `0016_pb12_linked_ids`) |
 | Created and updated dates shown in UTC | PB01 Requirements, Implementation notes | Now Sri Lanka time, in the code and in the notes |
@@ -33,7 +33,7 @@ Sprint 1 review · 20 December 2026 · branch `docs/sprint1-corrections`, built 
 | Item | Reason |
 | --- | --- |
 | BA diagrams, Sprint backlog, Product backlog proposal | They belong to the BA. Problems are listed in `Diagram-Discrepancies.md` |
-| Dated audit and QA reports, with their old file names and numbers (for example the 476-test and 501-test reports of an earlier day) | They record a date. A reader sees in the file name and header when they were written. Old paths inside them are not links; every real link works |
+| Dated audit and QA reports, with their old file names and numbers (for example the 476-test report of PB12) | They record a date. A reader sees in the file name and header when they were written. Old paths inside them are not links; every real link works |
 | `Completion-Report.md` of PB03 (the list of the ZIP contents) | Taken from PR #12 as it is |
 | PB05 requirements and the Sprint 2 proposal | Not built; no code claims them |
 

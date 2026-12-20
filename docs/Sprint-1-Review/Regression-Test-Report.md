@@ -10,8 +10,8 @@ This is the only document that holds the current test numbers. Other documents l
 | --- | --- | --- | --- | --- |
 | `main` before this review (commit 510cc09) | `main` | 476 | OK | 317 s |
 | PR #12 and PR #13 merged locally | `sim/pr13-into-pr12` | 476 | OK | 196 s |
-| Sprint 1 with the corrections | `fix/sprint1-corrections` | **501** | OK | 179 s |
-| Sprint 2 (provisional: leave data) | `feature/pb07-leave-data` | **510** | OK | 202 s |
+| Sprint 1 with the corrections | `fix/sprint1-corrections` | **506** | OK | 207 s |
+| Sprint 2 (provisional: leave data) | `feature/pb07-leave-data` | **515** | OK | S2TIME |
 
 Every run also had `manage.py check` with no issues, and `makemigrations --check` with no changes.
 
@@ -20,10 +20,10 @@ Every run also had `manage.py check` with no issues, and `makemigrations --check
 | From | To | Reason |
 | --- | --- | --- |
 | 476 | 476 | PR #12 and PR #13 change only documents and one path in a test. The PB02 sample workbook is found at `docs/PB02/01-Requirements/PB02-Sample-Data.xlsx` in the merged tree, and the suite passes |
-| 476 | 501 | 25 new tests: 23 for the corrections of this review and 2 for the loader fixes of the independent session (table 3) |
-| 501 | 510 | 9 tests of the leave data (`portal/test_pb01_leave_data.py`). They moved with the leave feature to the Sprint 2 branch |
+| 476 | 506 | 30 new tests: 23 for the corrections of this review, 2 for the loader fixes of the independent session, and 5 added after the review of pull request 14 (two for Jira matching, three for the connection setting). See table 3 |
+| 506 | 515 | 9 tests of the leave data (`portal/test_pb01_leave_data.py`). They moved with the leave feature to the Sprint 2 branch |
 
-The earlier local working copy passed **510 tests**. Nine of them test the leave data, which Option B moved out of Sprint 1. So the Sprint 1 count is 501. **No test was removed or made weaker.** The 510 is reached again on the Sprint 2 branch (501 + 9). A few existing tests were adjusted on the Sprint 1 branch, because they asserted the old behaviour (the Jira matching) or used a renamed constant. Each adjustment is explained in its commit message.
+The earlier local working copy passed **510 tests**. Nine of them test the leave data, which Option B moved out of Sprint 1. The first Sprint 1 branch therefore had 501. Five tests were added after the review of pull request 14, so Sprint 1 now has **506** and Sprint 2 has **515** (506 + 9). **No test was removed or made weaker.** A few existing tests were adjusted on the Sprint 1 branch, because they asserted the old behaviour (the Jira matching) or used a renamed constant. Each adjustment is explained in its commit message.
 
 ## 2. Test count after each commit
 
@@ -40,6 +40,9 @@ Each commit of `fix/sprint1-corrections` was checked out alone and run with `che
 | 7 | `2b1af95` | Loaders refuse sample IDs that belong to other data | 499 | OK |
 | 8 | `4216677` | PB03: opening hours explained and tested | 501 | OK |
 | 9 | `e92c18e` | Admin: one view-only base; unused import removed | 501 | OK |
+| 10 | `2628bb0` | Tests: Jira work of another project or without an ID is never shared | not run alone | The branch tip below was run |
+| 11 | `740a5eb` | Comment of `load_pb02_data` corrected (leave balances) | not run alone | The branch tip below was run |
+| 12 | `7c2cd78` | Tests: every application connection has recursive triggers on | 506 at this tip | OK |
 
 ## 3. The new tests
 
@@ -48,11 +51,11 @@ Each commit of `fix/sprint1-corrections` was checked out alone and run with `che
 | `test_sprint1_views.py` | 2 | A refused entry action shows the portal's "Access denied." page, also to a manager |
 | `test_sprint1_dates.py` | 1 | Created and updated dates are days in Sri Lanka |
 | `test_sprint1_inactive_members.py` | 8 | An inactive member is not offered, cannot be saved in the form, the model or the database, and keeps older tasks |
-| `test_sprint1_jira_matching.py` | 2 | Jira work without a project ID is not given to a project of the same name |
-| `test_sprint1_linked_records.py` | 8 | REPLACE keeps IDs and delete rules, linked IDs do not change, 0014 to 0016 and back keep every row and trigger |
+| `test_sprint1_jira_matching.py` | 4 | Jira work without a project ID is not given to a project of the same name. A name used again after a rename gets only the work with its own ID, and work with another project's ID is never loaded |
+| `test_sprint1_linked_records.py` | 11 | REPLACE keeps IDs and delete rules, linked IDs do not change, 0014 to 0016 and back keep every row and trigger. The connection of the application, a new connection and the connection of another thread have `recursive_triggers` on |
 | `test_sprint1_loaders.py` | 2 | The two loaders refuse sample IDs that belong to other data |
 | `test_sprint1_opening_hours.py` | 2 | Opening hours are kept, counted once and explained |
-| **Total** | **25** | |
+| **Total** | **30** | |
 
 ### Do the new tests fail on the old code?
 
