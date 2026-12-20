@@ -17,7 +17,8 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        # The JSON snapshot keeps the workbook's column order. load_demo_data adds the leave balances.
+        # The JSON snapshot keeps the workbook's column order.
+        # Run load_demo_data first: it creates the employees that these records belong to.
         data = json.loads(SAMPLE_FILE.read_text(encoding="utf-8"))
         employees = EmployeeProfile.objects.in_bulk(field_name="employee_id")
         missing = set(data["schedules"]) - employees.keys()
