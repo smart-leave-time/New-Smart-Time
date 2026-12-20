@@ -11,6 +11,7 @@ Updated 20 December 2026.
 | Know what works, what is open and what was corrected | [Sprint 1 review](Sprint-1-Review/Overall-Development-Review.md) |
 | Check a backlog criterion against the code and the tests | [Requirements-Traceability.xlsx](Sprint-1-Review/Requirements-Traceability.xlsx) |
 | See Sprint 1 baseline / PB05 results | [Baseline regression](Sprint-1-Review/Regression-Test-Report.md) · [PB05 developer report](PB05/04-Testing/Developer-Test-Report.md) |
+| Host an online copy for QA | [PythonAnywhere QA environment](Deployment/PythonAnywhere-QA-Environment.md) |
 | Decide the open business questions | [Remaining BA decisions](Sprint-1-Review/Remaining-BA-Decisions.md) |
 | Know which diagrams are up to date | [Diagram discrepancies](Sprint-1-Review/Diagram-Discrepancies.md) |
 | Find a file that was moved or removed | [File cleanup report](Sprint-1-Review/File-Cleanup-Report.md) |
