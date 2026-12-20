@@ -6,12 +6,13 @@ The table of which tests failed before the corrections is in docs/Sprint-1-Revie
 from datetime import date
 from decimal import Decimal
 from io import StringIO
+from threading import Thread
 from uuid import uuid4
 
 from django.core.management import call_command
-from django.db import IntegrityError, connection, transaction
+from django.db import IntegrityError, connection, connections, transaction
 from django.db.migrations.executor import MigrationExecutor
-from django.test import TransactionTestCase
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 
 from .activities import collect_activities
@@ -197,3 +198,41 @@ class UpgradeTests(TransactionTestCase):
 
         self.migrate("0014_pb12_protect_history")
         self.assertEqual((self.rows(), triggers()), (old_rows, old_triggers))
+
+
+class ConnectionSettingTests(TestCase):
+    """PB-12: every database connection the application opens has recursive triggers on.
+
+    Without it SQLite's REPLACE removes a row without running the delete rules. The setting is made by
+    `init_command` in config/settings.py for each new connection. Tools outside Django do not use it.
+    """
+
+    @staticmethod
+    def recursive_triggers(wrapper):
+        with wrapper.cursor() as cursor:
+            cursor.execute("PRAGMA recursive_triggers")
+            return cursor.fetchone()[0]
+
+    def test_the_connection_of_the_application_has_it_on(self):
+        self.assertEqual(self.recursive_triggers(connection), 1)
+
+    def test_a_new_connection_of_the_application_has_it_on(self):
+        wrapper = connections.create_connection("default")
+        try:
+            self.assertEqual(self.recursive_triggers(wrapper), 1)
+        finally:
+            wrapper.close()
+
+    def test_the_connection_of_another_thread_has_it_on(self):
+        found = []
+
+        def read():
+            try:
+                found.append(self.recursive_triggers(connections["default"]))
+            finally:
+                connections.close_all()
+
+        thread = Thread(target=read)
+        thread.start()
+        thread.join()
+        self.assertEqual(found, [1])
