@@ -218,7 +218,7 @@ class TaskForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         field = self.fields["assignee"]
         field.queryset = EmployeeProfile.objects.filter(
-            project_assignments__project=self.instance.project,
+            project_assignments__project=self.instance.project, project_assignments__is_active=True,
         ).order_by("employee_id")
         field.empty_label = "Unassigned"
 

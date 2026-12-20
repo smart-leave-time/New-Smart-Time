@@ -138,14 +138,15 @@ def save_assignment(project, values):
 def load_jira_tasks(project):
     """Create one task per new Jira task ID with this project's name. Returns the count.
 
-    A name can be used again after a rename, so work with another project's ID is left out.
+    The task goes to the employee of its latest activity if they are active on the team.
+    Otherwise it is saved without an assignee, so the manager can see it.
     """
     write_lock()
     project = Project.objects.get(pk=project.pk)  # Recheck the saved status.
     if project.is_read_only:
         raise ValidationError(READ_ONLY_PROJECT)
 
-    team = set(project.assignments.values_list("employee_id", flat=True))
+    team = set(project.assignments.filter(is_active=True).values_list("employee_id", flat=True))
     existing = set(project.tasks.values_list("task_key", flat=True))
     grouped = {}
     for activity in matching_jira_work(project, project.name).order_by("activity_date", "pk"):

@@ -659,10 +659,19 @@ class ProjectTask(ValidatedRecord):
     def clean(self):
         super().clean()
         validate_open_project(self.project_id)
-        if self.assignee_id and not ProjectAssignment.objects.filter(
+        if not self.assignee_id:
+            return
+        member = ProjectAssignment.objects.filter(
             project_id=self.project_id, employee_id=self.assignee_id,
-        ).exists():
+        ).first()
+        if member is None:
             raise ValidationError({"assignee": "The assignee must be on the project team."})
+        # An inactive member keeps the tasks they already have, but never receives a new one.
+        already_theirs = ProjectTask.objects.filter(
+            pk=self.pk, project_id=self.project_id, assignee_id=self.assignee_id,
+        ).exists()
+        if not member.is_active and not already_theirs:
+            raise ValidationError({"assignee": "The assignee must be active on the project team."})
 
     def __str__(self):
         return f"{self.task_key} {self.title}"
