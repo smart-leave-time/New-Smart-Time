@@ -44,3 +44,36 @@ class UnidentifiedJiraWorkTests(ProjectCase):
         self.assertEqual(load_jira_tasks(self.new_alpha(self.m2)), 0)
         self.client.force_login(self.m2.user)
         self.assertNotContains(self.client.get(reverse("portal:project_detail", args=["AL2"])), "Private work")
+
+
+class JiraWorkOfAnotherProjectTests(ProjectCase):
+    """PB-11: Jira work is shared only with the project whose ID it carries."""
+
+    def beta(self, project_id, manager):
+        return Project.objects.create(
+            project_id=project_id, name="Beta", manager=manager, start_date=date(2026, 12, 1), status="active",
+        )
+
+    def jira(self, task_id, employee, code):
+        return JiraTaskActivity.objects.create(
+            task_id=task_id, employee=employee, activity_date=date(2026, 12, 8), task_title=task_id,
+            project_name="Beta", project_code=code, has_activity=True,
+        )
+
+    def test_a_name_used_again_after_a_rename_gets_only_work_with_its_own_ID(self):
+        old = self.beta("BE1", self.m1)
+        self.jira("J-1", self.e1, "BE1")
+        old.name = "Beta archive"
+        old.save()
+        new = self.beta("BE2", self.m2)
+        self.jira("J-2", self.e2, "BE2")
+        self.assertEqual(load_jira_tasks(new), 1)
+        self.assertEqual(set(new.tasks.values_list("task_key", flat=True)), {"J-2"})
+        # The old project keeps its work, but needs its Jira name to match again (BA question P11-4).
+        self.assertEqual(load_jira_tasks(old), 0)
+
+    def test_work_with_the_ID_of_another_project_is_never_loaded(self):
+        project = self.beta("BE1", self.m1)
+        self.jira("J-3", self.e1, "ZZ9")
+        self.assertEqual(load_jira_tasks(project), 0)
+        self.assertFalse(project.tasks.exists())
