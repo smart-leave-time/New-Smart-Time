@@ -18,10 +18,10 @@ PB-11 adds project setup next to the PB-01 to PB-03 timesheet code. No earlier m
 
 ## Rules worth remembering
 
-- **Jira name matching.** Project uniqueness and task import use `project_name_key` for Unicode and case matching. `matching_jira_work` also checks any supplied project ID. For older rows without IDs it checks for conflicting sample or saved codes, a different manager, assignments under other managers and links already collected by PB12. Supply an explicit ID for ambiguous records. See [PB12 implementation notes](../../PB12/03-Development/Implementation-Notes.md), section 8, and `test_pb11_name_reuse.py`. The rename warning uses the same filter. PB12 activity always requires a project ID.
+- **Jira matching.** `matching_jira_work` needs the same project ID and the same name. The name comparison uses `project_name_key`, so capital letters and Unicode forms do not matter. Work without a project ID stays unmatched. The rename warning uses the same filter. The tests are in `test_pb11_name_reuse.py` and `test_sprint1_jira_matching.py`.
 - **Capacity.** Weekly capacity is the sum of `EmployeeWorkingHours`. Planned load counts active assignments on projects that are not completed. A missing schedule is unknown capacity, never zero. The warning never blocks the save.
 - **Completed projects.** The view refuses first. The model and the SQLite guards repeat the rule for admin, scripts and races, for updates, inserts and (since 0009) deletes. In the admin a completed project and its items are view-only. There is no reopen path.
-- **Jira load.** Existing task keys are skipped, never overwritten. A manual task with the same key wins. The assignee is set only when the Jira employee is on the team.
+- **Jira load.** Existing task keys are skipped, never overwritten. A manual task with the same key wins. The assignee is set only when the Jira employee is active on the team.
 
 ## Reassessment fixes (18 December 2026)
 
@@ -37,8 +37,18 @@ An independent reassessment found seven defects (N01 to N07). All are fixed on `
 | N06 | At 320 to 360 px the over-capacity hours broke into one character per line. | The hours and badge share a `.load-line` group that wraps between words. |
 | N07 | Renaming a project could silently stop Jira task imports. | `renamed_activity_warning` warns only when the old name matched eligible Jira work. The rename is allowed. |
 
+## Sprint 1 review (20 December 2026)
+
+| Problem | Why it happened | Correction |
+| --- | --- | --- |
+| A manager could give a new task to an inactive member, and Load Jira tasks did the same. The employee could not open the project, so nobody saw the task | The form, the model, the loader and the database only asked “is there an assignment?”, not “is it active?” | All four now ask for an active assignment. Migration 0015 changes the two database rules. Earlier tasks stay as they are |
+| After a project was renamed and another project took the old name, Load Jira tasks could copy old tasks into the new project | Records without a project ID were matched by name only, with some extra checks that did not cover every case | The project ID and the name must both match. The extra checks were removed, so the code is shorter |
+| `INSERT OR REPLACE` on a completed project, typed directly into the database, could open it again | SQLite skips delete rules while it replaces a row | `PRAGMA recursive_triggers = ON` in `config/settings.py` |
+
+An open question for the BA: should Load Jira tasks still find the work after a rename? The project ID alone would be enough for that. Today the name must match as well, because AC10 says so.
+
 ## Maintenance
 
-Run `python manage.py test portal.test_pb11_models portal.test_pb11_access portal.test_pb11_views portal.test_pb11_fixes portal.test_pb11_name_reuse`, then the full suite. Any new PB-11 write should start its transaction with `write_lock()`. New tables avoid SQLite table rebuilds. If a later migration changes PB-11 constraints, suspend and recreate the PB-11 guards the same way 0005 does for PB-02.
+Run `python manage.py test portal.test_pb11_models portal.test_pb11_access portal.test_pb11_views portal.test_pb11_fixes portal.test_pb11_name_reuse portal.test_sprint1_inactive_members portal.test_sprint1_jira_matching`, then the full suite. Any new PB-11 write should start its transaction with `write_lock()`. New tables avoid SQLite table rebuilds. If a later migration changes PB-11 constraints, suspend and recreate the PB-11 guards the same way 0005 does for PB-02.
 
 `test_pb03_data.StorageMigrationTests` moved the test database back to 0005 and left it there, so any later migration broke the following `TransactionTestCase` classes. It now restores the latest migration in a cleanup. Its assertions are unchanged.
