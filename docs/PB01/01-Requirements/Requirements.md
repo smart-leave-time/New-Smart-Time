@@ -1,7 +1,5 @@
 # PB-01 · Centralized System
 
-[Start studying](../05-Study-Materials/README.md) · [Quick revision PDF](../05-Study-Materials/00-Start-Here.pdf) · [Download the study pack](../05-Study-Materials/PB01-Study-Materials.zip)
-
 **Smart Time and Leave Assistance | Sprint 1 | Sign-in and timesheet access**
 
 As an employee or manager, I want to sign in with my own account so that I can see only the timesheets I’m allowed to open.

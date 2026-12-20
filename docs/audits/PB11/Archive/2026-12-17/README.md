@@ -16,7 +16,7 @@ The repository uses PB-11. Its requirements, migration 0006, feature commit and 
 
 1. Read the [consistency report](Documentation-Consistency-Report.pdf) and [requirements](01-Business-Analyst/Requirements.pdf) before adopting the older test workbook.
 2. Follow the [acceptance scenarios](01-Business-Analyst/User-Stories-and-Acceptance-Criteria.pdf), [sample data](01-Business-Analyst/Sample-Data.xlsx) and [wireframes](01-Business-Analyst/UI-Wireframes.pdf).
-3. Use the [study guide](02-Developer/Technical-Study-Guide.pdf) and [demo guide](02-Developer/Demo-and-Viva-Guide.pdf).
+3. Use the study guide and demo guide.
 4. Read the [QA handover](02-Developer/QA-Handover.pdf), [test evidence](03-QA/Test-Evidence.pdf), [defect log](03-QA/Defect-Log.xlsx) and [test plan](03-QA/Test-Plan.pdf).
 5. Review the [sprint contribution](04-Scrum-Master/Sprint-Review-Contribution.pdf) and [Definition of Done](04-Scrum-Master/Definition-of-Done.pdf) before deciding on closure.
 
@@ -73,13 +73,13 @@ All links are relative to docs/PB11/Archive/2026-12-17/. This index is [docs/aud
 | Architecture and Technology | [MD](02-Developer/Architecture-and-Technology.md) · [PDF](02-Developer/Architecture-and-Technology.pdf) |
 | Data Dictionary | [MD](02-Developer/Data-Dictionary.md) · [PDF](02-Developer/Data-Dictionary.pdf) |
 | Database Design | [MD](02-Developer/Database-Design.md) · [PDF](02-Developer/Database-Design.pdf) |
-| Demo and Viva Guide | [MD](02-Developer/Demo-and-Viva-Guide.md) · [PDF](02-Developer/Demo-and-Viva-Guide.pdf) |
+| Demo and Viva Guide | MD · PDF |
 | Developer Test Report | [MD](02-Developer/Developer-Test-Report.md) · [PDF](02-Developer/Developer-Test-Report.pdf) |
 | ER Diagram | [DRAWIO](02-Developer/ER-Diagram.drawio) · [PDF](02-Developer/ER-Diagram.pdf) |
 | Git Version History | [MD](02-Developer/Git-Version-History.md) · [PDF](02-Developer/Git-Version-History.pdf) |
 | Implementation Notes | [MD](02-Developer/Implementation-Notes.md) · [PDF](02-Developer/Implementation-Notes.pdf) |
 | QA Handover | [MD](02-Developer/QA-Handover.md) · [PDF](02-Developer/QA-Handover.pdf) |
-| Technical Study Guide | [MD](02-Developer/Technical-Study-Guide.md) · [PDF](02-Developer/Technical-Study-Guide.pdf) |
+| Technical Study Guide | MD · PDF |
 
 ### 03-QA · Nusaiba
 

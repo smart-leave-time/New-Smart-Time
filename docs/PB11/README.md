@@ -8,7 +8,6 @@ Managers create projects, link tools and assign employees and tasks. Employees s
 - [Data dictionary](03-Development/Data-Dictionary.md)
 - [Implementation notes](03-Development/Implementation-Notes.md)
 - [Developer test report](04-Testing/Developer-Test-Report.md)
-- [Study guide](05-Study-Materials/PB11-Study-Guide.pdf)
 - [PB12 progress rules](../PB12/01-Requirements/Business-Rules.md)
 
 ## How the records fit together

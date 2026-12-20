@@ -8,13 +8,13 @@ The working tree now supports employee decisions, manual work and recorded-hour 
 
 | Stage | Developer result | Guide | PDF |
 | --- | --- | --- | --- |
-| 01 | Verified requirements, plan, analysis and original baseline. Added MVP clarifications. | [Preparation](../../05-Study-Materials/Markdown/Stage-01-Preparation-Guide.md) | [16 pages](../../05-Study-Materials/Stage-01-Preparation-Guide.pdf) |
-| 02 | Verified existing storage, upgrade coverage and trigger compatibility. | [Database](../../05-Study-Materials/Markdown/Stage-02-Database-Guide.md) | [76 pages](../../05-Study-Materials/Stage-02-Database-Guide.pdf) |
-| 03 | Added owned-draft POST actions, explicit confirmation of corrections, rejection, source version and rollback. | [Decisions](../../05-Study-Materials/Markdown/Stage-03-Suggestion-Decisions-Guide.md) | [17 pages](../../05-Study-Materials/Stage-03-Suggestion-Decisions-Guide.pdf) |
-| 04 | Added date, project and hours entry, replay detection, daily grouping and weekly reconciliation. | [Manual work](../../05-Study-Materials/Markdown/Stage-04-Manual-Entries-Guide.md) | [15 pages](../../05-Study-Materials/Stage-04-Manual-Entries-Guide.pdf) |
-| 05 | Connected the page, forms, accessible errors, messages, keyboard controls and responsive actions. | [Interface](../../05-Study-Materials/Markdown/Stage-05-Frontend-Integration-Guide.md) | [22 pages](../../05-Study-Materials/Stage-05-Frontend-Integration-Guide.pdf) |
-| 06 | Fixed a simultaneous-save defect and passed the developer suite and Chrome automation. | [Testing](../../05-Study-Materials/Markdown/Stage-06-Testing-Guide.md) | [33 pages](../../05-Study-Materials/Stage-06-Testing-Guide.pdf) |
-| 07 | Prepared and checked both packages. No independent approval or release action. | [Final study guide](../../05-Study-Materials/Markdown/Stage-07-Final-Study-Guide.md) | [15 pages](../../05-Study-Materials/Stage-07-Final-Study-Guide.pdf) |
+| 01 | Verified requirements, plan, analysis and original baseline. Added MVP clarifications. | Preparation | 16 pages |
+| 02 | Verified existing storage, upgrade coverage and trigger compatibility. | Database | 76 pages |
+| 03 | Added owned-draft POST actions, explicit confirmation of corrections, rejection, source version and rollback. | Decisions | 17 pages |
+| 04 | Added date, project and hours entry, replay detection, daily grouping and weekly reconciliation. | Manual work | 15 pages |
+| 05 | Connected the page, forms, accessible errors, messages, keyboard controls and responsive actions. | Interface | 22 pages |
+| 06 | Fixed a simultaneous-save defect and passed the developer suite and Chrome automation. | Testing | 33 pages |
+| 07 | Prepared and checked both packages. No independent approval or release action. | Final study guide | 15 pages |
 
 The Stage 01 and 02 guides retain their historical lessons, with an integration update at the end. Across the set, 131 excerpt occurrences were compared with project source. Line notes cover the nonblank additions to the implementation and tests. A total of 120 viva questions include 30 in the database guide. The PDFs contain 194 pages. Generated links, text extraction, selected rendered pages and ZIP file contents were verified.
 
@@ -95,10 +95,10 @@ The following lists use paths from the repository root. The Stage 02 guide pair 
 
 - [docs/PB03/README.md](../../README.md)
 - [docs/PB03/01-Requirements/Requirements.md](../../01-Requirements/Requirements.md)
-- [docs/PB03/05-Study-Materials/Markdown/Stage-01-Preparation-Guide.md](../../05-Study-Materials/Markdown/Stage-01-Preparation-Guide.md)
-- [docs/PB03/05-Study-Materials/Stage-01-Preparation-Guide.pdf](../../05-Study-Materials/Stage-01-Preparation-Guide.pdf)
-- [docs/PB03/05-Study-Materials/Markdown/Stage-02-Database-Guide.md](../../05-Study-Materials/Markdown/Stage-02-Database-Guide.md)
-- [docs/PB03/05-Study-Materials/Stage-02-Database-Guide.pdf](../../05-Study-Materials/Stage-02-Database-Guide.pdf)
+- docs/PB03/05-Study-Materials/Markdown/Stage-01-Preparation-Guide.md
+- docs/PB03/05-Study-Materials/Stage-01-Preparation-Guide.pdf
+- docs/PB03/05-Study-Materials/Markdown/Stage-02-Database-Guide.md
+- docs/PB03/05-Study-Materials/Stage-02-Database-Guide.pdf
 - [portal/forms.py](../../../../portal/forms.py)
 - [portal/static/portal/portal.css](../../../../portal/static/portal/portal.css)
 - [portal/static/portal/portal.js](../../../../portal/static/portal/portal.js)
@@ -117,7 +117,7 @@ The following lists use paths from the repository root. The Stage 02 guide pair 
 - [docs/PB03/03-Development/Business-Logic.md](../../03-Development/Business-Logic.md)
 - [docs/PB03/03-Development/Data-Dictionary.md](../../03-Development/Data-Dictionary.md)
 - [docs/PB03/02-Design/Database-Design.md](../../02-Design/Database-Design.md)
-- [docs/PB03/05-Study-Materials/Demo-and-Viva-Guide.md](../../05-Study-Materials/Demo-and-Viva-Guide.md)
+- docs/PB03/05-Study-Materials/Demo-and-Viva-Guide.md
 - [docs/PB03/04-Testing/Developer-Test-Report.md](../Developer-Test-Report.md)
 - [docs/PB03/03-Development/Git-Version-History.md](../../03-Development/Git-Version-History.md)
 - [docs/PB03/03-Development/Implementation-Notes.md](../../03-Development/Implementation-Notes.md)
@@ -143,18 +143,18 @@ The following lists use paths from the repository root. The Stage 02 guide pair 
 - [docs/PB03/04-Testing/QA-Handover/Sample-Data.xlsx](../QA-Handover/Sample-Data.xlsx)
 - [docs/PB03/04-Testing/QA-Handover/Test-Environment-Setup.md](../QA-Handover/Test-Environment-Setup.md)
 - [docs/PB03/04-Testing/QA-Handover/Test-Scenarios.xlsx](../QA-Handover/Test-Scenarios.xlsx)
-- [docs/PB03/05-Study-Materials/Markdown/Stage-03-Suggestion-Decisions-Guide.md](../../05-Study-Materials/Markdown/Stage-03-Suggestion-Decisions-Guide.md)
-- [docs/PB03/05-Study-Materials/Stage-03-Suggestion-Decisions-Guide.pdf](../../05-Study-Materials/Stage-03-Suggestion-Decisions-Guide.pdf)
-- [docs/PB03/05-Study-Materials/Markdown/Stage-04-Manual-Entries-Guide.md](../../05-Study-Materials/Markdown/Stage-04-Manual-Entries-Guide.md)
-- [docs/PB03/05-Study-Materials/Stage-04-Manual-Entries-Guide.pdf](../../05-Study-Materials/Stage-04-Manual-Entries-Guide.pdf)
-- [docs/PB03/05-Study-Materials/Markdown/Stage-05-Frontend-Integration-Guide.md](../../05-Study-Materials/Markdown/Stage-05-Frontend-Integration-Guide.md)
-- [docs/PB03/05-Study-Materials/Stage-05-Frontend-Integration-Guide.pdf](../../05-Study-Materials/Stage-05-Frontend-Integration-Guide.pdf)
+- docs/PB03/05-Study-Materials/Markdown/Stage-03-Suggestion-Decisions-Guide.md
+- docs/PB03/05-Study-Materials/Stage-03-Suggestion-Decisions-Guide.pdf
+- docs/PB03/05-Study-Materials/Markdown/Stage-04-Manual-Entries-Guide.md
+- docs/PB03/05-Study-Materials/Stage-04-Manual-Entries-Guide.pdf
+- docs/PB03/05-Study-Materials/Markdown/Stage-05-Frontend-Integration-Guide.md
+- docs/PB03/05-Study-Materials/Stage-05-Frontend-Integration-Guide.pdf
 - [docs/PB03/04-Testing/Reports/Stage-06-Developer-Test-Report.md](Stage-06-Developer-Test-Report.md)
 - [docs/PB03/04-Testing/Reports/Stage-06-Manual-Testing.xlsx](Stage-06-Manual-Testing.xlsx)
-- [docs/PB03/05-Study-Materials/Markdown/Stage-06-Testing-Guide.md](../../05-Study-Materials/Markdown/Stage-06-Testing-Guide.md)
-- [docs/PB03/05-Study-Materials/Stage-06-Testing-Guide.pdf](../../05-Study-Materials/Stage-06-Testing-Guide.pdf)
-- [docs/PB03/05-Study-Materials/Markdown/Stage-07-Final-Study-Guide.md](../../05-Study-Materials/Markdown/Stage-07-Final-Study-Guide.md)
-- [docs/PB03/05-Study-Materials/Stage-07-Final-Study-Guide.pdf](../../05-Study-Materials/Stage-07-Final-Study-Guide.pdf)
+- docs/PB03/05-Study-Materials/Markdown/Stage-06-Testing-Guide.md
+- docs/PB03/05-Study-Materials/Stage-06-Testing-Guide.pdf
+- docs/PB03/05-Study-Materials/Markdown/Stage-07-Final-Study-Guide.md
+- docs/PB03/05-Study-Materials/Stage-07-Final-Study-Guide.pdf
 - [portal/entries.py](../../../../portal/entries.py)
 - [portal/templates/portal/entry_form.html](../../../../portal/templates/portal/entry_form.html)
 - [portal/templates/portal/recorded_work.html](../../../../portal/templates/portal/recorded_work.html)

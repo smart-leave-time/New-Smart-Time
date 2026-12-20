@@ -2,7 +2,7 @@
 
 Employees review suggested hours, add manual entries and submit a weekly timesheet. Managers see submitted weeks from their team and track project activity. Meetings, Jira tasks, commits and test runs use sample data.
 
-[Feature documents](docs/README.md) · [Sprint 1 diagrams](docs/Overall-Diagrams/README.md) · [Study plan](docs/Planning/Study-Plan.md)
+[Feature documents](docs/README.md) · [Sprint 1 diagrams](docs/Overall-Diagrams/README.md)
 
 ## Sprint 1
 

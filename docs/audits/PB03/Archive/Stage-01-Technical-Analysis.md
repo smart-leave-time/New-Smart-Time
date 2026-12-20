@@ -213,4 +213,4 @@ All six additional sheets currently have 0.00 recorded hours. Together the ten s
 | A failed save leaves a partial decision. | Simulate a failure between the entry and total writes. Check the complete previous state, including revision, on rollback. Compare simultaneous changes against a fresh sum. |
 | An existing PB-02 week creation issue affects a demo. | The [Stage 06 diagnostic](../../../PB02/04-Testing/Reports/Stage-06-Developer-Test-Report.md) reported HTTP 500 for a deliberately repeated generated sheet reference across different weeks. Existing records survived. This earlier diagnostic sits outside the passing suite and was not repeated or fixed here. |
 
-See the [requirements and pending BA questions](../../../PB03/01-Requirements/Requirements.md), [future stages and verification plan](Stage-01-Implementation-Plan.md) and [beginner guide](../../../PB03/05-Study-Materials/Markdown/Stage-01-Preparation-Guide.md).
+See the [requirements and pending BA questions](../../../PB03/01-Requirements/Requirements.md), [future stages and verification plan](Stage-01-Implementation-Plan.md) and beginner guide.

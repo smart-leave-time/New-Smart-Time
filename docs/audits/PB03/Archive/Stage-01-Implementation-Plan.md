@@ -13,7 +13,7 @@ The goal is to let employees decide what counts on their own draft while keeping
 | Starting point | Verified `feature/pb03-timesheet-confirmation` at PB-02 merge `7cb4a2d`. All ten PB-03 input documents are available locally and untracked. |
 | Current behaviour | [Technical analysis](Stage-01-Technical-Analysis.md) maps the seven portal models, four portal migrations, 13 triggers, week loader, templates and tests. |
 | Existing checks | System check clean, no missing model migrations, no pending migrations, 124 tests passed in 14.881 seconds. No PB-03 acceptance tests were run. |
-| Scope | [Requirements](../../../PB03/01-Requirements/Requirements.md) maps R01–R10 to proposed AC1–AC8 and Q01–Q18. [Preparation guide](../../../PB03/05-Study-Materials/Markdown/Stage-01-Preparation-Guide.md) explains the example and limitations. |
+| Scope | [Requirements](../../../PB03/01-Requirements/Requirements.md) maps R01–R10 to proposed AC1–AC8 and Q01–Q18. Preparation guide explains the example and limitations. |
 | Missing material | PB-02 Stage 07 guide and developer and QA handover folders are absent from this checkout. They are present in the untouched stash. The linked editable PB-02 UML file is missing. Its PDF is available. |
 | Team decisions | Open. Keep the original BA, developer, QA and tracker files unchanged until their owners record the relevant evidence. |
 
@@ -77,7 +77,7 @@ Extend the current Django templates and CSS. Keep the week picker and visible so
 
 **Proposed leads Sanjay and Nusaiba · Future work**
 
-Sanjay should rerun the four [baseline commands](../../../PB03/05-Study-Materials/Markdown/Stage-01-Preparation-Guide.md) and record the build, environment, counts and any failures in the [developer report](Developer/02-Test-Report.md). Report changed test expectations with a reason. Keep the original protection behind each PB-01 and PB-02 test.
+Sanjay should rerun the four baseline commands and record the build, environment, counts and any failures in the [developer report](Developer/02-Test-Report.md). Report changed test expectations with a reason. Keep the original protection behind each PB-01 and PB-02 test.
 
 Nusaiba should run Q01–Q05 in order on an isolated draft and start other cases from independent known data. Exercise Q06–Q18 against agreed expectations. Record build, browser, evidence, defects and retests in the [QA log](QA/02-Run-Log-and-Sign-Off.md). Leave unrun cases pending or record the specific reason they are blocked. A developer test pass cannot supply an independent QA decision.
 

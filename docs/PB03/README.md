@@ -1,20 +1,13 @@
 # PB-03 · Employee timesheet decisions
 
-[All backlogs](../README.md) · [Two-page revision PDF](05-Study-Materials/00-Start-Here.pdf) · [Study pack ZIP](05-Study-Materials/PB03-Study-Materials.zip)
+[All backlogs](../README.md)
 
 PB-02 suggests work. PB-03 lets an employee confirm, correct or reject a suggestion and add missing work to their own draft. Independent testing, formal acceptance and release are pending.
-
-## Studying for the viva
-
-1. Read the [final study guide](05-Study-Materials/Stage-07-Final-Study-Guide.pdf) for the complete workflow.
-2. Try the [demo](05-Study-Materials/Demo-and-Viva-Guide.md) on paper. Explain why Ravi sees **4.25 hours** for the week and **12.25 hours** on the dashboard.
-3. Check the [calculation](03-Development/Recorded-Hours-Calculation.md). Use the [reading order](05-Study-Materials/README.md) to open each stage as a PDF or searchable Markdown.
 
 ## Find a document
 
 | Folder | What to open |
 | --- | --- |
-| [Study materials](05-Study-Materials) | [Reading order and practice questions](05-Study-Materials/README.md) · [Markdown guides](05-Study-Materials/Markdown) |
 | [Planning](.) | [Requirements](01-Requirements/Requirements.md) · [BA proposals](01-Requirements/BA/01-Requirements-and-Rules.md) · [Sample data](01-Requirements/BA/02-Sample-Data.md) · [Wireframe](02-Design/BA/03-Wireframe.md) · [Diagrams](02-Design/BA/04-Diagrams.md) · [Sprint tracker](01-Requirements/Scrum-Master/01-Sprint-Tracker.md) |
 | [Developer documents](.) | [Technical overview](03-Development/Technical-Overview.md) · [Database design](02-Design/Database-Design.md) · [Business logic](03-Development/Business-Logic.md) · [Known limitations](03-Development/Known-Limitations.md) |
 | [QA handover](04-Testing/QA-Handover) | [QA instructions](04-Testing/QA-Handover/QA-README.md) · [Acceptance criteria](04-Testing/QA-Handover/Acceptance-Criteria.md) · [Scenarios](04-Testing/QA-Handover/Test-Scenarios.xlsx) · [Expected results](04-Testing/QA-Handover/Expected-Results.xlsx) |

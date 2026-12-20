@@ -29,7 +29,7 @@ Details and limitations are in the [Final verification report](04-Testing/Final-
 | You are | Read first | Then |
 | --- | --- | --- |
 | Warun, Business Analyst | [Requirements](01-Requirements/Requirements.pdf), section 22 | [Business rules](01-Requirements/Business-Rules.pdf), [Activity diagram](02-Design/Activity-Diagram.pdf) |
-| Sanjay, Developer | [Technical study guide](05-Study-Materials/Technical-Study-Guide.pdf) | [Demo and viva guide](05-Study-Materials/Demo-and-Viva-Guide.pdf) |
+| Sanjay, Developer | [Implementation notes](03-Development/Implementation-Notes.md) | [Developer test report](04-Testing/Developer-Test-Report.md) |
 | Nusaiba, QA | [QA handover](04-Testing/QA-Handover.pdf) | [Manual testing checklist](04-Testing/Manual-Testing-Checklist.xlsx) |
 | Miyashi, Scrum Master | [Definition of Done](01-Requirements/04-Scrum-Master/Definition-of-Done.pdf) | [Risk and impediment register](01-Requirements/04-Scrum-Master/Risk-and-Impediment-Register.xlsx) |
 | Reviewer or lecturer | [Final verification report](04-Testing/Final-Verification-Report.md) | [Technical design](02-Design/Technical-Design.pdf) |
@@ -85,4 +85,4 @@ To collect every 15 minutes, follow the [Scheduling guide](03-Development/Schedu
 
 ## Contents
 
-See the [feature index](../README.md) for requirements, design, development, tests and study materials.
+See the [feature index](../README.md) for requirements, design, development and tests.

@@ -19,7 +19,7 @@ A manager sees project activity and completion in one place and can notice delay
 - Another manager and an employee are refused.
 - The employee's draft timesheet stays private and does not depend on the manager.
 
-The steps are in the [Demo and viva guide](../../05-Study-Materials/Demo-and-Viva-Guide.md).
+The steps are in the Demo and viva guide.
 
 ## 3. State
 
