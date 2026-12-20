@@ -11,7 +11,7 @@ This is the only document that holds the current test numbers. Other documents l
 | `main` before this review (commit 510cc09) | `main` | 476 | OK | 317 s |
 | PR #12 and PR #13 merged locally | `sim/pr13-into-pr12` | 476 | OK | 196 s |
 | Sprint 1 with the corrections | `fix/sprint1-corrections` | **506** | OK | 207 s |
-| Sprint 2 (provisional: leave data) | `feature/pb07-leave-data` | **515** | OK | S2TIME |
+| Sprint 2 (provisional: leave data) | `feature/pb07-leave-data` | **515** | OK | 230 s |
 
 Every run also had `manage.py check` with no issues, and `makemigrations --check` with no changes.
 
