@@ -37,3 +37,5 @@ Set your own local passwords interactively; none are provided in the repository.
 Sample pending TS01–TS03 predate submission evidence; they intentionally have no decision form. Demonstrate using the newly submitted week, not those legacy samples.
 
 Browser scripts use fresh temporary databases/profiles, random in-memory passwords and the installed Chrome/Edge executables. `websocket-client` is a separate tooling dependency. Run `scripts/browser_workflow.py --browser chrome --evidence <folder>` (or edge) with that tool available. The copy verifier requires explicit distinct source/new-copy paths and refuses to overwrite its destination.
+
+If Git reports ownership of this agent-created checkout, use command-scoped trust, for example `git -c safe.directory=C:/Users/kugan/AppData/Local/Temp/Smart-Time-PB05-Development status`. Alternatively clone the published branch into a new folder owned by your normal account. No global Git settings need to change.

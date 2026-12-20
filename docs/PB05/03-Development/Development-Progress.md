@@ -56,10 +56,12 @@ PB03 supplies recorded-hour calculations and entry validation; PB04 supplies sig
 
 ## Stage 12: GitHub delivery
 
-Requirements commit `738ce8d`; implementation/migration/tests commit `a4550dd`. Final documentation/evidence commit and branch push/PR are being prepared. Only this PB05 branch may be pushed. Never merge it, touch PB07, delete branches or migrate the original database without separate authorization.
+Requirements commit `738ce8d`; implementation/migration/tests commit `a4550dd`. Design/evidence commit 7f28fe0 and formatting/AST-verification commit acc9f45 are published. [PR #18](https://github.com/smart-leave-time/New-Smart-Time/pull/18) is open, mergeable and unmerged. Stage 12 is complete; this final documentation record is pushed to the same branch. Only this PB05 branch was pushed. Never merge it, touch PB07, delete branches or migrate the original database without separate authorization.
 
 ## Acceptance and operational limits
 
-Formal BA acceptance and independent human QA remain Pending. No main merge or original database update was performed. See Developer-Test-Report.md for actual evidence and Known-Limitations.md for practical limits. Continue from GitHub delivery; do not repeat the six-feature audit or rerun the passing application suite unless code/tests change or a new concern appears.
+Formal BA acceptance and independent human QA remain Pending. No main merge or original database update was performed. See Developer-Test-Report.md for actual evidence and Known-Limitations.md for practical limits. All authorized developer delivery stages are complete. Next actions are independent human QA, formal BA acceptance, and any separately approved merge/database update. Do not repeat the six-feature audit or rerun the passing suite without a new concern or semantic change.
 
 All-record verification: 262 existing rows across 26 tables were preserved, including authentication, sessions and existing Django metadata. This includes the 112 portal rows reported above; new migration/permission metadata rows are permitted.
+
+Final preservation check: original branch fix/six-feature-review at 510cc096b123f90df81fd1edc9383785417a3f32 and its existing stash remain. Original database and backup hashes are unchanged. Git checks pass; all 83 Python ASTs match a4550dd. Git command-scoped safe.directory trust was used for the agent-created checkout; global Git/GitHub settings were not changed.

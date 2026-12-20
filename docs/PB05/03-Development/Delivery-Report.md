@@ -4,7 +4,7 @@ PB05 developer implementation is complete. Formal BA acceptance and independent 
 
 ## 1. Development stages
 
-Stages 00–06 and 08–11: complete for developer delivery. Stage 07: actual developer browser verification complete, independent human scenarios pending. Stage 09 is a prepared QA handover, not QA acceptance. Stage 12: final push and PR creation in progress; its actual URL/commit history will be recorded after publishing.
+Stages 00–06 and 08–11: complete for developer delivery. Stage 07: actual developer browser verification complete, independent human scenarios pending. Stage 09 is a prepared QA handover, not QA acceptance. Stage 12: complete. [PR #18](https://github.com/smart-leave-time/New-Smart-Time/pull/18) is open, mergeable and unmerged, targeting unchanged main 17327c2. A final documentation-only commit records this publication.
 
 ## 2. Acceptance criteria implemented
 
@@ -46,7 +46,16 @@ Detailed/combined diagrams reflect actual status/cycle/role/history behavior. So
 
 ## 17–19. Branch, commits and PR
 
-Branch: `feature/pb05-timesheet-approval`. Requirements: `738ce8d`. Tested implementation: `a4550dd60684a19c480df81a1029f39e58b3ee6c`. Documentation/delivery commit IDs and the actual PR URL will be appended after creation. No main merge is authorized.
+Branch: `feature/pb05-timesheet-approval`. Requirements: `738ce8d`. Tested implementation: `a4550dd60684a19c480df81a1029f39e58b3ee6c`. PR: [#18](https://github.com/smart-leave-time/New-Smart-Time/pull/18), open and unmerged. No main merge is authorized. Published commits before this final documentation record:
+
+```text
+738ce8d1149f1ad7ebccc5c773065a2123254d27 docs(pb05): define approval and returned-timesheet requirements
+a4550dd60684a19c480df81a1029f39e58b3ee6c feat(pb05): implement protected review cycles and returned corrections
+7f28fe0e740eed6b553e67dba5c98e5f4a9cdacf docs(pb05): complete design, verification evidence and QA handover
+acc9f45bf2413157267951b4161e08e0aa7602dd chore(pb05): normalize evidence and verify unchanged test logic
+```
+
+The final publication-record commit is visible in the PR commit history; no new application logic is included. All 83 Python module ASTs remain identical to the fully tested implementation commit; the only later test-source difference removes a trailing blank line.
 
 ## 20–21. Run and demonstrate
 

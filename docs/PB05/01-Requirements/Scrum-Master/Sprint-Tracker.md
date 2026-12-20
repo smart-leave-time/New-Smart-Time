@@ -14,6 +14,6 @@
 | 09 QA handover | Prepared | Workbooks, setup and unsigned acceptance template |
 | 10 study guide | Complete | Markdown/PDF outside repository |
 | 11 final developer review | Complete | Workflow, access/history, migration, documentation and scope reviewed |
-| 12 GitHub | Preparing push/PR | Separate feature branch; do not merge without owner approval |
+| 12 GitHub | Complete | [PR #18](https://github.com/smart-leave-time/New-Smart-Time/pull/18) open and unmerged; only PB05 branch pushed |
 
 The single detailed continuation record is Development-Progress.md. This table is a sprint summary, not a second development log.
