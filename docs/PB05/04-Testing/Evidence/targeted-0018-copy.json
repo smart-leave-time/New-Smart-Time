@@ -1,0 +1,16 @@
+{
+  "source_unchanged": true,
+  "source_sha256": "56073e0745817c5962598fcce3b9ca5eeb018778ff15248a7f20e5ce69610ff0",
+  "migration_target": "0018_pb05_complete_resubmission",
+  "original_rows_preserved": 112,
+  "all_existing_rows_preserved": 262,
+  "existing_tables_checked": 26,
+  "baseline_rows_preserved": 112,
+  "baseline_triggers": 62,
+  "pb05_triggers": 74,
+  "pb11_pb12_triggers_unchanged": 33,
+  "safe_reversal": "passed",
+  "integrity_check": "ok",
+  "foreign_key_violations": 0,
+  "check_records": "Checked 11 timesheets and 4 projects. No differences found. No records were changed."
+}

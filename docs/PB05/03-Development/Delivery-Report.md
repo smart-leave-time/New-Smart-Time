@@ -1,5 +1,7 @@
 # PB05 delivery report
 
+This records the initial delivery through `7776e18`. The subsequent [targeted final review](../04-Testing/Targeted-Final-Review.md) fixes returned-cycle integrity and timestamp-based latest selection, and adds migration 0018. Its exact final-commit full-suite result is recorded in PR #18 and the final review response; the original counts and AST comparison below are historical.
+
 PB05 developer implementation is complete. Formal BA acceptance and independent human QA remain pending. Main has not been merged and the original database has not been updated.
 
 ## 1. Development stages

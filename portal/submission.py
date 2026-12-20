@@ -156,13 +156,14 @@ def locked_message(sheet):
 
 
 def latest_submission(sheet):
-    return sheet.submissions.select_related("submitted_by").order_by("-submitted_at", "-pk").first()
+    # The primary key identifies the cycle even if the clock repeats or goes back.
+    return sheet.submissions.select_related("submitted_by").order_by("-pk").first()
 
 
 def lock_week(sheet, total, when):
     """Draft to Pending review, but only if the row is still the draft that was checked."""
     return Timesheet.objects.filter(
-        pk=sheet.pk, status=sheet.status, total_hours=total,
+        pk=sheet.pk, status=TimesheetStatus.DRAFT, total_hours=total,
     ).update(status=TimesheetStatus.PENDING, updated_at=when) == 1
 
 
@@ -197,8 +198,10 @@ def send_week(user, reference, version):
                 return sheet, "changed", WEEK_CHANGED
             now = timezone.now()
             total = review["hours"]["calculated"]
-            if not lock_week(sheet, total, now):
+            if sheet.status == TimesheetStatus.DRAFT and not lock_week(sheet, total, now):
                 return sheet, "changed", WEEK_CHANGED
+            # For a returned sheet, INSERT creates its new cycle, Pending status
+            # and snapshot together. A status-only UPDATE cannot resubmit it.
             record_submission(sheet, user, total, now)
             committing = True
     except ProgrammingError:

@@ -57,7 +57,7 @@ call_command('check_records')
         return result.stdout.strip()
     migrate("0016_pb12_linked_ids")
     baseline, old_triggers = snapshot(copy)
-    summary = migrate("0017_pb05_review_cycles")
+    summary = migrate("0018_pb05_complete_resubmission")
     upgraded, new_triggers = snapshot(copy)
     all_upgraded_rows, _ = snapshot(copy, portal_only=False)
     assert all(upgraded[t] == records for t, records in original_rows.items()), "An original row changed"
@@ -69,13 +69,14 @@ call_command('check_records')
     assert protected.items() <= new_triggers.items(), "A PB11/PB12 guard changed"
     migrate("0016_pb12_linked_ids")
     assert snapshot(copy) == (baseline, old_triggers), "Safe reversal did not restore the baseline"
-    migrate("0017_pb05_review_cycles")
+    migrate("0018_pb05_complete_resubmission")
     with sqlite3.connect(copy.as_uri() + "?mode=ro", uri=True) as con:
         integrity = con.execute("PRAGMA integrity_check").fetchone()[0]
         foreign_keys = con.execute("PRAGMA foreign_key_check").fetchall()
     assert integrity == "ok" and not foreign_keys
     assert hashlib.sha256(source.read_bytes()).hexdigest() == original_hash, "Source file changed"
     print(json.dumps({"source_unchanged": True, "source_sha256": original_hash,
+        "migration_target": "0018_pb05_complete_resubmission",
         "original_rows_preserved": sum(map(len, original_rows.values())),
         "all_existing_rows_preserved": sum(map(len, all_original_rows.values())),
         "existing_tables_checked": len(all_original_rows),

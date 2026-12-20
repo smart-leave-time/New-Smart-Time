@@ -65,3 +65,11 @@ Formal BA acceptance and independent human QA remain Pending. No main merge or o
 All-record verification: 262 existing rows across 26 tables were preserved, including authentication, sessions and existing Django metadata. This includes the 112 portal rows reported above; new migration/permission metadata rows are permitted.
 
 Final preservation check: original branch fix/six-feature-review at 510cc096b123f90df81fd1edc9383785417a3f32 and its existing stash remain. Original database and backup hashes are unchanged. Git checks pass; all 83 Python ASTs match a4550dd. Git command-scoped safe.directory trust was used for the agent-created checkout; global Git/GitHub settings were not changed.
+
+## Targeted final review of PR #18
+
+The user requested verification of direct returned-to-pending updates and latest-cycle selection. Both defects were reproduced: a direct parent update could omit the new event, and timestamp-first ordering could select an older ID. Migration 0018 makes returned resubmission an atomic event/status/snapshot insertion and refuses already-incomplete old cycles. Latest selection now uses the highest submission ID consistently; repeated timestamps do not identify duplicate cycles.
+
+Added ten focused cycle tests and two migration tests without removing existing assertions. Before-fix tests showed five failures and two errors; after the fix, 65 workflow/concurrency tests and four migration tests passed. System/migration checks passed. An isolated copy preserved all 262 existing rows and all PB11/PB12 guard definitions through upgrade/reversal/reapplication.
+
+Commit all review changes, then run the complete suite on that exact commit before pushing it. Record the actual SHA/count/duration in the final response and PR description; keep the exact-commit full log outside Git so no later documentation commit invalidates the final-commit test. See `04-Testing/Targeted-Final-Review.md` and its committed focused evidence. Do not merge PR #18, restructure the project or migrate the original database.

@@ -1,5 +1,7 @@
 # PB05 developer test report
 
+**Initial delivery evidence:** the results below describe commit `a4550dd`. A later [targeted final review](Targeted-Final-Review.md) corrects two cycle-integrity defects and adds migration 0018. The PR description and final review response contain the full-suite result for its exact final commit; the initial counts/AST comparison below are historical, not claims about the corrected source.
+
 **Tested implementation commit:** `a4550dd60684a19c480df81a1029f39e58b3ee6c`. Later delivery changes are documentation, diagrams, evidence, QA scripts and removal of one trailing blank line in a race test. All Python module ASTs were verified identical to this tested commit; application/test logic is unchanged. This is developer verification, not independent QA or formal BA acceptance.
 
 ## Results

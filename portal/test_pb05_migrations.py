@@ -100,3 +100,53 @@ def triggers():
             assert TimesheetReview.objects.count() == 1
             assert Timesheet.objects.get(pk=sheet.pk).status == 'rejected'
         ''')
+
+    def test_complete_resubmission_upgrade_preserves_history_and_reverses_guards(self):
+        self.run_isolated('''
+            migrate('0017_pb05_review_cycles')
+            call_command('load_demo_data', stdout=StringIO())
+            sheet = Timesheet.objects.get(timesheet_id='TS04')
+            send_week(sheet.employee.user, sheet.timesheet_id, review_version(sheet, submission_review(sheet)))
+            event = sheet.submissions.get()
+            decide_submission(sheet.employee.manager.user, sheet.timesheet_id, event.pk, 'rejected', 'Correct hours.')
+            before, guards = rows(), triggers()
+            migrate('0018_pb05_complete_resubmission')
+            assert rows() == before
+            changed = {name for name, sql in guards.items() if triggers().get(name) != sql}
+            assert changed == {'pb04_sheet_update', 'pb04_submission_insert', 'pb05_capture_submission'}
+            assert len(triggers()) == len(guards)
+            migrate('0017_pb05_review_cycles')
+            assert rows() == before and triggers() == guards
+            migrate('0018_pb05_complete_resubmission')
+            sheet.refresh_from_db()
+            send_week(sheet.employee.user, sheet.timesheet_id, review_version(sheet, submission_review(sheet)))
+            sheet.refresh_from_db()
+            assert sheet.status == 'pending_review' and sheet.submissions.count() == 2
+            from portal.models import SubmissionSnapshot
+            assert SubmissionSnapshot.objects.count() == 2
+            call_command('check_records', stdout=StringIO())
+        ''')
+
+    def test_complete_resubmission_upgrade_refuses_existing_incomplete_cycle(self):
+        self.run_isolated('''
+            migrate('0017_pb05_review_cycles')
+            call_command('load_demo_data', stdout=StringIO())
+            sheet = Timesheet.objects.get(timesheet_id='TS04')
+            send_week(sheet.employee.user, sheet.timesheet_id, review_version(sheet, submission_review(sheet)))
+            event = sheet.submissions.get()
+            decide_submission(sheet.employee.manager.user, sheet.timesheet_id, event.pk, 'rejected', 'Correct hours.')
+            # Reproduce the actual 0017 gap before applying its corrective migration.
+            Timesheet.objects.filter(pk=sheet.pk).update(status='pending_review')
+            before, guards = rows(), triggers()
+            try:
+                migrate('0018_pb05_complete_resubmission')
+            except RuntimeError as error:
+                assert 'no new unreviewed submission' in str(error)
+            else:
+                raise AssertionError('An incomplete old cycle was silently accepted')
+            assert rows() == before and triggers() == guards
+            assert sheet.submissions.count() == 1
+            from django.db.migrations.recorder import MigrationRecorder
+            assert not MigrationRecorder(connection).migration_qs.filter(
+                app='portal', name='0018_pb05_complete_resubmission').exists()
+        ''')

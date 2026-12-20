@@ -1,0 +1,16 @@
+COMMAND: python manage.py check
+System check identified no issues (0 silenced).
+
+COMMAND: python manage.py makemigrations --check --dry-run
+No changes detected
+
+COMMAND: python manage.py migrate --noinput
+Operations to perform:
+  Apply all migrations: admin, auth, contenttypes, portal, sessions
+Running migrations:
+  Applying portal.0018_pb05_complete_resubmission... OK
+
+COMMAND: python manage.py migrate --check
+
+COMMAND: python manage.py check_records
+Checked 4 timesheets and 4 projects. No differences found. No records were changed.

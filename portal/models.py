@@ -421,19 +421,21 @@ class TimesheetSubmission(ValidatedRecord):
         if not self.timesheet_id:
             return  # Required field validation reports the missing key.
         sheet = Timesheet.objects.select_related("employee").filter(pk=self.timesheet_id).first()
-        if not sheet or sheet.status != TimesheetStatus.PENDING:
-            raise ValidationError({"timesheet": "Only a sheet that is pending review has a submission."})
+        if not sheet or sheet.status not in (TimesheetStatus.PENDING, TimesheetStatus.REJECTED):
+            raise ValidationError({"timesheet": "Only a pending or genuinely returned week can be submitted."})
         previous = sheet.submissions.order_by("-pk").first()
         if (LegacyPendingSheet.objects.filter(pk=sheet.pk).exists()
-                or (previous and not TimesheetReview.objects.filter(
-                    submission=previous, decision=TimesheetStatus.REJECTED,
-                ).exists())):
+                or (previous and (sheet.status != TimesheetStatus.REJECTED
+                    or not TimesheetReview.objects.filter(
+                        submission=previous, decision=TimesheetStatus.REJECTED,
+                    ).exists()))
+                or (sheet.status == TimesheetStatus.REJECTED and previous is None)):
             raise ValidationError("This pending week already has a review history.")
         if self.submitted_by_id != sheet.employee.user_id:
             raise ValidationError({"submitted_by": "The sender must own the week."})
         if self.total_hours != sheet.total_hours or sheet.total_hours <= 0:
             raise ValidationError({"total_hours": "The submitted hours must match the recorded work."})
-        if self.submitted_at != sheet.updated_at:
+        if sheet.status == TimesheetStatus.PENDING and self.submitted_at != sheet.updated_at:
             raise ValidationError({"submitted_at": "The time must match the change to Pending review."})
 
     def __str__(self):

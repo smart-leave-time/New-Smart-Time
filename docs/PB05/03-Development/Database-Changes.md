@@ -1,5 +1,7 @@
 # PB05 database changes and recovery
 
+The targeted final review adds corrective migration **0018**, described below. The initial 0017 implementation and evidence are retained as history.
+
 ## Migration
 
 `portal/migrations/0017_pb05_review_cycles.py` depends on `0016_pb12_linked_ids` and the configured auth model. No historical migration is changed and no old table is rebuilt. Existing `rejected` values are retained; only their display label becomes Needs correction.
@@ -21,3 +23,11 @@ Reversal to 0016 is allowed only while no new PB05 snapshots or reviews exist. S
 After separate approval to update an original database: stop the server and any writers; make a SQLite backup and verify it; use the final reviewed code in a clean checkout; test the exact backup with `scripts/verify_database_copy.py`; inspect `migrate --plan`; apply migrations only to the explicitly approved database; run `check`, `migrate --check`, `check_records`, integrity/foreign-key checks and compare the preserved rows. Keep the pre-upgrade code and backup together. If recovery is required, stop writers and restore the verified pre-PB05 backup with its matching code. Later work is not automatically replayed; preserve the failed database separately for review.
 
 PB07's draft `0017_pb01_leave_data` stays separate. Before later integration, deliberately rebase/renumber its unmerged migration or add a reviewed merge dependency; verify both orders and trigger preservation. Matching numeric prefixes alone are not a migration dependency.
+
+## 0018: complete returned resubmission
+
+`0018_pb05_complete_resubmission` depends on 0017 and replaces only the parent-update, submission-insert and submission-capture trigger definitions. A returned submission INSERT advances the parent and captures the snapshot within one statement; direct status-only resubmission fails. The event ID identifies the cycle even when timestamps repeat or move backwards. No tables or fields change, and the total remains 74 triggers.
+
+Before installing these guards, the migration refuses existing Pending sheets whose latest real event already has a review. No source data is repaired, deleted or fabricated. Back up and have an operator review any such pre-existing incomplete cycle. A clean or valid populated database upgrades without changing existing records. The copy verifier now targets 0018.
+
+See the [targeted review and regression coverage](../04-Testing/Targeted-Final-Review.md). The original database is not migrated by this review.
