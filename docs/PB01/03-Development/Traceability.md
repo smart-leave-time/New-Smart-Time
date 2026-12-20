@@ -15,6 +15,17 @@
 | R09 Persistence | AC-06 | `views.py` sign_in, sign_out and timesheet_detail, `management/commands/load_demo_data.py` Command.handle | `test_acceptance.py` test_saved_link_after_account_switch, `tests.py` test_reload_preserves_edits and test_workbook_accounts_and_repeated_imports | QA-12 and QA-13 |
 | R10 End session and protect history | AC-07 | `views.py` sign_out and never_cache, `templates/portal/workspace.html`, `static/portal/portal.js` pagehide and pageshow | `test_auth.py` test_logout_invalidates_session_and_disallows_get and test_csrf_required_for_sign_in_and_sign_out, `test_access.py` test_permitted_detail_fields_and_cache | QA-14 and QA-15 |
 
+## Added on 20 December 2026
+
+| Rule | Backlog criterion | Implementation | Automated evidence | Manual check |
+| --- | --- | --- | --- | --- |
+| R11 Same page for every refused timesheet action | AC-04 | `views.py` week_denied, used by record_work and send_for_review | `test_sprint1_views.py` DeniedEntryTests | QA-09 |
+| R12 Dates in Sri Lanka time | Supports AC-06 | `timesheet_detail.html` shows Created and Last updated in Asia/Colombo | `test_sprint1_dates.py` DetailDateTests and `test_dashboard.py` | QA-11 |
+
+Job type, leave balance, leave rules and holidays (the third backlog criterion) are not part of this baseline. They were moved to Sprint 2 (PB-07), provisionally, and the work is kept on `feature/pb07-leave-data`.
+
+The complete matrix for all features is [Requirements-Traceability.xlsx](../../Sprint-1-Review/Requirements-Traceability.xlsx).
+
 ## Exact expectations
 
 - **AC-04**. A wrong dashboard returns HTTP 403 plain text. Missing and forbidden detail references share an HTTP 403 page with the heading **Access denied.** Signed-out visits to private pages redirect to sign-in.

@@ -1,5 +1,7 @@
 # Portal data dictionary
 
+> **Update of 20 December 2026.** This page describes the database after PB-03, with 56 columns. Later migrations added columns and tables: `project_code` in CalendarMeeting and JiraTaskActivity ([PB-12](../../PB12/03-Development/Data-Dictionary.md)), the submission tables ([PB-04](../../PB04/03-Development/Data-Dictionary.md)) and the project tables ([PB-11](../../PB11/03-Development/Data-Dictionary.md)).
+
 All 56 application columns, including primary keys. Django relationship names omit the final _id in Python. Compare the stored names below with the field guide. Framework tables handle accounts, permissions and sessions separately.
 
 | Model | Actual SQLite columns |

@@ -1,28 +1,32 @@
-# PB12: Collect work activities and monitor project progress
+# PB12 · Collect work activities and monitor project progress
 
-Smart Time and Leave Assistance · Jira MPMT-57 · Epic E1 · Sprint 1 · Medium priority
-
-Version 2.6 · 19 December 2026 · Branch `feature/pb12-activity-monitoring`. Earlier reports and dated evidence describe their original runs.
+Smart Time and Leave Assistance · Jira MPMT-57 · Epic E1 · Sprint 1 · Medium priority · Updated 20 December 2026
 
 PB12 collects commits, Jira work, meetings and test runs from sample data. Each project manager sees one progress page with task completion, activity, test results and the latest work of each team member.
-
-The three criteria in *Product Backlog.xlsx*, D8, passed the [developer checks](04-Testing/Final-Verification-Report.md). For AC03 the manager sees **Delayed** in the project list, on the project page and on the progress page after the local project end date until the project is Completed. This reading is pending BA confirmation. Tasks have no deadlines.
 
 ## Status
 
 | Area | State |
 | --- | --- |
-| Development | Done and committed. Only D-04 is not built, because it waits for the BA |
-| Automated tests | 476 passed: 346 earlier, 125 for PB12, 5 for PB11 |
-| Browser checks | Chrome at 320 to 1366 px. Edge for the version before the last corrections |
+| Backlog criteria | All three are built with sample data, see the table below. The meaning of “overdue items” waits for the BA (D-12) |
+| GitHub | Merged into `main` with pull request 10 on 19 December 2026 |
+| Last corrections | 20 December 2026: the open points R04, R05 and R10 of the last review. See [Implementation notes](03-Development/Implementation-Notes.md), section 10 |
+| Automated tests and browser checks | See the [regression test report](../Sprint-1-Review/Regression-Test-Report.md) |
 | Manual QA | **Not done.** 26 checks are ready for Nusaiba |
 | BA confirmation | **Open.** D-01, D-04 and D-06 through D-12. [Decision list](01-Requirements/Requirements.md) |
-| Review | The first version was reviewed independently. The last review (R01 to R13) was made by the tool that wrote most of the code. **No independent sign-off on this version** |
-| Known limitations | Session messages (F05), a database that stays locked (F07), two commands typed directly into the database file (R04, R05) and seven rules without their own test (R10). See [Implementation notes](03-Development/Implementation-Notes.md), section 7 |
-| Database on Sanjay's computer | At migration 0014 with complete project IDs. Nothing collected there yet |
-| GitHub and Jira | Merged in [PR #10](https://github.com/smart-leave-time/New-Smart-Time/pull/10). See Jira for the current board. |
+| Independent review | Only the first version was reviewed independently. The later reviews were made with the AI tool that wrote most of the code |
+| Known limitations | Session messages (F05) and a database that stays locked (F07). See [Implementation notes](03-Development/Implementation-Notes.md), section 7 |
+| Schedule | **Not registered.** Collection starts with the button or the command |
 
-Details and limitations are in the [Final verification report](04-Testing/Final-Verification-Report.md).
+## The backlog criteria in the code
+
+| *Product Backlog.xlsx*, PB-12 | Where it is |
+| --- | --- |
+| Pulls sample commits, tasks, meetings, and tests with no duplicates | `collect_activities` in `portal/activities.py`, the command `collect_project_activities` and the sample file `portal/pb12_data.json` |
+| Shows tasks by status, % done, and recent activity | `progress_figures` in `portal/progress.py` and the progress page |
+| Flags overdue items as "Delayed"; draft timesheets stay private | `is_delayed` in `portal/models.py`. The page reads no timesheet table |
+
+**Delayed** appears in the project list, on the project page and on the progress page. It starts on the day after the project end date (Sri Lanka time) and stays until the project is Completed. Tasks have no deadlines.
 
 ## Where to start
 
@@ -63,7 +67,7 @@ The two load commands create fictional accounts, projects, meetings and Jira wor
 
 ### On a computer with data you want to keep
 
-Run these commands only if the owner of the data agrees. Stop the web server first and take a new backup. On Sanjay's computer everything up to `check_records` was done on 19 December 2026. A collection there is still open.
+Run these commands only if the owner of the data agrees. Stop the web server first and take a new backup. Since 20 December 2026 `migrate` also applies migrations 0015 and 0016 of the Sprint 1 review. They only replace or add database rules. No table and no row changes.
 
 ```powershell
 New-Item -ItemType Directory -Force backups
@@ -85,4 +89,15 @@ To collect every 15 minutes, follow the [Scheduling guide](03-Development/Schedu
 
 ## Contents
 
-See the [feature index](../README.md) for requirements, design, development and tests.
+| Folder or file | Contents |
+| --- | --- |
+| [01-Requirements](01-Requirements/) | Requirements, stories, rules, access, sample data |
+| [03-Development](03-Development/) | Design, database, logic, scheduling, tests, reports, Git history |
+| [04-Testing](04-Testing/) | Test plan, cases, traceability, execution, checklist, defects, sign-off form, [task for the next independent review](04-Testing/Independent-Reassessment-Brief.md) |
+| [Scrum Master](01-Requirements/04-Scrum-Master/) | Backlog extract, tasks, Ready, Done, risks, review, retrospective |
+| [02-Design](02-Design/) | Use case, activity, sequence, ER diagram and wireframes, as `.drawio` and PDF |
+| [Evidence](04-Testing/Evidence/screenshots/) | Original test output and screenshots |
+
+**These documents describe 19 December 2026 and were not changed afterwards:** the developer test report, the documentation consistency report, the AI use log, all QA reports and workbooks, and the Scrum Master documents. Where they say that R04, R05 and R10 are known limitations, that 476 tests exist or that the branch is not merged, read it as the state of that day. The final verification report, the development progress, the Git history and the review brief say this at the top.
+
+Edit the `.md`, `.drawio` and `.xlsx` files. The PDFs are made from them.

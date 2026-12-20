@@ -12,6 +12,24 @@ As an employee, I want the portal to suggest my weekly entries from my meetings 
 | AC-02 | Identify the meeting or task behind every suggestion. | QA02 |
 | AC-03 | Use sample calendar and Jira records. No live integrations are required. | QA03 |
 
+## Final rules in the portal
+
+Checked against the code on 20 December 2026. The sections below this one are the original proposal of 12 December and stay as a record.
+
+| Question | What the portal does | Earlier text that differs |
+|---|---|---|
+| Which week? | Monday to Sunday in Sri Lanka time. Any date in the week opens the same week. | – |
+| Which meetings? | Accepted meetings that have already ended. Their length is the suggestion. | The proposal says “flag invalid intervals”. A meeting that ends before it starts can no longer be saved at all, so there is nothing to flag. |
+| Which Jira work? | Logged hours above zero, or a task with activity. | An older draft estimated missing time from the remaining work. That was never built. |
+| What if hours are unknown? | The hours stay empty and the row says **Hours required**. The portal never fills in a number. | – |
+| What if two meetings overlap? | Both hours stay empty and both rows say **Overlap**. One meeting may start exactly when another ends. | An older draft let the longer meeting win. That was never built. |
+| What if a day is too full? | A warning when the known hours are above the schedule of that weekday. Hours are never cut or padded. A day without a schedule says so. | An older draft used a fixed limit of eight hours. |
+| Can loading twice create duplicates? | No. One row for each timesheet, source, source ID and date. Only rows that nobody has reviewed are refreshed. | – |
+| Which project is it? | The row shows the project name from the source. The source record also has a project ID such as PR001, which PB-11 and PB-12 use to find the right project. | The workbook of 12 December has names only. The sample IDs were added on 19 December. |
+| What happens next? | The employee confirms, edits or rejects each row (PB-03) and sends the week (PB-04). | The proposal says these parts are not included. They were built later as their own features. |
+
+Open points for the BA are in [Remaining BA decisions](../../Sprint-1-Review/Remaining-BA-Decisions.md).
+
 ## Proposed behaviour for development
 
 1. Open My Timesheet from the employee dashboard. Default to the current Monday–Sunday week in Asia/Colombo. Check employee access on every request.

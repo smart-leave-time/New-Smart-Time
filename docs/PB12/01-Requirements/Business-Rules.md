@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Warun, Business Analyst · v2.6 · 19 December 2026
+Review owner: Warun, Business Analyst · v2.7 · 20 December 2026
 
 > **Status: built, waiting for BA review.** Decision numbers refer to section 22 of [Requirements](Requirements.md). Rules marked **not confirmed** are built with the proposed answer.
 
@@ -29,7 +29,7 @@ Review owner: Warun, Business Analyst · v2.6 · 19 December 2026
 | PB12-BR-09 Duplicates | A commit or test run is unique by **environment + activity ID**. Each PB02 record can be linked only once, to only one project. A shared meeting has one record for each participant and counts as one meeting. | Backlog. D-07 not confirmed |
 | PB12-BR-10 Left-out records | Counts each record read exactly once, in one of the five groups below. One bad record never stops the others. A file without the expected structure stops the run, and nothing is saved. | Brief |
 | PB12-BR-21 Inactive or moved employee | Keeps everything already collected. Collects nothing new while the assignment is inactive. PB11 marks the assignment inactive when the employee changes manager. | D-03, approved |
-| PB12-BR-19 Completed project | Keep history readable. Refuse new, changed or deleted activity. Migration 0014 also blocks `INSERT OR REPLACE` on saved activity and on its linked environment, meeting or Jira record. **Known limitation:** two other SQL commands, typed directly into the database file, are not blocked (findings R04 and R05 in the [Implementation notes](../03-Development/Implementation-Notes.md), section 7). | Brief |
+| PB12-BR-19 Completed project | Keep history readable. Refuse new, changed or deleted activity. Migration 0014 also blocks `INSERT OR REPLACE` on saved activity and on its linked environment, meeting or Jira record. Since 20 December 2026 the two other SQL commands of findings R04 and R05 are blocked as well, see the [Implementation notes](../03-Development/Implementation-Notes.md), section 10. | Brief |
 
 **The five groups.** The first reason that applies decides.
 

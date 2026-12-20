@@ -4,6 +4,8 @@ Collect work activities and monitor project progress · Jira MPMT-57 · branch `
 
 Last updated: 19 December 2026
 
+> **Update of 20 December 2026.** This report describes 19 December 2026. Since then PB12 was merged into `main` with pull request 10 (19 December, 22:40), M01 collected project PR002 twice in the real database (4 new records, then none), and R04, R05 and R10 were corrected in the Sprint 1 review. See the [Implementation notes](Implementation-Notes.md), section 10.
+
 ## Where we are
 
 | Item | State |

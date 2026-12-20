@@ -2,6 +2,8 @@
 
 Collect work activities and monitor project progress · Jira MPMT-57 · 19 December 2026
 
+> **Update of 20 December 2026.** This report describes 19 December 2026. Since then PB12 was merged into `main` with pull request 10 (19 December, 22:40), M01 collected project PR002 twice in the real database (4 new records, then none), and R04, R05 and R10 were corrected in the Sprint 1 review. See the [Implementation notes](../03-Development/Implementation-Notes.md), section 10.
+
 Version 2.6 · Developer verification of commit `4a88bdb` on `feature/pb12-activity-monitoring`. It contains the earlier reassessment of `1ed2a87` and the corrections after the review of `fcc0d4e`. Tests and trials used separate copies or Django’s test database. The only change to the real database is described in section 10. Historical B-numbers describe the earlier browser run.
 
 **What VERIFIED PASS means here.** Automated or browser checks of the developer's side passed for the cases they contain, with sample data. It does not mean that every possible case was tried, that QA has accepted it, or that another person has checked it.

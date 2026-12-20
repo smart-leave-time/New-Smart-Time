@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57 · Epic E1 · Sprint 1 · Medium priority
 
-Review owner: Warun, Business Analyst · v2.6 · 19 December 2026
+Review owner: Warun, Business Analyst · v2.7 · 20 December 2026
 
 > **Status: built, waiting for BA and QA review.** Sanjay approved decisions D-02, D-03 and D-05 with changes at Checkpoint 01. Decision D-04 waits for BA confirmation and is not built. Section 22 lists every decision. Seven more (D-06 to D-12) are built as proposed but not confirmed, and D-01 needs a yes for its new sample file. Version 2.1 contains the corrections after the independent review of 19 December 2026.
 
@@ -106,7 +106,7 @@ The last column gives the backlog criterion (AC01, AC02 or AC03) that each requi
 | ID | Requirement | How it is measured |
 | --- | --- | --- |
 | PB12-NFR-01 | Safe requests | Collection accepts only POST with a CSRF token. Pages are not cached. Text from the sample data is escaped. |
-| PB12-NFR-02 | Data integrity | Refuse duplicate activity, incorrect links, invalid values and changes to saved activity, including writes that skip form validation. Roll back a failed collection. Known exceptions: two commands typed directly into the database file (findings R04 and R05). See [Database design](../02-Design/Database-Design.md), section 3. |
+| PB12-NFR-02 | Data integrity | Refuse duplicate activity, incorrect links, invalid values and changes to saved activity, including writes that skip form validation. Roll back a failed collection. See [Database design](../02-Design/Database-Design.md), section 3. |
 | PB12-NFR-03 | Usable on every screen | No sideways scrolling or split words from 320 to 1366 px. Controls work by keyboard. Colour always has text beside it. |
 | PB12-NFR-04 | Steady performance | The number of database queries of the **progress page** does not grow with the number of employees or activities. A collection needs more queries when it saves more. |
 | PB12-NFR-05 | Consistent time | Every activity time has a time zone. Pages show Sri Lanka time, like the PB04 submission time. |

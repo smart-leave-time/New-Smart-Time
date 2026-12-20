@@ -8,6 +8,20 @@ The revised backlog allows managers to enter an ID on creation. To keep earlier 
 
 Client and project type are optional text. Estimated hours cover the whole project, independently of weekly assignments. Enter a nonnegative value with up to two decimal places. A blank estimate means unknown, while zero is a recorded estimate. Migration 0010 leaves these fields unset for older projects.
 
+## Open decisions for the BA (20 December 2026)
+
+The wording of AC3, AC4 and AC10 below is the approved wording and has **not** been changed. The code of the Sprint 1 review follows a stricter reading, because the approved text leaves three points open. The BA must decide each point. Until then the code behaves as the "What the code does now" column says.
+
+**Decision record, 20 December 2026.** The developer confirmed option A of D1, D2 and D3 as the team's provisional technical implementation decision, so that the Sprint 1 code could be merged. This is **not** a BA approval. The approved wording of AC3, AC4 and AC10 is unchanged, and the BA's formal decision is still open. If the BA chooses another option, the code is changed in a later pull request.
+
+| # | Approved text | What it leaves open | What the code does now | Recommendation |
+| --- | --- | --- | --- | --- |
+| D1 (AC3) | "Assignments can be marked inactive." | Can an inactive member still receive a new task? | No. They are not offered, and the form, the model and the database refuse it. Tasks they already have stay | **Yes, keep it.** An inactive employee cannot open the project, so they would never see the task |
+| D2 (AC4) | "The assignee must be on the project team." | Does an inactive assignment count as being on the team? What happens to open tasks of a member who becomes inactive? | Only an active member can be the assignee of a new task. A task whose member becomes inactive keeps its assignee and can still be updated | **Active only, and keep the old tasks.** Do not unassign them silently; the manager can reassign |
+| D3 (AC10) | "`project_name` matches the project name, ignoring case. A recorded project ID must also agree. Older name-only rows pass additional ownership checks." | Should Jira work without a project ID ever be loaded by its name? | No. The project ID and the name must both match. Work without an ID is not loaded and not shown. It is used as soon as the ID is known | **Both must match.** A reused project name has already shown that a name alone can give private work to the wrong project |
+
+The full options, the effect of each and the related questions (P11-2 to P11-4) are in [Remaining BA decisions](../../Sprint-1-Review/Remaining-BA-Decisions.md). Only the BA and the Product Owner can confirm the wording. The documents in `03-Development` and `04-Testing` describe what the code does today and say so.
+
 ## Goal
 
 As a manager, I want to set up my projects with their work environments, team members and tasks so that my team knows what to work on and later stories can collect activity per project.

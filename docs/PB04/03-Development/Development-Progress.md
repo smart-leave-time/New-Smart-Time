@@ -2,6 +2,8 @@
 
 Smart Time and Leave Assistance · MPMT-10 · 17–18 December 2026
 
+> **Update of 20 December 2026.** PB04 was merged into `main` with pull request 6 on 18 December 2026. The text below was written before that.
+
 ## Inspection and recovery point
 
 - The starting branch fix/pre-pb04-corrections and its remote were at 2116eb2, one commit ahead of main at 1fe2e22. Seven tracked files were edited and nine were untracked. Nothing was staged.

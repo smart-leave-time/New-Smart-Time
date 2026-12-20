@@ -67,6 +67,14 @@ Branch `fix/pb11-reassessment` over `7bbd17c`. The seven defects N01 to N07 and 
 
 The project database itself was not migrated. Run `python manage.py migrate` to apply 0009.
 
+## Sprint 1 review (20 December 2026)
+
+Ten new tests cover the corrections: eight in `InactiveMemberTests` (`portal/test_sprint1_inactive_members.py`) and two in `UnidentifiedJiraWorkTests` (`portal/test_sprint1_jira_matching.py`). Six of them fail on the code before the corrections. The other four check behaviour that must keep working.
+
+Three older tests were adjusted. In `test_pb11_views.py` and `test_pre_pb04_projects.py` the extra Jira records now have a project ID. In `test_pb11_name_reuse.py` one test now expects the new rule: two records without an ID are loaded only after the ID is added.
+
+All results are in the [regression test report](../../Sprint-1-Review/Regression-Test-Report.md).
+
 ## Not covered
 
 No browser automation or screenshots in this pass. Layout was written against the existing responsive table and form styles. Check the project pages at 375 px and 1366 px during QA.

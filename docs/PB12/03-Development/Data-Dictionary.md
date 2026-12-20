@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.6 · 19 December 2026
+Review owner: Sanjay, Developer · v2.7 · 20 December 2026
 
 ## 1. portal_projectactivity
 
@@ -41,7 +41,7 @@ Review owner: Sanjay, Developer · v2.6 · 19 December 2026
 | `skipped_count` | Whole number | Yes | Left out by a business rule |
 | `message` | Text, 200 | Failed runs only | Reason for the failure |
 
-Since migration 0013 the database itself checks the lengths, whole numbers and times of both tables. A run count can be at most 1,000,000,000. Migration 0014 rejects embedded NULs, year zero, hour 24 and malformed fractions. Only linked PB02 rows can carry `source_project_name`.
+Since migration 0013 the database itself checks the lengths, whole numbers and times of both tables. A run count can be at most 1,000,000,000. Migration 0014 rejects embedded NULs, year zero, hour 24 and malformed fractions. Only linked PB02 rows can carry `source_project_name`. Since migration 0016 the ID of a saved meeting, Jira record or environment cannot change.
 
 ## 3. Existing tables that PB12 reads
 

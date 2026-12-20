@@ -2,13 +2,13 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.6 · 19 December 2026
+Review owner: Sanjay, Developer · v2.7 · 20 December 2026
 
 ## 1. What was built
 
 | Part | Result |
 | --- | --- |
-| Storage | 0011 adds the tables, 0012 records source identity, 0013 checks values and 0014 guards saved history and strengthens validation |
+| Storage | 0011 adds the tables, 0012 records source identity, 0013 checks values, 0014 guards saved history and strengthens validation, and 0016 keeps the IDs of linked records |
 | Collection | One service for the schedule, the command and the button |
 | Progress page | Overview, task progress, work activity, testing, team activity, recent activity |
 | Entry point | View progress button on the existing project page |
@@ -84,7 +84,7 @@ The assistant also put 42 deliberate faults into separate copies of the code and
 
 In an earlier run with 30 faults one was **not** noticed: ignoring a name that belongs to another project. Its test was corrected then.
 
-A second set of 52 faults was used for the review of commit `fcc0d4e`: 44 from the review and 8 for its corrections. The tests notice 45 of them. **7 are not noticed**, see R10 in section 7. So "42 of 42" describes the first set only. The outputs are in `Evidence/fault-check.txt` and `Evidence/review-corrections.txt`.
+A second set of 52 faults was used for the review of commit `fcc0d4e`: 44 from the review and 8 for its corrections. The tests notice 45 of them. **7 are not noticed**, see R10 in section 7. So "42 of 42" describes the first set only. Section 10 says what happened to the seven. The outputs are in `Evidence/fault-check.txt` and `Evidence/review-corrections.txt`.
 
 ## 6. Independent review
 
@@ -114,7 +114,7 @@ These issues were initially documented as exceptions in v2.3. The final review r
 
 | ID | Severity | Finding | State |
 | --- | --- | --- | --- |
-| N01 | Medium | SQLite could replace saved activity and linked records | Fixed for `INSERT OR REPLACE` by 0014. `UPDATE OR REPLACE` is still possible (R04) |
+| N01 | Medium | SQLite could replace saved activity and linked records | Fixed for `INSERT OR REPLACE` by 0014 and for `UPDATE OR REPLACE` by 0016 (R04) |
 | N02 | Low | SQLite accepted NULs, invalid timestamps and source names on commits | Fixed by 0014. The collector also rejects NUL text per record |
 | N03 | Low | The message after a rename said that calendar and Jira activity is matched by project name. PB12 uses the project ID | Fixed. The message speaks only about Load Jira tasks |
 
@@ -127,16 +127,16 @@ Sanjay asked Claude Code for this review on 19 December 2026. **It was not indep
 | R01 | Medium | AC03 says overdue *items*. Only the whole project is flagged | **Open.** Warun decides (D-12) |
 | R02 | Medium | The real database was at 0014, but its 23 PB02 records had no project ID, so nothing from PB02 would have been collected | Done. New backup, sample loader and `check_records` on 19 December 2026 |
 | R03 | Medium | `.gitignore` did not cover `db.sqlite3.backup-pb12`, a database copy with password hashes. It was never committed | Fixed |
-| R04 | Low | `UPDATE OR REPLACE`, typed directly into the database, gets around migration 0014 | Known limitation |
-| R05 | Low | `INSERT OR REPLACE`, typed directly into the database, can reopen a completed project | Known limitation |
+| R04 | Low | `UPDATE OR REPLACE`, typed directly into the database, gets around migration 0014 | Fixed on 20 December 2026, see section 10 |
+| R05 | Low | `INSERT OR REPLACE`, typed directly into the database, can reopen a completed project | Fixed on 20 December 2026, see section 10 |
 | R06 | Low | One meeting or Jira record with an unusable project name stopped the whole collection | Fixed with a test |
 | R07 | Low | Delayed was shown only on the progress page | Fixed with two tests |
 | R08 | Low | After a collection the page still said "No tasks yet" and did not say where tasks come from | Fixed with a test. Manual check M09 extended |
 | R09 | Low | A manager read "Access denied" when the own project was completed while the request waited | Fixed with a test |
-| R10 | Low | Some rules have no test of their own | Known limitation |
+| R10 | Low | Some rules have no test of their own | Closed on 20 December 2026, see section 10 |
 | R11 | Low | A document said that nobody can find out which project IDs exist | Document corrected |
 | R12 | Low | Several documents described an older state of the branch and the database | Documents corrected |
-| R13 | Low | The local branch for PB05 starts from `main`, without PB12. A migration made there would be a second 0011 | Not changed. PB05 is outside this work |
+| R13 | Low | The local branch for PB05 starts from `main`, without PB12. A migration made there would be a second 0011 | No longer a risk. PB12 is in `main`, and the branch for PB05 now contains it |
 
 Four of the five new tests failed on `fcc0d4e`. The fifth checks behaviour that was already correct.
 
@@ -158,11 +158,7 @@ Before the real database is changed, the loader was checked once more. It gave `
 | No scheduled task is registered | Collection starts by hand until the owner registers it |
 | F05 Session | If many messages are waiting, showing a page can save the sign-in session. Business data does not change |
 | F07 Long lock | If the database stays locked for the whole run and the second attempt, the failed run is only in the log. The initiating manager sees a warning, but the history has no row |
-| R04 Direct SQL: `UPDATE OR REPLACE` | Somebody who types SQL into the database file can give another meeting, Jira record or environment the ID of a linked one. The linked record is then lost, and the saved activity shows the other one. Migration 0014 guards only `INSERT` |
-| R05 Direct SQL: `INSERT OR REPLACE` on a project | The same person can replace a completed project with an open one and then delete its activity. The guard of PB11 does not run for a replacement |
-| R10 Rules without their own test | Seven rules work today, but no automated test fails if one of them is removed. One is the ownership check of the Collect address, where the service refuses too. Four belong to Load Jira tasks of PB11, for old records without a project ID. Two belong to migration 0014 |
-
-No page, admin list or command of the portal can cause R04 or R05. They need write access to `db.sqlite3`. Protect the file and keep backups.
+| Another program writes to the database file | Django switches the delete rules on for `REPLACE` with a setting of its connection. This applies to every connection of the portal, its commands and its threads (tested in `ConnectionSettingTests`). A tool outside Django, such as the `sqlite3` command, DB Browser or a script with `sqlite3.connect`, reports `recursive_triggers` 0 and `foreign_keys` 0 and can still lose rows with `REPLACE`. Run both `PRAGMA` commands first, never use `REPLACE`, protect the file and keep backups. See [Database design](../02-Design/Database-Design.md) |
 
 ## 8. Corrected risk in PB11: Load Jira tasks
 
@@ -184,12 +180,24 @@ Sanjay first asked for an investigation, and decided on 19 December 2026 to corr
 
 **Rating: medium.** It needs a rename, the reuse of the name by another manager, and a click. But it could show task titles to the wrong manager.
 
-**Current rule.** `matching_jira_work` is used by the import and by the rename warning. The name must match using PB11 Unicode comparison. An explicit project ID must match as well. An old name that only appears in a calendar or another project’s work produces no Jira warning.
+**Rule since 20 December 2026.** `matching_jira_work` needs the same project ID **and** the same name. The import and the rename warning both use it. Jira work without a project ID stays unmatched. `load_pb02_data` completes the IDs of the sample records.
 
-For blank IDs the importer checks the original demo name and code, conflicting stored Jira codes, the employee’s manager, assignments under other managers and existing activity links. Missing or unreadable sample information disables this fallback. Before sample reload, the reused Portal name previously imported seven foreign tasks. The same replay now imports zero, including after the employee moves. An ordinary Portal import still creates seven tasks once.
-
-**Boundary for approval.** The portal has no complete history of names or reporting lines. A hand-entered row with no ID, no link and no evidence of past ownership cannot prove its origin. PB11 retains its legacy name match only within these checks. Supply explicit IDs for non-demo work. PB12 never collects records without an ID.
+**The rule before.** The correction of 19 December already refused a different project ID. For records without any ID it still matched by name and then made extra checks: the original sample values, other stored IDs, the employee's manager and earlier assignments. Two cases were left. A manager could rename a project and reuse its old name, or an employee could move to the manager who reuses the name. In both cases the old tasks were loaded into the new project. The review removed the name matching for these records together with its extra checks. The code is shorter, and a name alone proves nothing any more.
 
 ## 9. Final review
 
 The loader compares all supplied fields before completing an older row. The service checks manager access again after taking the write lock. Failed writes roll back before the separate history attempt. The log includes the scope and start time even if the database remains locked. See the study guide for examples and the [final report](../04-Testing/Final-Verification-Report.md) for scope and checks.
+
+## 10. Sprint 1 review of 20 December 2026
+
+| ID | What was wrong | Correction | Test |
+| --- | --- | --- | --- |
+| R04 | `UPDATE OR REPLACE` could exchange a linked meeting, Jira record or environment | Migration 0016: the ID of a saved record cannot change | `ReplaceTests` |
+| R05 | `INSERT OR REPLACE` could reopen a completed project. Entries of a sent week and items of a completed project had the same gap | One setting in `config/settings.py`: SQLite now runs its delete rules for a replacement too | `ReplaceTests`, `ReplaceSentWeekTests` |
+| R10 | Seven rules worked, but no test failed when one of them was removed | Three have a test now: the ownership check of the Collect address and two rules of migration 0014. The other four belonged to the name matching in PB11, which was removed | `MissingCoverageTests` |
+
+The tests are in `portal/test_sprint1_linked_records.py`. To check them, each corrected rule was removed once in a copy of the code. Every time at least one test failed.
+
+**Still open from the last review:** R01, the meaning of “overdue items”. Warun decides (D-12).
+
+This review was again made with an AI tool. It does not replace an independent review or manual QA.

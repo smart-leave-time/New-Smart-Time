@@ -4,6 +4,8 @@ PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
 Review owner: Sanjay, Developer · v2.6 · 19 December 2026
 
+> **Update of 20 December 2026.** PB12 was merged into `main` with pull request 10 on 19 December 2026 at 22:40, commit `2f8f6fc`. The text below was written before the merge.
+
 > **The branch is on GitHub.** Sanjay ordered the push of the corrections on 19 December 2026. There is no pull request, nothing is merged into `main`, and Jira has not been changed. These steps need Sanjay's approval.
 
 ## 1. Branch

@@ -12,6 +12,7 @@
 
 ## Technical limits
 
+- Until 20 December 2026 the SQL command `UPDATE OR REPLACE` could remove an entry of a sent week, because SQLite skips delete rules while it replaces a row. The setting `PRAGMA recursive_triggers` in `config/settings.py` closes this for every Django connection. A program that opens the file without this setting is not covered.
 - The guards apply to the SQLite implementation. A different database engine needs equivalent storage checks. A database administrator who drops triggers can still disrupt data. The diagnostic command reports problems without repairing them.
 - The service is the supported way to submit. An arbitrary out-of-band state edit on an unsent draft cannot stand in for an authenticated send. An unmarked pending row with no evidence is reported. Reopening a genuine event-backed week is blocked.
 - Only one pending cycle exists today. Future approved PB05 work must introduce an authorised transition and scope duplicates to a cycle while retaining older events. PB04 never approves or returns.

@@ -34,7 +34,7 @@ Initial simultaneous distinct writes exposed a SQLite lock failure. The fixed wr
 
 ## 07 · Documentation and developer handover prepared
 
-The [developer package](Handovers/PB03-Developer-Documents.zip) contains 14 files and the [QA package](Handovers/PB03-QA-Handover.zip) contains 11. Both archives passed integrity and byte comparisons with their folders. Six workbooks were reopened. All 56 independent cases and the 29-case regression subset remain Pending. The seven Markdown and PDF pairs contain 194 PDF pages in total, 131 source excerpts including repeated teaching examples and 120 viva questions. Code ranges and rendered pages were checked. All nonblank added lines in the remaining implementation and tests have corresponding excerpts and line notes.
+The developer package contained 14 files and the QA package contained 11. Both ZIP files were removed on 20 December 2026 as exact copies of files in this feature folder. Both archives passed integrity and byte comparisons with their folders. Six workbooks were reopened. All 56 independent cases and the 29-case regression subset remain Pending. The seven Markdown and PDF pairs contain 194 PDF pages in total, 131 source excerpts including repeated teaching examples and 120 viva questions. Code ranges and rendered pages were checked. All nonblank added lines in the remaining implementation and tests have corresponding excerpts and line notes.
 
 **Final rerun** · The four Django commands passed. No system issues, no model drift, no pending migrations, 178 tests passed in 19.840 seconds. SQLite integrity and foreign keys were clean. The original database fingerprint, branch, HEAD and stash identifier were unchanged. Nothing staged, committed or pushed.
 

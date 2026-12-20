@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.6 · 19 December 2026
+Review owner: Sanjay, Developer · v2.7 · 20 December 2026
 
 This document shows where each rule is enforced. The rules themselves are in [Business rules](../01-Requirements/Business-Rules.md) and [Access rules](../01-Requirements/Access-Rules.md).
 
@@ -32,12 +32,12 @@ This document shows where each rule is enforced. The rules themselves are in [Bu
 | PB02 record belongs to the project | `pb02_activity` | Yes | `pb12_activity_source` |
 | Each activity once | `saved`, `project_activity` | Yes | Unique constraint and one-to-one links |
 | Saved activity never changes | Never updates | Yes | `pb12_activity_update` |
-| Environment keeps its identity | Not needed | `WorkEnvironment.clean` | `pb12_environment_update` |
+| Environment keeps its identity | Not needed | `WorkEnvironment.clean` | `pb12_environment_update`, `pb12_workenvironment_id` |
 | Run counts add up | Counts each record once | Yes | `run_counts_add_up` |
 | Text length, whole numbers and valid times of activity | `text`, `test_count`, `event_time` | Yes | `pb12_activity_values` |
 | The same for a collection run | By design | Yes | `pb12_run_insert`, `pb12_run_update` |
 
-Model validation gives early feedback. SQLite also checks direct writes. Migration 0014 refuses `INSERT OR REPLACE` on saved activity, runs and linked records, and the unusual values of N02. Two commands typed directly into the database file are still possible: findings R04 and R05 in the [Database design](../02-Design/Database-Design.md), section 3.
+Model validation gives early feedback. SQLite also checks direct writes. Migration 0014 refuses `INSERT OR REPLACE` on saved activity, runs and linked records, and the unusual values of N02. Migration 0016 refuses a new ID for a meeting, Jira record or environment (R04). The setting `PRAGMA recursive_triggers` in `config/settings.py` makes every delete rule count for `REPLACE` too (R05). The [Database design](../02-Design/Database-Design.md), section 3, explains both.
 
 One difference is known: if Python code gives the model 1.5 tests, Django saves 1. The collection refuses 1.5 before that, and the database refuses it in direct SQL. The limit of 1,000,000 was chosen by the developer's side, because SQLite could not add up unlimited numbers (F10). The BA can change it.
 
