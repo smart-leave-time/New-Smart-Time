@@ -1,55 +1,116 @@
 # Smart Time and Leave Assistance
 
-Employees review suggested hours, add manual entries and submit a weekly timesheet. Managers see submitted weeks from their team and track project activity. Meetings, Jira tasks, commits and test runs use sample data.
+A web portal for weekly timesheets and projects. Employees get suggestions from their calendar and Jira work, decide what counts, add missing hours and send the week to their manager. Managers see the weeks that wait for approval and follow their projects.
 
-[Feature documents](docs/README.md) · [Sprint 1 diagrams](docs/Overall-Diagrams/README.md)
+This is a university project, built with Django. **All meetings, Jira work, commits and test runs are sample data.** The portal is not connected to a real tool, and the settings are for a local computer only.
 
-## Sprint 1
+## What works today
 
-| Story | Portal workflow | Development scope |
+| Story | What it does | State |
 | --- | --- | --- |
-| [PB01](docs/PB01/) | Sign in and see permitted timesheets | Implemented |
-| [PB02](docs/PB02/) | Suggest weekly hours from sample meetings and Jira | Implemented |
-| [PB03](docs/PB03/) | Review suggestions and add hours | Implemented |
-| [PB04](docs/PB04/) | Submit a week for review | Implemented |
-| [PB05](docs/PB05/) | Approve or return a timesheet | Planned only |
-| [PB11](docs/PB11/) | Create projects and assign people and tasks | Implemented |
-| [PB12](docs/PB12/) | Collect sample activity and monitor progress | Implemented |
+| [PB01 Sign-in and accounts](docs/PB01/README.md) | One sign-in page. Employees see only their own records, managers only their team's sent weeks | In `main` |
+| [PB02 Timesheet suggestions](docs/PB02/README.md) | Suggests work for a week from calendar meetings and Jira | In `main` |
+| [PB03 Edit and add hours](docs/PB03/README.md) | Confirm, edit or reject a suggestion, and add missing work | In `main` |
+| [PB04 Submit timesheet](docs/PB04/README.md) | Check the week and send it. It shows Pending review and is locked | In `main` |
+| [PB11 Project setup and assignments](docs/PB11/README.md) | Projects, tool links, team, tasks and a weekly capacity warning | In `main` |
+| [PB12 Project progress](docs/PB12/README.md) | Collects project activity and shows tasks, completion, recent work and Delayed | In `main` |
+| [PB05 Approve or return](docs/PB05/README.md) | A manager decides about a sent week | **Not built** (diagram only) |
+| PB06 to PB10 Leave | Leave requests and decisions (the [Sprint 2 proposal](docs/Planning/Sprint-Backlog.md) awaits BA and Product Owner review) | Sprint 2 |
 
-Manager approval and return are planned under PB05. Leave requests and rules are planned for Sprint 2. Implementation status does not certify QA or business acceptance.
+[Feature documents](docs/README.md) · [Sprint 1 diagrams](docs/Overall-Diagrams/README.md) · [Sprint 1 review](docs/Sprint-1-Review/Overall-Development-Review.md)
 
-## Start a new local demo
+The corrections of the Sprint 1 review of 20 December 2026 are on the branch `fix/sprint1-corrections` until its pull request is merged. Job type, leave balance, leave rules and holidays are kept apart on `feature/pb07-leave-data` for Sprint 2 and are not part of this baseline. Manual QA and several BA decisions are still open for every story.
 
-Use PowerShell with Python 3.12 or later. Django uses SQLite and serves the HTML, CSS and JavaScript directly. Use a fresh directory. If you already have a database, back it up outside the repository before any migration. Run the sample loaders only in a demo environment.
+## Set up a new copy on Windows
 
-```powershell
-git clone https://github.com/smart-leave-time/New-Smart-Time.git
-Set-Location New-Smart-Time
-py -m venv .venv
-$python = ".\.venv\Scripts\python.exe"
-& $python -m pip install -r requirements.txt
-& $python manage.py migrate
-& $python manage.py load_demo_data
-& $python manage.py load_pb02_data
-& $python manage.py changepassword E01
-& $python manage.py changepassword M01
-& $python manage.py runserver
-```
-
-Choose private demo passwords when prompted. Open [the portal](http://127.0.0.1:8000/). Sign in as E01, open **My Timesheet**, and select the week starting 7 December 2026. Review suggestions and record hours before submitting. Sign out and use M01 to check the pending week. Under **Projects**, open PR001 and select **Progress** then **Collect activity**. Use **Load Jira tasks** separately to populate tasks.
-
-## Verify changes
-
-Stop the server with Ctrl+C. In the same terminal, run the following checks.
+You need Python 3.14 and Git. Tested with Python 3.14.6, SQLite 3.50.4 and the versions in [requirements.txt](requirements.txt). Open PowerShell in the folder that should contain the project.
 
 ```powershell
-& $python manage.py check
-& $python manage.py makemigrations --check --dry-run
-& $python manage.py migrate --check
-& $python manage.py check_records
-& $python manage.py test
+git clone https://github.com/smart-leave-time/New-Smart-Time.git smart-time
+Set-Location smart-time
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py load_demo_data
+.\.venv\Scripts\python.exe manage.py load_pb02_data
 ```
 
-Tests use a separate database. Keep the PB02 sample workbook in the repository because the suggestion tests read it. Counts in historical reports apply to the revision tested.
+Run the two load commands in this order. The first creates the accounts, timesheets and projects. The second adds the meetings, the Jira work and the working hours per weekday. Both can run again safely: they add only what is missing and keep your changes.
 
-Use the development settings locally only. Keep databases, backups, credentials and virtual environments out of Git.
+The sample accounts have no password. Choose one for each account you want to use, then start the portal:
+
+```powershell
+.\.venv\Scripts\python.exe manage.py changepassword E01
+.\.venv\Scripts\python.exe manage.py changepassword M01
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) and stop the server with Ctrl+C. For the [admin pages](http://127.0.0.1:8000/admin/) create an administrator with `manage.py createsuperuser` first.
+
+## Update a copy that already has data
+
+New code can need new migrations (new columns, tables or database rules). If a page stops with “no such column”, `migrate` has not run. Stop the server, make a backup, then update:
+
+```powershell
+New-Item -ItemType Directory -Force backups
+Copy-Item -LiteralPath db.sqlite3 -Destination "backups\db-before-update-$(Get-Date -Format yyyyMMdd-HHmmss).sqlite3"
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py load_demo_data
+.\.venv\Scripts\python.exe manage.py load_pb02_data
+.\.venv\Scripts\python.exe manage.py check_records
+```
+
+`check_records` compares saved totals with the entries and changes nothing. Never commit `db.sqlite3` or a backup. They contain password hashes.
+
+## Try it
+
+| Sign in as | Role | What you see in a new copy |
+| --- | --- | --- |
+| E01 Ravi Perera | Employee of M01 | TS01 (Pending review, 6.00 h) and TS04 (Draft, 2.00 h). Total 8.00 h |
+| E02 Maya Fernando | Employee of M01 | TS02 (Pending review, 4.00 h) |
+| E03 Dev Costa | Employee of M02 | TS03 (Pending review, 7.00 h) |
+| M01 Anu Silva | Manager | TS01 and TS02, 10.00 h. Projects PR001, PR002 and PR004 |
+| M02 Isha Dias | Manager | TS03, 7.00 h. Project PR003 |
+
+1. As E01 open **My Timesheet**, choose 7 December 2026 and select **Load Week**. You see 11 suggestions with 17.00 known hours and 0.00 recorded hours, because a suggestion is not recorded time.
+2. Confirm one suggestion, edit one, reject one and add one entry with **+ Add work**. Only the confirmed and added hours count.
+3. Select **Review and send**, read the warnings and send the week. It shows **Pending review** and can no longer be changed.
+4. As M01 open the **Dashboard**. The week is in the list. Drafts are not.
+5. As M01 open **Projects**, then PR001. Select **Load Jira tasks**, then **View progress** and **Collect activity**. Select it again: nothing is added twice.
+
+To see that records are private, open `/timesheets/TS04/` as M01. The portal answers **Access denied.**
+
+## Commands
+
+| Command (after `.\.venv\Scripts\python.exe manage.py`) | What it does |
+| --- | --- |
+| `test` | Runs all automated tests in a separate test database |
+| `check`, `makemigrations --check --dry-run`, `migrate --check` | Find wrong settings, missing migration files and migrations that are not applied |
+| `load_demo_data`, `load_pb02_data` | Add missing sample data |
+| `check_records` | Compares totals and project records. Reads only |
+| `collect_project_activities` | Collects project activity once. Add `--project PR001` for one project |
+
+The number of tests and the newest results are in the [regression test report](docs/Sprint-1-Review/Regression-Test-Report.md). Keep the PB02 sample workbook (`docs/PB02/01-Requirements/PB02-Sample-Data.xlsx`) where it is: the suggestion tests read it.
+
+## How the code is organised
+
+| File or folder | Job |
+| --- | --- |
+| `config/settings.py` | Settings of the project |
+| `portal/models.py` | Tables and their rules |
+| `portal/migrations/` | Every change of the database, in order. Old files are never edited |
+| `portal/permissions.py` | Who may see what |
+| `portal/views.py`, `portal/urls.py`, `portal/forms.py` | Pages, addresses and forms |
+| `portal/suggestions.py` | PB02: which meetings and Jira work become suggestions |
+| `portal/entries.py` | PB03: decisions, manual entries and totals |
+| `portal/submission.py` | PB04: checks and sends a week |
+| `portal/projects.py` | PB11: project IDs, team, capacity and Jira tasks |
+| `portal/activities.py`, `portal/progress.py` | PB12: collecting activity and calculating the figures |
+| `portal/templates/`, `portal/static/` | HTML, CSS and a little JavaScript |
+| `portal/test*.py` | Automated tests |
+
+Important rules are checked three times: in the form, in the model and in the database. The database rules are small SQLite triggers in the migrations, so they also work when somebody writes to the file directly.
+
+## Documents
+
+The [documentation overview](docs/README.md) lists all documents by story and role. Start with the [Sprint 1 review](docs/Sprint-1-Review/Overall-Development-Review.md) for the current state, the known limits and the open decisions.
