@@ -2,14 +2,14 @@ from datetime import date
 from functools import partial
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from django.core.exceptions import ValidationError
-
 from portal.models import (
-    EmployeeProfile, EnvironmentType, LegacyPendingSheet, ManagerProfile, Project, ProjectStatus,
-    Timesheet, TimesheetStatus,
+    EmployeeProfile, EnvironmentType, LegacyPendingSheet, ManagerProfile,
+    Project, ProjectStatus, Timesheet, TimesheetStatus,
+    project_name_key,
 )
 
 # PB-11 sample projects. Names match the Calendar and Jira project_name values.
@@ -92,7 +92,13 @@ class Command(BaseCommand):
             ("TS04", "E01", 23, 2, TimesheetStatus.DRAFT),
         ]:
             week = date(2026, 11, day)
-            if Timesheet.objects.filter(timesheet_id=code).exists():
+            existing = Timesheet.objects.filter(timesheet_id=code).first()
+            if existing is not None:
+                if existing.employee_id != employees[owner].pk or existing.week_start != week:
+                    raise CommandError(
+                        f"{code} conflicts with another sheet for {owner} on {week}. "
+                        "No changes saved."
+                    )
                 continue
             if Timesheet.objects.filter(employee=employees[owner], week_start=week).exists():
                 raise CommandError(
@@ -130,6 +136,14 @@ class Command(BaseCommand):
                         "start_date": start, "end_date": end, "description": description,
                     },
                 )
+                if not created and (
+                    project_name_key(projects[code].name) != project_name_key(name)
+                    or projects[code].manager_id != managers[manager].pk
+                ):
+                    raise CommandError(
+                        f"Sample projects conflict with saved data: {code} belongs to a different "
+                        "project. No changes saved."
+                    )
                 created_count += created
             for code, employee, role, hours in ASSIGNMENTS:
                 _, created = projects[code].assignments.get_or_create(
