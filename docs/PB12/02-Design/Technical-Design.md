@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Sanjay, Developer · v2.6 · 19 December 2026
+Review owner: Sanjay, Developer · v2.7 · 20 December 2026
 
 > **Status: built as described here.** Version 1 proposed copying meetings and worklogs into one new table, and four triggers. The Checkpoint 01 review changed that. This document explains the final design and why.
 
@@ -23,7 +23,7 @@ Review owner: Sanjay, Developer · v2.6 · 19 December 2026
 | `ProjectActivity` stored title, time and hours for all types | Meetings and Jira work are one-to-one links | One source for each piece of data |
 | Command `load_pb12_data` | Command `collect_project_activities`, with a schedule | D-02 |
 | No stored run information | `CollectionRun` table | The last collection time cannot be taken from the newest activity |
-| 4 triggers (50 in total) | 13 PB12 triggers through 0014 (59 total) | Linked PB02 records need the same protection PB02 gives to its suggestions |
+| 4 triggers (50 in total) | 13 PB12 triggers through 0014 (59 total), 16 since 0016 (62 total) | Linked PB02 records need the same protection PB02 gives to its suggestions |
 | Completion column in the project list | Left out | The agreed navigation is Projects, Project details, View progress. The list shows only the Delayed label |
 
 ## 3. What exists and is reused
@@ -176,6 +176,5 @@ See [Activity collection logic](../03-Development/Activity-Collection-Logic.md) 
 | F05: a page view can clean up old messages in the sign-in session | No business data changes | None needed |
 | F07: a database that stays locked for the whole run | The failed run is only in the log, not in the history | A separate log view |
 | The limit of 1,000,000 tests for one run | Chosen by the developer's side | BA can change it |
-| R04: `UPDATE OR REPLACE` typed directly into the database | A linked meeting, Jira record or environment can be exchanged for another one | Update guards on the three linked tables, in a new migration |
-| R05: `INSERT OR REPLACE` on a project, typed directly into the database | A completed project can be reopened and its activity deleted | An insert guard on the project table, a PB11 change |
-| R10: seven rules without their own test | A later mistake in one of them would not be noticed by the tests. See [Implementation notes](../03-Development/Implementation-Notes.md), section 7 | One test for each rule |
+
+Until 20 December 2026 this list also contained R04, R05 and R10. They are corrected, see [Implementation notes](../03-Development/Implementation-Notes.md), section 10.

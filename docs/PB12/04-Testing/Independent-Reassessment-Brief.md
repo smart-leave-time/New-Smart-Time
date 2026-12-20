@@ -6,6 +6,8 @@ For the independent reviewer · v2.6 · 19 December 2026
 
 > **This is a task, not a result.** The second independent review has not been done. The review of `fcc0d4e` on 19 December 2026 was made by the tool that wrote most of the code. Everything in section 5 is a claim of the developer's side. Try to disprove it.
 
+> **Update of 20 December 2026.** PB12 is merged into `main`. The Sprint 1 review corrected R04, R05 and R10 and changed the matching of Load Jira tasks, with migrations 0015 and 0016. Review the version that contains these migrations. Section 6 then has different values: 62 triggers, and the number of tests in the [regression test report](../../Sprint-1-Review/Regression-Test-Report.md). PR002 has 4 collected records in the real database. The review is still needed, because the same AI tool made these corrections too.
+
 ## 1. Your task
 
 You reviewed PB12 at commit `afc5be8`. Your result was "not ready for manual QA", with findings F01 to F13 and documentation points D01 to D29. The code and documents were changed since then.

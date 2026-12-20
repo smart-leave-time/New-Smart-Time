@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-Review owner: Warun, Business Analyst · v2.6 · 19 December 2026
+Review owner: Warun, Business Analyst · v2.7 · 20 December 2026
 
 > **Status: built, waiting for BA and QA review.** The backlog criteria are agreed text. The scenarios explain how each one is checked. This document states what is expected. Test results are in the [Developer test report](../04-Testing/Developer-Test-Report.md).
 
@@ -64,7 +64,7 @@ Review owner: Warun, Business Analyst · v2.6 · 19 December 2026
 
 **Given** PR001 has collected activity, **when** the project is renamed, even if another project then takes the old name, **then** all saved activity stays with PR001 and nothing is collected twice.
 
-**Given** E02 has collected activity on PR001, **when** E02 becomes inactive or moves to another manager, **then** that activity is still shown and nothing new is collected for E02. **When** a project is completed, **then** its activity stays readable and cannot be added to, changed or deleted in the portal. Known limitation: a command typed directly into the database file can reopen the project (finding R05).
+**Given** E02 has collected activity on PR001, **when** E02 becomes inactive or moves to another manager, **then** that activity is still shown and nothing new is collected for E02. **When** a project is completed, **then** its activity stays readable and cannot be added to, changed or deleted.
 
 ### PB12-AC-22 · The schedule (FR-16)
 
@@ -146,7 +146,7 @@ The same rules apply to Collect activity, and a refused request saves nothing.
 | ID | Given / when | Then |
 | --- | --- | --- |
 | PB12-AC-16 (NFR-01) | Collect is requested with GET, or with POST but no CSRF token | 405 or 403. Nothing is saved |
-| PB12-AC-17 (NFR-02) | Insert an invalid link, duplicate, excessive count, NUL, invalid time or wrong type-specific detail. Attempt to replace saved activity or its linked records with `INSERT OR REPLACE` | SQLite refuses each case and keeps the existing row. `UPDATE OR REPLACE` on a linked record is not refused. This is a known limitation (finding R04) |
+| PB12-AC-17 (NFR-02) | Insert an invalid link, duplicate, excessive count, NUL, invalid time or wrong type-specific detail. Attempt to replace saved activity or its linked records with `INSERT OR REPLACE` and `UPDATE OR REPLACE` | SQLite refuses each case and keeps the existing row |
 | PB12-AC-18 (NFR-03) | The page is used at 320, 375, 390, 768, 1024 and 1366 px, and by keyboard | No sideways scrolling, split words or unreachable controls |
 | PB12-AC-19 (NFR-04) | A project has 1 or 81 commits and one or two employees | The same number of queries |
 | PB12-AC-20 (NFR-05) | An activity is stored at 20:00 UTC on 14 December | It is shown at 01:30 on 15 December, Sri Lanka time |

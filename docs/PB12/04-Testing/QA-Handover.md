@@ -2,7 +2,7 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
-From Sanjay, Developer, to Nusaiba, QA · v2.6 · 19 December 2026
+From Sanjay, Developer, to Nusaiba, QA · v2.7 · 20 December 2026
 
 > **Manual QA has not started.** Use a new copy and follow the order below after the team authorizes the run. Results here are automated developer checks.
 
@@ -21,10 +21,10 @@ The progress page for managers, the collection of activity, access rules, privac
 
 Test in a new folder with its own database. This gives the exact figures of the workbook and protects the shared data.
 
-PB12 is on GitHub in the branch `feature/pb12-activity-monitoring`. Get it into a new folder. Do not copy an old project folder, because it can contain a used database.
+PB12 is part of `main`. Get it into a new folder. Do not copy an old project folder, because it can contain a used database. Then check that the folder contains `portal/migrations/0016_pb12_linked_ids.py`. If it is missing, the corrections of 20 December 2026 are not merged yet. Ask Sanjay which branch to use.
 
 ```powershell
-git clone --branch feature/pb12-activity-monitoring https://github.com/smart-leave-time/New-Smart-Time.git pb12-test
+git clone https://github.com/smart-leave-time/New-Smart-Time.git pb12-test
 Set-Location pb12-test
 git log -1 --oneline
 py -3.14 -m venv .venv
@@ -40,7 +40,7 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-Write the commit shown by `git log` into the sign-off form. Check `manage.py migrate --check` and `manage.py check_records` in this test copy. The latest portal migration is 0014. Choose the passwords yourself. Do not write them in a document. `createsuperuser` asks for a user name, for example `qa-admin`. The email can stay empty. You need this account only for M26. An account with staff status alone gets a 403 page there, because it has no permission to view the lists.
+Write the commit shown by `git log` into the sign-off form. Check `manage.py migrate --check` and `manage.py check_records` in this test copy. The latest portal migration is 0016. Choose the passwords yourself. Do not write them in a document. `createsuperuser` asks for a user name, for example `qa-admin`. The email can stay empty. You need this account only for M26. An account with staff status alone gets a 403 page there, because it has no permission to view the lists.
 
 ## 3. First checks, in this order
 
@@ -75,16 +75,16 @@ The numbers are valid until 15 January 2030. One sample commit is dated then, to
 | After M07 the time of the last collection looks the same | The page shows hours and minutes. Wait one minute before you collect again |
 | A cancelled or corrected meeting disappears from the page | The page follows the PB02 record |
 | Session cleanup or a persistent write lock | F05 affects only Django session data. If SQLite refuses both writes, F07 leaves the warning and log without a history row |
-| After a rename, previously named Jira work does not load | PB11 matches by name and checks ownership. PB12 requires a source ID. See [Implementation notes](../03-Development/Implementation-Notes.md), section 8 |
+| After a rename, Load Jira tasks finds no work under the old name | PB11 needs the same project ID and the same name. PB12 needs only the project ID. See [Implementation notes](../03-Development/Implementation-Notes.md), section 8 |
 | `/favicon.ico` gives 404 | It existed before PB12 and has no effect |
 
 ## 5. Automated results
 
-| Check | Result on 19 December 2026 |
+| Check | Result |
 | --- | --- |
-| Automated tests | 476 passed. 346 earlier, 125 PB12, 5 PB11 isolation tests |
-| Browser | Chrome: project list, project page and progress page, 320 to 1366 px. The complete workflow in Chrome and the Edge checks are from the version before, `fcc0d4e` |
-| Deliberate faults in copies of the code | First set: 42 of 42 noticed. Second set: 45 of 52. Seven rules have no test of their own, see [Implementation notes](../03-Development/Implementation-Notes.md), section 7 |
+| Automated tests | All passed on 20 December 2026. Numbers and times are in the [regression test report](../../Sprint-1-Review/Regression-Test-Report.md) |
+| Browser | Chrome: project list, project page and progress page, 320 to 1366 px. The complete workflow in Chrome and the Edge checks are from the version before, `fcc0d4e`. All of 19 December 2026. Newer checks are in the regression test report |
+| Deliberate faults in copies of the code | First set: 42 of 42 noticed. Second set: 45 of 52. The seven gaps were closed on 20 December 2026, see [Implementation notes](../03-Development/Implementation-Notes.md), section 10 |
 | Independent review | **None for this version.** The last review was made by the tool that wrote most of the code |
 | Firefox, Safari, real phones, screen readers | **Not tested** |
 
