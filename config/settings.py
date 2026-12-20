@@ -10,22 +10,48 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def env_list(name):
+    return [item.strip() for item in os.environ.get(name, '').split(',') if item.strip()]
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-+!f(-2(n*$#!e+__u=#bi_eeajikn4(026+bg-117r&(zqxn3p'
+#
+# Without any environment variable these are the local development settings, exactly as
+# before. An online QA copy (docs/Deployment/PythonAnywhere-QA-Environment.md) sets
+# DJANGO_DEBUG=0 together with the three variables below. Then the portal refuses to start
+# without its own secret key, so a copy can never run online with the development key.
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', '1') != '0'
 
-ALLOWED_HOSTS = []
+# SECURITY WARNING: keep the secret key used in production secret!
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or (
+    'django-insecure-+!f(-2(n*$#!e+__u=#bi_eeajikn4(026+bg-117r&(zqxn3p'
+)
+if not DEBUG and (not os.environ.get('DJANGO_SECRET_KEY') or SECRET_KEY.startswith('django-insecure-')):
+    raise ImproperlyConfigured('Set DJANGO_SECRET_KEY to a new private value when DJANGO_DEBUG=0.')
+
+# Host names, for example "yourname.pythonanywhere.com". Empty means localhost only.
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
+# Full origins, for example "https://yourname.pythonanywhere.com".
+CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
+
+if not DEBUG:
+    # The host ends HTTPS and tells Django through this header.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Application definition
@@ -120,3 +146,5 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+# "manage.py collectstatic" copies the files here. The online host serves this folder.
+STATIC_ROOT = BASE_DIR / 'staticfiles'

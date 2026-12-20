@@ -2,6 +2,9 @@
 __pycache__/
 *.py[cod]
 
+# Files gathered by collectstatic for the online host
+staticfiles/
+
 # Virtual environment
 .venv/
 venv/
