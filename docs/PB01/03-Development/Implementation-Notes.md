@@ -9,7 +9,7 @@
 | `config/asgi.py`, `config/wsgi.py` | Expose application objects for compatible web servers. |
 | `portal/apps.py`, package `__init__.py` files | Register PortalConfig and organize Python packages. |
 | `portal/models.py`, `portal/migrations/` | Define profiles, status choices, sheets and database integrity. See the [dictionary](Data-Dictionary.md). |
-| `portal/admin.py` | ProfileAdmin.get_readonly_fields locks profile codes and user links on edits. ManagerAdmin and EmployeeAdmin add search and filters. TimesheetAdmin disables additions and protects the reference and timestamps. Authorized administrators can edit existing sheets. |
+| `portal/admin.py` | ProfileAdmin.get_readonly_fields locks profile codes and user links on edits. ManagerAdmin and EmployeeAdmin add search and filters. TimesheetAdmin is view-only, because it reuses ViewOnlyAdmin. |
 | `portal/forms.py`, `portal/permissions.py`, `portal/views.py` | Validate identity, choose permitted rows and prepare responses. |
 | `portal/templates/portal/`, `portal/static/portal/` | Build the page, style it in portal.css and add small browser interactions in portal.js. |
 | `portal/management/commands/load_demo_data.py` | Insert missing demo rows safely in one transaction. |
@@ -36,7 +36,7 @@
 
 ## One rule for lists and saved links
 
-`login_required` redirects signed-out visitors to `/`. The dashboard checks the requested role on every visit. A wrong dashboard returns plain-text HTTP 403 with **Access denied.** The detail view uses the same filtered QuerySet as the dashboard.
+`login_required` redirects signed-out visitors to `/`. The dashboard checks the requested role on every visit. Pages that only one role may open use `@role_required("employee")` or `@role_required("manager")`, so the check is written once. A wrong dashboard returns plain-text HTTP 403 with **Access denied.** The detail view uses the same filtered QuerySet as the dashboard.
 
 - `visible_timesheets(user)` returns no records for anonymous, inactive or invalid-profile users. Employees get `employee=user.employeeprofile` across every status.
 - Managers need both `employee__manager=user.managerprofile` and `status=TimesheetStatus.PENDING`. The double underscore follows the relationship to the employee's current manager.

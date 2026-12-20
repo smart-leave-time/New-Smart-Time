@@ -2,6 +2,8 @@
 
 **Smart Time and Leave Assistance · Sprint 1 · Stage 01 · 15 December 2026**
 
+> **Update of 20 December 2026.** The current *Product Backlog.xlsx* uses these numbers: submission is PB-04, approval and return are PB-05, and reports are not part of the MVP. The text below was written before that. Submission, decision D5, was built as PB-04 on 18 December 2026. D2, D3 and D4 still have no recorded decision of the BA. The portal follows the MVP instructions below.
+
 **Stage 01 baseline for review.** The original proposal and questions below preserve the preparation record. Read the implementation instructions here first. Formal BA review and independent QA are still pending.
 
 ### MVP instructions received on 15 December 2026

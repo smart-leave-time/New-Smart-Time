@@ -1,8 +1,27 @@
-# PB04 · Submit and lock a weekly timesheet
+# PB04 · Submit timesheet
 
-**PB04 · MPMT-10** · 18 December 2026 · Developer verification · QA pending
+Smart Time and Leave Assistance · MPMT-10 · Sprint 1 · High priority · Updated 20 December 2026
 
-**Ready for independent review and human testing.** The local candidate passed 314 automated tests. E01 sent 4.25 hours. M01 gained one pending row. Manual results and signatures are open. Publication awaits the owner.
+An employee checks the week and sends it to the manager. The week then shows **Pending review** and is locked. The manager sees it in the approval list. Approving or returning a week is PB05 and is not built yet.
+
+## Status
+
+| Area | State |
+| --- | --- |
+| Backlog criteria | Both are built, see the table below |
+| GitHub | Merged into `main` with pull request 6 on 18 December 2026 |
+| Automated tests | See the [regression test report](../Sprint-1-Review/Regression-Test-Report.md) |
+| Manual QA | **Not done.** 25 cases in [Manual-Testing.xlsx](04-Testing/Manual-Testing.xlsx) and the sign-off are open |
+| Questions for the BA | Five rules are still open, see [Remaining BA decisions](../Sprint-1-Review/Remaining-BA-Decisions.md) |
+
+## The backlog criteria in the code
+
+| *Product Backlog.xlsx*, PB-04 | Where it is |
+| --- | --- |
+| Submitted timesheet shows "Pending review" and locks | `send_week` in `portal/submission.py`. Migrations 0007 and 0008 protect the sent week in the database |
+| Manager sees it in their approval list | `visible_timesheets` in `portal/permissions.py` and the manager dashboard |
+
+The reports and the evidence describe the version of 18 December 2026 with 314 tests.
 
 [Final report](04-Testing/Corrections/Final-Verification-Report.md) · [Printable report](04-Testing/Corrections/Final-Verification-Report.pdf) · [Developer tests](04-Testing/Developer-Test-Report.md) · [QA instructions](04-Testing/QA-Handover/QA-README.md)
 
@@ -14,7 +33,7 @@
 | Code reviewer | [Overview](03-Development/Technical-Overview.md) · [Implementation](03-Development/Implementation-Notes.md) | [Logic](03-Development/Business-Logic.md) · [Validation](03-Development/Validation-and-Access-Rules.md) · [Traceability](01-Requirements/Requirements-Traceability.md) · [Excel](01-Requirements/Requirements-Traceability.xlsx) |
 | Database reviewer | [Design](02-Design/Database-Design.md) · [Dictionary](03-Development/Data-Dictionary.md) | [Migrations](03-Development/Database-Changes.md) · [Migration results](04-Testing/Evidence/migration-verification.txt) |
 | QA | [Setup](04-Testing/QA-Handover/Test-Environment-Setup.md) · [25 manual cases](04-Testing/Manual-Testing.xlsx) · [Scenarios](04-Testing/QA-Handover/Test-Scenarios.xlsx) | [Defect log](04-Testing/QA-Handover/Defect-Report-Template.xlsx) · [Sign-off](04-Testing/QA-Handover/QA-Sign-Off-Template.md) |
-| Developer | [Progress](03-Development/Development-Progress.md) · [Git history](03-Development/Git-Version-History.md) | [AI assistance](03-Development/AI-Use-Log.md) |
+| Developer | Live demonstration | [Progress](03-Development/Development-Progress.md) · [Git history](03-Development/Git-Version-History.md) · [AI assistance](03-Development/AI-Use-Log.md) |
 | Release reviewer | [Corrections](04-Testing/Corrections/Defect-Correction-Report.md) · [Register](04-Testing/Corrections/Updated-Defect-Register.xlsx) · [Regression](04-Testing/Corrections/Regression-Test-Report.md) | [Consistency review](04-Testing/Corrections/Documentation-Consistency-Report.md) · [PR and Jira drafts](04-Testing/Corrections/Delivery-Drafts.md) |
 
 ## Evidence key
@@ -35,4 +54,4 @@ The Evidence folder retains the three original pb04-* examples. The paired befor
 
 [Printable tests](04-Testing/Developer-Test-Report.pdf) · [Printable defect report](04-Testing/Corrections/Defect-Correction-Report.pdf) · [Printable migration notes](03-Development/Database-Changes.pdf) · [Printable business rules](01-Requirements/Business-Rules.pdf)
 
-[MPMT-10](https://surge-global-team.atlassian.net/browse/MPMT-10) · Application commit `08a996e` · Branch `feature/pb04-timesheet-submission`. Identify the handover commit with `git log -1 -- docs/PB04`.
+[MPMT-10](https://surge-global-team.atlassian.net/browse/MPMT-10) · Application commit `08a996e` · Branch `feature/pb04-timesheet-submission`.

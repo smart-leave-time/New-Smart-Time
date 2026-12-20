@@ -2,6 +2,8 @@
 
 **PB04 · MPMT-10** · 18 December 2026 · Developer verification · QA pending
 
+> **Update of 20 December 2026.** PB04 was merged into `main` with pull request 6 on 18 December 2026. The text below was written before that.
+
 ## Commit ancestry
 
 | Commit | Meaning |
