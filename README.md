@@ -2,7 +2,7 @@
 
 A web portal for weekly timesheets and projects. Employees prepare and submit recorded work. Managers approve submitted weeks or return them with a reason; employees correct and resubmit returned weeks while earlier versions remain traceable. Managers also follow their projects.
 
-This is a university project, built with Django. **All meetings, Jira work, commits and test runs are sample data.** The portal is not connected to a real tool, and the settings are for a local computer only.
+This is a university project, built with Django. **All meetings, Jira work, commits and test runs are sample data.** The portal is not connected to a real tool. Without environment variables the settings are for a local computer only.
 
 ## What works today
 
@@ -14,19 +14,21 @@ This is a university project, built with Django. **All meetings, Jira work, comm
 | [PB04 Submit timesheet](docs/PB04/README.md) | Check the week and send it. It shows Pending review and is locked | In `main` |
 | [PB11 Project setup and assignments](docs/PB11/README.md) | Projects, tool links, team, tasks and a weekly capacity warning | In `main` |
 | [PB12 Project progress](docs/PB12/README.md) | Collects project activity and shows tasks, completion, recent work and Delayed | In `main` |
-| [PB05 Approve or return](docs/PB05/README.md) | Manager review, return reasons, owner correction/resubmission, immutable history and approved totals | Implemented on this feature branch; independent QA pending |
+| [PB05 Approve or return](docs/PB05/README.md) | Manager review, return reasons, owner correction/resubmission, immutable history and approved totals | In `main` (pull request 18); independent QA pending |
 | PB06 to PB10 Leave | Leave requests and decisions (the [Sprint 2 proposal](docs/Planning/Sprint-Backlog.md) awaits BA and Product Owner review) | Sprint 2 |
 
 [Feature documents](docs/README.md) · [Sprint 1 diagrams](docs/Overall-Diagrams/README.md) · [Sprint 1 review](docs/Sprint-1-Review/Overall-Development-Review.md)
 
-This PB05 branch starts from verified main `17327c2`, including the merged Sprint 1 corrections. Job type, leave balance, leave rules and holidays remain separate on `feature/pb07-leave-data`. Formal BA acceptance and independent human QA remain open. PB05 must not be merged or applied to the preserved original database without separate approval.
+`main` includes the Sprint 1 corrections and PB05. Job type, leave balance, leave rules and holidays remain separate on `feature/pb07-leave-data` (draft pull request 16). Formal BA acceptance and independent human QA remain open. New migrations must not be applied to a preserved original database without a backup and separate approval.
+
+An online copy for QA can be hosted on PythonAnywhere. See the [PythonAnywhere QA environment guide](docs/Deployment/PythonAnywhere-QA-Environment.md).
 
 ## Set up a new copy on Windows
 
 You need Python 3.14 and Git. Tested with Python 3.14.6, SQLite 3.50.4 and the versions in [requirements.txt](requirements.txt). Open PowerShell in the folder that should contain the project.
 
 ```powershell
-git clone --branch feature/pb05-timesheet-approval https://github.com/smart-leave-time/New-Smart-Time.git smart-time
+git clone https://github.com/smart-leave-time/New-Smart-Time.git smart-time
 Set-Location smart-time
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
