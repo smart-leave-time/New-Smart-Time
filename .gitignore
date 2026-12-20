@@ -26,3 +26,6 @@ venv/
 # Operating system
 Thumbs.db
 .DS_Store
+
+# Database and project backups (they hold password hashes)
+backups/
