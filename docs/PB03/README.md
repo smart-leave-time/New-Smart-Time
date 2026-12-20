@@ -1,31 +1,24 @@
 # PB-03 · Employee timesheet decisions
 
-[All backlogs](../README.md) · [Two-page revision PDF](Study-Materials/00-Start-Here.pdf) · [Study pack ZIP](PB03-Study-Materials.zip)
+[All backlogs](../README.md)
 
 PB-02 suggests work. PB-03 lets an employee confirm, correct or reject a suggestion and add missing work to their own draft. Independent testing, formal acceptance and release are pending.
-
-## Studying for the viva
-
-1. Read the [final study guide](Study-Materials/Stage-07-Final-Study-Guide.pdf) for the complete workflow.
-2. Try the [demo](Developer-Documents/Demo-and-Viva-Guide.md) on paper. Explain why Ravi sees **4.25 hours** for the week and **12.25 hours** on the dashboard.
-3. Check the [calculation](Developer-Documents/Recorded-Hours-Calculation.md). Use the [reading order](Study-Materials/README.md) to open each stage as a PDF or searchable Markdown.
 
 ## Find a document
 
 | Folder | What to open |
 | --- | --- |
-| [Study materials](Study-Materials/) | [Reading order and practice questions](Study-Materials/README.md) · [Markdown guides](Study-Materials/Markdown/) |
-| [Planning](Planning/) | [Requirements](Requirements.md) · [BA proposals](Planning/BA/01-Requirements-and-Rules.md) · [Sample data](Planning/BA/02-Sample-Data.md) · [Wireframe](Planning/BA/03-Wireframe.md) · [Diagrams](Planning/BA/04-Diagrams.md) · [Sprint tracker](Planning/Scrum-Master/01-Sprint-Tracker.md) |
-| [Developer documents](Developer-Documents/) | [Technical overview](Developer-Documents/Technical-Overview.md) · [Database design](Developer-Documents/Database-Design.md) · [Business logic](Developer-Documents/Business-Logic.md) · [Known limitations](Developer-Documents/Known-Limitations.md) |
-| [QA handover](QA-Handover/) | [QA instructions](QA-Handover/QA-README.md) · [Acceptance criteria](QA-Handover/Acceptance-Criteria.md) · [Scenarios](QA-Handover/Test-Scenarios.xlsx) · [Expected results](QA-Handover/Expected-Results.xlsx) |
-| [Reports](Reports/) | [Completion report](Reports/Completion-Report.md) · [Progress by stage](Reports/Development-Progress.md) · [Developer tests](Reports/Stage-06-Developer-Test-Report.md) · [Manual testing workbook](Reports/Stage-06-Manual-Testing.xlsx) · [Screenshots](Reports/Evidence/) |
-| [Archive](Archive/) | [Early analysis](Archive/Stage-01-Technical-Analysis.md) · [Original plan](Archive/Stage-01-Implementation-Plan.md) · [Database report](Archive/Stage-02-Database-Report.md) · Original [developer](Archive/Developer/) and [QA](Archive/QA/) templates |
+| [Planning](.) | [Requirements](01-Requirements/Requirements.md) · [BA proposals](01-Requirements/BA/01-Requirements-and-Rules.md) · [Sample data](01-Requirements/BA/02-Sample-Data.md) · [Wireframe](02-Design/BA/03-Wireframe.md) · [Diagrams](02-Design/BA/04-Diagrams.md) · [Sprint tracker](01-Requirements/Scrum-Master/01-Sprint-Tracker.md) |
+| [Developer documents](.) | [Technical overview](03-Development/Technical-Overview.md) · [Database design](02-Design/Database-Design.md) · [Business logic](03-Development/Business-Logic.md) · [Known limitations](03-Development/Known-Limitations.md) |
+| [QA handover](04-Testing/QA-Handover) | [QA instructions](04-Testing/QA-Handover/QA-README.md) · [Acceptance criteria](04-Testing/QA-Handover/Acceptance-Criteria.md) · [Scenarios](04-Testing/QA-Handover/Test-Scenarios.xlsx) · [Expected results](04-Testing/QA-Handover/Expected-Results.xlsx) |
+| [Reports](04-Testing/Reports) | [Completion report](04-Testing/Reports/Completion-Report.md) · [Progress by stage](04-Testing/Reports/Development-Progress.md) · [Developer tests](04-Testing/Reports/Stage-06-Developer-Test-Report.md) · [Manual testing workbook](04-Testing/Reports/Stage-06-Manual-Testing.xlsx) · [Screenshots](04-Testing/Reports/Evidence) |
+| [Archive](../audits/PB03/Archive) | [Early analysis](../audits/PB03/Archive/Stage-01-Technical-Analysis.md) · [Original plan](../audits/PB03/Archive/Stage-01-Implementation-Plan.md) · [Database report](../audits/PB03/Archive/Stage-02-Database-Report.md) · Original [developer](../audits/PB03/Archive/Developer) and [QA](../audits/PB03/Archive/QA) templates |
 
-The two team packages are in [Reports/Handovers](Reports/Handovers/). Download the [developer ZIP](Reports/Handovers/PB03-Developer-Documents.zip) or the [QA ZIP](Reports/Handovers/PB03-QA-Handover.zip).
+The two team packages are in [Reports/Handovers](04-Testing/Reports/Handovers). Download the [developer ZIP](04-Testing/Reports/Handovers/PB03-Developer-Documents.zip) or the [QA ZIP](04-Testing/Reports/Handovers/PB03-QA-Handover.zip).
 
 ## Original sprint responsibilities
 
-Use the [completion report](Reports/Completion-Report.md) to check what was implemented. The table below records the original plan for Sprint 1.
+Use the [completion report](04-Testing/Reports/Completion-Report.md) to check what was implemented. The table below records the original plan for Sprint 1.
 
 | Stage | Lead | Work and evidence |
 |---|---|---|

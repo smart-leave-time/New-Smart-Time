@@ -4,12 +4,11 @@ Managers create projects, link tools and assign employees and tasks. Employees s
 
 ## Current references
 
-- [Requirements and acceptance criteria](Requirements.md)
-- [Data dictionary](Developer-Documents/Data-Dictionary.md)
-- [Implementation notes](Developer-Documents/Implementation-Notes.md)
-- [Developer test report](Developer-Documents/Developer-Test-Report.md)
-- [Study guide](Study-Materials/PB11-Study-Guide.pdf)
-- [PB12 progress rules](../PB12/01-Business-Analyst/Business-Rules.md)
+- [Requirements and acceptance criteria](01-Requirements/Requirements.md)
+- [Data dictionary](03-Development/Data-Dictionary.md)
+- [Implementation notes](03-Development/Implementation-Notes.md)
+- [Developer test report](04-Testing/Developer-Test-Report.md)
+- [PB12 progress rules](../PB12/01-Requirements/Business-Rules.md)
 
 ## How the records fit together
 
@@ -44,4 +43,4 @@ The optional project estimate covers the whole project. Planned hours on an assi
 
 ## Earlier role documents
 
-The [17 December review package](Archive/2026-12-17/README.md) preserves the BA diagrams, developer notes, QA workbooks and Scrum records previously filed under PB011. The older ER diagram predates the optional project fields. Use the current data dictionary above for the schema. Historical findings and test counts describe the version reviewed at the time.
+The [17 December review package](../audits/PB11/Archive/2026-12-17/README.md) preserves the BA diagrams, developer notes, QA workbooks and Scrum records previously filed under PB011. The older ER diagram predates the optional project fields. Use the current data dictionary above for the schema. Historical findings and test counts describe the version reviewed at the time.

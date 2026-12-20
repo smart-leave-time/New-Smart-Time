@@ -26,7 +26,7 @@ CUTOFF = datetime(2026, 12, 12, 12, tzinfo=ZoneInfo("Asia/Colombo"))
 
 def workbook_rows(number):
     """Read inline text and cached numeric results in the supplied XLSX file."""
-    with ZipFile(settings.BASE_DIR / "docs/PB02/PB02-Sample-Data.xlsx") as book:
+    with ZipFile(settings.BASE_DIR / "docs/PB02/01-Requirements/PB02-Sample-Data.xlsx") as book:
         sheet = ElementTree.fromstring(book.read(f"xl/worksheets/sheet{number}.xml"))
     for row in sheet.findall(".//{*}row"):
         if int(row.get("r")) >= 5:
