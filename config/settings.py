@@ -28,7 +28,7 @@ def env_list(name):
 #
 # Without any environment variable these are the local development settings, exactly as
 # before. An online QA copy (docs/Deployment/PythonAnywhere-QA-Environment.md) sets
-# DJANGO_DEBUG=0 together with the three variables below. Then the portal refuses to start
+# DJANGO_DEBUG=0 together with the variables below. Then the portal refuses to start
 # without its own secret key, so a copy can never run online with the development key.
 
 # SECURITY WARNING: don't run with debug turned on in production!
@@ -47,11 +47,17 @@ ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
 CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
 
 if not DEBUG:
-    # The host ends HTTPS and tells Django through this header.
-    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-    SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+# The HTTP to HTTPS redirect is left to the host (the "Force HTTPS" switch on PythonAnywhere).
+# Django can do it too, but only when it can tell that a request arrived over HTTPS. A host
+# that ends HTTPS itself shows that through a header. If Django trusts a header that the host
+# does not send, every request looks like plain HTTP and the redirect never ends. So this is
+# off unless DJANGO_SSL_REDIRECT=1, and the header is trusted only together with it.
+if os.environ.get('DJANGO_SSL_REDIRECT') == '1':
+    SECURE_SSL_REDIRECT = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition

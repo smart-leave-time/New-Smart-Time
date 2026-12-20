@@ -58,6 +58,8 @@ The last command prints the SQLite version. Migration 0017 uses the SQLite JSON 
 
 ## 5. Settings that stay outside Git
 
+**Generate a new secret key for this copy.** Never reuse the key from `config/settings.py`, a key from your laptop or a key from another online copy. The portal refuses to start online with the development key or with no key. If the key is ever shown or sent to someone who should not have it, generate another, put it in both files below and press Reload. Everybody is then signed out.
+
 Create `~/qa-env.sh` in your home folder, **not** in the project folder:
 
 ```bash
@@ -66,7 +68,7 @@ nano ~/qa-env.sh
 chmod 600 ~/qa-env.sh
 ```
 
-Put these lines in the file. Use the printed value and your own user name:
+Put these lines in the file. Use the value printed by the first command and your own user name:
 
 ```bash
 export DJANGO_DEBUG=0
@@ -75,7 +77,9 @@ export DJANGO_ALLOWED_HOSTS='YOURUSER.pythonanywhere.com'
 export DJANGO_CSRF_TRUSTED_ORIGINS='https://YOURUSER.pythonanywhere.com'
 ```
 
-Load it in every console session with `source ~/qa-env.sh`. With `DJANGO_DEBUG=0` the portal refuses to start without its own secret key, and it turns on secure cookies and the HTTPS redirect. Without any variable the settings are the local development settings, exactly as before.
+Load it in every console session with `source ~/qa-env.sh`. With `DJANGO_DEBUG=0` the portal refuses to start without its own secret key, and it turns on secure cookies. Without any variable the settings are the local development settings, exactly as before.
+
+**The redirect from `http://` to `https://` is done by PythonAnywhere** (the Force HTTPS switch in section 7), not by the portal. Do not add `DJANGO_SSL_REDIRECT=1` unless you have a reason. It makes Django redirect too, and it trusts the `X-Forwarded-Proto` header of the host. This guide could not confirm in PythonAnywhere's own documentation that the host sends that header. If it does not, every request looks like plain HTTP to Django and the browser reports "too many redirects". Without the variable that loop cannot happen. Sign-in still works over HTTPS, because the secure cookies and `DJANGO_CSRF_TRUSTED_ORIGINS` do not depend on the header.
 
 ## 6. Create the empty database with sample data
 
@@ -141,18 +145,20 @@ Run in the console, with `source ~/qa-env.sh` first:
 python manage.py check --deploy
 ```
 
-One warning is expected: `security.W004` (no HSTS). It is left out on purpose for a test copy on a shared domain. Any other warning must be looked at.
+Two warnings are expected. `security.W004` (no HSTS) is left out on purpose for a test copy on a shared domain. `security.W008` (redirect not set) is expected because PythonAnywhere does the redirect. Any other warning must be looked at.
 
 In the browser:
 
 | Check | Expected |
 | --- | --- |
-| Open the address with `http://` | It changes to `https://` |
+| Open the address with `http://` | PythonAnywhere changes it to `https://`. If it does not, turn Force HTTPS on and press Reload |
 | The page has its colours and layout | The static files are found. If not, check the Static files row and run `collectstatic` again |
 | Sign in as E01, then M01, with the passwords you set | Each role sees its own dashboard |
 | Open `/employee/my-timesheet/` as M01 | 403 "Access denied." |
 | Open `/admin/` | The admin sign-in page. Nobody can sign in without an administrator |
 | A wrong URL, for example `/nothing/` | A plain error page without a code listing. Debug mode is off |
+
+If the browser says "too many redirects", `DJANGO_SSL_REDIRECT=1` is set in `~/qa-env.sh` or in the WSGI file. Remove it from both and press Reload.
 
 If a page shows a long error with settings, `DJANGO_DEBUG` is not 0. Turn the site off in the Web tab and fix the WSGI file.
 
