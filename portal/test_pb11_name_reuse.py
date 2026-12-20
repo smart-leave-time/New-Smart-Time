@@ -51,12 +51,17 @@ class ReusedProjectNameTests(ProjectCase):
         self.client.force_login(self.e1.user)
         self.assertNotContains(self.client.get(reverse("portal:my_projects")), "Build sign-in form")
 
-    def test_own_records_and_records_without_an_id_are_still_loaded(self):
-        """The name still decides for a record without a project ID, as before."""
+    def test_own_records_are_loaded_but_records_without_an_id_are_not(self):
+        """Sprint 1 review: a name cannot prove whose record it is, so it needs the project ID."""
         self.rename(self.portal, "Portal")
         JiraTaskActivity.objects.filter(task_id="JT03").update(project_code=None)
         JiraTaskActivity.objects.filter(task_id="JT04").update(project_code="")
-        self.assertEqual(load_jira_tasks(self.portal), len(PORTAL_TASKS))
+        own = [key for key in PORTAL_TASKS if key not in ("JT03", "JT04")]
+        self.assertEqual(load_jira_tasks(self.portal), len(own))
+        self.assertEqual(self.task_keys(self.portal), own)
+        # When the ID is added later, the same button loads the two missing tasks.
+        JiraTaskActivity.objects.filter(task_id__in=("JT03", "JT04")).update(project_code="PR001")
+        self.assertEqual(load_jira_tasks(self.portal), 2)
         self.assertEqual(self.task_keys(self.portal), PORTAL_TASKS)
 
     def test_before_sample_reload_a_reused_name_does_not_transfer_untagged_work(self):

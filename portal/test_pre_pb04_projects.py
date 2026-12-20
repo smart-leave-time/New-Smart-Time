@@ -112,7 +112,8 @@ class ProjectNameTests(ProjectCase):
         ProjectAssignment(project=project, employee=self.e1, role="Developer", planned_hours=1).save()
         for key, name in (("CF-1", "Café"), ("CF-2", "café"), ("CF-3", "Cafe")):
             JiraTaskActivity.objects.create(task_id=key, employee=self.e1, activity_date=date(2026, 12, 8),
-                                            task_title=f"Task {key}", project_name=name, has_activity=True)
+                                            task_title=f"Task {key}", project_name=name, project_code="PR070",
+                                            has_activity=True)
         response = self.client.post(url("project_load_jira", "PR070"), follow=True)
         self.assertContains(response, "2 Jira tasks loaded.")
         self.assertEqual(sorted(project.tasks.values_list("task_key", "assignee__employee_id")),

@@ -1,13 +1,11 @@
 """PB-11 project rules shared by views, sample data and later monitoring."""
 
-import json
 import re
 from decimal import Decimal
-from pathlib import Path
 
 from django.core.exceptions import ValidationError
 from django.db import connection, transaction
-from django.db.models import Q, Sum
+from django.db.models import Sum
 
 from .models import (
     READ_ONLY_PROJECT, EmployeeWorkingHours, JiraTaskActivity, Project,
@@ -30,38 +28,17 @@ def write_lock():
             cursor.execute("UPDATE portal_project SET id = id WHERE 0")
 
 
-def pb02_sample():
-    return json.loads(Path(__file__).with_name("pb02_data.json").read_text(encoding="utf-8"))
-
-
 def matching_jira_work(project, name):
-    """PB11 still matches names, but a reused name must not transfer Jira tasks."""
-    key = project_name_key(name)
-    names = [value for value in JiraTaskActivity.objects.values_list("project_name", flat=True).distinct()
-             if project_name_key(value) == key]
-    records = JiraTaskActivity.objects.filter(project_name__in=names)
-    own = records.filter(project_code=project.project_id)
-    missing_id = Q(project_code=None) | Q(project_code="")
-    if not records.filter(missing_id).exists():
-        return own
+    """The Jira work of this project. Its project ID and its project name must both match.
 
-    # Before the loader runs, a demo row may have no ID. A name used by another
-    # project in the sample or in saved work is unsafe even after a staff transfer.
-    try:
-        sample_ids = pb02_sample()["project_ids"]
-        if any(project_name_key(n) == key and code != project.project_id for n, code in sample_ids.items()):
-            return own
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
-        return own
-    if records.exclude(missing_id | Q(project_code=project.project_id)).exists():
-        return own
-    # With no source ID, a collected link or a previous team under another
-    # manager makes a name-only match unsafe. Require an explicit correction.
-    other_teams = ProjectAssignment.objects.exclude(project__manager_id=project.manager_id)
-    legacy = records.filter(
-        missing_id, employee__manager_id=project.manager_id, project_activity=None,
-    ).exclude(employee_id__in=other_teams.values("employee_id"))
-    return own | legacy
+    A name alone proves nothing: a project can be renamed, and another project can use the
+    old name later. Work without a project ID therefore stays unmatched.
+    """
+    own = JiraTaskActivity.objects.filter(project_code=project.project_id)
+    key = project_name_key(name)
+    names = [value for value in own.values_list("project_name", flat=True).distinct()
+             if project_name_key(value) == key]
+    return own.filter(project_name__in=names)
 
 
 def renamed_activity_warning(project, old_name):
@@ -136,7 +113,7 @@ def save_assignment(project, values):
 
 @transaction.atomic
 def load_jira_tasks(project):
-    """Create one task per new Jira task ID with this project's name. Returns the count.
+    """Create one task per new Jira task ID of this project. Returns the count.
 
     The task goes to the employee of its latest activity if they are active on the team.
     Otherwise it is saved without an assignee, so the manager can see it.
