@@ -7,7 +7,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 
 from .forms import EntryForm, ManualEntryForm
-from .models import ConfirmationStatus, TimesheetStatus
+from .models import WEEK_HOURS, ConfirmationStatus, TimesheetStatus
 from .permissions import visible_timesheets
 
 
@@ -43,8 +43,8 @@ def recorded_hours(sheet):
 
 
 def fits_week(form):
-    if form.sheet.total_hours + form.cleaned_data["hours"] > Decimal("168"):
-        form.add_error("hours", "This would exceed the weekly limit of 168 hours.")
+    if form.sheet.total_hours + form.cleaned_data["hours"] > WEEK_HOURS:
+        form.add_error("hours", f"This would exceed the weekly limit of {WEEK_HOURS} hours.")
         return False
     return True
 

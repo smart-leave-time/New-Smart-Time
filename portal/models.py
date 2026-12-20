@@ -9,6 +9,12 @@ from django.db import models
 from django.db.models.functions import Lower, Round
 from django.utils import timezone
 
+# Times are saved in UTC. The team works in Sri Lanka, so "today" means today in Sri Lanka.
+SRI_LANKA = ZoneInfo("Asia/Colombo")
+
+# A week has 24 x 7 hours, so no weekly total or plan can be higher.
+WEEK_HOURS = 168
+
 
 class Profile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
@@ -60,7 +66,7 @@ class Timesheet(models.Model):
     total_hours = models.DecimalField(
         max_digits=5,
         decimal_places=2,
-        validators=[MinValueValidator(0), MaxValueValidator(168)],
+        validators=[MinValueValidator(0), MaxValueValidator(WEEK_HOURS)],
     )
     opening_hours = models.DecimalField(
         max_digits=5, decimal_places=2, default=0, editable=False,
@@ -78,11 +84,11 @@ class Timesheet(models.Model):
                 fields=["employee", "week_start"], name="unique_employee_week"
             ),
             models.CheckConstraint(
-                condition=models.Q(total_hours__range=(0, 168)), name="valid_week_hours"
+                condition=models.Q(total_hours__range=(0, WEEK_HOURS)), name="valid_week_hours"
             ),
             models.CheckConstraint(
                 condition=models.Q(
-                    opening_hours__range=(0, 168), opening_hours=Round("opening_hours", 2),
+                    opening_hours__range=(0, WEEK_HOURS), opening_hours=Round("opening_hours", 2),
                 ),
                 name="valid_opening_hours",
             ),
@@ -384,13 +390,13 @@ class TimesheetSubmission(ValidatedRecord):
     )
     submitted_at = models.DateTimeField()
     total_hours = models.DecimalField(
-        max_digits=5, decimal_places=2, validators=[MinValueValidator(0), MaxValueValidator(168)],
+        max_digits=5, decimal_places=2, validators=[MinValueValidator(0), MaxValueValidator(WEEK_HOURS)],
     )
 
     class Meta:
         constraints = [
             models.CheckConstraint(
-                condition=models.Q(total_hours__range=(0, 168), total_hours=Round("total_hours", 2)),
+                condition=models.Q(total_hours__range=(0, WEEK_HOURS), total_hours=Round("total_hours", 2)),
                 name="valid_submitted_hours",
             ),
         ]
@@ -512,7 +518,7 @@ class Project(ValidatedRecord):
     @property
     def is_delayed(self):
         """PB12-BR-26: the end date has passed in Sri Lanka and the project is not completed."""
-        today = timezone.localdate(timezone=ZoneInfo("Asia/Colombo"))
+        today = timezone.localdate(timezone=SRI_LANKA)
         return not self.is_read_only and self.end_date is not None and self.end_date < today
 
     def __str__(self):
@@ -578,7 +584,7 @@ class ProjectAssignment(ValidatedRecord):
     role = models.CharField(max_length=100)
     planned_hours = models.DecimalField(
         "Planned hours per week", max_digits=5, decimal_places=2,
-        validators=[MinValueValidator(0), MaxValueValidator(168)],
+        validators=[MinValueValidator(0), MaxValueValidator(WEEK_HOURS)],
     )
     is_active = models.BooleanField(default=True)
     assigned_at = models.DateTimeField(auto_now_add=True)
@@ -591,7 +597,7 @@ class ProjectAssignment(ValidatedRecord):
             ),
             models.CheckConstraint(
                 condition=models.Q(
-                    planned_hours__range=(0, 168), planned_hours=Round("planned_hours", 2),
+                    planned_hours__range=(0, WEEK_HOURS), planned_hours=Round("planned_hours", 2),
                 ),
                 name="valid_planned_hours",
             ),

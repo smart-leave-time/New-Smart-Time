@@ -6,9 +6,14 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UsernameField
 
 from .models import (
-    DUPLICATE_PROJECT, CalendarMeeting, EmployeeProfile, JiraTaskActivity, Project, ProjectTask,
-    WorkEnvironment, project_name_key, project_name_taken,
+    DUPLICATE_PROJECT, WEEK_HOURS, CalendarMeeting, EmployeeProfile, JiraTaskActivity, Project,
+    ProjectTask, WorkEnvironment, project_name_key, project_name_taken,
 )
+
+
+def date_input():
+    """The browser's own date picker. It reads and sends dates as 2026-12-31."""
+    return forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
 
 
 def portal_role(user):
@@ -24,7 +29,7 @@ class WeekSelectionForm(forms.Form):
     date = forms.DateField(
         label="Choose a date",
         input_formats=["%Y-%m-%d"],
-        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        widget=date_input(),
     )
 
     def clean_date(self):
@@ -60,7 +65,7 @@ class EntryForm(forms.Form):
 class ManualEntryForm(EntryForm):
     activity_date = forms.DateField(
         label="Work date", input_formats=["%Y-%m-%d"],
-        widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        widget=date_input(),
     )
     save_id = forms.UUIDField(initial=uuid4, widget=forms.HiddenInput)
     field_order = ["activity_date", "project_name", "hours", "save_id"]
@@ -106,10 +111,6 @@ class SignInForm(AuthenticationForm):
 
 
 # PB-11 · Project setup forms
-
-def date_input():
-    return forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
-
 
 class ProjectForm(forms.ModelForm):
     # The create view allocates blank IDs under the existing database write lock.
@@ -189,7 +190,7 @@ class AssignmentForm(forms.Form):
     employee = forms.ModelChoiceField(queryset=EmployeeProfile.objects.none(), empty_label="Choose an employee")
     role = forms.CharField(max_length=100)
     planned_hours = forms.DecimalField(
-        label="Planned hours per week", min_value=0, max_value=168, max_digits=5, decimal_places=2,
+        label="Planned hours per week", min_value=0, max_value=WEEK_HOURS, max_digits=5, decimal_places=2,
     )
     is_active = forms.BooleanField(label="Active on this project", required=False, initial=True)
 

@@ -11,8 +11,10 @@ from django.db.models import Count, F, Q, Sum, Window
 from django.db.models.functions import Coalesce, RowNumber, TruncDate, TruncTime
 from django.utils import timezone
 
-from .activities import SRI_LANKA, last_runs
-from .models import ACTIVITY_TYPES, ActivityType, MeetingResponse, ProjectActivity, TaskStatus
+from .activities import last_runs
+from .models import (
+    ACTIVITY_TYPES, SRI_LANKA, ActivityType, MeetingResponse, ProjectActivity, TaskStatus,
+)
 
 RECENT_LIMIT = 10
 
