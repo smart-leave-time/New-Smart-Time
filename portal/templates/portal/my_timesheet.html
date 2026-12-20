@@ -4,7 +4,7 @@
 <div class="week-title">
     <h1>My Timesheet</h1>
     {% if sheet %}{% include "portal/status.html" %}{% endif %}
-    {% if sheet.status == "draft" %}
+    {% if editable %}
         <div class="week-reference">
             <span><span class="visually-hidden">Reference </span>{{ sheet.timesheet_id }}</span>
             <a href="{% url 'portal:timesheet_detail' sheet.timesheet_id %}">View saved sheet {% include "portal/icon.html" with icon="next" %}</a>
@@ -33,7 +33,8 @@
 </section>
 
 {% include "portal/messages.html" %}
-{% if sheet.status == "draft" %}
+{% if sheet.status == "rejected" %}{% include "portal/review_history.html" %}{% endif %}
+{% if editable %}
     <dl class="metrics employee week-metrics" aria-label="Weekly timesheet summary">
         {% include "portal/metric.html" with label="Unconfirmed suggestions" value=unconfirmed_count icon="file" %}
         {% include "portal/metric.html" with label="Suggested hours" value=suggested_total|floatformat:2 icon="clock" %}
@@ -42,7 +43,7 @@
     </dl>
     <section class="panel send-panel" aria-labelledby="send-title">
         <div>
-            <h2 id="send-title">Send for review</h2>
+            <h2 id="send-title">{% if sheet.status == "rejected" %}Resubmit corrected week{% else %}Send for review{% endif %}</h2>
             {% for problem in send_problems %}
                 <p>{{ problem }}</p>
             {% empty %}
@@ -50,7 +51,7 @@
             {% endfor %}
         </div>
         {% if not send_problems %}
-            <a class="back" href="{% url 'portal:send_week' sheet.timesheet_id %}">Review and send {% include "portal/icon.html" with icon="next" %}</a>
+            <a class="back" href="{% url 'portal:send_week' sheet.timesheet_id %}">{% if sheet.status == "rejected" %}Review and resubmit{% else %}Review and send{% endif %} {% include "portal/icon.html" with icon="next" %}</a>
         {% endif %}
     </section>
     {% url 'portal:my_timesheet' as week_url %}
@@ -75,9 +76,9 @@
             <h2>
                 {% if sheet.status == "pending_review" %}{{ sheet.timesheet_id }} is waiting for manager review.
                 {% elif sheet.status == "approved" %}{{ sheet.timesheet_id }} has been approved.
-                {% else %}{{ sheet.timesheet_id }} was rejected.{% endif %}
+                {% else %}{{ sheet.timesheet_id }} needs correction.{% endif %}
             </h2>
-            <p>This timesheet is read-only. Suggestions are available only for drafts.</p>
+            <p>This timesheet is read-only.{% if sheet.status == "rejected" %} No recorded return decision is available to authorize corrections.{% endif %}</p>
             <p><strong>{{ sheet.total_hours|floatformat:2 }} recorded hours</strong></p>
             {% if submission %}<p>Sent for review on {% include "portal/sent_time.html" %}.</p>{% endif %}
         </div>

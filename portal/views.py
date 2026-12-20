@@ -20,10 +20,12 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from .activities import SampleFileError, collect_activities, failure_text
-from .entries import save_entry, source_version
+from .entries import (
+    correct_manual, correction_version, returned_editable, save_entry, source_version,
+)
 from .forms import (
     AssignmentForm, EntryForm, EnvironmentForm, ManualEntryForm, ProjectForm, SignInForm, TaskForm,
-    WeekSelectionForm, portal_role,
+    ReviewDecisionForm, WeekSelectionForm, portal_role,
 )
 from .models import (
     READ_ONLY_PROJECT, SRI_LANKA, Project, ProjectAssignment, ProjectTask, RunTrigger, TaskStatus,
@@ -41,6 +43,7 @@ from .submission import (
     send_week, submission_review,
 )
 from .suggestions import refresh_suggestions, week_summary
+from .reviews import REVIEW_FAILED, decide_submission, review_history, review_problems
 
 logger = logging.getLogger(__name__)
 
@@ -142,11 +145,18 @@ def dashboard(request, role):
     else:
         summary["employee_count"] = len({s.employee_id for s in sheets})
 
+    approved = Timesheet.objects.filter(status=TimesheetStatus.APPROVED)
+    if role == "employee":
+        approved = approved.filter(employee=request.user.employeeprofile)
+    else:
+        approved = approved.filter(employee__manager=request.user.managerprofile)
+
     return render(request, "portal/dashboard.html", {
         "summary": summary,
         "timesheets": sheets,
         "record_count": len(sheets),
         "total_hours": sum((sheet.total_hours for sheet in sheets), Decimal("0.00")),
+        "approved_hours": sum(approved.values_list("total_hours", flat=True), Decimal("0.00")),
         **workspace_identity(request.user),
     })
 
@@ -164,12 +174,55 @@ def timesheet_detail(request, timesheet_id):
         # name or code, so missing and forbidden references still look the same.
         return render(request, "portal/access_denied.html", {"role": portal_role(request.user)}, status=403)
 
+    return timesheet_page(request, sheet)
+
+
+def timesheet_page(request, sheet, decision_form=None):
+    event = latest_submission(sheet)
+    problems = review_problems(sheet, event) if sheet.status == TimesheetStatus.PENDING else []
     return render(request, "portal/timesheet_detail.html", {
         **workspace_identity(request.user),
+        **week_summary(sheet),
         "sheet": sheet,
+        "week_start": sheet.week_start,
         "week_end": sheet.week_start + timedelta(days=6),
-        "submission": latest_submission(sheet),
+        "submission": event,
+        "history": review_history(sheet),
+        "review_problems": problems,
+        "review_warnings": submission_review(sheet)["warnings"],
+        "decision_form": decision_form or (
+            ReviewDecisionForm(initial={"submission_id": event.pk})
+            if portal_role(request.user) == "manager" and event and not problems else None),
     })
+
+
+@role_required("manager")
+@require_POST
+def review_timesheet(request, reference):
+    form = ReviewDecisionForm(request.POST)
+    if not form.is_valid():
+        sheet = visible_timesheets(request.user).select_related("employee__user").filter(
+            timesheet_id=reference,
+        ).first()
+        return timesheet_page(request, sheet, form) if sheet else week_denied(request)
+    for attempt in range(DATABASE_ATTEMPTS):
+        try:
+            review = decide_submission(
+                request.user, reference, form.cleaned_data["submission_id"],
+                form.cleaned_data["decision"], form.cleaned_data["reason"],
+            )
+        except PermissionDenied:
+            return week_denied(request)
+        except ProgrammingError:
+            raise
+        except (ValidationError, DatabaseError) as error:
+            if is_locked(error) and attempt + 1 < DATABASE_ATTEMPTS:
+                wait_to_retry(attempt)
+                continue
+            messages.error(request, problem_text(error, REVIEW_FAILED))
+        else:
+            messages.success(request, f"{reference}: {review.get_decision_display()}.")
+        return redirect("portal:manager")
 
 
 def week_link(monday):
@@ -252,6 +305,8 @@ def draft_context(sheet, query, entry_form, edit_id):
         context["entry_form"] = entry_form or ManualEntryForm(sheet)
         selected_row = ""
     for day in context["days"]:
+        for row in day["reviewed"]:
+            row.version = source_version(row)
         for row in day["rows"]:
             row.version = source_version(row)
             if str(row.pk) == selected_row:
@@ -278,7 +333,9 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
                 return redirect(week_link(monday))
         else:
             sheet = context["sheet"] = visible_timesheets(user).filter(week_start=monday).first()
-            if sheet and sheet.status == TimesheetStatus.DRAFT:
+            if sheet and (sheet.status == TimesheetStatus.DRAFT or returned_editable(sheet)):
+                context["editable"] = True
+                context["correction_token"] = correction_version(sheet) if sheet.status == TimesheetStatus.REJECTED else None
                 context.update(draft_context(sheet, request.GET, entry_form, edit_id))
                 # PB-04: offer Send only when it is possible. Otherwise say why not.
                 context["send_problems"] = send_problems(context["calculated_total"], sheet.total_hours)
@@ -286,6 +343,9 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
                     context["week_path"] = reverse("portal:my_timesheet")
             elif sheet:
                 context["submission"] = latest_submission(sheet)
+
+            if sheet:
+                context["history"] = review_history(sheet)
 
         context.update(week_start=monday, week_end=sunday)
         if (monday - date.min).days >= 7:
@@ -329,6 +389,46 @@ def record_work(request, reference, row_id=None):
             messages.success(request, result)
         break
     return redirect(week_link(sheet.week_start))
+
+
+@role_required("employee")
+@require_http_methods(["GET", "POST"])
+def correct_manual_entry(request, reference, entry_id):
+    if entry_id > 2**63 - 1:
+        return week_denied(request)
+    sheet = visible_timesheets(request.user).filter(timesheet_id=reference).first()
+    if sheet is None or not returned_editable(sheet):
+        return week_denied(request)
+    entry = sheet.manual_entries.filter(pk=entry_id).first()
+    if entry is None:
+        return week_denied(request)
+    form = ManualEntryForm(sheet, initial={
+        "activity_date": entry.activity_date, "project_name": entry.project_name,
+        "hours": entry.hours, "save_id": entry.save_id,
+    })
+    if request.method == "POST":
+        for attempt in range(DATABASE_ATTEMPTS):
+            try:
+                sheet, result = correct_manual(request.user, reference, entry_id, request.POST)
+            except PermissionDenied:
+                return week_denied(request)
+            except ProgrammingError:
+                raise
+            except (ValidationError, DatabaseError) as error:
+                if is_locked(error) and attempt + 1 < DATABASE_ATTEMPTS:
+                    wait_to_retry(attempt)
+                    continue
+                messages.error(request, problem_text(error, "Could not save the correction. Reload the week and try again."))
+                return redirect(week_link(sheet.week_start))
+            if isinstance(result, ManualEntryForm):
+                form = result
+                break
+            messages.success(request, result)
+            return redirect(week_link(sheet.week_start))
+    return render(request, "portal/correct_manual.html", {
+        **workspace_identity(request.user), "sheet": sheet, "entry": entry, "form": form,
+        "correction_token": correction_version(sheet), "week_url": week_link(sheet.week_start),
+    })
 
 
 # PB-11 · Project setup
@@ -674,7 +774,7 @@ def review_page(request, reference):
     ).first()
     if sheet is None:
         return week_denied(request)
-    if sheet.status != TimesheetStatus.DRAFT:
+    if sheet.status != TimesheetStatus.DRAFT and not returned_editable(sheet):
         messages.info(request, locked_message(sheet))
         return redirect(week_link(sheet.week_start))
     review = submission_review(sheet)

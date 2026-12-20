@@ -6,6 +6,7 @@ from django.db import IntegrityError
 from django.test import Client
 from django.urls import reverse
 
+from .test_pb05_fixtures import set_fixture_status
 from .models import Timesheet
 from .test_pb03_decisions import WeekCase
 
@@ -116,7 +117,7 @@ class ManualTests(WeekCase):
 
     def test_locked_status_rechecked(self):
         for status in ("pending_review", "approved", "rejected"):
-            Timesheet.objects.filter(pk=self.sheet.pk).update(status=status)
+            set_fixture_status(Timesheet.objects.filter(pk=self.sheet.pk), status)
             self.assertEqual(self.add().status_code, 403)
         self.assertFalse(self.sheet.manual_entries.exists())
 

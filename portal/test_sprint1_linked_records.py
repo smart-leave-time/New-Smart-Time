@@ -186,7 +186,9 @@ class UpgradeTests(TransactionTestCase):
         old_rows, old_triggers = self.rows(), triggers()
         self.assertEqual((len(old_triggers), len(old_rows["portal_projectactivity"])), (59, 26))
 
-        self.migrate()
+        # This assertion belongs to 0015/0016. Future PB05 guards have their own
+        # migration tests; the cleanup above still restores the latest schema.
+        self.migrate("0016_pb12_linked_ids")
         new_triggers = triggers()
         self.assertEqual(self.rows(), old_rows)  # Also the task of the inactive member.
         self.assertEqual(new_triggers.keys() - old_triggers.keys(), {

@@ -10,6 +10,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils.html import strip_tags
 
+from .test_pb05_fixtures import set_fixture_status
 from .models import EmployeeProfile, EmployeeWorkingHours, Timesheet, TimesheetStatus
 from .test_pb02_suggestions import CUTOFF
 
@@ -132,9 +133,9 @@ class TimesheetUITests(TestCase):
     def test_non_draft_states_link_to_saved_sheet_without_row_actions(self):
         for status, message in [(TimesheetStatus.PENDING, "is waiting for manager review"),
                                 (TimesheetStatus.APPROVED, "has been approved"),
-                                (TimesheetStatus.REJECTED, "was rejected")]:
+                                (TimesheetStatus.REJECTED, "needs correction")]:
             with self.subTest(status=status):
-                Timesheet.objects.filter(timesheet_id="TS01").update(status=status)
+                set_fixture_status(Timesheet.objects.filter(timesheet_id="TS01"), status)
                 page = self.load("2026-12-01")
                 self.assertContains(page, f"TS01 {message}")
                 self.assertContains(page, "read-only")

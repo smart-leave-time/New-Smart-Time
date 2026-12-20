@@ -37,6 +37,14 @@
                     <span>Excluded</span><strong>0.00 h</strong>
                 {% endif %}
             </div>
+            {% if correction_token %}
+                <form method="post" class="work-save correction-action" action="{% url 'portal:decision' sheet.timesheet_id row.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="version" value="{{ row.version }}">
+                    <input type="hidden" name="correction_version" value="{{ correction_token }}">
+                    <button class="back" type="submit" name="action" value="reopen">Reopen {{ row.source_reference_id }} on {{ row.activity_date|date:"D j" }}</button>
+                </form>
+            {% endif %}
         {% endfor %}
         {% for entry in day.manual %}
             <div class="saved-line">
@@ -44,6 +52,7 @@
                 <strong>{{ entry.activity_date|date:"D j M" }}</strong>
                 <span>{{ entry.project_name }}</span>
                 <strong>{{ entry.hours|floatformat:2 }} h</strong>
+                {% if correction_token %}<a href="{% url 'portal:correct_manual' sheet.timesheet_id entry.pk %}">Correct or remove</a>{% endif %}
             </div>
         {% endfor %}
     {% endfor %}

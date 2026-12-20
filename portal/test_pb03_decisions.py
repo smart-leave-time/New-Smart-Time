@@ -10,6 +10,7 @@ from django.db import IntegrityError
 from django.test import Client, TestCase
 from django.urls import reverse
 
+from .test_pb05_fixtures import set_fixture_status
 from .entries import source_version
 from .models import EmployeeProfile, JiraTaskActivity, Timesheet
 from .test_pb02_suggestions import CUTOFF
@@ -130,7 +131,7 @@ class DecisionTests(WeekCase):
             url = reverse("portal:decision", args=[ref, self.task.pk])
             self.assertEqual(self.client.post(url, {"action": "reject"}).status_code, 403)
         for status in ("pending_review", "approved", "rejected"):
-            Timesheet.objects.filter(pk=self.sheet.pk).update(status=status)
+            set_fixture_status(Timesheet.objects.filter(pk=self.sheet.pk), status)
             self.assertEqual(self.act(self.task).status_code, 403)
         self.total("0")
 

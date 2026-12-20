@@ -15,6 +15,7 @@ from django.db import connections
 from django.test import Client, TestCase, TransactionTestCase
 from django.urls import reverse
 
+from .test_pb05_fixtures import set_fixture_status
 from .models import (
     CalendarMeeting, EmployeeProfile, EmployeeWorkingHours, JiraTaskActivity,
     Timesheet, TimesheetStatus, TimesheetSuggestion,
@@ -227,7 +228,7 @@ class SuggestionTests(TestCase):
         before = list(sheet.suggestions.order_by("pk").values())
         JiraTaskActivity.objects.update(logged_hours=1)
         for status in (TimesheetStatus.PENDING, TimesheetStatus.APPROVED, TimesheetStatus.REJECTED):
-            Timesheet.objects.filter(pk=sheet.pk).update(status=status)
+            set_fixture_status(Timesheet.objects.filter(pk=sheet.pk), status)
             refresh_suggestions(sheet)
             self.assertNotContains(self.load(), "JT01")
             self.assertEqual(before, list(sheet.suggestions.order_by("pk").values()))

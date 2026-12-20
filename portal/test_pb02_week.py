@@ -11,6 +11,7 @@ from django.db import connections
 from django.test import Client, TestCase, TransactionTestCase
 from django.urls import reverse
 
+from .test_pb05_fixtures import set_fixture_status
 from .models import EmployeeProfile, Timesheet, TimesheetStatus, TimesheetSuggestion
 from .views import load_employee_week
 
@@ -112,7 +113,7 @@ class WeekSelectionTests(TestCase):
     def test_all_non_draft_states_are_read_only(self):
         for status in (TimesheetStatus.PENDING, TimesheetStatus.APPROVED, TimesheetStatus.REJECTED):
             row = Timesheet.objects.filter(timesheet_id="TS01")
-            row.update(status=status)
+            set_fixture_status(row, status)
             before = row.values().get()
             page = self.client.post(self.url, {"date": "2026-12-06"}, follow=True)
             self.assertContains(page, status.label)

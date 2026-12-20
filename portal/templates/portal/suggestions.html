@@ -17,7 +17,7 @@
 <section class="suggestions" aria-labelledby="suggestions-title">
     <div class="suggestions-title">
         <h2 id="suggestions-title">Suggestions</h2>
-        <p>Use Edit to fill missing hours. Confirm and Reject are final.</p>
+        <p>Use Edit to fill missing hours.{% if correction_token %} You may reopen decisions while this week needs correction.{% else %} Confirm and Reject are final.{% endif %}</p>
     </div>
     <table aria-labelledby="suggestions-title">
         <thead>
@@ -73,6 +73,7 @@
                                 <form class="work-save" method="post" action="{% url 'portal:decision' sheet.timesheet_id row.pk %}"
                                       aria-label="{{ row.activity_name }} on {{ row.activity_date|date:'j M' }}">
                                     {% csrf_token %}
+                                    {% if correction_token %}<input type="hidden" name="correction_version" value="{{ correction_token }}">{% endif %}
                                     <input type="hidden" name="version" value="{{ row.version }}">
                                     {% if row.suggested_hours != None %}
                                         <button type="submit" name="action" value="confirm">Confirm</button>

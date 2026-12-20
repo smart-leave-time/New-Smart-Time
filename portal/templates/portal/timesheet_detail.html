@@ -16,6 +16,41 @@
         <div><dt>Last updated</dt><dd>{{ sheet.updated_at|timezone:"Asia/Colombo"|date:"j M Y"|default:"Unavailable" }}</dd></div>
         <div><dt>Sent for review</dt><dd>{% if submission %}{% include "portal/sent_time.html" %}{% elif sheet.status == "draft" %}Not sent yet{% else %}Not recorded{% endif %}</dd></div>
     </dl>
+    {% if role == "employee" and sheet.status == "rejected" %}
+        <a class="back" href="{% url 'portal:my_timesheet' %}?date={{ sheet.week_start.isoformat }}">Open week for correction</a>
+    {% endif %}
     {% include "portal/back.html" %}
 </article>
+{% include "portal/messages.html" %}
+<section class="panel send-section" aria-labelledby="review-work-title">
+    <h2 id="review-work-title">Recorded work &middot; {{ sheet.total_hours|floatformat:2 }} hours</h2>
+    {% if sheet.status == "approved" %}<p>Approved hours: {{ sheet.total_hours|floatformat:2 }}. This timesheet is read-only.</p>{% endif %}
+    {% if sheet.opening_hours %}<p>Earlier work without daily dates: {{ sheet.opening_hours|floatformat:2 }} h.</p>{% endif %}
+    <ul class="send-lines">
+    {% for day in days %}
+        {% for row in day.reviewed %}
+            <li><span>{{ row.activity_date|date:"D j M" }}</span><span>{{ row.activity_name }} &middot; {{ row.get_confirmation_status_display }} &middot; {{ row.final_project_name|default:row.project_name }} &middot; {{ row.get_source_type_display }} / {{ row.source_reference_id }}</span><strong>{% if row.confirmation_status == "confirmed" %}{{ row.final_hours|floatformat:2 }}{% else %}0.00{% endif %} h</strong></li>
+        {% endfor %}
+        {% for entry in day.manual %}<li><span>{{ entry.activity_date|date:"D j M" }}</span><span>Manual entry &middot; {{ entry.project_name }}</span><strong>{{ entry.hours|floatformat:2 }} h</strong></li>{% endfor %}
+    {% endfor %}
+    </ul>
+    {% if unconfirmed_count %}<p>{{ unconfirmed_count }} unconfirmed suggestion{{ unconfirmed_count|pluralize }} excluded from recorded and approved hours.</p>{% endif %}
+</section>
+{% if role == "manager" %}
+<section class="panel send-section" aria-labelledby="manager-review-title">
+    <h2 id="manager-review-title">Manager review</h2>
+    {% for problem in review_problems %}<p class="feedback error">{{ problem }}</p>{% endfor %}
+    {% if review_warnings %}<h3>Submission warnings</h3><ul>{% for warning in review_warnings %}<li>{{ warning.text }}</li>{% endfor %}</ul>{% endif %}
+    {% if decision_form %}
+    <p>Check the entries and warnings. Approval locks this week; returning it lets its owner correct and resubmit it.</p>
+    <form method="post" class="work-save review-form" action="{% url 'portal:review_timesheet' sheet.timesheet_id %}" novalidate>
+        {% csrf_token %}{{ decision_form.submission_id }}
+        {% if decision_form.errors %}<div class="error" role="alert">Check your decision.{{ decision_form.non_field_errors }}{{ decision_form.submission_id.errors }}</div>{% endif %}
+        {% for field in decision_form.visible_fields %}<div>{{ field.label_tag }}{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
+        <button class="primary" type="submit">Save decision</button>
+    </form>
+    {% endif %}
+</section>
+{% endif %}
+{% include "portal/review_history.html" %}
 {% endblock %}

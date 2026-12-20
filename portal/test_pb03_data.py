@@ -13,6 +13,7 @@ from django.db.migrations.executor import MigrationExecutor
 from django.db.models import ProtectedError
 from django.test import TestCase, TransactionTestCase
 
+from .test_pb05_fixtures import set_fixture_status
 from .models import (
     ConfirmationStatus, EmployeeProfile, JiraTaskActivity, ManualTimesheetEntry,
     Timesheet, TimesheetStatus, TimesheetSuggestion,
@@ -228,7 +229,7 @@ class EntryStorageTests(TestCase):
         entry = self.manual()
         entry.save()
         for status in (TimesheetStatus.PENDING, TimesheetStatus.APPROVED, TimesheetStatus.REJECTED):
-            Timesheet.objects.filter(pk=self.sheet.pk).update(status=status)
+            set_fixture_status(Timesheet.objects.filter(pk=self.sheet.pk), status)
             for record in (entry, self.manual(), self.task):
                 with self.assertRaises(ValidationError):
                     record.save()

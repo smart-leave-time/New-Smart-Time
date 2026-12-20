@@ -1,0 +1,26 @@
+{% load tz %}
+{% if history %}
+<section class="panel send-section review-history" aria-labelledby="history-title">
+    <h2 id="history-title">Submission and review history</h2>
+    {% for event in history %}
+    <article class="history-cycle">
+        <h3>Submission {{ forloop.counter }} &middot; {{ event.total_hours|floatformat:2 }} h</h3>
+        <p>Sent by {{ event.submitted_by.get_full_name|default:event.submitted_by.username }} on {{ event.submitted_at|timezone:"Asia/Colombo"|date:"j M Y, H:i:s" }}.</p>
+        {% if event.review %}
+            <p><strong>{{ event.review.get_decision_display }}</strong> &middot; {{ event.review.reviewed_by.get_full_name|default:event.review.reviewed_by.username }} &middot; {{ event.review.reviewed_at|timezone:"Asia/Colombo"|date:"j M Y, H:i:s" }}</p>
+            {% if event.review.reason %}<p class="correction-reason"><strong>Correction reason:</strong> {{ event.review.reason }}</p>{% endif %}
+        {% else %}<p>Awaiting manager decision.</p>{% endif %}
+        {% if event.snapshot %}
+        <details><summary>Entries saved with this submission</summary>
+            {% if event.snapshot.captured_from_migration %}<p>Snapshot captured from locked PB04 records during the PB05 migration.</p>{% endif %}
+            <p>Earlier work without daily dates: {{ event.snapshot.data.opening_hours }} h.</p>
+            <ul class="history-entries">
+            {% for row in event.snapshot.data.suggestions %}<li>{{ row.date }} &middot; {{ row.source }} / {{ row.reference }} &middot; {{ row.activity }} &middot; {{ row.status }} &middot; {% if row.status == "confirmed" %}{{ row.final_project }} &middot; {{ row.final_hours }} h{% else %}Excluded{% endif %}</li>{% endfor %}
+            {% for entry in event.snapshot.data.manual %}<li>{{ entry.date }} &middot; Manual &middot; {{ entry.project }} &middot; {{ entry.hours }} h</li>{% endfor %}
+            </ul>
+        </details>
+        {% endif %}
+    </article>
+    {% endfor %}
+</section>
+{% endif %}

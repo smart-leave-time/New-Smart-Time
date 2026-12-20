@@ -617,6 +617,20 @@ td a:hover { text-decoration: underline; }
 /* PB-12 · Project progress. Reuses the PB-11 sections and the PB-04 totals. */
 .text-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--action); font-weight: 600; text-decoration: none; }
 .text-link:hover { text-decoration: underline; }
+.review-form { display: grid; gap: 16px; max-width: 44rem; margin-top: 16px; }
+.review-form label { display: block; margin-bottom: 6px; font-weight: 600; }
+.review-form textarea, .review-form select { width: 100%; max-width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.review-form input[type="checkbox"] { width: auto; min-height: auto; }
+.review-form .primary { width: auto; margin: 0; }
+.review-form small { display: block; margin-top: 6px; color: var(--muted); }
+.review-form .errorlist { color: #922236; }
+.history-cycle + .history-cycle { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 12px; }
+.review-history p, .history-entries li, .correction-reason { overflow-wrap: anywhere; }
+.history-cycle summary { cursor: pointer; min-height: 44px; padding-block: 12px; }
+.history-entries { padding-left: 20px; }
+.history-entries li { margin-bottom: 8px; }
+.correction-action { margin: 10px 20px 18px; }
+.approved-total { margin: 0 0 20px; }
 .project-title + .project-messages { margin-top: 14px; }
 .project-section td:last-child div { margin-left: auto; }
 .workspace .collection-note { margin: 0 0 18px; font-size: .92rem; }

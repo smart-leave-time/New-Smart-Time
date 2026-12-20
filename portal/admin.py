@@ -4,7 +4,8 @@ from django.template.loader import render_to_string
 from .entries import hours_breakdown
 from .models import (
     CollectionRun, EmployeeProfile, ManagerProfile, Project, ProjectActivity,
-    ProjectAssignment, ProjectStatus, ProjectTask, Timesheet, WorkEnvironment,
+    ProjectAssignment, ProjectStatus, ProjectTask, SubmissionSnapshot, Timesheet, TimesheetReview,
+    TimesheetSubmission, WorkEnvironment,
 )
 from .submission import latest_submission
 
@@ -25,6 +26,14 @@ class ViewOnlyAdmin(admin.ModelAdmin):
 class ProfileAdmin(admin.ModelAdmin):
     def get_readonly_fields(self, request, obj=None):
         return (self.code_field, "user") if obj else ()
+
+
+@admin.register(TimesheetSubmission, SubmissionSnapshot, TimesheetReview)
+class TimesheetHistoryAdmin(ViewOnlyAdmin):
+    """History is inspected here; decisions belong to the authorized portal workflow."""
+
+    def get_readonly_fields(self, request, obj=None):
+        return tuple(field.name for field in self.model._meta.fields)
 
 
 @admin.register(ManagerProfile)

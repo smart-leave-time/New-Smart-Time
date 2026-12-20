@@ -20,6 +20,11 @@ urlpatterns = [
         "employee/my-timesheet/<str:reference>/send/",
         views.send_for_review, name="send_week",
     ),
+    path(
+        "employee/my-timesheet/<str:reference>/manual/<int:entry_id>/",
+        views.correct_manual_entry, name="correct_manual",
+    ),
+    path("manager/timesheets/<str:reference>/review/", views.review_timesheet, name="review_timesheet"),
     path("manager/", views.dashboard, {"role": "manager"}, name="manager"),
     path(
         "timesheets/<str:timesheet_id>/",

@@ -24,6 +24,7 @@ from django.utils import timezone
 from .entries import hours_breakdown
 from .models import Timesheet, TimesheetStatus, TimesheetSubmission
 from .permissions import visible_timesheets
+from .projects import write_lock
 from .suggestions import week_summary
 
 EMPTY_WEEK = "This week has no recorded hours, so it cannot be sent. Record your work first."
@@ -132,6 +133,7 @@ def review_version(sheet, review):
         employee.pk, employee.employee_id, employee.user_id,
         manager.pk, manager.manager_id, manager.user_id, manager.user.get_full_name(),
         sheet.total_hours, sheet.opening_hours,
+        sheet.submissions.order_by("-pk").values_list("pk", flat=True).first(),
         tuple(sheet.suggestions.order_by("pk").values_list(
             "pk", "activity_date", "source_type", "source_reference_id", "activity_name",
             "project_name", "confirmation_status", "suggested_hours", "final_hours",
@@ -160,7 +162,7 @@ def latest_submission(sheet):
 def lock_week(sheet, total, when):
     """Draft to Pending review, but only if the row is still the draft that was checked."""
     return Timesheet.objects.filter(
-        pk=sheet.pk, status=TimesheetStatus.DRAFT, total_hours=total,
+        pk=sheet.pk, status=sheet.status, total_hours=total,
     ).update(status=TimesheetStatus.PENDING, updated_at=when) == 1
 
 
@@ -180,11 +182,13 @@ def send_week(user, reference, version):
     committing = False
     try:
         with transaction.atomic():
+            write_lock()
             sheet = (visible_timesheets(user).select_for_update()
                      .select_related("employee__manager__user").filter(timesheet_id=reference).first())
             if sheet is None or sheet.employee.user_id != user.pk:
                 raise PermissionDenied
-            if sheet.status != TimesheetStatus.DRAFT:
+            from .entries import returned_editable
+            if sheet.status != TimesheetStatus.DRAFT and not returned_editable(sheet):
                 return sheet, "locked", locked_message(sheet)
             review = submission_review(sheet)
             if review["problems"]:
