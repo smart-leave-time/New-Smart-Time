@@ -3,7 +3,7 @@ from django.template.loader import render_to_string
 
 from .entries import hours_breakdown
 from .models import (
-    CollectionRun, EmployeeProfile, ManagerProfile, Project, ProjectActivity,
+    CollectionRun, EmployeeProfile, Holiday, LeaveRule, ManagerProfile, Project, ProjectActivity,
     ProjectAssignment, ProjectStatus, ProjectTask, Timesheet, WorkEnvironment,
 )
 from .submission import latest_submission
@@ -39,9 +39,9 @@ class ManagerAdmin(ProfileAdmin):
 @admin.register(EmployeeProfile)
 class EmployeeAdmin(ProfileAdmin):
     code_field = "employee_id"
-    list_display = ("employee_id", "user", "manager")
+    list_display = ("employee_id", "user", "manager", "employee_type", "leave_balance")
     search_fields = ("employee_id", "user__username", "user__first_name", "user__last_name")
-    list_filter = ("manager", "user__is_active")
+    list_filter = ("manager", "employee_type", "user__is_active")
     list_select_related = ("user", "manager")
 
     def save_model(self, request, obj, form, change):
@@ -61,6 +61,26 @@ class EmployeeAdmin(ProfileAdmin):
                 f"{obj.employee_id} now reports to {obj.manager}, so their assignments on "
                 f"{', '.join(ended)} were marked inactive."
             ), messages.WARNING)
+
+
+# PB-01 leave rules and holidays. An HR screen to edit them is not part of the MVP (Product Backlog).
+
+class SampleValueAdmin(ViewOnlyAdmin):
+    @admin.display(description="Status", ordering="is_confirmed")
+    def policy_status(self, obj):
+        return "Confirmed" if obj.is_confirmed else "Sample value, to confirm"
+
+
+@admin.register(LeaveRule)
+class LeaveRuleAdmin(SampleValueAdmin):
+    list_display = ("rule_id", "employee_type", "name", "value", "unit", "policy_status")
+    list_filter = ("employee_type", "is_confirmed")
+
+
+@admin.register(Holiday)
+class HolidayAdmin(SampleValueAdmin):
+    list_display = ("holiday_id", "holiday_date", "name", "policy_status")
+    list_filter = ("is_confirmed",)
 
 
 @admin.register(Timesheet)
