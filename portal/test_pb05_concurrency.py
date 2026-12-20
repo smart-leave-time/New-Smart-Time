@@ -138,4 +138,3 @@ class ConcurrentReviewTests(TransactionTestCase):
             self.assertEqual(self.sheet.status, "rejected")
             self.assertEqual(str(self.sheet.total_hours), "2.50")
             self.assertEqual(self.sheet.submissions.count(), 1)
-

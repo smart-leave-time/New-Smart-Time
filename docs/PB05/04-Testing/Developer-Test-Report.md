@@ -1,6 +1,6 @@
 # PB05 developer test report
 
-**Tested implementation commit:** `a4550dd60684a19c480df81a1029f39e58b3ee6c`. Later delivery changes are documentation, diagrams, evidence and QA scripts only; application/test code is unchanged. This is developer verification, not independent QA or formal BA acceptance.
+**Tested implementation commit:** `a4550dd60684a19c480df81a1029f39e58b3ee6c`. Later delivery changes are documentation, diagrams, evidence, QA scripts and removal of one trailing blank line in a race test. All Python module ASTs were verified identical to this tested commit; application/test logic is unchanged. This is developer verification, not independent QA or formal BA acceptance.
 
 ## Results
 
