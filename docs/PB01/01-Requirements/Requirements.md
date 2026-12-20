@@ -31,6 +31,27 @@ PB-01 provides read-only access to existing records. Time entry, suggestions, su
 
 ## Proposed Sprint 2 scope
 
-BA and Product Owner confirmation is pending. PB-06 captures leave requests. PB-07 checks entitlement using job type, leave balance, sample rules and public holidays. PB-09 deducts leave once on approval. These leave checks are outside PB-01. The code that stores job type, leave balance, leave rules and holidays is kept apart on the local branch `feature/pb07-leave-data`. It is not part of the Sprint 1 baseline and is not merged until the BA and the Product Owner confirm this scope.
+BA and Product Owner confirmation is pending. PB-06 captures leave requests. PB-07 checks entitlement using job type, leave balance, sample rules and public holidays. PB-09 deducts leave once on approval. These leave checks are outside PB-01. The code and the data for job type, leave balance, leave rules and holidays are on this branch, `feature/pb07-leave-data`, described in [Stored leave data](#stored-leave-data-sprint-2-provisional) below.
+
+## Stored leave data (Sprint 2, provisional)
+
+> **Sprint 2, provisional.** This text exists only on the branch `feature/pb07-leave-data`. The BA and the Product Owner have not confirmed that job type, leave balance, leave rules and holidays belong to this sprint. Do not merge it into `main` before they do.
+
+The third criterion in *Product Backlog.xlsx* says: “Stores job type, leave balance, daily hours, leave rules, and holidays.” The seven criteria above did not cover it. On this branch the portal stores all five:
+
+| Data | Where it is stored | Example |
+| --- | --- | --- |
+| Job type | Employee profile. Permanent, Consultant, Project-based or Other | E01 is Permanent |
+| Leave balance | Employee profile, in days | E01 has 8 days |
+| Daily working hours | One record for each employee and weekday, since PB-02 | E01 works 8 hours, Monday to Friday |
+| Leave rules | Own table, one rule for each job type | Permanent: at most 5 working days per request |
+| Holidays | Own table, one name for each date | 10 December 2026, Demo holiday A |
+
+- The examples come from [PB02-Sample-Data.xlsx](../../PB02/01-Requirements/PB02-Sample-Data.xlsx). The workbook marks the rules as “Demo only” and asks Warun to confirm them. The portal therefore shows them in Django admin as **Sample value, to confirm**.
+- An empty job type or leave balance means “not known yet”. The portal never guesses a value.
+- Nothing is calculated from this data yet. Leave requests and the rule check are PB-06 and PB-07. Screens for HR are listed under “Not in MVP”.
+- Employees and managers do not see the balance in the portal yet. In the backlog this is the first criterion of PB-07.
+
+The open questions are in [Remaining BA decisions](../../Sprint-1-Review/Remaining-BA-Decisions.md).
 
 [Editable Sprint 1 diagrams](../02-Design/PB01.drawio)

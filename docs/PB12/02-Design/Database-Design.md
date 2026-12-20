@@ -76,7 +76,7 @@ A trigger is a small rule inside the database. It also works when code skips Dja
 | `pb12_calendarmeeting_id`, `pb12_jirataskactivity_id`, `pb12_workenvironment_id` | Giving a saved meeting, Jira record or environment another ID |
 | `pb12_run_insert`, `pb12_run_update` | A collection run with a reason over 200 characters, a count that is not a whole number, or an impossible time |
 
-PB12 left the 46 triggers of earlier stories unchanged. There were 56 after migration 0013 and 59 after migration 0014. The Sprint 1 review of 20 December 2026 replaced two of PB11 (0015) and added three for PB12 (0016). **There are 62 now.**
+PB12 left the 46 triggers of earlier stories unchanged. There were 56 after migration 0013 and 59 after migration 0014. The Sprint 1 review of 20 December 2026 replaced two of PB11 (0015) and added three for PB12 (0016). **There are 62 now.** On the branch `feature/pb07-leave-data`, migration 0017 adds two more (`pb01_details_insert` and `pb01_details_update`), so there are 64 there.
 
 Corrections to a linked meeting's title, time or response, or to logged hours, are still allowed. The page then shows the corrected value. If the project is corrected, or a meeting gets a later end, the page hides the record.
 

@@ -9,7 +9,7 @@
 | `config/asgi.py`, `config/wsgi.py` | Expose application objects for compatible web servers. |
 | `portal/apps.py`, package `__init__.py` files | Register PortalConfig and organize Python packages. |
 | `portal/models.py`, `portal/migrations/` | Define profiles, status choices, sheets and database integrity. See the [dictionary](Data-Dictionary.md). |
-| `portal/admin.py` | ProfileAdmin.get_readonly_fields locks profile codes and user links on edits. ManagerAdmin and EmployeeAdmin add search and filters. TimesheetAdmin is view-only, because it reuses ViewOnlyAdmin. |
+| `portal/admin.py` | ProfileAdmin.get_readonly_fields locks profile codes and user links on edits. ManagerAdmin and EmployeeAdmin add search and filters. Staff can edit the job type and leave balance of an employee. TimesheetAdmin, LeaveRuleAdmin and HolidayAdmin are view-only, because they reuse ViewOnlyAdmin. |
 | `portal/forms.py`, `portal/permissions.py`, `portal/views.py` | Validate identity, choose permitted rows and prepare responses. |
 | `portal/templates/portal/`, `portal/static/portal/` | Build the page, style it in portal.css and add small browser interactions in portal.js. |
 | `portal/management/commands/load_demo_data.py` | Insert missing demo rows safely in one transaction. |
@@ -55,5 +55,7 @@ Ravi sees TS01 and TS04 for 6 + 2 = 8 hours. Anu sees TS01 and TS02 for 6 + 4 = 
 ## Loading and signing out
 
 `Command.handle` uses `transaction.atomic`. Managers are loaded before employees. `get_or_create` and `partial(new_account, ...)` defer account creation until a profile is missing. `check_account` rejects mismatched usernames. An existing sheet code is skipped. A missing code with an occupied employee-week raises CommandError and rolls back that run. Values are embedded in Python and mirror the workbook's Monday hours.
+
+`load_leave_data` adds the sample job types, leave balances, leave rules and holidays. It fills only empty values, so a second run changes nothing and a value that staff corrected stays. Every rule and holiday is saved with `is_confirmed=False`.
 
 The dashboard sign-out form uses POST and a CSRF token. `sign_out` calls `logout` and redirects to sign-in. `never_cache` sets response headers. JavaScript hides private content on pagehide and requests a reload on a persisted pageshow. The browser must still be tested. Its password toggle only changes input visibility.
