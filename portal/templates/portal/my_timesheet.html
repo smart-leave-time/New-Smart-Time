@@ -32,9 +32,7 @@
     {% endif %}
 </section>
 
-{% for message in messages %}
-    <p class="feedback {{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</p>
-{% endfor %}
+{% include "portal/messages.html" %}
 {% if sheet.status == "draft" %}
     <dl class="metrics employee week-metrics" aria-label="Weekly timesheet summary">
         {% include "portal/metric.html" with label="Unconfirmed suggestions" value=unconfirmed_count icon="file" %}

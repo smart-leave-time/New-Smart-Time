@@ -1,11 +1,10 @@
 import logging
 from datetime import date, timedelta
-from functools import wraps
 from decimal import Decimal
+from functools import wraps
 from random import uniform
 from time import sleep
 from uuid import uuid4
-from zoneinfo import ZoneInfo
 
 from django.contrib import messages
 from django.contrib.auth import login, logout
@@ -27,8 +26,8 @@ from .forms import (
     WeekSelectionForm, portal_role,
 )
 from .models import (
-    READ_ONLY_PROJECT, Project, ProjectAssignment, ProjectTask, RunTrigger, TaskStatus, Timesheet,
-    TimesheetStatus, WorkEnvironment,
+    READ_ONLY_PROJECT, SRI_LANKA, Project, ProjectAssignment, ProjectTask, RunTrigger, TaskStatus,
+    Timesheet, TimesheetStatus, WorkEnvironment,
 )
 from .permissions import managed_project, visible_projects, visible_timesheets
 from .progress import progress_figures
@@ -42,6 +41,8 @@ from .submission import (
     send_week, submission_review,
 )
 from .suggestions import refresh_suggestions, week_summary
+
+logger = logging.getLogger(__name__)
 
 
 @never_cache
@@ -81,6 +82,42 @@ def workspace_identity(user):
         "code": code,
         "name": user.get_full_name() or user.get_username(),
     }
+
+
+def role_required(role):
+    """Signed-out users go to sign-in. Every other role gets the PB-01 403 response."""
+    def decorator(view):
+        @wraps(view)
+        def wrapped(request, *args, **kwargs):
+            if portal_role(request.user) != role:
+                return HttpResponseForbidden("Access denied.", content_type="text/plain")
+            return view(request, *args, **kwargs)
+        return never_cache(login_required(login_url="portal:sign_in", redirect_field_name=None)(wrapped))
+    return decorator
+
+
+def week_denied(request):
+    # A missing reference and another employee's reference get the same response.
+    return render(request, "portal/access_denied.html", workspace_identity(request.user), status=403)
+
+
+# SQLite lets one request write at a time. While another request writes, a save can fail with
+# "database is locked". Nothing was saved then, so the page tries the whole save again.
+DATABASE_ATTEMPTS = 6
+
+
+def is_locked(error):
+    return isinstance(error, OperationalError) and "locked" in str(error).lower()
+
+
+def wait_to_retry(attempt):
+    """A short random wait that grows, so two requests do not keep meeting each other."""
+    sleep(uniform(0.025, 0.075) * (attempt + 1))
+
+
+def problem_text(error, otherwise):
+    """The portal's own rules explain themselves. Database details are never shown."""
+    return " ".join(error.messages) if isinstance(error, ValidationError) else otherwise
 
 
 @never_cache
@@ -135,11 +172,14 @@ def timesheet_detail(request, timesheet_id):
     })
 
 
+def week_link(monday):
+    return reverse("portal:my_timesheet", query={"date": monday.isoformat()})
+
+
 WEEK_BUSY = "The database is busy. Please try Load Week again."
 WEEK_REFERENCE_FAILED = (
     "A new timesheet reference could not be created. Nothing was saved. Please try Load Week again."
 )
-LOAD_ATTEMPTS = 6
 
 
 class WeekNotLoaded(Exception):
@@ -159,7 +199,7 @@ def load_employee_week(user, monday):
     of times, then WeekNotLoaded is raised instead of a server error.
     """
     sheets = visible_timesheets(user)
-    for attempt in range(LOAD_ATTEMPTS):
+    for attempt in range(DATABASE_ATTEMPTS):
         reference = new_timesheet_reference()
         try:
             try:
@@ -186,25 +226,18 @@ def load_employee_week(user, monday):
                 refresh_suggestions(sheet)
             return sheet
         except OperationalError as error:
-            # SQLite can briefly lock the table when two requests read then write.
-            if "locked" not in str(error).lower():
+            if not is_locked(error):
                 raise
-            if attempt == LOAD_ATTEMPTS - 1:
+            if attempt == DATABASE_ATTEMPTS - 1:
                 raise WeekNotLoaded(WEEK_BUSY)
-            # Stagger retries so concurrent requests do not repeatedly collide.
-            sleep(uniform(0.025, 0.075) * (attempt + 1))
+            wait_to_retry(attempt)
     raise WeekNotLoaded(WEEK_REFERENCE_FAILED)
 
 
-@never_cache
-@login_required(login_url="portal:sign_in", redirect_field_name=None)
+@role_required("employee")
 @require_http_methods(["GET", "POST"])
 def my_timesheet(request):
-    user = request.user
-    if portal_role(user) != "employee":
-        return HttpResponseForbidden("Access denied.", content_type="text/plain")
-
-    today = timezone.localdate(timezone=ZoneInfo("Asia/Colombo"))
+    today = timezone.localdate(timezone=SRI_LANKA)
     data = request.POST if request.method == "POST" else request.GET
     if request.method == "GET" and "date" not in data:
         data = {"date": today.isoformat()}
@@ -242,7 +275,7 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
             except WeekNotLoaded as problem:
                 form.add_error(None, str(problem))
             else:
-                return redirect(reverse("portal:my_timesheet", query={"date": monday.isoformat()}))
+                return redirect(week_link(monday))
         else:
             sheet = context["sheet"] = visible_timesheets(user).filter(week_start=monday).first()
             if sheet and sheet.status == TimesheetStatus.DRAFT:
@@ -262,43 +295,40 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
     return render(request, "portal/my_timesheet.html", context)
 
 
-@never_cache
-@login_required(login_url="portal:sign_in", redirect_field_name=None)
+@role_required("employee")
 @require_POST
 def record_work(request, reference, row_id=None):
-    user = request.user
-    if portal_role(user) != "employee" or (row_id is not None and row_id > 2**63 - 1):
-        raise PermissionDenied
-    # SQLite has no row locks. Retry the entire transaction with fresh reads.
-    for attempt in range(6):
+    """Save one decision on a suggestion, or one manual entry when there is no row ID."""
+    if row_id is not None and row_id > 2**63 - 1:
+        return week_denied(request)  # SQLite cannot store a number this large.
+    for attempt in range(DATABASE_ATTEMPTS):
         try:
-            sheet, result = save_entry(user, reference, row_id, request.POST)
+            sheet, result = save_entry(request.user, reference, row_id, request.POST)
+        except PermissionDenied:
+            return week_denied(request)
         except OperationalError as error:
-            if "locked" not in str(error).lower():
+            if not is_locked(error):
                 raise
-            if attempt == 5:
+            if attempt == DATABASE_ATTEMPTS - 1:
                 return HttpResponse(
                     "Could not save. The database is busy. Go back and retry the same form.",
                     status=503, content_type="text/plain",
                 )
-            sleep(uniform(0.025, 0.075) * (attempt + 1))
+            wait_to_retry(attempt)
             continue
         except (ValidationError, IntegrityError) as error:
-            # The transaction has rolled back. Never expose database details.
-            sheet = visible_timesheets(user).filter(timesheet_id=reference).first()
+            # The transaction has rolled back.
+            sheet = visible_timesheets(request.user).filter(timesheet_id=reference).first()
             if not sheet:
-                raise PermissionDenied
-            message = "Could not save. Reload the week and try again."
-            if isinstance(error, ValidationError):
-                message = " ".join(error.messages)
-            messages.error(request, message)
+                return week_denied(request)
+            messages.error(request, problem_text(error, "Could not save. Reload the week and try again."))
         else:
             if isinstance(result, EntryForm):
                 week = WeekSelectionForm({"date": sheet.week_start})
                 return week_page(request, week, entry_form=result, edit_id=row_id)
             messages.success(request, result)
         break
-    return redirect(reverse("portal:my_timesheet", query={"date": sheet.week_start.isoformat()}))
+    return redirect(week_link(sheet.week_start))
 
 
 # PB-11 · Project setup
@@ -307,18 +337,7 @@ PROJECT_DENIED = (
     "This project is unavailable to your account. "
     "Return to your dashboard to see the projects you can open."
 )
-
-
-def role_required(role):
-    """Signed-out users go to sign-in. Every other role gets the PB-01 403 response."""
-    def decorator(view):
-        @wraps(view)
-        def wrapped(request, *args, **kwargs):
-            if portal_role(request.user) != role:
-                return HttpResponseForbidden("Access denied.", content_type="text/plain")
-            return view(request, *args, **kwargs)
-        return never_cache(login_required(login_url="portal:sign_in", redirect_field_name=None)(wrapped))
-    return decorator
+PROJECT_NOT_SAVED = "Could not save. Reload the project and try again."
 
 
 def project_denied(request):
@@ -371,8 +390,7 @@ def project_create(request):
                 )
                 if id_taken and not requested_id and attempt < 2:
                     continue
-                form.add_error(None, " ".join(error.messages) if isinstance(error, ValidationError)
-                               else "Could not save. Please try again.")
+                form.add_error(None, problem_text(error, "Could not save. Please try again."))
                 break
             messages.success(request, f"Project {project.project_id} created.")
             return detail_redirect(project)
@@ -403,8 +421,7 @@ def project_edit(request, project_id):
             form.add_error(None, PROJECT_BUSY)
         except (ValidationError, IntegrityError) as error:
             # The project can be completed or renamed by another request after the form check.
-            messages.error(request, " ".join(error.messages) if isinstance(error, ValidationError)
-                           else "Could not save. Reload the project and try again.")
+            messages.error(request, problem_text(error, PROJECT_NOT_SAVED))
             return detail_redirect(project)
         else:
             messages.success(request, "Project details saved.")
@@ -484,10 +501,7 @@ def project_add(request, project_id, section):
         return project_page(request, project, {f"{section}_form": form, "open_form": section})
     except (ValidationError, IntegrityError) as error:
         # The project can be completed by another request between the check and the save.
-        message = " ".join(error.messages) if isinstance(error, ValidationError) else (
-            "Could not save. Reload the project and try again."
-        )
-        messages.error(request, message)
+        messages.error(request, problem_text(error, PROJECT_NOT_SAVED))
         return detail_redirect(project)
 
     # D05: the redirect scrolls to the section, so its feedback is shown inside that
@@ -523,8 +537,9 @@ def project_load_jira(request, project_id):
         logger.warning("PB-11 Jira tasks not loaded for %s: %s", project.project_id, error)
         messages.error(request, PROJECT_BUSY, extra_tags="tasks")
     except (ValidationError, IntegrityError) as error:
-        messages.error(request, " ".join(error.messages) if isinstance(error, ValidationError)
-                       else "Could not load Jira tasks. Reload the project and try again.")
+        messages.error(request, problem_text(
+            error, "Could not load Jira tasks. Reload the project and try again.",
+        ))
     else:
         if created:
             messages.success(request, f"{created} Jira task{'s' if created != 1 else ''} loaded.",
@@ -612,31 +627,17 @@ def project_collect(request, project_id):
 
 # PB-04 · Send a week for review
 
-SEND_ATTEMPTS = 6
-logger = logging.getLogger(__name__)
-
-
-def week_link(monday):
-    return reverse("portal:my_timesheet", query={"date": monday.isoformat()})
-
-
-def send_denied(request):
-    # A missing reference and another employee's reference get the same response.
-    return render(request, "portal/access_denied.html", workspace_identity(request.user), status=403)
-
-
 @role_required("employee")
 @require_http_methods(["GET", "POST"])
 def send_for_review(request, reference):
     """GET shows what will be sent and any warnings. POST sends it, once."""
     review_path = reverse("portal:send_week", args=[reference])
     if request.method == "POST":
-        # SQLite has no row locks. Retry the whole transaction with fresh reads.
-        for attempt in range(SEND_ATTEMPTS):
+        for attempt in range(DATABASE_ATTEMPTS):
             try:
                 sheet, outcome, message = send_week(request.user, reference, request.POST.get("version", ""))
             except PermissionDenied:
-                return send_denied(request)
+                return week_denied(request)
             except ProgrammingError:
                 raise
             except SubmissionUncertain as error:
@@ -644,9 +645,9 @@ def send_for_review(request, reference):
                 messages.warning(request, SEND_UNCERTAIN)
                 return redirect(week_link(error.week_start))
             except (ValidationError, DatabaseError) as error:
-                locked = isinstance(error, OperationalError) and "locked" in str(error).lower()
-                if locked and attempt + 1 < SEND_ATTEMPTS:
-                    sleep(uniform(0.025, 0.075) * (attempt + 1))
+                locked = is_locked(error)
+                if locked and attempt + 1 < DATABASE_ATTEMPTS:
+                    wait_to_retry(attempt)
                     continue
                 # Log the stage and exception type only. The error text can contain private data.
                 logger.warning("PB04 rolled back after %d attempt(s) (%s)", attempt + 1, type(error).__name__)
@@ -672,7 +673,7 @@ def review_page(request, reference):
         timesheet_id=reference,
     ).first()
     if sheet is None:
-        return send_denied(request)
+        return week_denied(request)
     if sheet.status != TimesheetStatus.DRAFT:
         messages.info(request, locked_message(sheet))
         return redirect(week_link(sheet.week_start))
