@@ -98,6 +98,21 @@ Migration `0014_pb12_protect_history` strengthens the three 0013 triggers and ad
 
 It works for every table. Entries of a sent week and items of a completed project had the same gap and are protected as well.
 
+**Which connections have this setting, and which do not.** Django runs `init_command` every time it opens a database connection. It was checked on 20 December 2026:
+
+| Connection | `recursive_triggers` | `foreign_keys` | How it was checked |
+| --- | --- | --- | --- |
+| The portal and its management commands (main thread) | 1 | 1 | `ConnectionSettingTests` and a probe on a copy of the database file |
+| Another thread (the development server answers each request in a thread) | 1 | 1 | `ConnectionSettingTests` and the same probe |
+| A second connection that Django opens | 1 | 1 | `ConnectionSettingTests` |
+| **A tool outside Django**: the `sqlite3` command, DB Browser, a Python script that calls `sqlite3.connect` | **0** | **0** | The probe, with a plain `sqlite3` connection. SQLite's defaults apply |
+
+The three tests fail if the line in `config/settings.py` is switched off. The setting protects the portal. It cannot protect the file from other programs. In such a tool:
+
+- The ordinary guards for `INSERT`, `UPDATE` and `DELETE` still run, because they are triggers stored in the file.
+- `INSERT OR REPLACE` and `REPLACE INTO` can delete a row **without** running the delete guards. In the probe of 20 December 2026, with the current migrations, a plain connection (both settings off) lost 35 rows. With `recursive_triggers` on but `foreign_keys` off, 2 rows were still lost. With both on, 0 rows were lost.
+- Before any manual work in such a tool, run `PRAGMA recursive_triggers = ON;` and `PRAGMA foreign_keys = ON;` first, never use `REPLACE`, and work on a copy. Prefer the Django admin site or `manage.py shell`, which use the protected connection.
+
 Both needed a person who typed SQL into the database file. No page, admin list or command of the portal did this. **What remains:** the setting belongs to each connection. Django always sets it, but another program that opens the file may not. Protect the file and keep backups.
 
 **N02.** The existing checks now also reject NUL characters, year 0000, hour 24, empty or excessive fractional seconds and a source project name on file activities. No schema can protect against an operator who can remove its safeguards. These checks apply to new writes and do not repair earlier data.

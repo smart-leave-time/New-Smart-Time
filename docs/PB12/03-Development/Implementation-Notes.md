@@ -158,7 +158,7 @@ Before the real database is changed, the loader was checked once more. It gave `
 | No scheduled task is registered | Collection starts by hand until the owner registers it |
 | F05 Session | If many messages are waiting, showing a page can save the sign-in session. Business data does not change |
 | F07 Long lock | If the database stays locked for the whole run and the second attempt, the failed run is only in the log. The initiating manager sees a warning, but the history has no row |
-| Another program writes to the database file | Django switches the delete rules on for `REPLACE` with a setting of its connection. A program that opens `db.sqlite3` without this setting can still replace some rows. Protect the file and keep backups |
+| Another program writes to the database file | Django switches the delete rules on for `REPLACE` with a setting of its connection. This applies to every connection of the portal, its commands and its threads (tested in `ConnectionSettingTests`). A tool outside Django, such as the `sqlite3` command, DB Browser or a script with `sqlite3.connect`, reports `recursive_triggers` 0 and `foreign_keys` 0 and can still lose rows with `REPLACE`. Run both `PRAGMA` commands first, never use `REPLACE`, protect the file and keep backups. See [Database design](../02-Design/Database-Design.md) |
 
 ## 8. Corrected risk in PB11: Load Jira tasks
 
