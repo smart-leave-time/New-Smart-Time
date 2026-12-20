@@ -78,6 +78,9 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        # REPLACE removes the old row first, and SQLite skips our delete rules while it does that.
+        # This switch makes REPLACE follow them too, for example for a completed project.
+        'OPTIONS': {'init_command': 'PRAGMA recursive_triggers = ON'},
     }
 }
 
