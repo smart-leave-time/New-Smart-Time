@@ -2,7 +2,7 @@
 
 **Smart Time and Leave Assistance** · Pre-PB04 corrections · 17 December 2026 · `main` at `1fe2e22` with uncommitted corrections
 
-[Regression tests](Regression-Test-Report.md) · [Defect register](Updated-Defect-Register.xlsx) · [Manual retest](Manual-Retest-Checklist.xlsx) · [Documentation gaps](Documentation-Gap-Report.md) · [PB04 readiness](PB04-Readiness-Reassessment.md) · [Study guide](Correction-Study-Guide.md) · [Original audit](../Pre-PB04-Audit/Master-Audit-Report.md)
+[Regression tests](Regression-Test-Report.md) · [Defect register](Updated-Defect-Register.xlsx) · [Manual retest](Manual-Retest-Checklist.xlsx) · [Documentation gaps](Documentation-Gap-Report.md) · [PB04 readiness](PB04-Readiness-Reassessment.md) · Study guide · [Original audit](../Pre-PB04-Audit/Master-Audit-Report.md)
 
 > **Result: all five audited defects are corrected in the working tree.** Each correction was checked by new automated tests, by an independent re-run of the audit scenarios on a fresh database, and in Google Chrome. This is developer verification. It is **not** independent QA approval, and the changes are **not committed**.
 

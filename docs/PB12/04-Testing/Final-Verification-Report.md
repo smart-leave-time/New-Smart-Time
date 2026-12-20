@@ -188,7 +188,7 @@ The copy of the existing database already assigned E02 to PR001. It gave 27 new,
 
 ## 9. Reassessment and corrections
 
-The [study guide](../05-Study-Materials/Technical-Study-Guide.md) includes code, manual checks and viva explanations. The detailed tests are in [Test-Cases.xlsx](Test-Cases.xlsx). All checks below used copies.
+The study guide includes code, manual checks and viva explanations. The detailed tests are in [Test-Cases.xlsx](Test-Cases.xlsx). All checks below used copies.
 
 | Finding | Result and evidence |
 | --- | --- |

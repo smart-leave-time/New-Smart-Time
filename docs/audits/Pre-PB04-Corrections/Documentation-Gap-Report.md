@@ -2,7 +2,7 @@
 
 **Smart Time and Leave Assistance** · Pre-PB04 corrections · 17 December 2026 · `main` at `1fe2e22` with uncommitted corrections
 
-[Corrections](Defect-Correction-Report.md) · [Regression tests](Regression-Test-Report.md) · [Defect register](Updated-Defect-Register.xlsx) · [Manual retest](Manual-Retest-Checklist.xlsx) · [PB04 readiness](PB04-Readiness-Reassessment.md) · [Study guide](Correction-Study-Guide.md) · [Audit gaps G01–G09](../Pre-PB04-Audit/Defect-Register.xlsx)
+[Corrections](Defect-Correction-Report.md) · [Regression tests](Regression-Test-Report.md) · [Defect register](Updated-Defect-Register.xlsx) · [Manual retest](Manual-Retest-Checklist.xlsx) · [PB04 readiness](PB04-Readiness-Reassessment.md) · Study guide · [Audit gaps G01–G09](../Pre-PB04-Audit/Defect-Register.xlsx)
 
 > **Purpose.** This report sorts every open finding into the seven requested categories. It compares the audit's gaps G01–G09 and the updated backlog workbook `Smart-Time-and-Leave-Backlog-PB11-PB12.xlsx` with what the corrected code does today.
 >

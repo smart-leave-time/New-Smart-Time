@@ -1,7 +1,5 @@
 # PB-02 · Automatic timesheet suggestions
 
-[Start studying](../05-Study-Materials/README.md) · [Quick revision PDF](../05-Study-Materials/00-Start-Here.pdf) · [Download the study pack](../05-Study-Materials/PB02-Study-Materials.zip)
-
 Sprint 1 · E2 Timesheet entry · High priority · Developer Sanjay · BA review pending
 
 As an employee, I want the portal to suggest my weekly entries from my meetings and tasks so that I do not fill my timesheet from memory.

@@ -2,7 +2,7 @@
 
 **Smart Time and Leave Assistance** · Pre-PB04 corrections · 17 December 2026 · `main` at `1fe2e22` with uncommitted corrections
 
-[Corrections](Defect-Correction-Report.md) · [Defect register](Updated-Defect-Register.xlsx) · [Manual retest](Manual-Retest-Checklist.xlsx) · [Documentation gaps](Documentation-Gap-Report.md) · [PB04 readiness](PB04-Readiness-Reassessment.md) · [Study guide](Correction-Study-Guide.md) · [Evidence folder](Evidence)
+[Corrections](Defect-Correction-Report.md) · [Defect register](Updated-Defect-Register.xlsx) · [Manual retest](Manual-Retest-Checklist.xlsx) · [Documentation gaps](Documentation-Gap-Report.md) · [PB04 readiness](PB04-Readiness-Reassessment.md) · Study guide · [Evidence folder](Evidence)
 
 > **Result: no regressions found.** All 262 automated tests pass, all 17 independent scenario re-checks pass and all 20 Chrome checks pass. PB01, PB02, PB03 and PB11 still work together. These results come from the developer who made the corrections. They are **not** independent QA approval, and manual acceptance is still pending.
 

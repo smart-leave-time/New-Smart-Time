@@ -60,6 +60,6 @@ A follow-up comparison with Product Backlog.xlsx found that the previous AC03 te
 
 ## 6. Responsibility
 
-The team is responsible for the submitted work. Sanjay should be able to explain every file before the demonstration. The [Technical study guide](../05-Study-Materials/Technical-Study-Guide.md) is written for this.
+The team is responsible for the submitted work. Sanjay should be able to explain every file before the demonstration. The Technical study guide is written for this.
 
 Follow the university's rules on naming AI tools in the submission.

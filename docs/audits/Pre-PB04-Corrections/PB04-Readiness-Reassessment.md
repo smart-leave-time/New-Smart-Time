@@ -2,7 +2,7 @@
 
 **Smart Time and Leave Assistance** · Pre-PB04 corrections · 17 December 2026 · `main` at `1fe2e22` with uncommitted corrections
 
-[Corrections](Defect-Correction-Report.md) · [Regression tests](Regression-Test-Report.md) · [Defect register](Updated-Defect-Register.xlsx) · [Manual retest](Manual-Retest-Checklist.xlsx) · [Documentation gaps](Documentation-Gap-Report.md) · [Study guide](Correction-Study-Guide.md) · [Original readiness decision](../Pre-PB04-Audit/PB04-Readiness-Report.md)
+[Corrections](Defect-Correction-Report.md) · [Regression tests](Regression-Test-Report.md) · [Defect register](Updated-Defect-Register.xlsx) · [Manual retest](Manual-Retest-Checklist.xlsx) · [Documentation gaps](Documentation-Gap-Report.md) · Study guide · [Original readiness decision](../Pre-PB04-Audit/PB04-Readiness-Report.md)
 
 > **Developer reassessment: TECHNICAL BLOCKERS CORRECTED · READY FOR INDEPENDENT REASSESSMENT**
 >

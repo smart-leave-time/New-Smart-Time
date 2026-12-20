@@ -192,4 +192,4 @@ For blank IDs the importer checks the original demo name and code, conflicting s
 
 ## 9. Final review
 
-The loader compares all supplied fields before completing an older row. The service checks manager access again after taking the write lock. Failed writes roll back before the separate history attempt. The log includes the scope and start time even if the database remains locked. See the [study guide](../05-Study-Materials/Technical-Study-Guide.md) for examples and the [final report](../04-Testing/Final-Verification-Report.md) for scope and checks.
+The loader compares all supplied fields before completing an older row. The service checks manager access again after taking the write lock. Failed writes roll back before the separate history attempt. The log includes the scope and start time even if the database remains locked. See the study guide for examples and the [final report](../04-Testing/Final-Verification-Report.md) for scope and checks.

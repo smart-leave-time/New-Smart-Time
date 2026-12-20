@@ -4,7 +4,7 @@
 
 **Ready for independent review and human testing.** The local candidate passed 314 automated tests. E01 sent 4.25 hours. M01 gained one pending row. Manual results and signatures are open. Publication awaits the owner.
 
-[Final report](04-Testing/Corrections/Final-Verification-Report.md) · [Printable report](04-Testing/Corrections/Final-Verification-Report.pdf) · [Developer tests](04-Testing/Developer-Test-Report.md) · [QA instructions](04-Testing/QA-Handover/QA-README.md) · [Study guide](05-Study-Materials/PB04-Study-Guide.pdf)
+[Final report](04-Testing/Corrections/Final-Verification-Report.md) · [Printable report](04-Testing/Corrections/Final-Verification-Report.pdf) · [Developer tests](04-Testing/Developer-Test-Report.md) · [QA instructions](04-Testing/QA-Handover/QA-README.md)
 
 ## Choose a starting point
 
@@ -14,7 +14,7 @@
 | Code reviewer | [Overview](03-Development/Technical-Overview.md) · [Implementation](03-Development/Implementation-Notes.md) | [Logic](03-Development/Business-Logic.md) · [Validation](03-Development/Validation-and-Access-Rules.md) · [Traceability](01-Requirements/Requirements-Traceability.md) · [Excel](01-Requirements/Requirements-Traceability.xlsx) |
 | Database reviewer | [Design](02-Design/Database-Design.md) · [Dictionary](03-Development/Data-Dictionary.md) | [Migrations](03-Development/Database-Changes.md) · [Migration results](04-Testing/Evidence/migration-verification.txt) |
 | QA | [Setup](04-Testing/QA-Handover/Test-Environment-Setup.md) · [25 manual cases](04-Testing/Manual-Testing.xlsx) · [Scenarios](04-Testing/QA-Handover/Test-Scenarios.xlsx) | [Defect log](04-Testing/QA-Handover/Defect-Report-Template.xlsx) · [Sign-off](04-Testing/QA-Handover/QA-Sign-Off-Template.md) |
-| Developer | [Study guide source](05-Study-Materials/PB04-Study-Guide.md) · [Live demonstration](05-Study-Materials/Demo-and-Viva-Guide.md) | [Progress](03-Development/Development-Progress.md) · [Git history](03-Development/Git-Version-History.md) · [AI assistance](03-Development/AI-Use-Log.md) |
+| Developer | [Progress](03-Development/Development-Progress.md) · [Git history](03-Development/Git-Version-History.md) | [AI assistance](03-Development/AI-Use-Log.md) |
 | Release reviewer | [Corrections](04-Testing/Corrections/Defect-Correction-Report.md) · [Register](04-Testing/Corrections/Updated-Defect-Register.xlsx) · [Regression](04-Testing/Corrections/Regression-Test-Report.md) | [Consistency review](04-Testing/Corrections/Documentation-Consistency-Report.md) · [PR and Jira drafts](04-Testing/Corrections/Delivery-Drafts.md) |
 
 ## Evidence key

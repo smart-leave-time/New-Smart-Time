@@ -12,7 +12,7 @@
 
 ### Material reviewed
 
-I compared the code with [Requirements](../../01-Requirements/Requirements.md), the [business rules](../../01-Requirements/PB02-Business-Rules.pdf), all 12 sheets of the [sample workbook](../../01-Requirements/PB02-Sample-Data.xlsx), the [wireframe](../../02-Design/PB02-UI-Wireframe.pdf) and the [UML diagrams](../../02-Design/PB02-UML.pdf). I also reviewed the Markdown and PDF versions of the [Stage 02 database guide](../../05-Study-Materials/Markdown/Stage-02-Database-Guide.md), [Stage 03 week selection guide](../../05-Study-Materials/Markdown/Stage-03-Week-Selection-Guide.md), [Stage 04 suggestion guide](../../05-Study-Materials/Markdown/Stage-04-Suggestion-Generation-Guide.md) and [Stage 05 UI report](../../05-Study-Materials/Markdown/Stage-05-UI-Report.md), including the Stage 05 screenshots.
+I compared the code with [Requirements](../../01-Requirements/Requirements.md), the [business rules](../../01-Requirements/PB02-Business-Rules.pdf), all 12 sheets of the [sample workbook](../../01-Requirements/PB02-Sample-Data.xlsx), the [wireframe](../../02-Design/PB02-UI-Wireframe.pdf) and the [UML diagrams](../../02-Design/PB02-UML.pdf). I also reviewed the Markdown and PDF versions of the Stage 02 database guide, Stage 03 week selection guide, Stage 04 suggestion guide and Stage 05 UI report, including the Stage 05 screenshots.
 
 The implementation review covered settings, routes, authentication, permissions, models, migrations, sample loaders, views, [suggestion calculations](../../../../portal/suggestions.py), templates, CSS, JavaScript and existing tests. The workbook’s QA cases are reference scenarios. Its independent test results and approval fields were left untouched.
 
