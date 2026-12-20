@@ -7,10 +7,28 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from portal.models import (
-    EmployeeProfile, EnvironmentType, LegacyPendingSheet, ManagerProfile,
+    EmployeeProfile, EmployeeType, EnvironmentType, Holiday, LeaveRule, LegacyPendingSheet, ManagerProfile,
     Project, ProjectStatus, Timesheet, TimesheetStatus,
     project_name_key,
 )
+
+# PB-01 sample values from PB02-Sample-Data.xlsx. The workbook marks them "Demo only - to confirm",
+# so they are saved as not confirmed. They are not company policy.
+EMPLOYEE_DETAILS = [
+    ("E01", EmployeeType.PERMANENT, 8),
+    ("E02", EmployeeType.CONSULTANT, 3),
+    ("E03", EmployeeType.PROJECT_BASED, 5),
+]
+LEAVE_RULES = [
+    ("R01", EmployeeType.PERMANENT, 5, "working days"),
+    ("R02", EmployeeType.CONSULTANT, 2, "working days"),
+    ("R03", EmployeeType.PROJECT_BASED, 3, "working days"),
+    ("R04", EmployeeType.OTHER, 1, "working day"),
+]
+HOLIDAYS = [
+    ("H01", date(2026, 12, 10), "Demo holiday A"),
+    ("H02", date(2026, 12, 17), "Demo holiday B"),
+]
 
 # PB-11 sample projects. Names match the Calendar and Jira project_name values.
 PROJECTS = [
@@ -119,10 +137,41 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(
             f"PB-01 profiles and timesheets created: {created_count}."
         ))
+        leave_count = self.load_leave_data(employees)
+        self.stdout.write(self.style.SUCCESS(
+            f"PB-01 job types, leave balances, leave rules and holidays added: {leave_count}."
+        ))
         project_count = self.load_projects(managers, employees)
         self.stdout.write(self.style.SUCCESS(
             f"PB-11 projects, assignments and environments created: {project_count}."
         ))
+
+    def load_leave_data(self, employees):
+        """Fill in only what is missing. A value that somebody already saved is never changed."""
+        added = 0
+        for code, employee_type, balance in EMPLOYEE_DETAILS:
+            employee = employees[code]
+            for field, value in (("employee_type", employee_type), ("leave_balance", balance)):
+                if getattr(employee, field) is None:
+                    setattr(employee, field, value)
+                    employee.save()
+                    added += 1
+        try:
+            for code, employee_type, days, unit in LEAVE_RULES:
+                _, created = LeaveRule.objects.get_or_create(rule_id=code, defaults={
+                    "employee_type": employee_type, "name": "Maximum leave per request",
+                    "value": days, "unit": unit,
+                })
+                added += created
+            for code, day, name in HOLIDAYS:
+                _, created = Holiday.objects.get_or_create(
+                    holiday_id=code, defaults={"holiday_date": day, "name": name},
+                )
+                added += created
+        except ValidationError as error:
+            raise CommandError(f"Sample leave data conflicts with saved data: {' '.join(error.messages)} "
+                               "No changes saved.")
+        return added
 
     def load_projects(self, managers, employees):
         created_count = 0

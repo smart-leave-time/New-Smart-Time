@@ -40,10 +40,26 @@ class ManagerProfile(Profile):
         return self.manager_id
 
 
+class EmployeeType(models.TextChoices):
+    """The job types in the PB-01 sample workbook."""
+    PERMANENT = "permanent", "Permanent"
+    CONSULTANT = "consultant", "Consultant"
+    PROJECT_BASED = "project_based", "Project-based"
+    OTHER = "other", "Other"
+
+
 class EmployeeProfile(Profile):
     employee_id = models.CharField(max_length=32, unique=True)
     manager = models.ForeignKey(
         ManagerProfile, on_delete=models.PROTECT, related_name="employees"
+    )
+    # PB-01 stores these two values. Empty means "not known yet", so nothing is guessed.
+    employee_type = models.CharField(
+        "Job type", max_length=16, choices=EmployeeType, null=True, blank=True,
+    )
+    leave_balance = models.DecimalField(
+        "Leave balance (days)", max_digits=5, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(0)], help_text="Leave days the employee still has.",
     )
 
     def __str__(self):
@@ -205,6 +221,42 @@ class EmployeeWorkingHours(ValidatedRecord):
                 condition=models.Q(working_hours__range=(0, 24)), name="valid_working_hours"
             ),
         ]
+
+
+# PB-01 only stores the leave rules and holidays. Leave requests and leave calculations belong to
+# later stories (PB-06 and PB-07). A sample value is not company policy, so each record says
+# whether the stakeholder has confirmed it.
+
+class LeaveRule(ValidatedRecord):
+    """One leave rule for one job type, such as "Maximum leave per request: 5 working days"."""
+    rule_id = models.CharField("Rule ID", max_length=16, unique=True)
+    employee_type = models.CharField("Job type", max_length=16, choices=EmployeeType)
+    name = models.CharField("Rule", max_length=100)
+    value = models.DecimalField(max_digits=5, decimal_places=2, validators=[MinValueValidator(0)])
+    unit = models.CharField(max_length=32)
+    is_confirmed = models.BooleanField("Confirmed as policy", default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["employee_type", "name"], name="unique_leave_rule"),
+            models.CheckConstraint(
+                condition=models.Q(employee_type__in=EmployeeType.values), name="valid_leave_rule_type",
+            ),
+            models.CheckConstraint(condition=models.Q(value__gte=0), name="valid_leave_rule_value"),
+        ]
+
+    def __str__(self):
+        return f"{self.rule_id} {self.get_employee_type_display()}: {self.name}"
+
+
+class Holiday(ValidatedRecord):
+    holiday_id = models.CharField("Holiday ID", max_length=16, unique=True)
+    holiday_date = models.DateField("Date", unique=True)
+    name = models.CharField(max_length=100)
+    is_confirmed = models.BooleanField("Confirmed for the real calendar", default=False)
+
+    def __str__(self):
+        return f"{self.holiday_date:%Y-%m-%d} {self.name}"
 
 
 class SourceType(models.TextChoices):

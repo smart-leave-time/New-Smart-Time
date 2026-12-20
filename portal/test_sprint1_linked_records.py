@@ -156,14 +156,14 @@ class MissingCoverageTests(StorageCase):
 
 
 class UpgradeTests(TransactionTestCase):
-    """Migrations 0015 and 0016 on a database that already holds PB-01 to PB-12 records."""
+    """Migrations 0015 to 0017 on a database that already holds PB-01 to PB-12 records."""
 
     def rows(self):
         found = {}
         with connection.cursor() as cursor:
             for table in self.tables:
                 names = [column.name for column in connection.introspection.get_table_description(cursor, table)]
-                names = ", ".join(names)
+                names = ", ".join(name for name in names if name not in ("employee_type", "leave_balance"))
                 found[table] = cursor.execute(f"SELECT {names} FROM {table} ORDER BY rowid").fetchall()
         return found
 
@@ -190,7 +190,7 @@ class UpgradeTests(TransactionTestCase):
         new_triggers = triggers()
         self.assertEqual(self.rows(), old_rows)  # Also the task of the inactive member.
         self.assertEqual(new_triggers.keys() - old_triggers.keys(), {
-            "pb12_calendarmeeting_id",
+            "pb01_details_insert", "pb01_details_update", "pb12_calendarmeeting_id",
             "pb12_jirataskactivity_id", "pb12_workenvironment_id",
         })
         self.assertEqual({name for name, sql in old_triggers.items() if new_triggers.get(name) != sql},

@@ -19,7 +19,7 @@ This is a university project, built with Django. **All meetings, Jira work, comm
 
 [Feature documents](docs/README.md) · [Sprint 1 diagrams](docs/Overall-Diagrams/README.md) · [Sprint 1 review](docs/Sprint-1-Review/Overall-Development-Review.md)
 
-The corrections of the Sprint 1 review of 20 December 2026 are on the branch `fix/sprint1-corrections` until its pull request is merged. Job type, leave balance, leave rules and holidays are kept apart on `feature/pb07-leave-data` for Sprint 2 and are not part of this baseline. Manual QA and several BA decisions are still open for every story.
+The corrections of the Sprint 1 review of 20 December 2026 are on the branch `fix/sprint1-corrections` until its pull request is merged. This branch, `feature/pb07-leave-data`, also stores job type, leave balance, leave rules and holidays for Sprint 2 (migration 0017). That scope is provisional and must not be merged into `main` before the BA and the Product Owner confirm it. Manual QA and several BA decisions are still open for every story.
 
 ## Set up a new copy on Windows
 
