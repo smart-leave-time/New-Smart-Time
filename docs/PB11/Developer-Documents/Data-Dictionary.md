@@ -4,7 +4,7 @@ PB-11 adds four tables. Earlier tables are unchanged. See the [PB-03 data dictio
 
 | Model | Actual SQLite columns |
 | --- | --- |
-| Project | id, project_id, name, description, start_date, end_date, status, created_at, updated_at, manager_id |
+| Project | id, project_id, client, project_type, estimated_hours, name, description, start_date, end_date, status, created_at, updated_at, manager_id |
 | WorkEnvironment | id, environment_type, name, url, project_id |
 | ProjectAssignment | id, role, planned_hours, is_active, assigned_at, employee_id, project_id |
 | ProjectTask | id, task_key, title, status, source, created_at, assignee_id, project_id |
@@ -13,14 +13,19 @@ PB-11 adds four tables. Earlier tables are unchanged. See the [PB-03 data dictio
 
 | Field | Django type | Purpose |
 | --- | --- | --- |
-| `project_id` | CharField(16), unique | Public code such as PR001. Generated as the next PR number. Cannot change. |
-| `name` | CharField(100) | Same text as `project_name` in Calendar and Jira. Unique ignoring case (`unique_project_name` on `Lower(name)`). |
+| `project_id` | CharField(16), unique | Public code such as PR001. The manager can supply a code at creation. A blank code generates the next PR number. The code stays fixed. |
+| `client` | CharField(120), optional | Client name. |
+| `project_type` | CharField(80), optional | Type of project. |
+| `estimated_hours` | DecimalField(10, 2), optional | Nonnegative estimate for the whole project. Blank means unknown. Zero is a recorded estimate. |
+| `name` | CharField(100) | PB11 uses the name for Jira imports and checks supplied project IDs. PB12 requires a project ID for calendar and Jira activity. Unique ignoring case (`unique_project_name` on `Lower(name)`). |
 | `description` | TextField, blank | Optional summary. |
 | `manager` | ForeignKey ManagerProfile, PROTECT | Owner of the project. Cannot change. |
 | `start_date` | DateField | Required. |
 | `end_date` | DateField, null | Optional. `project_dates_in_order` requires it on or after the start date. |
 | `status` | CharField(12), `ProjectStatus` | planned, active, on_hold, completed. Default planned. Completed is final. |
 | `created_at`, `updated_at` | DateTimeField | Set automatically. |
+
+Migration 0010 added the three optional fields. The manager sees **Delayed** when the end date is before today in Sri Lanka and the saved status is not Completed. This label is calculated and has no database column.
 
 ### WorkEnvironment
 
