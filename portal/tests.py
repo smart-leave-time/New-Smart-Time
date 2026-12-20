@@ -13,6 +13,7 @@ from django.db.models import ProtectedError
 from django.test import TestCase
 
 from .models import EmployeeProfile, ManagerProfile, Timesheet, TimesheetStatus
+from .test_pb05_fixtures import set_fixture_status
 
 User = get_user_model()
 
@@ -55,7 +56,10 @@ class PortalTests(TestCase):
     def test_reload_preserves_edits(self):
         self.sheet.total_hours = 8
         self.sheet.status = TimesheetStatus.APPROVED
-        self.sheet.save()
+        # An intentionally imported legacy record tests loader preservation;
+        # PB05 correctly forbids turning this legacy pending row into approval.
+        set_fixture_status(Timesheet.objects.filter(pk=self.sheet.pk), TimesheetStatus.APPROVED,
+                           total_hours=8)
         self.employee.manager = ManagerProfile.objects.get(manager_id="M02")
         self.employee.save()
         user = self.employee.user
@@ -89,10 +93,14 @@ class PortalTests(TestCase):
 
     def test_valid_statuses_and_timestamps(self):
         self.assertEqual(Timesheet().status, "draft")
+        self.sheet = Timesheet.objects.get(timesheet_id="TS04")
         created = self.sheet.created_at
-        for status in ("draft", "pending_review", "approved", "rejected"):
-            self.sheet.status = status
-            self.sheet.full_clean()
+        for index, status in enumerate(("draft", "pending_review", "approved", "rejected")):
+            # Validate historical status values on an unsaved import. Actual
+            # transitions now belong to PB04/PB05, and timestamp edits use a draft.
+            Timesheet(employee=self.employee, timesheet_id=f"VALID-{index}",
+                      week_start=date(2026, 1, 5) + timedelta(weeks=index),
+                      total_hours=0, status=status).full_clean()
             later = self.sheet.updated_at + timedelta(seconds=1)
             with patch("django.utils.timezone.now", return_value=later):
                 self.sheet.save()
@@ -101,9 +109,10 @@ class PortalTests(TestCase):
             self.assertEqual(self.sheet.updated_at, later)
 
     def test_database_constraints(self):
+        self.sheet = Timesheet.objects.get(timesheet_id="TS04")
         for change in [
             {"total_hours": -1}, {"total_hours": 169}, {"status": "unknown"},
-            {"week_start": date(2026, 12, 1)}, {"week_start": date(2026, 11, 23)},
+            {"week_start": date(2026, 12, 1)}, {"week_start": date(2026, 11, 30)},
             {"timesheet_id": "TS02"},
         ]:
             with self.subTest(change=change), self.assertRaises(IntegrityError), transaction.atomic():
@@ -166,6 +175,7 @@ class PortalTests(TestCase):
                     type(profile).objects.filter(pk=profile.pk).update(user=user)
 
     def test_hours_boundaries_and_round_trip(self):
+        self.sheet = Timesheet.objects.get(timesheet_id="TS04")
         for hours in map(Decimal, ["0", "7.55", "168"]):
             self.sheet.total_hours = hours
             self.sheet.save()
@@ -173,6 +183,7 @@ class PortalTests(TestCase):
             self.assertEqual(self.sheet.total_hours, hours)
 
     def test_hours_precision(self):
+        self.sheet = Timesheet.objects.get(timesheet_id="TS04")
         self.sheet.total_hours = Decimal("7.555")
         with self.assertRaises(ValidationError):
             self.sheet.save()
@@ -185,9 +196,10 @@ class PortalTests(TestCase):
             Timesheet.objects.bulk_create([self.sheet])
 
     def test_renamed_sheet_conflict_preserves_data(self):
+        self.sheet = Timesheet.objects.get(timesheet_id="TS04")
         self.sheet.timesheet_id = "TS90"
         self.sheet.save()
-        with self.assertRaisesMessage(CommandError, "TS01 conflicts"):
+        with self.assertRaisesMessage(CommandError, "TS04 conflicts"):
             call_command("load_demo_data")
         self.sheet.refresh_from_db()
         self.assertEqual(self.sheet.timesheet_id, "TS90")

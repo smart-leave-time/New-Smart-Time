@@ -54,7 +54,7 @@ class TimesheetStatus(models.TextChoices):
     DRAFT = "draft", "Draft"
     PENDING = "pending_review", "Pending review"
     APPROVED = "approved", "Approved"
-    REJECTED = "rejected", "Rejected"
+    REJECTED = "rejected", "Needs correction"
 
 
 class Timesheet(models.Model):
@@ -103,8 +103,16 @@ class Timesheet(models.Model):
     def clean(self):
         super().clean()
         # The SQLite guards also cover writes that bypass model validation.
+        if self.pk and Timesheet.objects.filter(pk=self.pk).exclude(status="draft").exists():
+            if not TimesheetSubmission.objects.filter(timesheet_id=self.pk).exists():
+                raise ValidationError("An imported locked week is read-only.")
         if self.pk and TimesheetSubmission.objects.filter(timesheet_id=self.pk).exists():
-            raise ValidationError("A submitted week is read-only.")
+            old = Timesheet.objects.get(pk=self.pk)
+            if old.status != TimesheetStatus.REJECTED or self.status != old.status:
+                raise ValidationError("A submitted week is read-only.")
+            fixed = ("timesheet_id", "employee_id", "week_start", "opening_hours", "created_at")
+            if any(getattr(self, field) != getattr(old, field) for field in fixed):
+                raise ValidationError("Keep the original timesheet identity and opening hours.")
 
     def save(self, **kwargs):
         # Fresh PB-01 imports can already have hours. Never copy a later total.
@@ -229,7 +237,11 @@ def validate_draft_day(timesheet_id, activity_date):
     sheet = Timesheet.objects.filter(pk=timesheet_id).first()
     if not sheet or not isinstance(activity_date, date):
         return None  # Field validation reports missing or invalid values.
-    if sheet.status != TimesheetStatus.DRAFT:
+    returned = (sheet.status == TimesheetStatus.REJECTED
+                and TimesheetReview.objects.filter(
+                    submission=sheet.submissions.order_by("-pk").first(), decision="rejected",
+                ).exists())
+    if sheet.status != TimesheetStatus.DRAFT and not returned:
         raise ValidationError({"timesheet": "Entries require a draft timesheet."})
     if not 0 <= (activity_date - sheet.week_start).days < 7:
         raise ValidationError({"activity_date": "Date is outside the timesheet week."})
@@ -309,11 +321,12 @@ class TimesheetSuggestion(ValidatedRecord):
             original = TimesheetSuggestion.objects.filter(pk=self.pk).first()
             if original is None:
                 raise ValidationError("This suggestion is no longer available.")
-            if unconfirmed and original.confirmation_status != ConfirmationStatus.UNCONFIRMED:
+            if (unconfirmed and original.confirmation_status != ConfirmationStatus.UNCONFIRMED
+                    and sheet.status != TimesheetStatus.REJECTED):
                 raise ValidationError("This suggestion has already been reviewed.")
             fixed = ["timesheet_id", "activity_date", "source_type", "source_reference_id"]
             # PB-02 can refresh source details only while the row is untouched.
-            if not unconfirmed:
+            if not unconfirmed or sheet.status == TimesheetStatus.REJECTED:
                 fixed.extend([
                     "activity_name", "project_name", "suggested_hours",
                     "suggestion_label", "warning_message",
@@ -408,19 +421,82 @@ class TimesheetSubmission(ValidatedRecord):
         if not self.timesheet_id:
             return  # Required field validation reports the missing key.
         sheet = Timesheet.objects.select_related("employee").filter(pk=self.timesheet_id).first()
-        if not sheet or sheet.status != TimesheetStatus.PENDING:
-            raise ValidationError({"timesheet": "Only a sheet that is pending review has a submission."})
-        if sheet.submissions.exists() or LegacyPendingSheet.objects.filter(pk=sheet.pk).exists():
+        if not sheet or sheet.status not in (TimesheetStatus.PENDING, TimesheetStatus.REJECTED):
+            raise ValidationError({"timesheet": "Only a pending or genuinely returned week can be submitted."})
+        previous = sheet.submissions.order_by("-pk").first()
+        if (LegacyPendingSheet.objects.filter(pk=sheet.pk).exists()
+                or (previous and (sheet.status != TimesheetStatus.REJECTED
+                    or not TimesheetReview.objects.filter(
+                        submission=previous, decision=TimesheetStatus.REJECTED,
+                    ).exists()))
+                or (sheet.status == TimesheetStatus.REJECTED and previous is None)):
             raise ValidationError("This pending week already has a review history.")
         if self.submitted_by_id != sheet.employee.user_id:
             raise ValidationError({"submitted_by": "The sender must own the week."})
         if self.total_hours != sheet.total_hours or sheet.total_hours <= 0:
             raise ValidationError({"total_hours": "The submitted hours must match the recorded work."})
-        if self.submitted_at != sheet.updated_at:
+        if sheet.status == TimesheetStatus.PENDING and self.submitted_at != sheet.updated_at:
             raise ValidationError({"submitted_at": "The time must match the change to Pending review."})
 
     def __str__(self):
         return f"{self.timesheet} sent {self.submitted_at:%Y-%m-%d %H:%M}"
+
+
+class SubmissionSnapshot(models.Model):
+    """Frozen entries for one submission, created by SQLite with that event."""
+
+    submission = models.OneToOneField(
+        TimesheetSubmission, on_delete=models.PROTECT, primary_key=True, related_name="snapshot",
+    )
+    data = models.JSONField(editable=False)
+    captured_at = models.DateTimeField(editable=False)
+    captured_from_migration = models.BooleanField(default=False, editable=False)
+
+
+class TimesheetReview(ValidatedRecord):
+    """One immutable manager decision for exactly one submitted version."""
+
+    submission = models.OneToOneField(
+        TimesheetSubmission, on_delete=models.PROTECT, related_name="review",
+    )
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="timesheet_reviews",
+    )
+    reviewed_at = models.DateTimeField()
+    decision = models.CharField(max_length=16, choices=[
+        (TimesheetStatus.APPROVED, "Approved"),
+        (TimesheetStatus.REJECTED, "Needs correction"),
+    ])
+    reason = models.TextField(blank=True, max_length=2000)
+
+    class Meta:
+        constraints = [models.CheckConstraint(
+            condition=(models.Q(decision="approved", reason="")
+                       | (models.Q(decision="rejected", reason__regex=r"\S")
+                          & ~models.Q(reason=""))),
+            name="valid_timesheet_review",
+        )]
+
+    def clean(self):
+        super().clean()
+        if not self._state.adding:
+            raise ValidationError("Review history cannot be changed.")
+        if not self.submission_id:
+            return
+        event = TimesheetSubmission.objects.select_related("timesheet__employee__manager").get(
+            pk=self.submission_id,
+        )
+        sheet = event.timesheet
+        if (sheet.status != TimesheetStatus.PENDING
+                or sheet.submissions.order_by("-pk").first().pk != event.pk):
+            raise ValidationError("Only the current pending submission can be reviewed.")
+        if self.reviewed_by_id != sheet.employee.manager.user_id:
+            raise ValidationError("Only the employee's current manager can review this submission.")
+        if self.reviewed_at and self.reviewed_at < event.submitted_at:
+            raise ValidationError("A review cannot predate its submission.")
+
+    def __str__(self):
+        return f"{self.submission} — {self.get_decision_display()}"
 
 
 # PB-11 · Projects. A project name is the same text Calendar and Jira use.

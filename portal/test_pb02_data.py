@@ -7,6 +7,7 @@ from django.core.management.base import CommandError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 
+from .test_pb05_fixtures import set_fixture_status
 from .models import (
     CalendarMeeting, EmployeeProfile, EmployeeWorkingHours, JiraTaskActivity,
     Timesheet, TimesheetStatus, TimesheetSuggestion,
@@ -157,7 +158,7 @@ class SuggestionTests(TestCase):
 
     def test_non_draft_even_if_cached(self):
         for status in (TimesheetStatus.PENDING, TimesheetStatus.APPROVED, TimesheetStatus.REJECTED):
-            Timesheet.objects.filter(pk=self.sheet.pk).update(status=status)
+            set_fixture_status(Timesheet.objects.filter(pk=self.sheet.pk), status)
             with self.assertRaisesMessage(ValidationError, "draft"):
                 self.suggestion().save()
 
@@ -176,7 +177,7 @@ class SuggestionTests(TestCase):
             with self.assertRaises(IntegrityError), transaction.atomic():
                 TimesheetSuggestion.objects.bulk_create([row])
         self.sheet.status = TimesheetStatus.APPROVED
-        self.sheet.save()
+        set_fixture_status(Timesheet.objects.filter(pk=self.sheet.pk), TimesheetStatus.APPROVED)
         with self.assertRaises(IntegrityError), transaction.atomic():
             TimesheetSuggestion.objects.bulk_create([self.suggestion()])
 
@@ -215,6 +216,6 @@ class SuggestionTests(TestCase):
             sheets.update(employee=EmployeeProfile.objects.get(employee_id="E02"))
         with self.assertRaises(IntegrityError), transaction.atomic():
             sheets.update(week_start=date(2026, 12, 14))
-        sheets.update(status=TimesheetStatus.PENDING)
+        set_fixture_status(sheets, TimesheetStatus.PENDING)
         with self.assertRaises(IntegrityError), transaction.atomic():
             self.sheet.suggestions.update(warning_message="Edited")

@@ -161,6 +161,9 @@ class HistoryDiagnostics(SendCase):
         with connection.cursor() as cursor:
             cursor.execute("DROP TRIGGER pb04_submission_insert")
             cursor.execute("DROP TRIGGER pb04_submission_update")
+            # Simulate a corrupt external import without auto-capturing a valid
+            # snapshot. The PB05 trigger would correctly reject this corruption.
+            cursor.execute("DROP TRIGGER pb05_capture_submission")
             cursor.execute("INSERT INTO portal_timesheetsubmission "
                            "(timesheet_id, submitted_by_id, total_hours, submitted_at) "
                            "VALUES (%s, %s, 5, 'invalid')", [self.sheet.pk, self.other.user_id])
@@ -181,6 +184,8 @@ class HistoryDiagnostics(SendCase):
         self.send()
         with connection.cursor() as cursor:
             cursor.execute("DROP TRIGGER pb04_submission_delete")
+            cursor.execute("DROP TRIGGER pb05_snapshot_delete")
+            cursor.execute("DELETE FROM portal_submissionsnapshot WHERE submission_id IN (SELECT id FROM portal_timesheetsubmission WHERE timesheet_id = %s)", [self.sheet.pk])
         self.sheet.submissions.all().delete()
         self.report("missing submission evidence")
 

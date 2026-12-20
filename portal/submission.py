@@ -24,6 +24,7 @@ from django.utils import timezone
 from .entries import hours_breakdown
 from .models import Timesheet, TimesheetStatus, TimesheetSubmission
 from .permissions import visible_timesheets
+from .projects import write_lock
 from .suggestions import week_summary
 
 EMPTY_WEEK = "This week has no recorded hours, so it cannot be sent. Record your work first."
@@ -132,6 +133,7 @@ def review_version(sheet, review):
         employee.pk, employee.employee_id, employee.user_id,
         manager.pk, manager.manager_id, manager.user_id, manager.user.get_full_name(),
         sheet.total_hours, sheet.opening_hours,
+        sheet.submissions.order_by("-pk").values_list("pk", flat=True).first(),
         tuple(sheet.suggestions.order_by("pk").values_list(
             "pk", "activity_date", "source_type", "source_reference_id", "activity_name",
             "project_name", "confirmation_status", "suggested_hours", "final_hours",
@@ -154,7 +156,8 @@ def locked_message(sheet):
 
 
 def latest_submission(sheet):
-    return sheet.submissions.select_related("submitted_by").order_by("-submitted_at", "-pk").first()
+    # The primary key identifies the cycle even if the clock repeats or goes back.
+    return sheet.submissions.select_related("submitted_by").order_by("-pk").first()
 
 
 def lock_week(sheet, total, when):
@@ -180,11 +183,13 @@ def send_week(user, reference, version):
     committing = False
     try:
         with transaction.atomic():
+            write_lock()
             sheet = (visible_timesheets(user).select_for_update()
                      .select_related("employee__manager__user").filter(timesheet_id=reference).first())
             if sheet is None or sheet.employee.user_id != user.pk:
                 raise PermissionDenied
-            if sheet.status != TimesheetStatus.DRAFT:
+            from .entries import returned_editable
+            if sheet.status != TimesheetStatus.DRAFT and not returned_editable(sheet):
                 return sheet, "locked", locked_message(sheet)
             review = submission_review(sheet)
             if review["problems"]:
@@ -193,8 +198,10 @@ def send_week(user, reference, version):
                 return sheet, "changed", WEEK_CHANGED
             now = timezone.now()
             total = review["hours"]["calculated"]
-            if not lock_week(sheet, total, now):
+            if sheet.status == TimesheetStatus.DRAFT and not lock_week(sheet, total, now):
                 return sheet, "changed", WEEK_CHANGED
+            # For a returned sheet, INSERT creates its new cycle, Pending status
+            # and snapshot together. A status-only UPDATE cannot resubmit it.
             record_submission(sheet, user, total, now)
             committing = True
     except ProgrammingError:

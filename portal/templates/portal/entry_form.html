@@ -11,6 +11,7 @@
     {% endif %}
     <form method="post" class="work-save" action="{{ save_url }}#entry-editor" novalidate>
         {% csrf_token %}
+        {% if correction_token %}<input type="hidden" name="correction_version" value="{{ correction_token }}">{% endif %}
         {% if editing %}
             <input type="hidden" name="version" value="{{ editing.version }}">
             <input type="hidden" name="action" value="edit_confirm">

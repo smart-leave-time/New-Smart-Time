@@ -84,6 +84,25 @@ class ManualEntryForm(EntryForm):
         return day
 
 
+class ReviewDecisionForm(forms.Form):
+    submission_id = forms.IntegerField(min_value=1, max_value=2**63 - 1, widget=forms.HiddenInput)
+    decision = forms.ChoiceField(choices=[
+        ("", "Choose a decision"), ("approved", "Approve"), ("rejected", "Return for correction"),
+    ])
+    reason = forms.CharField(
+        label="Correction reason", required=False, max_length=2000,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text="Required when returning a timesheet. Maximum 2,000 characters.",
+    )
+    confirm = forms.BooleanField(label="I have checked this submission and confirm my decision.")
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("decision") == "rejected" and not cleaned.get("reason"):
+            self.add_error("reason", "Enter a correction reason.")
+        return cleaned
+
+
 class SignInForm(AuthenticationForm):
     username = UsernameField(
         label="User ID",

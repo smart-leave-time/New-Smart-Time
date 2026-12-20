@@ -1,0 +1,95 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram name="UI wireframes" id="ui-wireframes">
+    <mxGraphModel page="1" pageWidth="1540" pageHeight="1230" grid="1" gridSize="10" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="PB05 — UI wireframes" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=1;fillColor=#19344D;fontColor=#FFFFFF;fontSize=24;fontStyle=1;">
+          <mxGeometry as="geometry" x="30" y="20" width="1480" height="52" />
+        </mxCell>
+        <mxCell id="3" value="Developer implementation · User-confirmed technical choices · Formal BA acceptance and independent human QA pending" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;text;strokeColor=none;fillColor=none;fontSize=15;">
+          <mxGeometry as="geometry" x="40" y="78" width="1460" height="38" />
+        </mxCell>
+        <mxCell id="4" value="" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;">
+          <mxGeometry as="geometry" x="40" y="150" width="460" height="1000" />
+        </mxCell>
+        <mxCell id="5" value="Manager: pending detail" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#19344D;fontColor=#FFFFFF;fontStyle=1;">
+          <mxGeometry as="geometry" x="40" y="150" width="460" height="55" />
+        </mxCell>
+        <mxCell id="6" value="Smart Time      Dashboard      Sign out" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#F3F6F9;fontSize=13;">
+          <mxGeometry as="geometry" x="55" y="220" width="430" height="45" />
+        </mxCell>
+        <mxCell id="7" value="" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;">
+          <mxGeometry as="geometry" x="540" y="150" width="460" height="1000" />
+        </mxCell>
+        <mxCell id="8" value="Employee: returned week" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#19344D;fontColor=#FFFFFF;fontStyle=1;">
+          <mxGeometry as="geometry" x="540" y="150" width="460" height="55" />
+        </mxCell>
+        <mxCell id="9" value="Smart Time      Dashboard      Sign out" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#F3F6F9;fontSize=13;">
+          <mxGeometry as="geometry" x="555" y="220" width="430" height="45" />
+        </mxCell>
+        <mxCell id="10" value="" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;">
+          <mxGeometry as="geometry" x="1040" y="150" width="460" height="1000" />
+        </mxCell>
+        <mxCell id="11" value="Employee: approved detail" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#19344D;fontColor=#FFFFFF;fontStyle=1;">
+          <mxGeometry as="geometry" x="1040" y="150" width="460" height="55" />
+        </mxCell>
+        <mxCell id="12" value="Smart Time      Dashboard      Sign out" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#F3F6F9;fontSize=13;">
+          <mxGeometry as="geometry" x="1055" y="220" width="430" height="45" />
+        </mxCell>
+        <mxCell id="13" value="Reference / E01 / Ravi Perera&#10;7–13 Dec 2026 · Pending review&#10;Recorded hours: 4.25" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;align=left;">
+          <mxGeometry as="geometry" x="60" y="290" width="420" height="110" />
+        </mxCell>
+        <mxCell id="14" value="Recorded entries&#10;MT01 confirmed 0.50&#10;JT01 final Portal 2.50&#10;Manual Portal 1.25&#10;Unconfirmed suggestions excluded" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;align=left;">
+          <mxGeometry as="geometry" x="60" y="425" width="420" height="170" />
+        </mxCell>
+        <mxCell id="15" value="Submission warnings&#10;Short week / unconfirmed / daily capacity&#10;Review before deciding" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFF5D9;align=left;">
+          <mxGeometry as="geometry" x="60" y="620" width="420" height="110" />
+        </mxCell>
+        <mxCell id="16" value="Decision: [Approve / Return ▼]&#10;Correction reason: [textarea]&#10;Required on return; max 2,000&#10;[ ] I confirm this decision" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;align=left;">
+          <mxGeometry as="geometry" x="60" y="755" width="420" height="165" />
+        </mxCell>
+        <mxCell id="17" value="Save decision" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=1;fillColor=#EAF3FA;fontStyle=1;">
+          <mxGeometry as="geometry" x="90" y="950" width="360" height="48" />
+        </mxCell>
+        <mxCell id="18" value="History: submitted total / original reviewer / reason&#10;Legacy evidence gap → explanation, no decision form" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;align=left;fontSize=13;">
+          <mxGeometry as="geometry" x="60" y="1020" width="420" height="100" />
+        </mxCell>
+        <mxCell id="19" value="Needs correction&#10;Latest reason + original reviewer&#10;Submission history [expand snapshot]" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFF0F0;align=left;">
+          <mxGeometry as="geometry" x="560" y="290" width="420" height="125" />
+        </mxCell>
+        <mxCell id="20" value="Suggested hours | Recorded hours&#10;Recorded by day&#10;Confirmed / rejected suggestion [Reopen]&#10;Manual entry [Correct or remove]&#10;[+ Add work]" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;align=left;">
+          <mxGeometry as="geometry" x="560" y="445" width="420" height="175" />
+        </mxCell>
+        <mxCell id="21" value="Correction editor&#10;Date / Project / Hours&#10;[Save correction] [Cancel]&#10;[Remove this entry] (manual only)" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;align=left;">
+          <mxGeometry as="geometry" x="560" y="650" width="420" height="155" />
+        </mxCell>
+        <mxCell id="22" value="Unconfirmed suggestions&#10;[Edit] [Confirm] [Reject]&#10;Fresh cycle-bound form tokens" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;align=left;">
+          <mxGeometry as="geometry" x="560" y="835" width="420" height="110" />
+        </mxCell>
+        <mxCell id="23" value="Review and resubmit" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=1;fillColor=#EAF3FA;fontStyle=1;">
+          <mxGeometry as="geometry" x="590" y="980" width="360" height="48" />
+        </mxCell>
+        <mxCell id="24" value="Resubmission locks entries and preserves old versions." vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;shape=note;fillColor=#FFF5D9;fontSize=13;">
+          <mxGeometry as="geometry" x="560" y="1055" width="420" height="65" />
+        </mxCell>
+        <mxCell id="25" value="Approved&#10;Recorded and approved hours: 4.25&#10;Read only; no correction controls" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#E2F5EF;align=left;">
+          <mxGeometry as="geometry" x="1060" y="290" width="420" height="125" />
+        </mxCell>
+        <mxCell id="26" value="Submission 1 · 4.25&#10;M01 returned + reason 1&#10;[Entries saved with this submission]" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;align=left;">
+          <mxGeometry as="geometry" x="1060" y="450" width="420" height="135" />
+        </mxCell>
+        <mxCell id="27" value="Submission 2 · 4.00&#10;M01 returned + reason 2&#10;[Entries saved with this submission]" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;align=left;">
+          <mxGeometry as="geometry" x="1060" y="620" width="420" height="135" />
+        </mxCell>
+        <mxCell id="28" value="Submission 3 · 4.25&#10;M01 approved + decision time&#10;[Entries saved with this submission]" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;align=left;">
+          <mxGeometry as="geometry" x="1060" y="790" width="420" height="135" />
+        </mxCell>
+        <mxCell id="29" value="Dashboard: Approved hours 4.25&#10;All weeks; count once" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;align=left;">
+          <mxGeometry as="geometry" x="1060" y="970" width="420" height="100" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

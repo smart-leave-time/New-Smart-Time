@@ -1,0 +1,135 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" compressed="false">
+  <diagram name="ER model" id="er-model">
+    <mxGraphModel page="1" pageWidth="1540" pageHeight="1310" grid="1" gridSize="10" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="PB05 — ER model" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=1;fillColor=#19344D;fontColor=#FFFFFF;fontSize=24;fontStyle=1;">
+          <mxGeometry as="geometry" x="30" y="20" width="1480" height="52" />
+        </mxCell>
+        <mxCell id="3" value="Developer implementation · User-confirmed technical choices · Formal BA acceptance and independent human QA pending" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;text;strokeColor=none;fillColor=none;fontSize=15;">
+          <mxGeometry as="geometry" x="40" y="78" width="1460" height="38" />
+        </mxCell>
+        <mxCell id="4" value="" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;">
+          <mxGeometry as="geometry" x="50" y="165" width="320" height="175" />
+        </mxCell>
+        <mxCell id="5" value="auth_user" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#EAF3FA;fontStyle=1;">
+          <mxGeometry as="geometry" x="50" y="165" width="320" height="38" />
+        </mxCell>
+        <mxCell id="6" value="PK id&#10;username / name&#10;is_active" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=14;">
+          <mxGeometry as="geometry" x="58" y="209" width="304" height="123" />
+        </mxCell>
+        <mxCell id="7" value="" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;">
+          <mxGeometry as="geometry" x="50" y="470" width="320" height="180" />
+        </mxCell>
+        <mxCell id="8" value="ManagerProfile" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#EAF3FA;fontStyle=1;">
+          <mxGeometry as="geometry" x="50" y="470" width="320" height="38" />
+        </mxCell>
+        <mxCell id="9" value="PK id&#10;UNIQUE manager_id&#10;UNIQUE FK user_id → auth_user" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=14;">
+          <mxGeometry as="geometry" x="58" y="514" width="304" height="128" />
+        </mxCell>
+        <mxCell id="10" value="" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;">
+          <mxGeometry as="geometry" x="530" y="165" width="360" height="210" />
+        </mxCell>
+        <mxCell id="11" value="EmployeeProfile" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#EAF3FA;fontStyle=1;">
+          <mxGeometry as="geometry" x="530" y="165" width="360" height="38" />
+        </mxCell>
+        <mxCell id="12" value="PK id&#10;UNIQUE employee_id&#10;UNIQUE FK user_id → auth_user&#10;FK manager_id → ManagerProfile" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=14;">
+          <mxGeometry as="geometry" x="538" y="209" width="344" height="158" />
+        </mxCell>
+        <mxCell id="13" value="" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;">
+          <mxGeometry as="geometry" x="1070" y="165" width="380" height="250" />
+        </mxCell>
+        <mxCell id="14" value="Timesheet" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#EAF3FA;fontStyle=1;">
+          <mxGeometry as="geometry" x="1070" y="165" width="380" height="38" />
+        </mxCell>
+        <mxCell id="15" value="PK id; UNIQUE timesheet_id&#10;FK employee_id; week_start&#10;UNIQUE(employee_id, week_start)&#10;status; opening_hours; total_hours&#10;created_at; updated_at" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=14;">
+          <mxGeometry as="geometry" x="1078" y="209" width="364" height="198" />
+        </mxCell>
+        <mxCell id="16" value="" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;">
+          <mxGeometry as="geometry" x="1040" y="580" width="410" height="225" />
+        </mxCell>
+        <mxCell id="17" value="TimesheetSubmission" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#EAF3FA;fontStyle=1;">
+          <mxGeometry as="geometry" x="1040" y="580" width="410" height="38" />
+        </mxCell>
+        <mxCell id="18" value="PK id = cycle identity&#10;FK timesheet_id → Timesheet (PROTECT)&#10;FK submitted_by_id → auth_user (PROTECT)&#10;submitted_at; total_hours (immutable)" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=14;">
+          <mxGeometry as="geometry" x="1048" y="624" width="394" height="173" />
+        </mxCell>
+        <mxCell id="19" value="" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;">
+          <mxGeometry as="geometry" x="1040" y="1010" width="410" height="220" />
+        </mxCell>
+        <mxCell id="20" value="SubmissionSnapshot" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#EAF3FA;fontStyle=1;">
+          <mxGeometry as="geometry" x="1040" y="1010" width="410" height="38" />
+        </mxCell>
+        <mxCell id="21" value="PK / UNIQUE FK submission_id (PROTECT)&#10;data: immutable ordered JSON entries&#10;captured_at&#10;captured_from_migration" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=14;">
+          <mxGeometry as="geometry" x="1048" y="1054" width="394" height="168" />
+        </mxCell>
+        <mxCell id="22" value="" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;">
+          <mxGeometry as="geometry" x="520" y="580" width="400" height="260" />
+        </mxCell>
+        <mxCell id="23" value="TimesheetReview" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#EAF3FA;fontStyle=1;">
+          <mxGeometry as="geometry" x="520" y="580" width="400" height="38" />
+        </mxCell>
+        <mxCell id="24" value="PK id&#10;UNIQUE FK submission_id (PROTECT)&#10;FK reviewed_by_id → auth_user (PROTECT)&#10;decision; reviewed_at; reason ≤ 2,000&#10;Immutable; one decision per event" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=14;">
+          <mxGeometry as="geometry" x="528" y="624" width="384" height="208" />
+        </mxCell>
+        <mxCell id="25" value="" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#FFFFFF;">
+          <mxGeometry as="geometry" x="50" y="980" width="470" height="225" />
+        </mxCell>
+        <mxCell id="26" value="Recorded child rows" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;rounded=0;fillColor=#EAF3FA;fontStyle=1;">
+          <mxGeometry as="geometry" x="50" y="980" width="470" height="38" />
+        </mxCell>
+        <mxCell id="27" value="TimesheetSuggestion: FK timesheet_id&#10;source identity; original/final hours; decision&#10;ManualTimesheetEntry: FK timesheet_id&#10;work date; project; hours; save_id" vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=14;">
+          <mxGeometry as="geometry" x="58" y="1024" width="454" height="173" />
+        </mxCell>
+        <mxCell id="28" source="4" target="7" value="1 : 0..1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#19344D;fontFamily=Helvetica;fontSize=13;fontColor=#19344D;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=ERone;endArrow=ERzeroToOne;endFill=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="29" source="4" target="10" value="1 : 0..1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#19344D;fontFamily=Helvetica;fontSize=13;fontColor=#19344D;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=ERone;endArrow=ERzeroToOne;endFill=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="30" source="7" target="10" value="1 : 0..* current reports" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#19344D;fontFamily=Helvetica;fontSize=13;fontColor=#19344D;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=ERone;endArrow=ERmany;endFill=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="430" y="560" />
+              <mxPoint x="430" y="270" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="31" source="10" target="13" value="1 : 0..*" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#19344D;fontFamily=Helvetica;fontSize=13;fontColor=#19344D;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=ERone;endArrow=ERmany;endFill=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="32" source="13" target="16" value="1 : 0..* submitted cycles" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#19344D;fontFamily=Helvetica;fontSize=13;fontColor=#19344D;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=ERone;endArrow=ERmany;endFill=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="33" source="16" target="19" value="1 : 1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#19344D;fontFamily=Helvetica;fontSize=13;fontColor=#19344D;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=ERone;endArrow=ERone;endFill=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="34" source="16" target="22" value="1 : 0..1" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#19344D;fontFamily=Helvetica;fontSize=13;fontColor=#19344D;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=ERone;endArrow=ERzeroToOne;endFill=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="35" source="4" target="22" value="1 : 0..* original reviewer" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#19344D;fontFamily=Helvetica;fontSize=13;fontColor=#19344D;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=ERone;endArrow=ERmany;endFill=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="420" y="380" />
+              <mxPoint x="720" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="36" source="13" target="25" value="1 : 0..* each child type" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#19344D;fontFamily=Helvetica;fontSize=13;fontColor=#19344D;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;startArrow=ERone;endArrow=ERmany;endFill=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1500" y="445" />
+              <mxPoint x="1500" y="930" />
+              <mxPoint x="285" y="930" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="37" value="Auth roles are mutually exclusive. Submission snapshots freeze child values, not foreign keys to mutable entry rows.&#10;A reviewer account stays original even after the employee reports to a different manager." vertex="1" parent="1" style="whiteSpace=wrap;html=0;fontFamily=Helvetica;fontSize=15;fontColor=#19344D;strokeColor=#19344D;align=center;verticalAlign=middle;spacing=8;shape=note;fillColor=#FFF5D9;">
+          <mxGeometry as="geometry" x="60" y="870" width="880" height="70" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

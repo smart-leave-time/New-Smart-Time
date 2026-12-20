@@ -12,6 +12,7 @@
     </div>
     <span class="period">{% include "portal/icon.html" with icon="calendar" %} All displayed weeks</span>
 </div>
+{% include "portal/messages.html" %}
 <dl class="metrics {{ role }}" aria-label="Timesheet summary">
     {% if role == "manager" %}
         {% include "portal/metric.html" with label="Pending timesheets" value=record_count icon="pending" %}
@@ -24,6 +25,8 @@
         {% include "portal/metric.html" with label="Drafts" value=summary.draft_count icon="draft" %}
     {% endif %}
 </dl>
+<p class="approved-total"><strong>Approved hours: {{ approved_hours|floatformat:2 }}</strong>
+    &middot; All weeks{% if role == "manager" %} &middot; Current team{% endif %}</p>
 <section class="panel" aria-labelledby="list-title">
     <h2 id="list-title">
         {% if role == "manager" %}Pending timesheets{% else %}My timesheets{% endif %}

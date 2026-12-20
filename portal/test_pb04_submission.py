@@ -25,6 +25,7 @@ from django.db import IntegrityError, OperationalError, connection, connections,
 from django.test import Client, TransactionTestCase
 from django.urls import reverse
 
+from .test_pb05_fixtures import set_fixture_status
 from . import submission
 from .entries import hours_breakdown
 from .models import (
@@ -402,7 +403,7 @@ class SafetyTests(SendCase):
         call_command("check_records", stdout=out)
         self.assertIn("No differences found.", out.getvalue())
 
-    def test_existing_timesheet_triggers_are_unchanged(self):
+    def test_original_timesheet_guards_remain_with_pb05_import_guards(self):
         with connection.cursor() as cursor:
             cursor.execute("SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'portal_timesheet'")
             names = {name for (name,) in cursor.fetchall()}
@@ -410,6 +411,7 @@ class SafetyTests(SendCase):
             "portal_timesheet_total_hours_insert", "portal_timesheet_total_hours_update",
             "pb02_sheet_update", "pb03_opening_insert", "pb03_opening_update", "pb03_sheet_update",
             "pb04_sheet_update", "pb04_sheet_delete", "pb04_sheet_replace",
+            "pb05_legacy_state", "pb05_legacy_delete", "pb05_legacy_replace",
         })
 
 
@@ -428,12 +430,17 @@ class ConcurrentSendTests(TransactionTestCase):
         with transaction.atomic(), connection.cursor() as cursor:
             cursor.execute("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='pb04_submission_delete'")
             guard = cursor.fetchone()[0]
+            cursor.execute("SELECT sql FROM sqlite_master WHERE type='trigger' AND name='pb05_snapshot_delete'")
+            snapshot_guard = cursor.fetchone()[0]
+            cursor.execute("DROP TRIGGER pb05_snapshot_delete")
+            cursor.execute("DELETE FROM portal_submissionsnapshot WHERE submission_id IN (SELECT id FROM portal_timesheetsubmission WHERE timesheet_id = %s)", [self.sheet.pk])
+            cursor.execute(snapshot_guard)
             cursor.execute("DROP TRIGGER pb04_submission_delete")
             self.sheet.submissions.all().delete()
             cursor.execute(guard)
         # Only a failed race leaves a sent week with manual work. The PB-03 guards then stop
         # SQLite emptying the tables, so reopen it and the failure is reported on its own.
-        Timesheet.objects.exclude(status=DRAFT).update(status=DRAFT)
+        set_fixture_status(Timesheet.objects.exclude(status=DRAFT), DRAFT)
         super().tearDown()
 
     def tab(self):

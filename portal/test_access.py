@@ -9,6 +9,7 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
+from .test_pb05_fixtures import set_fixture_status
 from .models import EmployeeProfile, ManagerProfile, Timesheet, TimesheetStatus
 from .permissions import visible_timesheets
 
@@ -75,7 +76,7 @@ class TimesheetAccessTests(TestCase):
         self.add_final_statuses()
         self.client.force_login(self.ravi.user)
         page = self.assert_dashboard("employee", ["TS01", "TS04", "TS05", "TS06"], "22.50")
-        for code, label in [("TS05", "Approved"), ("TS06", "Rejected")]:
+        for code, label in [("TS05", "Approved"), ("TS06", "Needs correction")]:
             self.assertContains(page, label)
             self.assertContains(self.client.get(detail_url(code)), label)
 
@@ -95,7 +96,10 @@ class TimesheetAccessTests(TestCase):
         self.client.force_login(self.manager.user)
         page = self.assert_dashboard("manager", ["TS01", "TS02"], "10.00")
         self.assertContains(page, "E02")
-        for label in ["Draft", "Approved", "Rejected", "E03", "7.25"]:
+        # PB05 adds an authorized aggregate, but final-status sheet identities
+        # and links must remain private under the existing pending-only rule.
+        self.assertContains(page, "Approved hours: 7.25")
+        for label in ["Draft", "Needs correction", "E03", "TS05", "TS06"]:
             self.assertNotContains(page, label)
 
     def test_manager_cannot_open_draft(self):
@@ -144,7 +148,7 @@ class TimesheetAccessTests(TestCase):
         self.ravi.save()
         self.assert_denied("TS01")
         self.assert_dashboard("manager", ["TS02"], "4.00")
-        Timesheet.objects.filter(timesheet_id="TS02").update(status=TimesheetStatus.APPROVED)
+        set_fixture_status(Timesheet.objects.filter(timesheet_id="TS02"), TimesheetStatus.APPROVED)
         self.assert_denied("TS02")
         self.assert_dashboard("manager", [], "0.00")
 

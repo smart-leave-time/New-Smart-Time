@@ -2,7 +2,7 @@
 {% block title %}Send for review{% endblock %}
 {% block page %}
 <div class="week-title">
-    <h1>Send for review</h1>
+    <h1>{% if sheet.status == "rejected" %}Resubmit corrected week{% else %}Send for review{% endif %}</h1>
     {% include "portal/status.html" %}
     <div class="week-reference">
         <span><span class="visually-hidden">Reference </span>{{ sheet.timesheet_id }}</span>
@@ -72,7 +72,7 @@
         <form method="post" class="work-save" action="{% url 'portal:send_week' sheet.timesheet_id %}">
             {% csrf_token %}
             <input type="hidden" name="version" value="{{ version }}">
-            <button class="primary" type="submit">Send for review</button>
+            <button class="primary" type="submit">{% if sheet.status == "rejected" %}Resubmit for review{% else %}Send for review{% endif %}</button>
             <a href="{{ week_url }}">Back to the week</a>
         </form>
     </section>

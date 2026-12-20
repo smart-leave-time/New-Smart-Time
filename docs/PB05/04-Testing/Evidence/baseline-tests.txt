@@ -1,0 +1,41 @@
+python.exe : Creating test database for alias 'default'...
+
+At line:2 char:1
+
++ & 'C:\Users\kugan\OneDrive\Desktop\New Smart Time\.venv\Scripts\pytho ...
+
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    + CategoryInfo          : NotSpecified: (Creating test d...as 'default'...:String) [], RemoteException
+
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+
+.......................................................................................................................
+
+.......................................................................................PB04 rolled back after 6
+
+attempt(s) (OperationalError)
+
+..PB04 rolled back after 1 attempt(s) (IntegrityError)
+
+.......................................................................................................................
+
+.......................................................................................................................
+
+............................................................
+
+----------------------------------------------------------------------
+
+Ran 506 tests in 192.725s
+
+
+OK
+
+Destroying test database for alias 'default'...
+
+
+Found 506 test(s).
+
+System check identified no issues (0 silenced).
