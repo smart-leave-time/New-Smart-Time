@@ -11,7 +11,6 @@ import re
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DatabaseError, transaction
@@ -19,14 +18,13 @@ from django.db.models import Q
 from django.utils import timezone
 
 from .models import (
-    MAX_TEST_COUNT, ActivityType, CalendarMeeting, CollectionRun, EmployeeProfile, EnvironmentType,
-    JiraTaskActivity, MeetingResponse, Project, ProjectActivity, ProjectAssignment, RunOutcome,
-    RunTrigger, WorkEnvironment, project_name_key,
+    MAX_TEST_COUNT, SRI_LANKA, ActivityType, CalendarMeeting, CollectionRun, EmployeeProfile,
+    EnvironmentType, JiraTaskActivity, MeetingResponse, Project, ProjectActivity, ProjectAssignment,
+    RunOutcome, RunTrigger, WorkEnvironment, project_name_key,
 )
 from .projects import write_lock
 
 SAMPLE_FILE = Path(__file__).resolve().parent / "pb12_data.json"
-SRI_LANKA = ZoneInfo("Asia/Colombo")
 
 # Z, +05:30, +0530 or +05 at the end. Python also accepts +05:90, which is not a real offset.
 UTC_OFFSET = re.compile(r"(Z|[+-]\d\d(:?[0-5]\d)?)$")

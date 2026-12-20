@@ -22,7 +22,7 @@ from .models import (
 )
 from .progress import progress_figures
 from .suggestions import source_rows
-from .test_pb12_collection import NOW, CollectionCase, commit, group, suite_run
+from .test_pb12_collection import CollectionCase, commit, group, suite_run
 from .test_pb12_progress import url
 
 

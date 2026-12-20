@@ -270,7 +270,7 @@ class JiraTaskTests(ProjectCase):
         """AC10"""
         JiraTaskActivity.objects.create(
             task_id="JT99", employee=self.e2, activity_date=date(2026, 12, 8),
-            task_title="Review copy", project_name="portal", has_activity=True,
+            task_title="Review copy", project_name="portal", project_code="PR001", has_activity=True,
         )
         self.load()
         task = self.portal.tasks.get(task_key="JT99")

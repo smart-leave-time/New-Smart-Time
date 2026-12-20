@@ -296,6 +296,7 @@ class UpgradeTests(TransactionTestCase):
         self.assertEqual(contents(), old_rows)
         self.assertEqual(triggers().keys() - old_triggers.keys(), {"pb12_activity_source"})
         self.assertTrue(old_triggers.items() <= triggers().items())
+        self.restore()  # The current models need the tables of the latest migration.
         # Older links have no known origin. Their records are hidden until the project ID is known again.
         portal = Project.objects.get(project_id="PR001")
         self.assertEqual(progress_figures(portal)["activity"]["worklogs"], 0)

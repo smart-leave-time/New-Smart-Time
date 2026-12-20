@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.db.models import Q
@@ -5,7 +8,8 @@ from django.db.models import Q
 from portal.models import (
     CalendarMeeting, EmployeeProfile, EmployeeWorkingHours, JiraTaskActivity, Project, project_name_key,
 )
-from portal.projects import pb02_sample
+
+SAMPLE_FILE = Path(__file__).resolve().parents[2] / "pb02_data.json"
 
 
 class Command(BaseCommand):
@@ -13,8 +17,9 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        # The JSON snapshot keeps workbook column order and omits leave balances.
-        data = pb02_sample()
+        # The JSON snapshot keeps the workbook's column order.
+        # Run load_demo_data first: it creates the employees that these records belong to.
+        data = json.loads(SAMPLE_FILE.read_text(encoding="utf-8"))
         employees = EmployeeProfile.objects.in_bulk(field_name="employee_id")
         missing = set(data["schedules"]) - employees.keys()
         if missing:

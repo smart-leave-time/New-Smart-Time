@@ -19,7 +19,7 @@ from django.test import Client, TestCase, TransactionTestCase
 from django.urls import reverse
 
 from .models import EmployeeProfile, Timesheet
-from .views import LOAD_ATTEMPTS, WEEK_REFERENCE_FAILED, load_employee_week
+from .views import DATABASE_ATTEMPTS, WEEK_REFERENCE_FAILED, load_employee_week
 
 USED = UUID("12345678123456781234567812345678")
 FRESH = UUID("87654321876543218765432187654321")
@@ -86,7 +86,7 @@ class ReferenceCollisionTests(TestCase):
         before = list(Timesheet.objects.order_by("pk").values())
         with patch("portal.views.uuid4", return_value=USED) as generator:
             page = self.load("2027-01-11")
-        self.assertEqual(generator.call_count, LOAD_ATTEMPTS)  # Bounded, not endless.
+        self.assertEqual(generator.call_count, DATABASE_ATTEMPTS)  # Bounded, not endless.
         self.assertContains(page, WEEK_REFERENCE_FAILED)  # 200 with a message, not 500.
         self.assertContains(page, 'role="alert"')
         self.assertEqual(list(Timesheet.objects.order_by("pk").values()), before)

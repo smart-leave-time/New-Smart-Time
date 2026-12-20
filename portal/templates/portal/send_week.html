@@ -10,9 +10,7 @@
     </div>
 </div>
 
-{% for message in messages %}
-    <p class="feedback {{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</p>
-{% endfor %}
+{% include "portal/messages.html" %}
 
 <section class="panel send-section" aria-labelledby="sent-title">
     <h2 id="sent-title">What will be sent</h2>

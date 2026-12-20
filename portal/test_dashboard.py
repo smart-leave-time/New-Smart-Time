@@ -6,9 +6,10 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.formats import date_format
 
-from .models import EmployeeProfile, ManagerProfile, Timesheet, TimesheetStatus
+from .models import SRI_LANKA, EmployeeProfile, ManagerProfile, Timesheet, TimesheetStatus
 
 
 class DashboardTests(TestCase):
@@ -109,7 +110,7 @@ class DashboardTests(TestCase):
             self.assertContains(detail, "Ravi Perera")
             self.assertContains(detail, 'class="badge pending_review"')
             for label, timestamp in [("Created", sheet.created_at), ("Last updated", sheet.updated_at)]:
-                value = date_format(timestamp, "j M Y")
+                value = date_format(timezone.localtime(timestamp, SRI_LANKA), "j M Y")
                 self.assertContains(detail, f"<dt>{label}</dt><dd>{value}</dd>")
             self.assertContains(detail, 'class="back" href="/"')
             self.assertRedirects(self.client.get("/"), reverse(f"portal:{role}"))

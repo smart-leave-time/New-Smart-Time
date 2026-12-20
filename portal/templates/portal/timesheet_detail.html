@@ -1,4 +1,5 @@
 {% extends "portal/workspace.html" %}
+{% load tz %}
 {% block title %}Timesheet details{% endblock %}
 {% block page %}
 <article class="panel detail">
@@ -11,8 +12,8 @@
         <div><dt>Employee ID</dt><dd>{{ sheet.employee.employee_id }}</dd></div>
         <div><dt>Working period</dt><dd>{{ sheet.week_start|date:"j M Y" }} &ndash; {{ week_end|date:"j M Y" }}</dd></div>
         <div><dt>Total working hours</dt><dd>{{ sheet.total_hours|floatformat:2 }}</dd></div>
-        <div><dt>Created</dt><dd>{{ sheet.created_at|date:"j M Y"|default:"Unavailable" }}</dd></div>
-        <div><dt>Last updated</dt><dd>{{ sheet.updated_at|date:"j M Y"|default:"Unavailable" }}</dd></div>
+        <div><dt>Created</dt><dd>{{ sheet.created_at|timezone:"Asia/Colombo"|date:"j M Y"|default:"Unavailable" }}</dd></div>
+        <div><dt>Last updated</dt><dd>{{ sheet.updated_at|timezone:"Asia/Colombo"|date:"j M Y"|default:"Unavailable" }}</dd></div>
         <div><dt>Sent for review</dt><dd>{% if submission %}{% include "portal/sent_time.html" %}{% elif sheet.status == "draft" %}Not sent yet{% else %}Not recorded{% endif %}</dd></div>
     </dl>
     {% include "portal/back.html" %}

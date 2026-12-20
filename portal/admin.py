@@ -2,11 +2,24 @@ from django.contrib import admin, messages
 from django.template.loader import render_to_string
 
 from .entries import hours_breakdown
-from .submission import latest_submission
 from .models import (
-    CollectionRun, EmployeeProfile, ManagerProfile, Project, ProjectActivity, ProjectAssignment,
-    ProjectStatus, ProjectTask, Timesheet, WorkEnvironment,
+    CollectionRun, EmployeeProfile, ManagerProfile, Project, ProjectActivity,
+    ProjectAssignment, ProjectStatus, ProjectTask, Timesheet, WorkEnvironment,
 )
+from .submission import latest_submission
+
+
+class ViewOnlyAdmin(admin.ModelAdmin):
+    """Staff can read these records here, but not add, change or delete them."""
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 class ProfileAdmin(admin.ModelAdmin):
@@ -51,7 +64,7 @@ class EmployeeAdmin(ProfileAdmin):
 
 
 @admin.register(Timesheet)
-class TimesheetAdmin(admin.ModelAdmin):
+class TimesheetAdmin(ViewOnlyAdmin):
     """Staff can find and inspect timesheets here, but not change them (D01).
 
     The total is calculated from the employee's entries, the owner and week identify
@@ -73,15 +86,6 @@ class TimesheetAdmin(admin.ModelAdmin):
         "created_at", "updated_at",
     )
     readonly_fields = fields
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
 
     def breakdown(self, obj):
         # One calculation per row, shared by the columns below.
@@ -213,17 +217,6 @@ class WorkEnvironmentAdmin(OpenProjectAdmin):
 
 
 # PB-12: collected activity and the run history are evidence, so staff can only read them.
-
-class ViewOnlyAdmin(admin.ModelAdmin):
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
 
 @admin.register(ProjectActivity)
 class ProjectActivityAdmin(ViewOnlyAdmin):

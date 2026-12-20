@@ -4,15 +4,14 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from itertools import combinations
-from zoneinfo import ZoneInfo
 
 from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
 from .models import (
-    CalendarMeeting, ConfirmationStatus, EmployeeWorkingHours, JiraTaskActivity, MeetingResponse,
-    SourceType, SuggestionLabel, Timesheet, TimesheetStatus,
+    SRI_LANKA, CalendarMeeting, ConfirmationStatus, EmployeeWorkingHours, JiraTaskActivity,
+    MeetingResponse, SourceType, SuggestionLabel, Timesheet, TimesheetStatus,
 )
 
 
@@ -97,7 +96,7 @@ def refresh_suggestions(sheet):
     if not draft:
         return
 
-    now = timezone.localtime(timezone=ZoneInfo("Asia/Colombo"))
+    now = timezone.localtime(timezone=SRI_LANKA)
     active_ids = []
     for source, reference, day, details in source_rows(draft, now):
         row, created = draft.suggestions.get_or_create(
