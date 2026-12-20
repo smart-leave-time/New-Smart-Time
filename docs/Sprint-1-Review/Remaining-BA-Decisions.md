@@ -46,14 +46,16 @@ These questions cannot be answered from the code or from the approved documents.
 
 | # | Question | What the portal does today |
 | --- | --- | --- |
-| P11-1 | AC3, AC4 and AC10: the approved wording is unchanged, but the code follows a stricter reading. See the three decisions below | See D1, D2 and D3 |
+| P11-1 | AC3, AC4 and AC10: the approved wording is unchanged, but the code follows a stricter reading. See the three decisions below. **Provisional team decision A for each, not yet approved by the BA** | See D1, D2 and D3 |
 | P11-2 | The environment "reference" in the BA diagram | Not stored |
 | P11-3 | May an employee whose account is deactivated still be assigned to a project? | They are offered for the team |
 | P11-4 | After a rename, should matching use the project ID alone? | ID and name must both match |
 
 ### The three PB11 decisions (D1 to D3)
 
-The approved wording of AC3, AC4 and AC10 was **not** changed in the documents. The code of pull request 14 follows the stricter reading in the right-hand column. The BA decides each point; the developer recommends the first option each time. If the BA chooses another option, the code is changed before the pull request is merged.
+The approved wording of AC3, AC4 and AC10 was **not** changed in the documents. The code of pull request 14 follows the stricter reading in the options marked "built". The BA decides each point; the developer recommends the first option each time.
+
+**Decision record, 20 December 2026.** The developer confirmed option A of D1, D2 and D3 as the team's provisional technical implementation decision, so that the Sprint 1 code could be merged. This is **not** a BA approval. The approved wording of AC3, AC4 and AC10 is unchanged, and the BA's formal decision is still open. If the BA chooses another option, the code is changed in a later pull request.
 
 **D1 · AC3: can an inactive member receive a new task?**
 Approved: "Assignments can be marked inactive."

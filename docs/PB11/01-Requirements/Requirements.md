@@ -10,7 +10,9 @@ Client and project type are optional text. Estimated hours cover the whole proje
 
 ## Open decisions for the BA (20 December 2026)
 
-The wording of AC3, AC4 and AC10 below is the approved wording and has **not** been changed. The code of the Sprint 1 review follows a stricter reading, because the approved text leaves three points open. The BA must decide each point. Until then the code behaves as the right-hand column says.
+The wording of AC3, AC4 and AC10 below is the approved wording and has **not** been changed. The code of the Sprint 1 review follows a stricter reading, because the approved text leaves three points open. The BA must decide each point. Until then the code behaves as the "What the code does now" column says.
+
+**Decision record, 20 December 2026.** The developer confirmed option A of D1, D2 and D3 as the team's provisional technical implementation decision, so that the Sprint 1 code could be merged. This is **not** a BA approval. The approved wording of AC3, AC4 and AC10 is unchanged, and the BA's formal decision is still open. If the BA chooses another option, the code is changed in a later pull request.
 
 | # | Approved text | What it leaves open | What the code does now | Recommendation |
 | --- | --- | --- | --- | --- |
