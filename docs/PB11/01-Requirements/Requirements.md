@@ -8,16 +8,17 @@ The revised backlog allows managers to enter an ID on creation. To keep earlier 
 
 Client and project type are optional text. Estimated hours cover the whole project, independently of weekly assignments. Enter a nonnegative value with up to two decimal places. A blank estimate means unknown, while zero is a recorded estimate. Migration 0010 leaves these fields unset for older projects.
 
-## Corrections of 20 December 2026
+## Open decisions for the BA (20 December 2026)
 
-AC3, AC4 and AC10 were made stricter in the Sprint 1 review, on the developer's instruction. The BA has not confirmed the new wording yet.
+The wording of AC3, AC4 and AC10 below is the approved wording and has **not** been changed. The code of the Sprint 1 review follows a stricter reading, because the approved text leaves three points open. The BA must decide each point. Until then the code behaves as the right-hand column says.
 
-| Rule | Before | Now | Reason |
-| --- | --- | --- | --- |
-| Who can receive a new task | Anybody with an assignment, also an inactive one | Only an active member | An inactive employee cannot open the project, so they would never see the task |
-| Which Jira work belongs to the project | Same name. Work without a project ID passed some extra checks | Same project ID **and** same name | A project can be renamed and another project can take the old name. Then the old work would appear in the wrong project |
+| # | Approved text | What it leaves open | What the code does now | Recommendation |
+| --- | --- | --- | --- | --- |
+| D1 (AC3) | "Assignments can be marked inactive." | Can an inactive member still receive a new task? | No. They are not offered, and the form, the model and the database refuse it. Tasks they already have stay | **Yes, keep it.** An inactive employee cannot open the project, so they would never see the task |
+| D2 (AC4) | "The assignee must be on the project team." | Does an inactive assignment count as being on the team? What happens to open tasks of a member who becomes inactive? | Only an active member can be the assignee of a new task. A task whose member becomes inactive keeps its assignee and can still be updated | **Active only, and keep the old tasks.** Do not unassign them silently; the manager can reassign |
+| D3 (AC10) | "`project_name` matches the project name, ignoring case. A recorded project ID must also agree. Older name-only rows pass additional ownership checks." | Should Jira work without a project ID ever be loaded by its name? | No. The project ID and the name must both match. Work without an ID is not loaded and not shown. It is used as soon as the ID is known | **Both must match.** A reused project name has already shown that a name alone can give private work to the wrong project |
 
-Nothing old is changed. An inactive member keeps the tasks they already have. Jira work without a project ID stays in the database and is used as soon as its ID is known.
+The full options, the effect of each and the related questions (P11-2 to P11-4) are in [Remaining BA decisions](../../Sprint-1-Review/Remaining-BA-Decisions.md). Only the BA and the Product Owner can confirm the wording. The documents in `03-Development` and `04-Testing` describe what the code does today and say so.
 
 ## Goal
 
@@ -25,7 +26,7 @@ As a manager, I want to set up my projects with their work environments, team me
 
 As an employee, I want to see the projects I am assigned to, my role, my planned hours, the environment links and my own tasks.
 
-A **project** belongs to one manager. Jira task imports need the same project ID and the same **name**. PB12 also needs the project ID before it collects meetings or Jira work. A **work environment** is a link to a tool used by the project, such as a Jira board or a GitHub repository. An **assignment** puts one of the manager's direct reports on the project with a role and planned weekly hours. A **task** is a unit of work, entered by hand or loaded from Jira.
+A **project** belongs to one manager. Its **name** is used for Jira task imports. PB12 requires a project ID before collecting meetings or Jira work. A **work environment** is a link to a tool used by the project, such as a Jira board or a GitHub repository. An **assignment** puts one of the manager's direct reports on the project with a role and planned weekly hours. A **task** is a unit of work, entered by hand or loaded from Jira.
 
 PB-01 access rules stay unchanged. Timesheets are not linked to projects in this story.
 
@@ -35,14 +36,14 @@ PB-01 access rules stay unchanged. Timesheets are not linked to projects in this
 | --- | --- | --- |
 | AC1 | Project record | A manager may enter a unique ID or leave it blank for automatic numbering (PR001, PR002, …). A project has a name, an optional description, its manager, a start date, an optional end date and a status: Planned, Active, On hold or Completed. Names are unique ignoring case. The end date cannot be before the start date. |
 | AC2 | Work environments | A project can list environments of type Jira, GitHub, Calendar, Test runner or Other, each with a name and an http(s) link. The same type and name cannot be added twice to one project. |
-| AC3 | Team assignments | An assignment links one employee to a project once, with a role and planned weekly hours from 0.00 to 168.00 (two decimals). Only the project manager's direct reports can be assigned. Saving the same employee again updates the role and hours. Assignments can be marked inactive. An inactive member cannot open the project and receives no new tasks. |
-| AC4 | Tasks | A task has a key that is unique within its project, a title, a status (To do, In progress, Done), a source (Manual or Jira) and an optional assignee. The assignee must be an active member of the project team. Somebody who becomes inactive later keeps the tasks they already have. |
+| AC3 | Team assignments | An assignment links one employee to a project once, with a role and planned weekly hours from 0.00 to 168.00 (two decimals). Only the project manager's direct reports can be assigned. Saving the same employee again updates the role and hours. Assignments can be marked inactive. |
+| AC4 | Tasks | A task has a key that is unique within its project, a title, a status (To do, In progress, Done), a source (Manual or Jira) and an optional assignee. The assignee must be on the project team. |
 | AC5 | Manager list | **My projects** lists only the signed-in manager's projects with ID, name, status, dates, active team size and task count. Since PB12 the list and the project page also show **Delayed** beside the status after the end date, until the project is completed. |
 | AC6 | Create and edit | The manager can create a project and edit its name, description, client, project type, estimated hours, dates and status. Invalid input shows the error next to the field, keeps the entered values and saves nothing. The ID and manager cannot be changed. |
 | AC7 | Project detail | The detail page shows **Work environments**, **Team** and **Tasks** with a form to add an item to each section. |
 | AC8 | Capacity warning | Weekly capacity is the sum of the employee's working schedule. If the employee's planned hours on all active assignments of projects that are not completed exceed it, the assignment is **still saved** and a warning is shown. If the employee has no schedule, a warning says the capacity could not be checked. The Team table marks members who are over capacity. |
 | AC9 | Completed projects are read-only | A completed project shows no edit or add forms. Any edit, add or load request is refused with a message and changes nothing. The database also rejects these writes. |
-| AC10 | Load Jira tasks | **Load Jira tasks** creates one task per distinct Jira task ID whose project ID is the ID of this project and whose `project_name` matches the project name, ignoring case. Jira work without a project ID stays unmatched. The title comes from the latest eligible activity. The status is In progress if any activity shows work, otherwise To do. The assignee is the Jira employee if they are active on the team. Otherwise the task has no assignee. Loading again creates no duplicates and leaves existing tasks unchanged. |
+| AC10 | Load Jira tasks | **Load Jira tasks** creates one task per distinct Jira task ID whose `project_name` matches the project name, ignoring case. A recorded project ID must also agree. Older name-only rows pass additional ownership checks described in the [PB12 implementation notes](../../PB12/03-Development/Implementation-Notes.md). The title comes from the latest eligible activity. The status is In progress if any activity shows work, otherwise To do. The assignee is the Jira employee if they are on the team. Loading again creates no duplicates and leaves existing tasks unchanged. |
 | AC11 | Employee view | **My projects** for an employee lists only projects with an active assignment, showing the role, planned hours, environment links and only the tasks assigned to that employee. |
 | AC12 | Access | A user with the wrong role gets HTTP 403 **Access denied.** A manager opening or posting to another manager's project, or an unknown ID, gets the 403 access-denied page and nothing changes. Signed-out users are sent to sign-in. |
 | AC13 | Sample data | `load_demo_data` adds PR001 Portal, PR002 Mobile, PR003 Analytics and PR004 Internal with their assignments and environments. Running it again creates nothing. |

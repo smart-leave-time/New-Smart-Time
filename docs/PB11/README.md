@@ -9,7 +9,7 @@ Managers create projects, link tools and assign employees and tasks. Employees s
 | Area | State |
 | --- | --- |
 | Backlog criteria | All three are built, see the table below |
-| Last corrections | 20 December 2026: an inactive member receives no new tasks, and Load Jira tasks needs the project ID as well as the name |
+| Last corrections | 20 December 2026: an inactive member receives no new tasks, and Load Jira tasks needs the project ID as well as the name. **The BA has not confirmed this reading of AC3, AC4 and AC10.** The approved wording is unchanged, see [the open decisions](01-Requirements/Requirements.md#open-decisions-for-the-ba-20-december-2026) |
 | Automated tests | See the [regression test report](../Sprint-1-Review/Regression-Test-Report.md) |
 | Manual QA | **Not done** for the current version. The QA workbooks in the archive describe the version of 17 December |
 | Questions for the BA | See [Remaining BA decisions](../Sprint-1-Review/Remaining-BA-Decisions.md) |
@@ -51,7 +51,7 @@ erDiagram
 
 The optional project estimate covers the whole project. Planned hours on an assignment cover one week. A manager can enter a project ID or let the portal generate one.
 
-## Who can receive a task?
+## Who can receive a task? (what the code does today)
 
 | The employee is … | New task by hand | New task from Jira | Tasks they already have |
 | --- | --- | --- | --- |
@@ -71,6 +71,6 @@ The form, the model and the database all check this rule.
 | Developer | [Data dictionary](03-Development/Data-Dictionary.md) · [Implementation notes](03-Development/Implementation-Notes.md) · [Test report](04-Testing/Developer-Test-Report.md) |
 | Archive | [Review package of 17 December](../audits/PB11/Archive/2026-12-17/README.md) with BA diagrams, developer notes, QA workbooks and Scrum records |
 
-The PB11 study guide of 16 December was removed from the repository with the other study materials (pull request 13). Its newest copy is in the local study archive. It said that Load Jira tasks connects a project “by name” and that the assignee only has to be on the team. Today the project ID and the name must both match, and the assignee must be active.
+The PB11 study guide of 16 December was removed from the repository with the other study materials (pull request 13). Its newest copy is in the local study archive. It said that Load Jira tasks connects a project “by name” and that the assignee only has to be on the team. Today the code needs the project ID and the name to match, and the assignee to be active. The BA has not confirmed this yet.
 
 **Diagrams.** The editable BA drawings (`PB11.drawio` and the original images) are in [02-Design](02-Design/). An older team set is in the [archive](../audits/PB11/Archive/2026-12-17/README.md), where PB11 is still called PB011. Both are older than the optional project fields and these corrections. See [Diagram discrepancies](../Sprint-1-Review/Diagram-Discrepancies.md) before you use them.
