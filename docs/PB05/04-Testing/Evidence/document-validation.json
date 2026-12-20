@@ -1,0 +1,24 @@
+{
+  "markdown_files_checked": 26,
+  "relative_links_checked": 107,
+  "broken_links": [],
+  "workbooks_verified": [
+    "docs\\PB05\\01-Requirements\\Sample-Data.xlsx",
+    "docs\\PB05\\04-Testing\\Defect-Report-Template.xlsx",
+    "docs\\PB05\\04-Testing\\Manual-Testing.xlsx",
+    "docs\\PB05\\04-Testing\\Test-Scenarios.xlsx"
+  ],
+  "human_scenarios": 32,
+  "human_status": "All Pending",
+  "drawio_files_verified": [
+    "Activity-Diagram.drawio",
+    "ER-Diagram.drawio",
+    "PB05.drawio",
+    "Sequence-Diagram.drawio",
+    "Timesheet-Status-Diagram.drawio",
+    "UI-Wireframes.drawio",
+    "Use-Case.drawio"
+  ],
+  "personal_study_outside_repository": true,
+  "study_pdf_pages": 14
+}

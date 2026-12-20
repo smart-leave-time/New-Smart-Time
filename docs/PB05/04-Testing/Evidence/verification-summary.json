@@ -1,0 +1,58 @@
+{
+  "tested_implementation_commit": "a4550dd60684a19c480df81a1029f39e58b3ee6c",
+  "baseline": {
+    "tests": 506,
+    "seconds": 192.725,
+    "result": "OK"
+  },
+  "new_pb05_tests": {
+    "workflow_security_database": 50,
+    "real_concurrency": 5,
+    "isolated_migrations": 2,
+    "total": 57
+  },
+  "final_regression": {
+    "tests": 563,
+    "seconds": 214.293,
+    "result": "OK"
+  },
+  "browsers": {
+    "Chrome/159.0.8154.113": {
+      "passed": 70,
+      "failed": 0
+    },
+    "Edg/159.0.4402.72": {
+      "passed": 70,
+      "failed": 0
+    }
+  },
+  "viewports": [
+    375,
+    768,
+    1024,
+    1366,
+    1440
+  ],
+  "database_copy": {
+    "source_unchanged": true,
+    "source_sha256": "56073e0745817c5962598fcce3b9ca5eeb018778ff15248a7f20e5ce69610ff0",
+    "original_rows_preserved": 112,
+    "all_existing_rows_preserved": 262,
+    "existing_tables_checked": 26,
+    "baseline_rows_preserved": 112,
+    "baseline_triggers": 62,
+    "pb05_triggers": 74,
+    "pb11_pb12_triggers_unchanged": 33,
+    "safe_reversal": "passed",
+    "integrity_check": "ok",
+    "foreign_key_violations": 0,
+    "check_records": "Checked 11 timesheets and 4 projects. No differences found. No records were changed."
+  },
+  "system_check": "passed",
+  "makemigrations_check": "No changes detected",
+  "migrate_check": "passed",
+  "independent_human_qa": "Pending",
+  "formal_ba_acceptance": "Pending",
+  "original_database_update": "Not performed",
+  "main_merge": "Not performed"
+}

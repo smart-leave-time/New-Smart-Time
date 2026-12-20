@@ -1,0 +1,291 @@
+{
+  "browser": "Edg/159.0.4402.72",
+  "mode": "Developer automation in a real headless browser",
+  "independent_qa": "Pending",
+  "checks": [
+    {
+      "check": "E01 sign in",
+      "passed": true
+    },
+    {
+      "check": "Suggestions loaded",
+      "passed": true
+    },
+    {
+      "check": "Confirm suggestion feedback",
+      "passed": true
+    },
+    {
+      "check": "Edited suggestion confirmed",
+      "passed": true
+    },
+    {
+      "check": "Rejected suggestion excluded",
+      "passed": true
+    },
+    {
+      "check": "Recorded total 4.25",
+      "passed": true
+    },
+    {
+      "check": "Submission warnings are shown",
+      "passed": true
+    },
+    {
+      "check": "Employee sees Pending review",
+      "passed": true
+    },
+    {
+      "check": "Pending sheet has no editor",
+      "passed": true
+    },
+    {
+      "check": "M02 sign in",
+      "passed": true
+    },
+    {
+      "check": "Wrong manager denied",
+      "passed": true
+    },
+    {
+      "check": "M01 sign in",
+      "passed": true
+    },
+    {
+      "check": "Current manager pending list",
+      "passed": true
+    },
+    {
+      "check": "Manager sees individual entries",
+      "passed": true
+    },
+    {
+      "check": "Manager sees unconfirmed exclusion",
+      "passed": true
+    },
+    {
+      "check": "Manager sees submission warnings",
+      "passed": true
+    },
+    {
+      "check": "manager-review: no horizontal overflow at 375px",
+      "passed": true
+    },
+    {
+      "check": "manager-review: no horizontal overflow at 768px",
+      "passed": true
+    },
+    {
+      "check": "manager-review: no horizontal overflow at 1024px",
+      "passed": true
+    },
+    {
+      "check": "manager-review: no horizontal overflow at 1366px",
+      "passed": true
+    },
+    {
+      "check": "manager-review: no horizontal overflow at 1440px",
+      "passed": true
+    },
+    {
+      "check": "Blank return reason rejected",
+      "passed": true
+    },
+    {
+      "check": "Return success feedback",
+      "passed": true
+    },
+    {
+      "check": "Returned sheet leaves pending list",
+      "passed": true
+    },
+    {
+      "check": "Manager cannot open returned sheet",
+      "passed": true
+    },
+    {
+      "check": "E01 sign in",
+      "passed": true
+    },
+    {
+      "check": "Owner sees return reason",
+      "passed": true
+    },
+    {
+      "check": "Needs correction status label",
+      "passed": true
+    },
+    {
+      "check": "employee-correction: no horizontal overflow at 375px",
+      "passed": true
+    },
+    {
+      "check": "employee-correction: no horizontal overflow at 768px",
+      "passed": true
+    },
+    {
+      "check": "employee-correction: no horizontal overflow at 1024px",
+      "passed": true
+    },
+    {
+      "check": "employee-correction: no horizontal overflow at 1366px",
+      "passed": true
+    },
+    {
+      "check": "employee-correction: no horizontal overflow at 1440px",
+      "passed": true
+    },
+    {
+      "check": "Recorded total 1.75",
+      "passed": true
+    },
+    {
+      "check": "Recorded total 3.75",
+      "passed": true
+    },
+    {
+      "check": "Recorded total 4.00",
+      "passed": true
+    },
+    {
+      "check": "Recorded total 4.50",
+      "passed": true
+    },
+    {
+      "check": "Recorded total 4.00",
+      "passed": true
+    },
+    {
+      "check": "Submission warnings are shown",
+      "passed": true
+    },
+    {
+      "check": "Employee sees Pending review",
+      "passed": true
+    },
+    {
+      "check": "M01 sign in",
+      "passed": true
+    },
+    {
+      "check": "Earlier submission total preserved",
+      "passed": true
+    },
+    {
+      "check": "Earlier return reason preserved",
+      "passed": true
+    },
+    {
+      "check": "Stale manager form refused after resubmission",
+      "passed": true
+    },
+    {
+      "check": "New submission still pending",
+      "passed": true
+    },
+    {
+      "check": "Second return succeeds",
+      "passed": true
+    },
+    {
+      "check": "E01 sign in",
+      "passed": true
+    },
+    {
+      "check": "Recorded total 4.25",
+      "passed": true
+    },
+    {
+      "check": "Submission warnings are shown",
+      "passed": true
+    },
+    {
+      "check": "Employee sees Pending review",
+      "passed": true
+    },
+    {
+      "check": "M01 sign in",
+      "passed": true
+    },
+    {
+      "check": "Third submission history visible",
+      "passed": true
+    },
+    {
+      "check": "Approval feedback displayed",
+      "passed": true
+    },
+    {
+      "check": "Manager approved total counted once",
+      "passed": true
+    },
+    {
+      "check": "Manager cannot reopen approved sheet",
+      "passed": true
+    },
+    {
+      "check": "E01 sign in",
+      "passed": true
+    },
+    {
+      "check": "Employee sees approved hours",
+      "passed": true
+    },
+    {
+      "check": "Original and second reasons retained",
+      "passed": true
+    },
+    {
+      "check": "Approved detail has no correction form",
+      "passed": true
+    },
+    {
+      "check": "Original snapshot contains original final hours",
+      "passed": true
+    },
+    {
+      "check": "approved-history: no horizontal overflow at 375px",
+      "passed": true
+    },
+    {
+      "check": "approved-history: no horizontal overflow at 768px",
+      "passed": true
+    },
+    {
+      "check": "approved-history: no horizontal overflow at 1024px",
+      "passed": true
+    },
+    {
+      "check": "approved-history: no horizontal overflow at 1366px",
+      "passed": true
+    },
+    {
+      "check": "approved-history: no horizontal overflow at 1440px",
+      "passed": true
+    },
+    {
+      "check": "Approved week is read-only",
+      "passed": true
+    },
+    {
+      "check": "Employee approved total counted once",
+      "passed": true
+    },
+    {
+      "check": "Keyboard focus reaches a control",
+      "passed": true
+    },
+    {
+      "check": "No browser JavaScript exceptions",
+      "passed": true
+    },
+    {
+      "check": "Database has exactly three immutable submissions and reviews",
+      "passed": true
+    }
+  ],
+  "passed": 70,
+  "failed": 0,
+  "javascript_errors": [],
+  "database_audit": "Checked 5 timesheets and 4 projects. No differences found. No records were changed."
+}

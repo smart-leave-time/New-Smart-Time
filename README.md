@@ -1,6 +1,6 @@
 # Smart Time and Leave Assistance
 
-A web portal for weekly timesheets and projects. Employees get suggestions from their calendar and Jira work, decide what counts, add missing hours and send the week to their manager. Managers see the weeks that wait for approval and follow their projects.
+A web portal for weekly timesheets and projects. Employees prepare and submit recorded work. Managers approve submitted weeks or return them with a reason; employees correct and resubmit returned weeks while earlier versions remain traceable. Managers also follow their projects.
 
 This is a university project, built with Django. **All meetings, Jira work, commits and test runs are sample data.** The portal is not connected to a real tool, and the settings are for a local computer only.
 
@@ -14,19 +14,19 @@ This is a university project, built with Django. **All meetings, Jira work, comm
 | [PB04 Submit timesheet](docs/PB04/README.md) | Check the week and send it. It shows Pending review and is locked | In `main` |
 | [PB11 Project setup and assignments](docs/PB11/README.md) | Projects, tool links, team, tasks and a weekly capacity warning | In `main` |
 | [PB12 Project progress](docs/PB12/README.md) | Collects project activity and shows tasks, completion, recent work and Delayed | In `main` |
-| [PB05 Approve or return](docs/PB05/README.md) | A manager decides about a sent week | **Not built** (diagram only) |
+| [PB05 Approve or return](docs/PB05/README.md) | Manager review, return reasons, owner correction/resubmission, immutable history and approved totals | Implemented on this feature branch; independent QA pending |
 | PB06 to PB10 Leave | Leave requests and decisions (the [Sprint 2 proposal](docs/Planning/Sprint-Backlog.md) awaits BA and Product Owner review) | Sprint 2 |
 
 [Feature documents](docs/README.md) · [Sprint 1 diagrams](docs/Overall-Diagrams/README.md) · [Sprint 1 review](docs/Sprint-1-Review/Overall-Development-Review.md)
 
-The corrections of the Sprint 1 review of 20 December 2026 are on the branch `fix/sprint1-corrections` until its pull request is merged. Job type, leave balance, leave rules and holidays are kept apart on `feature/pb07-leave-data` for Sprint 2 and are not part of this baseline. Manual QA and several BA decisions are still open for every story.
+This PB05 branch starts from verified main `17327c2`, including the merged Sprint 1 corrections. Job type, leave balance, leave rules and holidays remain separate on `feature/pb07-leave-data`. Formal BA acceptance and independent human QA remain open. PB05 must not be merged or applied to the preserved original database without separate approval.
 
 ## Set up a new copy on Windows
 
 You need Python 3.14 and Git. Tested with Python 3.14.6, SQLite 3.50.4 and the versions in [requirements.txt](requirements.txt). Open PowerShell in the folder that should contain the project.
 
 ```powershell
-git clone https://github.com/smart-leave-time/New-Smart-Time.git smart-time
+git clone --branch feature/pb05-timesheet-approval https://github.com/smart-leave-time/New-Smart-Time.git smart-time
 Set-Location smart-time
 py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -48,6 +48,8 @@ The sample accounts have no password. Choose one for each account you want to us
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) and stop the server with Ctrl+C. For the [admin pages](http://127.0.0.1:8000/admin/) create an administrator with `manage.py createsuperuser` first.
 
 ## Update a copy that already has data
+
+For PB05, first follow the [safe database procedure](docs/PB05/03-Development/Database-Changes.md). Test an isolated copy and obtain separate approval before updating the preserved original database. Reversal is refused once new PB05 history exists.
 
 New code can need new migrations (new columns, tables or database rules). If a page stops with “no such column”, `migrate` has not run. Stop the server, make a backup, then update:
 
@@ -76,7 +78,10 @@ Copy-Item -LiteralPath db.sqlite3 -Destination "backups\db-before-update-$(Get-D
 2. Confirm one suggestion, edit one, reject one and add one entry with **+ Add work**. Only the confirmed and added hours count.
 3. Select **Review and send**, read the warnings and send the week. It shows **Pending review** and can no longer be changed.
 4. As M01 open the **Dashboard**. The week is in the list. Drafts are not.
-5. As M01 open **Projects**, then PR001. Select **Load Jira tasks**, then **View progress** and **Collect activity**. Select it again: nothing is added twice.
+5. Open that newly submitted week, choose Return for correction, enter a reason and confirm. As E01, correct returned work and resubmit. M01 can then approve the latest submission; E01 sees Approved, approved hours and the preserved history. See the [complete demonstration](docs/PB05/04-Testing/Test-Environment-Setup.md).
+6. As M01 open **Projects**, then PR001. Select **Load Jira tasks**, then **View progress** and **Collect activity**. Select it again: nothing is added twice.
+
+Sample TS01–TS03 have no real submission events. They remain visible but cannot receive review decisions. Use a newly submitted week for the PB05 demonstration. Manager detail access remains pending-only after a return or approval.
 
 To see that records are private, open `/timesheets/TS04/` as M01. The portal answers **Access denied.**
 
@@ -90,7 +95,7 @@ To see that records are private, open `/timesheets/TS04/` as M01. The portal ans
 | `check_records` | Compares totals and project records. Reads only |
 | `collect_project_activities` | Collects project activity once. Add `--project PR001` for one project |
 
-The number of tests and the newest results are in the [regression test report](docs/Sprint-1-Review/Regression-Test-Report.md). Keep the PB02 sample workbook (`docs/PB02/01-Requirements/PB02-Sample-Data.xlsx`) where it is: the suggestion tests read it.
+See the [PB05 developer test report](docs/PB05/04-Testing/Developer-Test-Report.md) for current branch results and the [Sprint 1 report](docs/Sprint-1-Review/Regression-Test-Report.md) for the baseline. Keep the PB02 sample workbook (`docs/PB02/01-Requirements/PB02-Sample-Data.xlsx`) where it is: the suggestion tests read it.
 
 ## How the code is organised
 
