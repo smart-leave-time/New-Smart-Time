@@ -2,7 +2,9 @@
 
 [Run the portal](../README.md) · [Overall use case](Overall-Diagrams/Sprint-1-Use-Case.drawio) · [Diagram notes](Overall-Diagrams/README.md)
 
-Updated 20 December 2026.
+Updated 21 December 2026.
+
+**Sprint 1 submission:** [Canonical synchronized diagrams and QA workbooks](Sprint-1-Submission/README.md) · [Current consistency review](Sprint-1-Submission/Consistency-and-Review.md). Use these for the submission; earlier diagram discrepancy reports and editable designs describe historical baselines.
 
 ## Start here
 
