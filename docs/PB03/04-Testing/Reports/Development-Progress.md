@@ -30,7 +30,7 @@ Added responsive actions to the existing table and phone cards, daily recorded a
 
 ## 06 · Developer testing complete
 
-Initial simultaneous distinct writes exposed a SQLite lock failure. The fixed write loop retries the entire operation with fresh reads. See the [test report](Stage-06-Developer-Test-Report.md) and [manual workbook](Stage-06-Manual-Testing.xlsx). Stage 06 verification reported zero system issues, no model changes, no pending migrations, 178 passed in 20.104 seconds, zero failures or skips. Chrome automation repeated successfully. Credentials were temporary. All 56 manual cases remain Pending. Three screenshots were saved. The database fingerprint remained unchanged.
+Initial simultaneous distinct writes exposed a SQLite lock failure. The fixed write loop retries the entire operation with fresh reads. See the [test report](Stage-06-Developer-Test-Report.md) and [manual workbook](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB03/04-Testing/Reports/Stage-06-Manual-Testing.xlsx). Stage 06 verification reported zero system issues, no model changes, no pending migrations, 178 passed in 20.104 seconds, zero failures or skips. Chrome automation repeated successfully. Credentials were temporary. All 56 manual cases remain Pending. Three screenshots were saved. The database fingerprint remained unchanged.
 
 ## 07 · Documentation and developer handover prepared
 

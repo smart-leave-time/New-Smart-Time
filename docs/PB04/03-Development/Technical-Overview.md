@@ -14,4 +14,4 @@
 
 The app uses existing Django, SQLite, templates, CSS and the standard library. There is no new runtime package. Browser automation and office-document tools were external verification aids. The CSS in `portal/static/portal/portal.css` changes compact navigation without a new JavaScript handler.
 
-[Sequence](../02-Design/Sequence-Diagram.pdf) · [Activity](../02-Design/Activity-Diagram.pdf) · [Storage](../02-Design/Database-Design.md) · [Implementation](Implementation-Notes.md)
+[Sequence](../Diagrams/Sprint-1-SD-PB-04-Submit-timesheet-v2.png) · [Activity](../Diagrams/Sprint-1-AD-PB-04-Submit-timesheet-v2.png) · [Storage](../02-Design/Database-Design.md) · [Implementation](Implementation-Notes.md)

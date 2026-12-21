@@ -54,7 +54,7 @@ Chrome 159.0.8154.59 ran 21 workflow observations. E01 submitted 4.25. The emplo
 
 ## Evidence limits
 
-The test suite uses simulated database failures. The browser used Chrome on Windows with emulated widths. Human readability, physical device behaviour, keyboard-only completion, connection loss, another engine and independent acceptance remain open in the [manual workbook](Manual-Testing.xlsx). No independent pass, live integration or production readiness is claimed.
+The test suite uses simulated database failures. The browser used Chrome on Windows with emulated widths. Human readability, physical device behaviour, keyboard-only completion, connection loss, another engine and independent acceptance remain open in the [manual workbook](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB04/04-Testing/Manual-Testing.xlsx). No independent pass, live integration or production readiness is claimed.
 
 
 ## Repeat D05 measurements

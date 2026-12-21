@@ -24,4 +24,4 @@ Every baseline method was found in each corrected verbose run. The last plain te
 
 The 60 concurrency repetitions are four existing tests run 15 times and are excluded from the unique count. The separate automated browser exercise of two windows checked stale review and repeat submission. Actual simultaneous requests were also tested using two independent SQLite connections.
 
-See the [command evidence](../Evidence/command-results.txt), [test list](../Evidence/automated-tests.txt) and [human QA scenarios](../QA-Handover/Test-Scenarios.xlsx).
+See the [command evidence](../Evidence/command-results.txt), [test list](../Evidence/automated-tests.txt) and [human QA scenarios](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB04/04-Testing/QA-Handover/Test-Scenarios.xlsx).

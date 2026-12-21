@@ -4,7 +4,7 @@ PB01 · Sign in and see permitted timesheets
 
 > **This form is empty on purpose. Only Nusaiba, or another person who did the testing, may fill it in.**
 
-Checks: [QA-Checks.csv](QA-Checks.csv)
+Checks: [QA-Test-Cases-PB-01-Sign-in-and-dashboards.xlsx](../Test-Cases/QA-Test-Cases-PB-01-Sign-in-and-dashboards.xlsx)
 
 ## 1. Tested version
 

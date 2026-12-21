@@ -38,7 +38,7 @@ The independent review of `afc5be8` found serious faults despite passing tests. 
 
 **AC03 boundary.** The tests simulate the last second of 18 December and midnight on 19 December in Sri Lanka. Planned, Active and On hold display the warning only after the end date. Completed, blank dates, today and future dates do not. The flag leaves the saved status unchanged, including when all tasks are Done. Chrome also verified the project forms, first without tasks and then with the only task Done. Editing the date updated the warning on the next view. Marking the project Completed removed it. No individual deadline was added.
 
-See the [automated results](Evidence/automated-tests.txt), [browser results](Evidence/browser-checks.txt) and [QA cases](Test-Cases.xlsx). The three results describe developer verification. BA and independent QA acceptance remain open.
+See the [automated results](Evidence/automated-tests.txt), [browser results](Evidence/browser-checks.txt) and [QA cases](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB12/04-Testing/Test-Cases.xlsx). The three results describe developer verification. BA and independent QA acceptance remain open.
 
 ## 3. Requirements
 
@@ -68,7 +68,7 @@ See the [automated results](Evidence/automated-tests.txt), [browser results](Evi
 | NFR-05 | Sri Lanka time | `activity_time.html` | TC-25 | VERIFIED PASS | None known |
 | NFR-06 | Earlier stories still work | 346 earlier tests unchanged | TC-22, TC-28 | VERIFIED PASS | 346 tests pass. PB02 has one new column in two tables, and its sample loader fills it. Load Jira tasks of PB11 leaves out records of other projects. Manual regression M23 is open |
 
-The manual command and the scheduled command completed on isolated copies. An empty `--project=` returned exit code 1. TC numbers are explained in the [test cases](Test-Cases.xlsx), B numbers in the [browser results](Evidence/browser-checks.txt).
+The manual command and the scheduled command completed on isolated copies. An empty `--project=` returned exit code 1. TC numbers are explained in the [test cases](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB12/04-Testing/Test-Cases.xlsx), B numbers in the [browser results](Evidence/browser-checks.txt).
 
 ## 4. Business Workflow Consistency Verification
 
@@ -183,14 +183,14 @@ The copy of the existing database already assigned E02 to PR001. It gave 27 new,
 | --- | --- |
 | Sanjay | Decide about the pull request, the merge, the first collection in the real database and the schedule |
 | Warun | Decide D-04. Confirm D-01 and D-06 to D-12. For D-12 and R01: AC03 says overdue "items". Is it enough to flag the whole project? |
-| Nusaiba | Do the 26 [manual checks](Manual-Testing-Checklist.xlsx) and sign |
+| Nusaiba | Do the 26 [manual checks](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB12/04-Testing/Manual-Testing-Checklist.xlsx) and sign |
 | Independent reviewer | Review this version with the [brief](Independent-Reassessment-Brief.md). The reviewer must not be the tool that wrote the code |
 | Miyashi | Close the Definition of Done and update Jira |
 
 
 ## 9. Reassessment and corrections
 
-The study guide includes code, manual checks and viva explanations. The detailed tests are in [Test-Cases.xlsx](Test-Cases.xlsx). All checks below used copies.
+The study guide includes code, manual checks and viva explanations. The detailed tests are in [Test-Cases.xlsx](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB12/04-Testing/Test-Cases.xlsx). All checks below used copies.
 
 | Finding | Result and evidence |
 | --- | --- |

@@ -4,6 +4,8 @@ Sprint 1 review · 20 December 2026
 
 These questions cannot be answered from the code or from the approved documents. The developer did not guess. For each one the portal does something safe today, and the table says what that is. Nothing here is approved yet.
 
+> **Note, 21 December 2026:** PB05 is now built and in `main`. Rows D3 and P5-1 to P5-4 describe the state before it. The page shows **Needs correction**. A returned week can be corrected and sent again as often as needed: decisions can be reopened, and manual entries changed or removed. The formal BA confirmation is still open.
+
 ## 1. Scope decision: leave data
 
 | # | Question | What the portal does today | Who decides |

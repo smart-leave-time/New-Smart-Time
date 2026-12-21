@@ -33,4 +33,4 @@ PB-01 provides read-only access to existing records. Time entry, suggestions, su
 
 BA and Product Owner confirmation is pending. PB-06 captures leave requests. PB-07 checks entitlement using job type, leave balance, sample rules and public holidays. PB-09 deducts leave once on approval. These leave checks are outside PB-01. The code that stores job type, leave balance, leave rules and holidays is kept apart on the local branch `feature/pb07-leave-data`. It is not part of the Sprint 1 baseline and is not merged until the BA and the Product Owner confirm this scope.
 
-[Editable Sprint 1 diagrams](../02-Design/PB01.drawio)
+[Diagrams](../Diagrams/)

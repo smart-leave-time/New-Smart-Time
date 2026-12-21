@@ -1,10 +1,8 @@
 # Project documentation
 
-[Run the portal](../README.md) · [Overall use case](Overall-Diagrams/Sprint-1-Use-Case.drawio) · [Diagram notes](Overall-Diagrams/README.md)
+[Run the portal](../README.md) · [Overall use case](Overall-Diagrams/Sprint-1-Use-Case-High-Level.png) · [Diagram notes](Overall-Diagrams/README.md)
 
 Updated 21 December 2026.
-
-**Sprint 1 submission:** [Canonical synchronized diagrams and QA workbooks](Sprint-1-Submission/README.md) · [Current consistency review](Sprint-1-Submission/Consistency-and-Review.md). Use these for the submission; earlier diagram discrepancy reports and editable designs describe historical baselines.
 
 ## Start here
 
@@ -15,7 +13,8 @@ Updated 21 December 2026.
 | See Sprint 1 baseline / PB05 results | [Baseline regression](Sprint-1-Review/Regression-Test-Report.md) · [PB05 developer report](PB05/04-Testing/Developer-Test-Report.md) |
 | Host an online copy for QA | [PythonAnywhere QA environment](Deployment/PythonAnywhere-QA-Environment.md) |
 | Decide the open business questions | [Remaining BA decisions](Sprint-1-Review/Remaining-BA-Decisions.md) |
-| Know which diagrams are up to date | [Diagram discrepancies](Sprint-1-Review/Diagram-Discrepancies.md) |
+| See how the diagrams and test cases compare with the code | [Consistency and review](Sprint-1-Review/Consistency-and-Review.md) |
+| Trace a diagram or test sheet to its Jira attachment | [File manifest](Sprint-1-Review/File-Manifest.csv) |
 | Find a file that was moved or removed | [File cleanup report](Sprint-1-Review/File-Cleanup-Report.md) |
 | Judge the code quality | [Code quality review](Sprint-1-Review/Code-Quality-Review.md) |
 | See how the documents were checked against the code | [Documentation consistency](Sprint-1-Review/Documentation-Consistency.md) |
@@ -24,17 +23,25 @@ Updated 21 December 2026.
 
 ## The features
 
-| Feature | Scope | Requirements | Design | Development | Testing |
-| --- | --- | --- | --- | --- | --- |
-| [PB01](PB01/README.md) | Implemented | [Rules](PB01/01-Requirements/) | [Diagrams](PB01/02-Design/) | [Code notes](PB01/03-Development/) | [QA](PB01/04-Testing/) |
-| [PB02](PB02/README.md) | Implemented | [Rules](PB02/01-Requirements/) | [Diagrams](PB02/02-Design/) | [Code notes](PB02/03-Development/) | [QA](PB02/04-Testing/) |
-| [PB03](PB03/README.md) | Implemented | [Rules](PB03/01-Requirements/) | [Diagrams](PB03/02-Design/) | [Code notes](PB03/03-Development/) | [QA](PB03/04-Testing/) |
-| [PB04](PB04/README.md) | Implemented | [Rules](PB04/01-Requirements/) | [Diagrams](PB04/02-Design/) | [Code notes](PB04/03-Development/) | [QA](PB04/04-Testing/) |
-| [PB05](PB05/README.md) | Implemented; QA pending | [Rules](PB05/01-Requirements/) | [Diagrams](PB05/02-Design/) | [Code notes](PB05/03-Development/) | [QA](PB05/04-Testing/) |
-| [PB11](PB11/README.md) | Implemented | [Rules](PB11/01-Requirements/) | [Diagrams](PB11/02-Design/) | [Code notes](PB11/03-Development/) | [QA](PB11/04-Testing/) |
-| [PB12](PB12/README.md) | Implemented | [Rules](PB12/01-Requirements/) | [Diagrams](PB12/02-Design/) | [Code notes](PB12/03-Development/) | [QA](PB12/04-Testing/) |
+Every feature folder has its current diagrams, test cases and evidence at the top.
 
-"Implemented" means built and tested by the developer. It does not mean that the BA accepted it or that QA signed it off. Manual QA is still open for every feature.
+| Feature | Jira | Diagrams | Test cases | Automated run | Evidence | More |
+| --- | --- | --- | --- | ---: | --- | --- |
+| [PB01](PB01/README.md) Sign-in and accounts | [MPMT-6](https://surge-global-team.atlassian.net/browse/MPMT-6) | [3 diagrams](PB01/Diagrams/) | [22 cases](PB01/Test-Cases/) | 22 of 22 | [26 screenshots](PB01/Evidence/README.md) | [Requirements](PB01/01-Requirements/) · [Code notes](PB01/03-Development/) · [Developer testing](PB01/04-Testing/) |
+| [PB02](PB02/README.md) Timesheet suggestions | [MPMT-8](https://surge-global-team.atlassian.net/browse/MPMT-8) | [3 diagrams](PB02/Diagrams/) | [15 cases](PB02/Test-Cases/) | 15 of 15 | [16 screenshots](PB02/Evidence/README.md) | [Requirements](PB02/01-Requirements/) · [Code notes](PB02/03-Development/) · [Developer testing](PB02/04-Testing/) |
+| [PB03](PB03/README.md) Edit and add hours | [MPMT-9](https://surge-global-team.atlassian.net/browse/MPMT-9) | [3 diagrams](PB03/Diagrams/) | [16 cases](PB03/Test-Cases/) | 15 of 16 | [19 screenshots](PB03/Evidence/README.md) | [Requirements](PB03/01-Requirements/) · [Code notes](PB03/03-Development/) · [Developer testing](PB03/04-Testing/) |
+| [PB04](PB04/README.md) Submit timesheet | [MPMT-10](https://surge-global-team.atlassian.net/browse/MPMT-10) | [3 diagrams](PB04/Diagrams/) | [15 cases](PB04/Test-Cases/) | 15 of 15 | [20 screenshots](PB04/Evidence/README.md) | [Requirements](PB04/01-Requirements/) · [Code notes](PB04/03-Development/) · [Developer testing](PB04/04-Testing/) |
+| [PB05](PB05/README.md) Timesheet approval and fixes | [MPMT-11](https://surge-global-team.atlassian.net/browse/MPMT-11) | [3 diagrams](PB05/Diagrams/) | [25 cases](PB05/Test-Cases/) | 25 of 25 | [31 screenshots](PB05/Evidence/README.md) | [Requirements](PB05/01-Requirements/) · [Code notes](PB05/03-Development/) · [Developer testing](PB05/04-Testing/) |
+| [PB11](PB11/README.md) Project setup and assignments | [MPMT-56](https://surge-global-team.atlassian.net/browse/MPMT-56) | [3 diagrams](PB11/Diagrams/) | [41 cases](PB11/Test-Cases/) | 41 of 41 | [51 screenshots](PB11/Evidence/README.md) | [Requirements](PB11/01-Requirements/) · [Code notes](PB11/03-Development/) · [Developer testing](PB11/04-Testing/) |
+| [PB12](PB12/README.md) Project progress tracking | [MPMT-57](https://surge-global-team.atlassian.net/browse/MPMT-57) | [3 diagrams](PB12/Diagrams/) | [24 cases](PB12/Test-Cases/) | 24 of 24 | [40 screenshots](PB12/Evidence/README.md) | [Requirements](PB12/01-Requirements/) · [Code notes](PB12/03-Development/) · [Developer testing](PB12/04-Testing/) |
+
+All seven Sprint 1 features are implemented, which means built and tested by the developer. It does not mean that the BA accepted them or that QA signed them off. Manual QA is still open for every feature.
+
+## Test results
+
+All 158 cases were run on 21 December 2026 in Google Chrome on a local test copy (code commit `5eebfa8`, sample data): **157 passed and 1 failed**. An automated browser script (Claude AI) carried out the steps. **This is not manual QA and not a sign-off.** Nusaiba (QA) still has to check the results.
+
+**Known issue, PB03 / TC-13:** after a manual entry is saved, pressing the browser's Back button and selecting Save entry again stores the entry a second time (5.50 recorded hours instead of 4.25). A double click on Save entry stores it only once. See [the screenshot](PB03/Evidence/PB-03-TC-13a.jpg). It is not fixed yet.
 
 ## Proposed scope · awaiting review
 
@@ -46,10 +53,13 @@ The proposal moves the leave data (job type, leave balance, leave rules and holi
 
 | Folder | Contents |
 | --- | --- |
+| `Diagrams` | Current use case, activity and sequence diagram |
+| `Test-Cases` | Test sheet with the actual outcome and the result of each case |
+| `Evidence` | Screenshots, listed per test case in its README |
 | `01-Requirements` | Requirements, business rules, stories, sample data. Some features keep the Scrum Master records here too |
-| `02-Design` | Use case, activity, sequence and ER diagrams, wireframes, database design. `Originals/` holds the pictures the BA supplied |
+| `02-Design` | ER diagrams, wireframes, database and technical design. PB01 and PB11 have none |
 | `03-Development` | Data dictionary, implementation notes, architecture, limitations |
-| `04-Testing` | Test plans, checklists, defects, developer reports, sign-off forms and evidence |
+| `04-Testing` | Test plans, defects, developer reports with their own evidence, and empty sign-off forms |
 
 ## Reading the dates
 

@@ -64,4 +64,4 @@ Record approval or revisions on page 3 of [Business rules](PB02-Business-Rules.p
 
 Use a separate test database. Fix the test clock at 12 December 2026, 12:00 Asia/Colombo for the sample results only. Never hardcode the clock in the portal. For E01 on 7–13 December, expect 9 unconfirmed suggestions, 16.00 known hours, 3 blank durations and 0.00 recorded hours on a new draft. Wednesday exceeds capacity by 1.00 hour. Results may change as future meetings finish when using the real clock.
 
-[Workbook and 14 QA cases](PB02-Sample-Data.xlsx) · [Wireframe](../02-Design/PB02-UI-Wireframe.pdf) · [UML diagrams](../02-Design/PB02-UML.pdf) · The editable source `PB02-UML.drawio` is unavailable.
+[Workbook and 14 QA cases](PB02-Sample-Data.xlsx) · [Wireframe](../02-Design/PB02-UI-Wireframe.pdf) · [UML diagrams](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB02/02-Design/PB02-UML.pdf) · The editable source `PB02-UML.drawio` is unavailable.

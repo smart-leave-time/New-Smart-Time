@@ -54,7 +54,7 @@ Each row gives a result someone can check. AC numbers refer to the [eight propos
 
 Start with [My Timesheet](../02-Design/BA/03-Wireframe.md). Keep the source, date, project, hours, warnings and decision readable. **Hours required** means the duration is unknown. Offer Edit or Reject for that row. Keep **Add work** available on an owned draft when no suggestions remain. Display confirmed, rejected and manual rows after a save. Distinguish remaining suggested hours from recorded hours.
 
-Use visible labels, keyboard-accessible controls and text for status and errors. On a small screen keep each activity and its actions together. Cancel must leave saved data untouched. A failed write must leave both the decision and the total unchanged, as shown in the [activity and sequence diagrams](../02-Design/BA/04-Diagrams.md).
+Use visible labels, keyboard-accessible controls and text for status and errors. On a small screen keep each activity and its actions together. Cancel must leave saved data untouched. A failed write must leave both the decision and the total unchanged, as shown in the [activity and sequence diagrams](../Diagrams/).
 
 ## Worked example for review
 

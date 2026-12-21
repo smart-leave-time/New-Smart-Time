@@ -17,7 +17,7 @@ This is a university project, built with Django. **All meetings, Jira work, comm
 | [PB05 Approve or return](docs/PB05/README.md) | Manager review, return reasons, owner correction/resubmission, immutable history and approved totals | In `main` (pull request 18); independent QA pending |
 | PB06 to PB10 Leave | Leave requests and decisions (the [Sprint 2 proposal](docs/Planning/Sprint-Backlog.md) awaits BA and Product Owner review) | Sprint 2 |
 
-[Sprint 1 submission files](docs/Sprint-1-Submission/README.md) · [Feature documents](docs/README.md) · [Sprint 1 diagrams](docs/Overall-Diagrams/README.md) · [Sprint 1 review](docs/Sprint-1-Review/Overall-Development-Review.md)
+[Diagrams, test cases and evidence of each feature](docs/README.md#the-features) · [Test results](docs/README.md#test-results) · [Sprint 1 diagrams](docs/Overall-Diagrams/README.md) · [Sprint 1 review](docs/Sprint-1-Review/Overall-Development-Review.md)
 
 `main` includes the Sprint 1 corrections and PB05. Job type, leave balance, leave rules and holidays remain separate on `feature/pb07-leave-data` (draft pull request 16). Formal BA acceptance and independent human QA remain open. New migrations must not be applied to a preserved original database without a backup and separate approval.
 

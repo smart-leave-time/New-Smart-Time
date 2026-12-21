@@ -12,7 +12,7 @@ The progress page for managers, the collection of activity, access rules, privac
 
 | Start with | File |
 | --- | --- |
-| Steps and expected results | [Manual testing checklist](Manual-Testing-Checklist.xlsx) |
+| Steps and expected results | [Test cases](../Test-Cases/QA-Test-Cases-PB-12-Activities-and-monitoring.xlsx), 24 cases. Check numbers such as M03 in this document belong to the [checklist of 19 December](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB12/04-Testing/Manual-Testing-Checklist.xlsx) |
 | What each requirement means | [User stories and acceptance criteria](../01-Requirements/User-Stories-and-Acceptance-Criteria.md) |
 | Expected figures | [Sample data](../01-Requirements/Sample-Data.xlsx) |
 | Where to write defects | [Defect register](Defect-Register.xlsx) |

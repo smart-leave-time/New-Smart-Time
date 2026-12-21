@@ -38,7 +38,7 @@ Give each manager one page per project that shows what has happened and how much
 | 12 | Portal | Offers the same meetings and Jira work as timesheet suggestions | PB02 |
 | 13 to 14 | Employee | Confirms, edits, rejects or adds work | PB03 |
 | 15 | Employee | Submits the timesheet | PB04 |
-| 16 | Manager | Reviews the submitted timesheet | PB05, not built |
+| 16 | Manager | Reviews the submitted timesheet | PB05 |
 
 **Steps 11 and 12 are independent.** Both read the same meeting and Jira records. The employee can prepare a timesheet even if nothing was ever collected and no manager ever opened the progress page.
 
@@ -220,6 +220,6 @@ D-12 is a display rule. A change to it does not require migrating project or tas
 | --- | --- |
 | *Product Backlog.xlsx*, Product backlog, A8:F8, PB-12 | Project Progress Tracking, story, three criteria in D8, Medium, Sprint 1. Both supplied folders agree |
 | *Product backlog template.xlsx*, 18 December 2026, row PB-12 | The same story in plainer words. No conflict found |
-| *Sprint-1-UC-PB-12-Activities-and-monitoring.png* | Actors and use cases. It drew collection inside every page view. D-02 replaces that, and the new [Use-Case](../02-Design/Use-Case.pdf) diagram shows the schedule |
+| *Sprint-1-UC-PB-12-Activities-and-monitoring.png* | Actors and use cases. The first version drew collection inside every page view. D-02 replaces that, and the [current version](../Diagrams/Sprint-1-UC-PB-12-Activities-and-monitoring.png) shows collection as an optional step |
 | *Smart-Time-UI-Mockups.pdf*, screens 5, 7 and 9 | The View progress button and the progress page |
 | Checkpoint 01 instruction from Sanjay, 19 December 2026 | The 16-step workflow, single source rule, D-02, D-03 and D-05 |

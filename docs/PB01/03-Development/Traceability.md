@@ -1,6 +1,6 @@
 # PB-01 requirements traceability
 
-[Requirements.md](../01-Requirements/Requirements.md) defines seven acceptance criteria (AC). The ten rules below come from the final Sprint 1 review. Paths are relative to `portal/` unless marked otherwise. Test names were checked against the source. See the [test report](../04-Testing/Developer-Test-Report.md) for the executed suite. [QA-Checks.csv](../04-Testing/QA-Checks.csv) is a separate record for independent observations.
+[Requirements.md](../01-Requirements/Requirements.md) defines seven acceptance criteria (AC). The ten rules below come from the final Sprint 1 review. Paths are relative to `portal/` unless marked otherwise. Test names were checked against the source. See the [test report](../04-Testing/Developer-Test-Report.md) for the executed suite. [The test sheet](../Test-Cases/QA-Test-Cases-PB-01-Sign-in-and-dashboards.xlsx) is a separate record for independent observations.
 
 | Rule | Acceptance link | Implementation | Automated evidence | Manual check |
 | --- | --- | --- | --- | --- |

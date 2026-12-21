@@ -19,7 +19,7 @@ The goal is to let employees decide what counts on their own draft while keeping
 
 ### Decision agenda
 
-Record each answer, reviewer, date and affected tests alongside the [BA questions](../../../PB03/01-Requirements/BA/01-Requirements-and-Rules.md). Update the [expected example](../../../PB03/01-Requirements/BA/02-Sample-Data.md), [wireframe](../../../PB03/02-Design/BA/03-Wireframe.md), [diagrams](../../../PB03/02-Design/BA/04-Diagrams.md) and [QA cases](QA/01-Test-Cases.md) together when an answer changes the flow.
+Record each answer, reviewer, date and affected tests alongside the [BA questions](../../../PB03/01-Requirements/BA/01-Requirements-and-Rules.md). Update the [expected example](../../../PB03/01-Requirements/BA/02-Sample-Data.md), [wireframe](../../../PB03/02-Design/BA/03-Wireframe.md), [diagrams](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB03/02-Design/BA/04-Diagrams.md) and [QA cases](QA/01-Test-Cases.md) together when an answer changes the flow.
 
 | Question | Why the answer matters | Work affected |
 | --- | --- | --- |

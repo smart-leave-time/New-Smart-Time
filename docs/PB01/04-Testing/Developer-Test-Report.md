@@ -46,4 +46,4 @@ python manage.py test --verbosity 2
 
 ## Evidence still needed
 
-No manual browser test was performed during Stage 07. The earlier Stage 06A guide describes developer browser checks. Those runs cannot certify the final published build. The [manual worksheet](QA-Checks.csv) remains open for independent setup, separate browser profiles, session history, restart, keyboard access, display widths and the other acceptance observations. Record the actual commit, browser version, tester, date and evidence. Keep any original defect and retest records.
+No manual browser test was performed during Stage 07. The earlier Stage 06A guide describes developer browser checks. Those runs cannot certify the final published build. The [manual worksheet](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB01/04-Testing/QA-Checks.csv) remains open for independent setup, separate browser profiles, session history, restart, keyboard access, display widths and the other acceptance observations. Record the actual commit, browser version, tester, date and evidence. Keep any original defect and retest records.

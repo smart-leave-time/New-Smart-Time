@@ -18,4 +18,4 @@
 | Recommendation and reason | |
 | Independent reviewer signature and date | |
 
-Attach the completed [manual workbook](../Manual-Testing.xlsx) and [defect log](Defect-Report-Template.xlsx). Publication and merge require separate owner authorisation.
+Attach the completed [test sheet](../../Test-Cases/QA-Test-Cases-PB-04-Submit-timesheet.xlsx) and [defect log](Defect-Report-Template.xlsx). Publication and merge require separate owner authorisation.

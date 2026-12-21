@@ -2,7 +2,7 @@
 
 Smart Time and Leave Assistance · Sprint 1 · High priority · Updated 20 December 2026
 
-PB02 suggests work. In PB03 the employee decides what counts: confirm, correct or reject a suggestion, and add missing work by hand. This is only possible in the employee's own draft week.
+PB02 suggests work. In PB03 the employee decides what counts: confirm, correct or reject a suggestion, and add missing work by hand. This is only possible in the employee's own Draft week, or in a week that the manager returned (PB05).
 
 ## Status
 
@@ -10,7 +10,7 @@ PB02 suggests work. In PB03 the employee decides what counts: confirm, correct o
 | --- | --- |
 | Backlog criteria | All three are built, see the table below |
 | Automated tests | See the [regression test report](../Sprint-1-Review/Regression-Test-Report.md) |
-| Manual QA | **Not done.** 56 scenarios in [Test-Scenarios.xlsx](04-Testing/QA-Handover/Test-Scenarios.xlsx) are ready for Nusaiba |
+| Manual QA | **Not done.** An automated browser run on 21 December 2026 passed 15 of 16 [test cases](Test-Cases/QA-Test-Cases-PB-03-Confirm-or-add-hours.xlsx), see the [evidence](Evidence/README.md). **TC-13 failed:** browser Back and a second save store a manual entry twice. Nusaiba still has to check the results |
 | Questions for the BA | D2 to D4 are still open, see [Remaining BA decisions](../Sprint-1-Review/Remaining-BA-Decisions.md) |
 
 ## The backlog criteria in the code
@@ -29,9 +29,9 @@ The weekly total is **opening hours + confirmed hours + manual hours**. Opening 
 | --- | --- |
 | Business Analyst | [Requirements](01-Requirements/Requirements.md) · [BA proposals](01-Requirements/BA/01-Requirements-and-Rules.md) · [Worked example](01-Requirements/BA/02-Sample-Data.md) |
 | Developer | [Recorded hours](03-Development/Recorded-Hours-Calculation.md) · [Known limitations](03-Development/Known-Limitations.md) · [Technical overview](03-Development/Technical-Overview.md) · [Business logic](03-Development/Business-Logic.md) · [Database design](02-Design/Database-Design.md) · [Data dictionary](03-Development/Data-Dictionary.md) · [Completion report of 15 December](04-Testing/Reports/Completion-Report.md) |
-| QA | [QA instructions](04-Testing/QA-Handover/QA-README.md) · [Acceptance criteria](04-Testing/QA-Handover/Acceptance-Criteria.md) · [Scenarios](04-Testing/QA-Handover/Test-Scenarios.xlsx) · [Expected results](04-Testing/QA-Handover/Expected-Results.xlsx) · [Manual testing workbook](04-Testing/Reports/Stage-06-Manual-Testing.xlsx) |
+| QA | [QA instructions](04-Testing/QA-Handover/QA-README.md) · [Acceptance criteria](04-Testing/QA-Handover/Acceptance-Criteria.md) · [Test cases](Test-Cases/QA-Test-Cases-PB-03-Confirm-or-add-hours.xlsx) · [Evidence](Evidence/README.md) |
 | Scrum Master | [Sprint tracker](01-Requirements/Scrum-Master/01-Sprint-Tracker.md) |
-| Diagrams | [Use case, activity and sequence](02-Design/BA/04-Diagrams.md) · [Wireframe](02-Design/BA/03-Wireframe.md) |
+| Diagrams | [Use case, activity and sequence](Diagrams/) · [Wireframe](02-Design/BA/03-Wireframe.md) |
 | Evidence | [Screenshots of Stage 05](04-Testing/Reports/Evidence/) |
 | Archive | [Early analysis](../audits/PB03/Archive/Stage-01-Technical-Analysis.md), [first plan](../audits/PB03/Archive/Stage-01-Implementation-Plan.md), [database report](../audits/PB03/Archive/Stage-02-Database-Report.md) and the original templates |
 

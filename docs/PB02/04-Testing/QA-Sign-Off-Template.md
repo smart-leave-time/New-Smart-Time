@@ -4,7 +4,7 @@ PB02 · Suggest weekly hours from sample meetings and Jira
 
 > **This form is empty on purpose. Only Nusaiba, or another person who did the testing, may fill it in.**
 
-Checks: [Manual-Testing-Checklist.xlsx](Manual-Testing-Checklist.xlsx)
+Checks: [QA-Test-Cases-PB-02-Timesheet-suggestions.xlsx](../Test-Cases/QA-Test-Cases-PB-02-Timesheet-suggestions.xlsx)
 
 ## 1. Tested version
 
