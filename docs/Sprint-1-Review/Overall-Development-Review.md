@@ -4,6 +4,8 @@ Sprint 1 review · 20 December 2026 · stories PB01 to PB04, PB11 and PB12
 
 Written for the team: the BA, the Developer, QA and the Scrum Master. It is the developer's review and is not a QA sign-off or a BA approval.
 
+> **Note, 21 December 2026:** this review was written before PB05 was completed. PB05 is now built and in `main`. See [Sprint-1-Submission](../Sprint-1-Submission/README.md) for the current version.
+
 ## 1. Summary
 
 | Question | Answer |
