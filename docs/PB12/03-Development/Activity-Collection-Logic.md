@@ -4,7 +4,7 @@ PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
 Review owner: Sanjay, Developer · v2.6 · 19 December 2026
 
-All of this is in `portal/activities.py`. The flow is drawn in the [Activity diagram](../02-Design/Activity-Diagram.pdf), sheet 2.
+All of this is in `portal/activities.py`. The flow is drawn in the [activity diagram](../Diagrams/Sprint-1-AD-PB-12-Activities-and-monitoring.png).
 
 ## 1. Who can start a collection
 

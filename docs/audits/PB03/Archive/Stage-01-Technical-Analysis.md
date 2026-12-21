@@ -13,12 +13,12 @@ PB-02 can find a suggested activity and store it once. **The database currently 
 | PB-03 inputs | All 10 original Markdown files were present as untracked files. Their Git content hashes matched the corresponding files in the stash’s untracked snapshot. A checkout of this commit alone lacks them. |
 | PB-02 Stage 07 | Missing from the working tree and this commit. The latest numbered PB-02 report present is [Stage 06](../../../PB02/04-Testing/Reports/Stage-06-Developer-Test-Report.md). The stash contains `Stage-07-Final-Study-Guide.md` and `.pdf`, 24 files in `Developer-Documents/` and 16 files in `QA-Handover/` under `docs/PB02/`. |
 | Stash inspection | One entry, `stash@{0}`, object `9382f33a2108c60591eeb4b164b5c51fdeb44fcc`, titled “On main: Backup PB02 and PB03 documents before updating branches”. Its untracked snapshot contains 42 PB-02 and 10 PB-03 files. Inspected using Git list, show, tree and hash commands. Nothing restored, dropped or applied. |
-| Other missing document | [PB-02 Requirements](../../../PB02/01-Requirements/Requirements.md) links to `PB02-UML.drawio`. It is absent here and from the stash file list. [PB02-UML.pdf](../../../PB02/02-Design/PB02-UML.pdf) is available. |
+| Other missing document | [PB-02 Requirements](../../../PB02/01-Requirements/Requirements.md) links to `PB02-UML.drawio`. It is absent here and from the stash file list. [PB02-UML.pdf](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB02/02-Design/PB02-UML.pdf) is available. |
 
 ### Preparation material reviewed
 
 - [Overview](../../../PB03/README.md) and [sprint tracker](../../../PB03/01-Requirements/Scrum-Master/01-Sprint-Tracker.md) define seven stages and roles.
-- The BA supplied [AC1–AC8 and D1–D5](../../../PB03/01-Requirements/BA/01-Requirements-and-Rules.md), [worked data](../../../PB03/01-Requirements/BA/02-Sample-Data.md), a [wireframe](../../../PB03/02-Design/BA/03-Wireframe.md) and [diagrams](../../../PB03/02-Design/BA/04-Diagrams.md).
+- The BA supplied [AC1–AC8 and D1–D5](../../../PB03/01-Requirements/BA/01-Requirements-and-Rules.md), [worked data](../../../PB03/01-Requirements/BA/02-Sample-Data.md), a [wireframe](../../../PB03/02-Design/BA/03-Wireframe.md) and [diagrams](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB03/02-Design/BA/04-Diagrams.md).
 - The developer supplied [a field mapping worksheet](Developer/01-Technical-Plan.md) and [a test report template](Developer/02-Test-Report.md).
 - QA supplied [Q01–Q18](QA/01-Test-Cases.md) and a [run and sign-off template](QA/02-Run-Log-and-Sign-Off.md). Both remain pending.
 

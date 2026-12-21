@@ -51,4 +51,4 @@ The local `db.sqlite3` SHA-256 stayed `ef4512cb8ec20f2b0a474f3e4861fe313e3b98414
 
 All 56 manual scenarios are Pending. Test on a fresh isolated QA database. The proposed daily maximum and Q17 reopening result are not current acceptance requirements. No independent test result, BA approval, deployment or merge is claimed.
 
-Use the [manual workbook](Stage-06-Manual-Testing.xlsx). Browser evidence includes the [starting desktop week](Evidence/before1366.png), [phone error](Evidence/invalid375.png) and [recorded work](Evidence/after1366.png).
+Use the [manual workbook](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB03/04-Testing/Reports/Stage-06-Manual-Testing.xlsx). Browser evidence includes the [starting desktop week](Evidence/before1366.png), [phone error](Evidence/invalid375.png) and [recorded work](Evidence/after1366.png).

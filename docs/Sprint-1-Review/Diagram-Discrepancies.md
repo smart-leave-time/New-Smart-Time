@@ -2,6 +2,8 @@
 
 Sprint 1 review · 20 December 2026
 
+> **Note, 21 December 2026:** this list describes the drawings of 20 December and was written before PB05 was completed. They were replaced by the versions in the `Diagrams` folder of each feature. The files named here are in the [Git history](https://github.com/smart-leave-time/New-Smart-Time/tree/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs).
+
 ## What was checked
 
 Every diagram and wireframe in the feature folders was compared with the code of this baseline. The text, the boxes and the direction of every arrow were read for the `.drawio` files. The PDFs and the picture files were read page by page. A reading is not a proof: a drawing can still hide a small error that nobody noticed.

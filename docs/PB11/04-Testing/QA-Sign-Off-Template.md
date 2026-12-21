@@ -4,7 +4,7 @@ PB11 · Project setup and assignments
 
 > **This form is empty on purpose. Only Nusaiba, or another person who did the testing, may fill it in.**
 
-Checks: [Manual-Testing-Checklist.xlsx](Manual-Testing-Checklist.xlsx)
+Checks: [QA-Test-Cases-PB-11-Projects-and-assignment.xlsx](../Test-Cases/QA-Test-Cases-PB-11-Projects-and-assignment.xlsx)
 
 ## 1. Tested version
 

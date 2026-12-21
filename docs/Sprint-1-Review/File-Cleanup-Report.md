@@ -66,3 +66,18 @@ About 80 Markdown files and 11 PDFs were corrected (details in `Documentation-Co
 | Is any essential file lost by PR #12 plus PR #13? | No. Renames keep content; the 53 deletions are study and viva material, archived (section 3) |
 | Is any document in two layouts? | No |
 | Do all relative links work? | Yes, checked on the final tree (`Documentation-Consistency.md`) |
+
+## Update of 21 December 2026
+
+Each feature folder now has its current files in `Diagrams`, `Test-Cases` and `Evidence`. The 59 outdated files below were removed from the active documents: 46 old use case, activity and sequence drawings and 13 old test case files. Every one of them stays in the [Git history](https://github.com/smart-leave-time/New-Smart-Time/tree/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs), and dated reports link to them there. ER diagrams, wireframes, defect registers, test reports, developer evidence and sample data were kept.
+
+| Folder | Removed files |
+| --- | --- |
+| Overall-Diagrams | `Originals/Sprint-1-Use-Case-High-Level.webp`, `Sprint-1-Use-Case.drawio` |
+| PB01 | `02-Design/Activity-Diagram.pdf`, `02-Design/Sequence-Diagram.pdf`, `02-Design/Use-Case.pdf`, `02-Design/PB01.drawio`, `02-Design/Originals/PB01AD.png`, `02-Design/Originals/PB01SD.png`, `02-Design/Originals/PB01UC.png`, `04-Testing/QA-Checks.csv` |
+| PB02 | `02-Design/PB02-UML.pdf`, `02-Design/PB02.drawio`, `02-Design/Originals/PB02AD.png`, `02-Design/Originals/PB02SD.png`, `02-Design/Originals/PB02UC.png`, `04-Testing/Manual-Testing-Checklist.xlsx` |
+| PB03 | `02-Design/BA/04-Diagrams.md`, `02-Design/PB03.drawio`, `02-Design/Originals/PB03AD.png`, `02-Design/Originals/PB03SD.png`, `02-Design/Originals/PB03UC.png`, `04-Testing/QA-Handover/Test-Scenarios.xlsx`, `04-Testing/QA-Handover/Expected-Results.xlsx`, `04-Testing/QA-Handover/Regression-Testing.xlsx`, `04-Testing/Reports/Stage-06-Manual-Testing.xlsx` |
+| PB04 | `02-Design/PB04.drawio`, `02-Design/Activity-Diagram.drawio`, `02-Design/Activity-Diagram.pdf`, `02-Design/Sequence-Diagram.drawio`, `02-Design/Sequence-Diagram.pdf`, `02-Design/Use-Case.drawio`, `02-Design/Use-Case.pdf`, `02-Design/Originals/PB04AD.png`, `02-Design/Originals/PB04SD.png`, `02-Design/Originals/PB04UC.png`, `04-Testing/Manual-Testing.xlsx`, `04-Testing/QA-Handover/Test-Scenarios.xlsx` |
+| PB05 | `02-Design/PB05.drawio`, `02-Design/Activity-Diagram.drawio`, `02-Design/Sequence-Diagram.drawio`, `02-Design/Use-Case.drawio`, `02-Design/Originals/PB05UC.png`, `04-Testing/Manual-Testing.xlsx`, `04-Testing/Test-Scenarios.xlsx` |
+| PB11 | `02-Design/PB11.drawio`, `02-Design/Originals/PB11AD.png`, `02-Design/Originals/PB11SD.png`, `02-Design/Originals/PB11UC.png`, `04-Testing/Manual-Testing-Checklist.xlsx` |
+| PB12 | `02-Design/PB12.drawio`, `02-Design/Activity-Diagram.drawio`, `02-Design/Activity-Diagram.pdf`, `02-Design/Sequence-Diagram.drawio`, `02-Design/Sequence-Diagram.pdf`, `02-Design/Use-Case.drawio`, `02-Design/Use-Case.pdf`, `02-Design/Originals/PB12UC.png`, `04-Testing/Manual-Testing-Checklist.xlsx`, `04-Testing/Test-Cases.xlsx` |

@@ -12,7 +12,7 @@ PB12 collects commits, Jira work, meetings and test runs from sample data. Each 
 | GitHub | Merged into `main` with pull request 10 on 19 December 2026 |
 | Last corrections | 20 December 2026: the open points R04, R05 and R10 of the last review. See [Implementation notes](03-Development/Implementation-Notes.md), section 10 |
 | Automated tests and browser checks | See the [regression test report](../Sprint-1-Review/Regression-Test-Report.md) |
-| Manual QA | **Not done.** 26 checks are ready for Nusaiba |
+| Manual QA | **Not done.** An automated browser run on 21 December 2026 passed 24 of 24 [test cases](Test-Cases/QA-Test-Cases-PB-12-Activities-and-monitoring.xlsx), see the [evidence](Evidence/README.md). Nusaiba still has to check it |
 | BA confirmation | **Open.** D-01, D-04 and D-06 through D-12. [Decision list](01-Requirements/Requirements.md) |
 | Independent review | Only the first version was reviewed independently. The later reviews were made with the AI tool that wrote most of the code |
 | Known limitations | Session messages (F05) and a database that stays locked (F07). See [Implementation notes](03-Development/Implementation-Notes.md), section 7 |
@@ -32,9 +32,9 @@ PB12 collects commits, Jira work, meetings and test runs from sample data. Each 
 
 | You are | Read first | Then |
 | --- | --- | --- |
-| Warun, Business Analyst | [Requirements](01-Requirements/Requirements.pdf), section 22 | [Business rules](01-Requirements/Business-Rules.pdf), [Activity diagram](02-Design/Activity-Diagram.pdf) |
+| Warun, Business Analyst | [Requirements](01-Requirements/Requirements.pdf), section 22 | [Business rules](01-Requirements/Business-Rules.pdf), [Activity diagram](Diagrams/Sprint-1-AD-PB-12-Activities-and-monitoring.png) |
 | Sanjay, Developer | [Implementation notes](03-Development/Implementation-Notes.md) | [Developer test report](04-Testing/Developer-Test-Report.md) |
-| Nusaiba, QA | [QA handover](04-Testing/QA-Handover.pdf) | [Manual testing checklist](04-Testing/Manual-Testing-Checklist.xlsx) |
+| Nusaiba, QA | [QA handover](04-Testing/QA-Handover.pdf) | [Test cases](Test-Cases/QA-Test-Cases-PB-12-Activities-and-monitoring.xlsx) |
 | Miyashi, Scrum Master | [Definition of Done](01-Requirements/04-Scrum-Master/Definition-of-Done.pdf) | [Risk and impediment register](01-Requirements/04-Scrum-Master/Risk-and-Impediment-Register.xlsx) |
 | Reviewer or lecturer | [Final verification report](04-Testing/Final-Verification-Report.md) | [Technical design](02-Design/Technical-Design.pdf) |
 
@@ -91,13 +91,18 @@ To collect every 15 minutes, follow the [Scheduling guide](03-Development/Schedu
 
 | Folder or file | Contents |
 | --- | --- |
+| [Diagrams](Diagrams/) | Use case, activity and sequence diagram |
+| [Test-Cases](Test-Cases/) | The 24 test cases with their results |
+| [Evidence](Evidence/README.md) | Screenshots for each test case |
 | [01-Requirements](01-Requirements/) | Requirements, stories, rules, access, sample data |
 | [03-Development](03-Development/) | Design, database, logic, scheduling, tests, reports, Git history |
-| [04-Testing](04-Testing/) | Test plan, cases, traceability, execution, checklist, defects, sign-off form, [task for the next independent review](04-Testing/Independent-Reassessment-Brief.md) |
+| [04-Testing](04-Testing/) | Test plan, traceability, execution, defects, sign-off form, [task for the next independent review](04-Testing/Independent-Reassessment-Brief.md) |
 | [Scrum Master](01-Requirements/04-Scrum-Master/) | Backlog extract, tasks, Ready, Done, risks, review, retrospective |
-| [02-Design](02-Design/) | Use case, activity, sequence, ER diagram and wireframes, as `.drawio` and PDF |
-| [Evidence](04-Testing/Evidence/screenshots/) | Original test output and screenshots |
+| [02-Design](02-Design/) | ER diagram, wireframes, database and technical design |
+| [Developer evidence](04-Testing/Evidence/screenshots/) | Original test output and screenshots |
 
 **These documents describe 19 December 2026 and were not changed afterwards:** the developer test report, the documentation consistency report, the AI use log, all QA reports and workbooks, and the Scrum Master documents. Where they say that R04, R05 and R10 are known limitations, that 476 tests exist or that the branch is not merged, read it as the state of that day. The final verification report, the development progress, the Git history and the review brief say this at the top.
+
+The reports of 19 December use the test numbers of the [test cases](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB12/04-Testing/Test-Cases.xlsx) and the [checklist](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB12/04-Testing/Manual-Testing-Checklist.xlsx) of that day. Both are in the Git history.
 
 Edit the `.md`, `.drawio` and `.xlsx` files. The PDFs are made from them.

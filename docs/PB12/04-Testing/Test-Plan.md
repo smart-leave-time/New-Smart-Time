@@ -29,7 +29,7 @@ Show that the three backlog criteria are met, that draft timesheets stay private
 | Deliberate faults in copies of the code | Developer | Script | 45 of 52 noticed. Seven rules have no test of their own (R10) |
 | Browser checks | Developer | Chrome, and Edge for the version before the last corrections | Passed at the tested widths |
 | Sample data check | Developer | Separate calculation | Done, all equal |
-| Manual functional tests | QA | [Checklist](Manual-Testing-Checklist.xlsx), 26 checks | **Open** |
+| Manual functional tests | QA | [Checklist](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB12/04-Testing/Manual-Testing-Checklist.xlsx), 26 checks | **Open** |
 | Other browsers, real phone, screen reader | QA | By hand | **Open** |
 | Acceptance | BA and QA | Backlog criteria | **Open** |
 

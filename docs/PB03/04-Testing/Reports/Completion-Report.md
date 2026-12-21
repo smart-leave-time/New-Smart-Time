@@ -31,7 +31,7 @@ Zero failures, errors or skips in both full runs. The Stage 06 full run also pas
 
 Detailed evidence is in [development progress](Development-Progress.md) and the [developer report](Stage-06-Developer-Test-Report.md). Headless Chrome 159.0.8154.59 ran on isolated in-memory SQLite. Initial, invalid and saved screens passed the measured layout checks at 375, 768, 1024, 1366 and 1440 px. The run covered keyboard cancellation, confirmation, an edited project and duration, rejection, validation, manual work, two reloads, logout, re-login without JavaScript, saved details, dashboard, historical hours and manager denial. See the [initial draft](Evidence/before1366.png), [validation on a phone](Evidence/invalid375.png) and [saved week](Evidence/after1366.png). No physical-device, screen-reader or additional-browser result is claimed.
 
-The [manual workbook](Stage-06-Manual-Testing.xlsx) has 56 cases, dropdowns, automatic totals, a run log and defect tracking. All remain Pending. The independent [QA cases](../QA-Handover/Test-Scenarios.xlsx) and [regression subset](../QA-Handover/Regression-Testing.xlsx) reuse the same IDs. They are not additional unique tests. Workbooks were reopened and checked programmatically. Desktop Excel interaction was not tested.
+The [manual workbook](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB03/04-Testing/Reports/Stage-06-Manual-Testing.xlsx) has 56 cases, dropdowns, automatic totals, a run log and defect tracking. All remain Pending. The independent [QA cases](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB03/04-Testing/QA-Handover/Test-Scenarios.xlsx) and [regression subset](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB03/04-Testing/QA-Handover/Regression-Testing.xlsx) reuse the same IDs. They are not additional unique tests. Workbooks were reopened and checked programmatically. Desktop Excel interaction was not tested.
 
 ## Database, ownership and limitations
 
@@ -58,7 +58,7 @@ Open [the local site](http://127.0.0.1:8000/). Stop with Ctrl+C.
 2. Confirm MT01 for 0.50. Edit Monday JT01 to Internal and 2.50, then Save and confirm. Verify the original Portal and 3.00 and unchanged Friday JT01.
 3. Reject JT02. The week stays at 3.00. Add work on 8 December for Portal. Try zero first, then save 1.25. Expect 4.25 recorded, Monday 3.00 and Tuesday 1.25.
 4. Refresh, Load Week twice and sign out and back in. Verify four saved rows, the 4.25 detail and 12.25 across E01’s sample weeks. M01 still sees only 10.00 of pending reviews.
-5. In a separate TS04 check, the draft begins at 2.00. Add 1.25 once to see 3.25. Its original 2.00 stays weekly only. Use [expected results](../QA-Handover/Expected-Results.xlsx), [sample data](../QA-Handover/Sample-Data.xlsx) and the [defect template](../QA-Handover/Defect-Report-Template.xlsx).
+5. In a separate TS04 check, the draft begins at 2.00. Add 1.25 once to see 3.25. Its original 2.00 stays weekly only. Use [expected results](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB03/04-Testing/QA-Handover/Expected-Results.xlsx), [sample data](../QA-Handover/Sample-Data.xlsx) and the [defect template](../QA-Handover/Defect-Report-Template.xlsx).
 
 ## Handover and version control
 
@@ -135,14 +135,14 @@ The following lists use paths from the repository root. The Stage 02 guide pair 
 - [docs/PB03/04-Testing/QA-Handover/Acceptance-Criteria.md](../QA-Handover/Acceptance-Criteria.md)
 - [docs/PB03/04-Testing/QA-Handover/Business-Rules.md](../QA-Handover/Business-Rules.md)
 - [docs/PB03/04-Testing/QA-Handover/Defect-Report-Template.xlsx](../QA-Handover/Defect-Report-Template.xlsx)
-- [docs/PB03/04-Testing/QA-Handover/Expected-Results.xlsx](../QA-Handover/Expected-Results.xlsx)
+- [docs/PB03/04-Testing/QA-Handover/Expected-Results.xlsx](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB03/04-Testing/QA-Handover/Expected-Results.xlsx)
 - [docs/PB03/04-Testing/QA-Handover/Functional-Requirements.md](../QA-Handover/Functional-Requirements.md)
 - [docs/PB03/04-Testing/QA-Handover/QA-README.md](../QA-Handover/QA-README.md)
 - [docs/PB03/04-Testing/QA-Handover/QA-Sign-Off-Template.md](../QA-Handover/QA-Sign-Off-Template.md)
-- [docs/PB03/04-Testing/QA-Handover/Regression-Testing.xlsx](../QA-Handover/Regression-Testing.xlsx)
+- [docs/PB03/04-Testing/QA-Handover/Regression-Testing.xlsx](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB03/04-Testing/QA-Handover/Regression-Testing.xlsx)
 - [docs/PB03/04-Testing/QA-Handover/Sample-Data.xlsx](../QA-Handover/Sample-Data.xlsx)
 - [docs/PB03/04-Testing/QA-Handover/Test-Environment-Setup.md](../QA-Handover/Test-Environment-Setup.md)
-- [docs/PB03/04-Testing/QA-Handover/Test-Scenarios.xlsx](../QA-Handover/Test-Scenarios.xlsx)
+- [docs/PB03/04-Testing/QA-Handover/Test-Scenarios.xlsx](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB03/04-Testing/QA-Handover/Test-Scenarios.xlsx)
 - docs/PB03/05-Study-Materials/Markdown/Stage-03-Suggestion-Decisions-Guide.md
 - docs/PB03/05-Study-Materials/Stage-03-Suggestion-Decisions-Guide.pdf
 - docs/PB03/05-Study-Materials/Markdown/Stage-04-Manual-Entries-Guide.md
@@ -150,7 +150,7 @@ The following lists use paths from the repository root. The Stage 02 guide pair 
 - docs/PB03/05-Study-Materials/Markdown/Stage-05-Frontend-Integration-Guide.md
 - docs/PB03/05-Study-Materials/Stage-05-Frontend-Integration-Guide.pdf
 - [docs/PB03/04-Testing/Reports/Stage-06-Developer-Test-Report.md](Stage-06-Developer-Test-Report.md)
-- [docs/PB03/04-Testing/Reports/Stage-06-Manual-Testing.xlsx](Stage-06-Manual-Testing.xlsx)
+- [docs/PB03/04-Testing/Reports/Stage-06-Manual-Testing.xlsx](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB03/04-Testing/Reports/Stage-06-Manual-Testing.xlsx)
 - docs/PB03/05-Study-Materials/Markdown/Stage-06-Testing-Guide.md
 - docs/PB03/05-Study-Materials/Stage-06-Testing-Guide.pdf
 - docs/PB03/05-Study-Materials/Markdown/Stage-07-Final-Study-Guide.md

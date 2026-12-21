@@ -165,8 +165,8 @@ If a page shows a long error with settings, `DJANGO_DEBUG` is not 0. Turn the si
 ## 9. Hand over to QA
 
 - Give QA the address, the commit ID and the passwords by a private channel.
-- QA follows the checklists in each feature's `04-Testing` folder: [PB01](../PB01/04-Testing/), [PB02](../PB02/04-Testing/), [PB03](../PB03/04-Testing/), [PB04](../PB04/04-Testing/), [PB05](../PB05/04-Testing/), [PB11](../PB11/04-Testing/) and [PB12](../PB12/04-Testing/).
-- Testers fill in their own results and the sign-off forms. The checklists say "Not executed" until then, and a deployment does not change that.
+- QA follows the test sheets in each feature's `Test-Cases` folder: [PB01](../PB01/Test-Cases/), [PB02](../PB02/Test-Cases/), [PB03](../PB03/Test-Cases/), [PB04](../PB04/Test-Cases/), [PB05](../PB05/Test-Cases/), [PB11](../PB11/Test-Cases/) and [PB12](../PB12/Test-Cases/). The sign-off forms are in `04-Testing`.
+- Testers fill in their own results and the sign-off forms. The results already in the test sheets come from an automated browser run and are not a QA result. A deployment does not change that.
 - Sample dates are in December 2026. The checks that depend on "this week" or "yesterday" need the real date of the test day.
 - To start a test again from clean data, follow section 10 and make a new database.
 

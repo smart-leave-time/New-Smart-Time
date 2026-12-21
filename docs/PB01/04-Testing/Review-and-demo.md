@@ -33,7 +33,7 @@ At intake there were no tracked modifications. The eleven supplied files in this
 
 - [ ] Sanjay reviews the documentation changes and completes the personal decisions in AI-Use-Log.csv. Confirm lecturer disclosure expectations.
 - [ ] Agree on one revision, publish it through the team process and record the full SHA and pull request link. Check for an existing request before opening another.
-- [ ] Nusaiba installs the published revision in a fresh checkout and records the actual outcomes in [QA-Checks.csv](../04-Testing/QA-Checks.csv). Attach screenshots using fictional data only. Record open defects and retests.
+- [ ] Nusaiba installs the published revision in a fresh checkout and records the actual outcomes in [the test sheet](../Test-Cases/QA-Test-Cases-PB-01-Sign-in-and-dashboards.xlsx). Attach screenshots using fictional data only. Record open defects and retests.
 - [ ] Warun confirms the seven acceptance criteria. Miyashi records the decision, build and evidence in Jira and coordinates the demonstration.
 
 Suggested Jira update follows.

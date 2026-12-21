@@ -1,6 +1,6 @@
 # Functional requirements
 
-The user reviews one Monday–Sunday week. Use the cases in Test-Scenarios.xlsx. Each R number maps to the original PB-03 requirement. P01–P07 are an ordered example.
+The user reviews one Monday–Sunday week. Use the cases in [the test sheet](../../Test-Cases/QA-Test-Cases-PB-03-Confirm-or-add-hours.xlsx). The manual case numbers below belong to the [scenarios of 15 December 2026](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB03/04-Testing/QA-Handover/Test-Scenarios.xlsx). Each R number maps to the original PB-03 requirement. P01–P07 are an ordered example.
 
 | ID | Employee result | Criteria | Implementation and test evidence | Manual cases |
 | --- | --- | --- | --- | --- |
