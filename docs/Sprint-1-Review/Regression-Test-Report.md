@@ -1,5 +1,8 @@
 # Regression test report
 
+> **Manual QA update · 22 December 2026**  
+> Nusaiba (QA) manually tested all 158 Sprint 1 cases across seven features. **157 passed and 1 failed.** See the [team summary](../README.md#manual-qa). The original review below records the status at the time of review. Formal sign-off remains separate.
+
 Sprint 1 review · 20 December 2026 · developer evidence, not a QA sign-off
 
 This is the only document that holds the current test numbers. Other documents link here.
@@ -120,7 +123,7 @@ A script drove a real browser against a copy of the project (the sample accounts
 
 Each page was also checked for sideways scrolling from 320 to 1366 pixels wide. After each run `check_records` reported "No differences found".
 
-These checks are the developer's. They do not replace the manual QA workbooks, which are still "Not run".
+These checks are the developer's. They do not replace the manual QA workbooks, which were pending at the time of this developer review.
 
 ## 8. Documents
 
@@ -135,4 +138,4 @@ These checks are the developer's. They do not replace the manual QA workbooks, w
 - Real Jira and calendar tools: the project uses sample data only.
 - A multi-user load: the retry for "database is locked" is tested with a simulated lock, not with a crowd.
 - Safari and Firefox.
-- Manual QA: the QA workbooks were not run.
+- Manual QA was outside this developer run. See the update above.

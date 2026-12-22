@@ -1,5 +1,8 @@
 # Documentation consistency review
 
+> **Manual QA update · 22 December 2026**  
+> Nusaiba (QA) manually tested all 158 Sprint 1 cases across seven features. **157 passed and 1 failed.** See the [team summary](../README.md#manual-qa). The original review below records the status at the time of review. Formal sign-off remains separate.
+
 Sprint 1 review · 20 December 2026 · branch `docs/sprint1-corrections`, built on the merge of PR #12 and PR #13
 
 ## 1. Method

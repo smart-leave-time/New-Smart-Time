@@ -11,7 +11,7 @@ Managers create projects, link tools and assign employees and tasks. Employees s
 | Backlog criteria | All three are built, see the table below |
 | Last corrections | 20 December 2026: an inactive member receives no new tasks, and Load Jira tasks needs the project ID as well as the name. **The BA has not confirmed this reading of AC3, AC4 and AC10.** The approved wording is unchanged, see [the open decisions](01-Requirements/Requirements.md#open-decisions-for-the-ba-20-december-2026) |
 | Automated tests | See the [regression test report](../Sprint-1-Review/Regression-Test-Report.md) |
-| Manual QA | **Not done** for the current version. An automated browser run on 21 December 2026 passed 41 of 41 [test cases](Test-Cases/QA-Test-Cases-PB-11-Projects-and-assignment.xlsx), see the [evidence](Evidence/README.md). Nusaiba still has to check it. The QA workbooks in the archive describe the version of 17 December |
+| Manual QA | Nusaiba (QA) manually tested all 41 [test cases](Test-Cases/QA-Test-Cases-PB-11-Projects-and-assignment.xlsx) for this feature. See the [Sprint 1 manual results](../README.md#manual-qa). [Browser run evidence](Evidence/README.md). |
 | Questions for the BA | See [Remaining BA decisions](../Sprint-1-Review/Remaining-BA-Decisions.md) |
 
 ## The backlog criteria in the code

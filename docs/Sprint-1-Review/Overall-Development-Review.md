@@ -1,5 +1,8 @@
 # Overall development review of Sprint 1
 
+> **Manual QA update · 22 December 2026**  
+> Nusaiba (QA) manually tested all 158 Sprint 1 cases across seven features. **157 passed and 1 failed.** See the [team summary](../README.md#manual-qa). The original review below records the status at the time of review. Formal sign-off remains separate.
+
 Sprint 1 review · 20 December 2026 · stories PB01 to PB04, PB11 and PB12
 
 Written for the team: the BA, the Developer, QA and the Scrum Master. It is the developer's review and is not a QA sign-off or a BA approval.
@@ -61,7 +64,7 @@ Two other items are changes of scope, not defects: the leave data (section 1) an
 | --- | --- | --- |
 | The BA has not confirmed the wording of PB11 AC3, AC4 and AC10 | The code may have to be relaxed to the approved reading | Ask the BA (D1 to D3 in `Remaining-BA-Decisions.md`) |
 | The leave data scope is not decided | The Sprint 2 branch cannot be merged | Ask the BA and the Product Owner (S1 to S4) |
-| No QA sign-off exists | The sprint cannot be called accepted | QA runs the handover and signs, or states that it was not run |
+| No QA sign-off exists | The sprint cannot be called accepted | QA records the failed case and reviews the results for sign-off |
 | Study materials leave the repository with PR #13 | They exist only in the archive outside the repository | Keep the archive (see `File-Cleanup-Report.md`) |
 | PB05 needs a second submission event per week | Migration 0008 allows one | PB05 needs its own migration and BA answers P5-1 to P5-4 |
 | The 15-minute collection is a command, not a scheduled task | Nothing collects automatically | Decide and approve before registering one |

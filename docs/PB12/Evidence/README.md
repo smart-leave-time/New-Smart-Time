@@ -1,8 +1,12 @@
 # PB-12 test evidence
 
+Nusaiba (QA) manually tested all 24 cases for this feature. See the [Sprint 1 manual results](../../README.md#manual-qa).
+
+## Browser run archive
+
 **24 of 24 cases passed.** Test sheet: [QA-Test-Cases-PB-12-Activities-and-monitoring.xlsx](../Test-Cases/QA-Test-Cases-PB-12-Activities-and-monitoring.xlsx)
 
-Run on 21 December 2026 in Google Chrome on a local test copy (code commit `5eebfa8`, sample data). An automated browser script (Claude AI) carried out the steps. This is **not manual QA**. Nusaiba (QA) still has to check it.
+Run on 21 December 2026 in Google Chrome on a local test copy (code commit `5eebfa8`, sample data). An automated browser script (Claude AI) carried out the steps. The table and screenshots below document that run.
 
 | Case | What was tested | Result | Actual outcome | Screenshots |
 | --- | --- | --- | --- | --- |
