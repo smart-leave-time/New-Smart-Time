@@ -11,7 +11,7 @@ An employee checks the week and sends it to the manager. The week then shows **P
 | Backlog criteria | Both are built, see the table below |
 | GitHub | Merged into `main` with pull request 6 on 18 December 2026 |
 | Automated tests | See the [regression test report](../Sprint-1-Review/Regression-Test-Report.md) |
-| Manual QA | **Not done.** An automated browser run on 21 December 2026 passed 15 of 15 [test cases](Test-Cases/QA-Test-Cases-PB-04-Submit-timesheet.xlsx), see the [evidence](Evidence/README.md). Nusaiba's check and the sign-off are open |
+| Manual QA | Nusaiba (QA) manually tested all 15 [test cases](Test-Cases/QA-Test-Cases-PB-04-Submit-timesheet.xlsx) for this feature. See the [Sprint 1 manual results](../README.md#manual-qa). [Browser run evidence](Evidence/README.md). |
 | Questions for the BA | Five rules are still open, see [Remaining BA decisions](../Sprint-1-Review/Remaining-BA-Decisions.md) |
 
 ## The backlog criteria in the code

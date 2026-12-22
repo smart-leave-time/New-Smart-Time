@@ -2,7 +2,7 @@
 
 [Run the portal](../README.md) · [Overall use case](Overall-Diagrams/Sprint-1-Use-Case-High-Level.png) · [Diagram notes](Overall-Diagrams/README.md)
 
-Updated 21 December 2026.
+Updated 22 December 2026.
 
 ## Start here
 
@@ -21,11 +21,15 @@ Updated 21 December 2026.
 | See the developer's own test evidence | [Developer self-testing](Sprint-1-Review/Developer-Self-Testing.xlsx) |
 | Read the independent review of the six features | [Six-feature independent review](audits/Six-Feature-Independent-Review.md) |
 
+## Manual QA
+
+Nusaiba (QA) manually tested all 158 Sprint 1 cases across seven features. **157 passed and 1 failed.** The team confirmed these totals. The failed manual case ID and formal sign-off are unrecorded.
+
 ## The features
 
 Every feature folder has its current diagrams, test cases and evidence at the top.
 
-| Feature | Jira | Diagrams | Test cases | Automated run | Evidence | More |
+| Feature | Jira | Diagrams | Test cases | Browser run passes | Evidence | More |
 | --- | --- | --- | --- | ---: | --- | --- |
 | [PB01](PB01/README.md) Sign-in and accounts | [MPMT-6](https://surge-global-team.atlassian.net/browse/MPMT-6) | [3 diagrams](PB01/Diagrams/) | [22 cases](PB01/Test-Cases/) | 22 of 22 | [26 screenshots](PB01/Evidence/README.md) | [Requirements](PB01/01-Requirements/) · [Code notes](PB01/03-Development/) · [Developer testing](PB01/04-Testing/) |
 | [PB02](PB02/README.md) Timesheet suggestions | [MPMT-8](https://surge-global-team.atlassian.net/browse/MPMT-8) | [3 diagrams](PB02/Diagrams/) | [15 cases](PB02/Test-Cases/) | 15 of 15 | [16 screenshots](PB02/Evidence/README.md) | [Requirements](PB02/01-Requirements/) · [Code notes](PB02/03-Development/) · [Developer testing](PB02/04-Testing/) |
@@ -35,13 +39,13 @@ Every feature folder has its current diagrams, test cases and evidence at the to
 | [PB11](PB11/README.md) Project setup and assignments | [MPMT-56](https://surge-global-team.atlassian.net/browse/MPMT-56) | [3 diagrams](PB11/Diagrams/) | [41 cases](PB11/Test-Cases/) | 41 of 41 | [51 screenshots](PB11/Evidence/README.md) | [Requirements](PB11/01-Requirements/) · [Code notes](PB11/03-Development/) · [Developer testing](PB11/04-Testing/) |
 | [PB12](PB12/README.md) Project progress tracking | [MPMT-57](https://surge-global-team.atlassian.net/browse/MPMT-57) | [3 diagrams](PB12/Diagrams/) | [24 cases](PB12/Test-Cases/) | 24 of 24 | [40 screenshots](PB12/Evidence/README.md) | [Requirements](PB12/01-Requirements/) · [Code notes](PB12/03-Development/) · [Developer testing](PB12/04-Testing/) |
 
-All seven Sprint 1 features are implemented, which means built and tested by the developer. It does not mean that the BA accepted them or that QA signed them off. Manual QA is still open for every feature.
+The table links to the separate browser run. Formal QA sign-off and BA acceptance remain separate from test execution.
 
-## Test results
+## Browser run archive
 
-All 158 cases were run on 21 December 2026 in Google Chrome on a local test copy (code commit `5eebfa8`, sample data): **157 passed and 1 failed**. An automated browser script (Claude AI) carried out the steps. **This is not manual QA and not a sign-off.** Nusaiba (QA) still has to check the results.
+All 158 cases were run on 21 December 2026 in Google Chrome on a local test copy (code commit `5eebfa8`, sample data): **157 passed and 1 failed**. The screenshots and case-level outcomes come from this automated run (Claude AI).
 
-**Known issue, PB03 / TC-13:** after a manual entry is saved, pressing the browser's Back button and selecting Save entry again stores the entry a second time (5.50 recorded hours instead of 4.25). A double click on Save entry stores it only once. See [the screenshot](PB03/Evidence/PB-03-TC-13a.jpg). It is not fixed yet.
+**Browser run failure, PB03 / TC-13:** after a manual entry is saved, pressing the browser's Back button and selecting Save entry again stores the entry a second time (5.50 recorded hours instead of 4.25). A double click on Save entry stores it only once. See [the screenshot](PB03/Evidence/PB-03-TC-13a.jpg). [PR #23](https://github.com/smart-leave-time/New-Smart-Time/pull/23) fixed the duplicate save. A manual retest has yet to be documented.
 
 ## Proposed scope · awaiting review
 

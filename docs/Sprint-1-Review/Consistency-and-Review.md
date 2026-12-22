@@ -1,5 +1,8 @@
 # Sprint 1 consistency and review addendum
 
+> **Manual QA update · 22 December 2026**  
+> Nusaiba (QA) manually tested all 158 Sprint 1 cases across seven features. **157 passed and 1 failed.** See the [team summary](../README.md#manual-qa). The original review below records the status at the time of review. Formal sign-off remains separate.
+
 21 December 2026 · Code baseline `5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d` · Current Jira acceptance criteria checked directly for seven stories.
 
 This note accompanies the supplied QA workbooks and diagram PNGs. Where an exported drawing is simplified, use the as-built clarification below. It does not change the Jira acceptance criteria or certify BA/independent QA approval. No application code or deployed database was changed for this sync. The previously supplied final main-branch development review reported 580 automated tests and 35 browser checkpoints passing at its reviewed baseline; these are reported developer results, not a new execution of the 158 manual QA cases. **Update, later on 21 December 2026:** the seven workbooks in the `Test-Cases` folder of each feature now hold the results of an automated browser run, 157 of 158 passed. PB-03 / TC-13 failed: browser Back followed by a second save stores a manual entry twice. See [Test results](../README.md#test-results). Manual QA is still open.
