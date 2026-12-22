@@ -47,6 +47,19 @@ class ManualTests(WeekCase):
         self.assertEqual(self.sheet.manual_entries.get().hours, Decimal("1.25"))
         self.total("1.25")
 
+    def test_back_to_same_add_work_address_does_not_save_twice(self):
+        page = self.client.get(self.week, {"date": self.monday})
+        add_url = reverse("portal:my_timesheet", query={
+            "date": self.monday.isoformat(), "add": page.context["new_save_id"],
+        })
+        self.assertContains(page, f'href="{add_url.replace("&", "&amp;")}#entry-editor"')
+        for _ in range(2):
+            form_page = self.client.get(add_url)
+            page = self.add(save_id=form_page.context["entry_form"]["save_id"].value())
+        self.assertEqual(self.sheet.manual_entries.count(), 1)
+        self.total("1.25")
+        self.assertContains(page, "This manual entry was already saved.")
+
     def test_two_intended_entries_and_multiple_suggestions(self):
         self.act(self.row("MT01"))
         self.act(self.task)

@@ -1,7 +1,7 @@
 <section class="panel recorded-work" id="recorded" aria-labelledby="work-title">
     <div class="work-header">
         <h2 id="work-title">Recorded by day</h2>
-        <a class="back" href="{{ week_url }}?date={{ week_start.isoformat }}&amp;add=1#entry-editor">+ Add work</a>
+        <a class="back" href="{{ week_url }}?date={{ week_start.isoformat }}&amp;add={{ new_save_id }}#entry-editor">+ Add work</a>
     </div>
     <dl class="day-totals">
         {% for day in days %}
