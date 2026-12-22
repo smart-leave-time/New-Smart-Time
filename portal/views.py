@@ -4,7 +4,7 @@ from decimal import Decimal
 from functools import wraps
 from random import uniform
 from time import sleep
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from django.contrib import messages
 from django.contrib.auth import login, logout
@@ -298,11 +298,20 @@ def my_timesheet(request):
     return week_page(request, form, load=request.method == "POST")
 
 
+def form_save_id(query):
+    """Keep one save ID per Add work link, so Back cannot save twice (TC-13)."""
+    try:
+        return UUID(query.get("add", ""))
+    except ValueError:
+        return uuid4()
+
+
 def draft_context(sheet, query, entry_form, edit_id):
     context = week_summary(sheet)
+    context["new_save_id"] = uuid4()
     selected_row = str(edit_id or query.get("edit", ""))
     if isinstance(entry_form, ManualEntryForm) or (entry_form is None and "add" in query):
-        context["entry_form"] = entry_form or ManualEntryForm(sheet)
+        context["entry_form"] = entry_form or ManualEntryForm(sheet, initial={"save_id": form_save_id(query)})
         selected_row = ""
     for day in context["days"]:
         for row in day["reviewed"]:
