@@ -1,6 +1,8 @@
 # PB-12 test evidence
 
-Nusaiba (QA) manually tested all 24 cases for this feature. See the [Sprint 1 manual results](../../README.md#manual-qa).
+## Manual testing
+
+**Nusaiba (QA)** manually tested all 24 cases for this feature. See the [Sprint 1 manual results](../../README.md#manual-qa).
 
 ## Browser run archive
 

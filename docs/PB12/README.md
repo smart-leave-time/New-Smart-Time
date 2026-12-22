@@ -11,8 +11,8 @@ PB12 collects commits, Jira work, meetings and test runs from sample data. Each 
 | Backlog criteria | All three are built with sample data, see the table below. The meaning of “overdue items” waits for the BA (D-12) |
 | GitHub | Merged into `main` with pull request 10 on 19 December 2026 |
 | Last corrections | 20 December 2026: the open points R04, R05 and R10 of the last review. See [Implementation notes](03-Development/Implementation-Notes.md), section 10 |
+| Manual QA | **Nusaiba (QA)** manually tested all 24 [test cases](Test-Cases/QA-Test-Cases-PB-12-Activities-and-monitoring.xlsx) for this feature. See the [Sprint 1 manual results](../README.md#manual-qa). [Browser run evidence](Evidence/README.md). |
 | Automated tests and browser checks | See the [regression test report](../Sprint-1-Review/Regression-Test-Report.md) |
-| Manual QA | Nusaiba (QA) manually tested all 24 [test cases](Test-Cases/QA-Test-Cases-PB-12-Activities-and-monitoring.xlsx) for this feature. See the [Sprint 1 manual results](../README.md#manual-qa). [Browser run evidence](Evidence/README.md). |
 | BA confirmation | **Open.** D-01, D-04 and D-06 through D-12. [Decision list](01-Requirements/Requirements.md) |
 | Independent review | Only the first version was reviewed independently. The later reviews were made with the AI tool that wrote most of the code |
 | Known limitations | Session messages (F05) and a database that stays locked (F07). See [Implementation notes](03-Development/Implementation-Notes.md), section 7 |

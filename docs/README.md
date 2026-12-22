@@ -4,6 +4,16 @@
 
 Updated 22 December 2026.
 
+## Manual QA
+
+**Nusaiba (QA) manually ran all 158 Sprint 1 test cases across seven features.**
+
+| Tested by | Method | Cases run | Passed | Failed |
+| --- | --- | ---: | ---: | ---: |
+| Nusaiba | Manual testing | 158 | 157 | 1 |
+
+The team confirmed these totals. The manual record does not identify the failed case or include formal sign-off. The [feature table](#the-features) links to the test sheets. Its pass counts and screenshots come from the [separate automated browser run](#browser-run-archive).
+
 ## Start here
 
 | You want to … | Open |
@@ -21,15 +31,11 @@ Updated 22 December 2026.
 | See the developer's own test evidence | [Developer self-testing](Sprint-1-Review/Developer-Self-Testing.xlsx) |
 | Read the independent review of the six features | [Six-feature independent review](audits/Six-Feature-Independent-Review.md) |
 
-## Manual QA
-
-Nusaiba (QA) manually tested all 158 Sprint 1 cases across seven features. **157 passed and 1 failed.** The team confirmed these totals. The failed manual case ID and formal sign-off are unrecorded.
-
 ## The features
 
 Every feature folder has its current diagrams, test cases and evidence at the top.
 
-| Feature | Jira | Diagrams | Test cases | Browser run passes | Evidence | More |
+| Feature | Jira | Diagrams | Test cases | Browser run passes | Browser evidence | More |
 | --- | --- | --- | --- | ---: | --- | --- |
 | [PB01](PB01/README.md) Sign-in and accounts | [MPMT-6](https://surge-global-team.atlassian.net/browse/MPMT-6) | [3 diagrams](PB01/Diagrams/) | [22 cases](PB01/Test-Cases/) | 22 of 22 | [26 screenshots](PB01/Evidence/README.md) | [Requirements](PB01/01-Requirements/) · [Code notes](PB01/03-Development/) · [Developer testing](PB01/04-Testing/) |
 | [PB02](PB02/README.md) Timesheet suggestions | [MPMT-8](https://surge-global-team.atlassian.net/browse/MPMT-8) | [3 diagrams](PB02/Diagrams/) | [15 cases](PB02/Test-Cases/) | 15 of 15 | [16 screenshots](PB02/Evidence/README.md) | [Requirements](PB02/01-Requirements/) · [Code notes](PB02/03-Development/) · [Developer testing](PB02/04-Testing/) |

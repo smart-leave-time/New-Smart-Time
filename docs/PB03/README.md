@@ -9,8 +9,8 @@ PB02 suggests work. In PB03 the employee decides what counts: confirm, correct o
 | Area | State |
 | --- | --- |
 | Backlog criteria | All three are built, see the table below |
+| Manual QA | **Nusaiba (QA)** manually tested all 16 [test cases](Test-Cases/QA-Test-Cases-PB-03-Confirm-or-add-hours.xlsx) for this feature. See the [Sprint 1 manual results](../README.md#manual-qa). [Browser run evidence](Evidence/README.md). [PR #23](https://github.com/smart-leave-time/New-Smart-Time/pull/23) fixed the duplicate save seen in the browser run (TC-13). |
 | Automated tests | See the [regression test report](../Sprint-1-Review/Regression-Test-Report.md) |
-| Manual QA | Nusaiba (QA) manually tested all 16 [test cases](Test-Cases/QA-Test-Cases-PB-03-Confirm-or-add-hours.xlsx) for this feature. See the [Sprint 1 manual results](../README.md#manual-qa). [Browser run evidence](Evidence/README.md). [PR #23](https://github.com/smart-leave-time/New-Smart-Time/pull/23) fixed the duplicate save seen in the browser run (TC-13). |
 | Questions for the BA | D2 to D4 are still open, see [Remaining BA decisions](../Sprint-1-Review/Remaining-BA-Decisions.md) |
 
 ## The backlog criteria in the code
