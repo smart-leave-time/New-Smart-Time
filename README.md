@@ -14,7 +14,7 @@ This is a university project, built with Django. **The meetings, Jira work, comm
 
 | Story | What it does | State |
 | --- | --- | --- |
-| [PB01 Sign-in and accounts](docs/PB01/README.md) | One sign-in page. Employees see only their own records, managers only their team's sent weeks | In `main`. Sprint 1 fix, added December 2026, not merged yet: five wrong passwords lock a user ID for 15 minutes. It needs `migrate` |
+| [PB01 Sign-in and accounts](docs/PB01/README.md) | One sign-in page. Employees see only their own records, managers only their team's sent weeks | In `main`. Sprint 1 fix, added December 2026: five wrong passwords lock a user ID for 15 minutes. It needs `migrate` |
 | [PB02 Timesheet suggestions](docs/PB02/README.md) | Suggests work for a week from calendar meetings and Jira | In `main` |
 | [PB03 Edit and add hours](docs/PB03/README.md) | Confirm, edit or reject a suggestion, and add missing work | In `main` |
 | [PB04 Submit timesheet](docs/PB04/README.md) | Check the week and send it. It shows Pending review and is locked | In `main` |
