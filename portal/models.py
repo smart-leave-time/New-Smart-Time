@@ -930,3 +930,32 @@ class CollectionRun(ValidatedRecord):
 
     def __str__(self):
         return f"{self.get_outcome_display()} collection {self.finished_at:%Y-%m-%d %H:%M}"
+
+
+class SignInAttempt(models.Model):
+    """Wrong-password tries for one user ID.
+
+    A row exists for any ID that was tried, real or not, so a lock never shows whether an ID
+    exists. The row is removed after a successful sign-in, when the lock ends, or after 15
+    minutes without a try.
+    """
+
+    user_key = models.CharField(max_length=150, unique=True)
+    tries = models.PositiveSmallIntegerField()
+    last_try_at = models.DateTimeField()
+    locked_until = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(tries__gte=1, tries__lte=5), name="sign_in_tries_1_to_5",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(tries=5, locked_until__isnull=False)
+                | models.Q(tries__lt=5, locked_until__isnull=True),
+                name="sign_in_lock_only_at_five_tries",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user_key}: {self.tries}"

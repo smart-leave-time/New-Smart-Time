@@ -9,6 +9,7 @@
 | `config/asgi.py`, `config/wsgi.py` | Expose application objects for compatible web servers. |
 | `portal/apps.py`, package `__init__.py` files | Register PortalConfig and organize Python packages. |
 | `portal/models.py`, `portal/migrations/` | Define profiles, status choices, sheets and database integrity. See the [dictionary](Data-Dictionary.md). |
+| `portal/lockout.py` | Sprint 1 fix, added December 2026. Counts wrong passwords per user ID and locks sign-in for 15 minutes. See [Sign-in lockout](#sign-in-lockout-sprint-1-fix). |
 | `portal/admin.py` | ProfileAdmin.get_readonly_fields locks profile codes and user links on edits. ManagerAdmin and EmployeeAdmin add search and filters. TimesheetAdmin is view-only, because it reuses ViewOnlyAdmin. |
 | `portal/forms.py`, `portal/permissions.py`, `portal/views.py` | Validate identity, choose permitted rows and prepare responses. |
 | `portal/templates/portal/`, `portal/static/portal/` | Build the page, style it in portal.css and add small browser interactions in portal.js. |
@@ -33,6 +34,18 @@
 2. Django's `AuthenticationForm` checks credentials. `confirm_login_allowed` calls its parent and checks `portal_role(user)`. Two equal profile-presence flags mean either neither profile or both. The function returns no role. Inactive accounts also fail sign-in.
 3. On failure the template renders **Invalid user ID or password.** once. Both fields reference `sign-in-error`. `novalidate` lets the server supply a consistent message.
 4. On success `login()` creates the authenticated session. The role selects the named redirect. An already signed-in user with a valid profile goes directly to the correct dashboard.
+
+## Sign-in lockout (Sprint 1 fix)
+
+Sprint 1 fix, added December 2026. It is not part of the original Sprint 1 baseline.
+
+- **Both doors share it.** `SignInForm` and `AdminSignInForm` (a subclass of Django's `AdminAuthenticationForm`, so the staff check stays) both start with `LockoutFormMixin`. `portal/admin.py` sets `admin.site.login_form` to the second one. One count per user ID covers both pages.
+- **Order of one attempt.** (1) A short transaction, started with `write_lock()`, deletes every expired row, refuses the attempt if the ID is locked, and otherwise records the try. (2) The password is checked with no transaction open. (3) After a successful sign-in a second short transaction deletes the row.
+- **Why record first.** SQLite lets one writer in at a time, so tries are numbered one by one. The 6th request at the same moment sees the lock and never reaches the password check. At most 5 passwords are checked, however many requests arrive together. `test_many_requests_at_once_get_at_most_five_password_checks` sends 20 at once.
+- **Rules.** The 5th try sets `locked_until` to 15 minutes later. A try during a lock changes nothing, so it cannot extend the lock. A row is expired when its lock has ended, or when it has no lock and the last try was 15 minutes ago or more. Every attempt, including a refused one, deletes all expired rows. Blank fields are form errors and are not counted.
+- **No leak.** The row belongs to the typed ID, real or not, so the locked page is the same for both. Wrong passwords keep the one message **Invalid user ID or password.** The locked page shows **Too many failed sign-in attempts. Try again in 15 minutes.** instead, once.
+- **Busy database.** The same six tries with short waits as the other pages. If SQLite stays busy the attempt is refused with **Sign-in is busy. Try again in a moment.** and no password is checked.
+- **Known limits.** Anyone who knows an ID can lock that person out for 15 minutes. Locking by IP address is not used because the deployment guide says not to trust proxy headers. Random IDs create rows, but each attempt deletes the expired ones.
 
 ## One rule for lists and saved links
 

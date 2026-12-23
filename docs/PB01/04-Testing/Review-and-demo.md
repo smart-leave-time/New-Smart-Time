@@ -39,3 +39,7 @@ At intake there were no tracked modifications. The eleven supplied files in this
 Suggested Jira update follows.
 
 > PB-01 developer checks passed on local revision 7a9aa76. The final shared revision and independent browser results are pending. Attach the published commit, pull request, test report and manual evidence before closing the story.
+
+## Sprint 1 fix, added December 2026: lockout demonstration
+
+On a copy of the data: sign in as E01 with a wrong password five times. Each shows **Invalid user ID or password.** The sixth try, even with the correct password, shows **Too many failed sign-in attempts. Try again in 15 minutes.** Repeat with an ID that does not exist: the page is the same. Repeat at `/admin/login/` with a staff account. Candidate QA cases, not yet in the QA workbook: lock after five; correct password refused during a lock; same text for an unknown ID; sign-in works again after 15 minutes; a successful sign-in restarts the count; the admin page locks too; a non-staff account is still refused at the admin page.

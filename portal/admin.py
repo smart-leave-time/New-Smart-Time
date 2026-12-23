@@ -2,12 +2,16 @@ from django.contrib import admin, messages
 from django.template.loader import render_to_string
 
 from .entries import hours_breakdown
+from .forms import AdminSignInForm
 from .models import (
     CollectionRun, EmployeeProfile, ManagerProfile, Project, ProjectActivity,
     ProjectAssignment, ProjectStatus, ProjectTask, SubmissionSnapshot, Timesheet, TimesheetReview,
     TimesheetSubmission, WorkEnvironment,
 )
 from .submission import latest_submission
+
+# /admin/login/ must lock after five wrong passwords too, and keep the staff check.
+admin.site.login_form = AdminSignInForm
 
 
 class ViewOnlyAdmin(admin.ModelAdmin):

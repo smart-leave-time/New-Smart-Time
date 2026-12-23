@@ -54,3 +54,17 @@ The two user links are mutually exclusive. A user may have no profile, for examp
 - `Profile.save()` and `Timesheet.save()` call `full_clean()`. `Profile.clean()` checks for the opposite role. MinValueValidator and MaxValueValidator check hours. No specific M, E or TS prefix format is required by these models.
 - `0002_sqlite_integrity` runs `check_existing_rows` before installing six triggers. `guards` generates an insert and a relevant-column update trigger for each profile user link and for hours precision. These also protect writes that skip model validation.
 - Django CASCADE follows a deleted user to its profile. PROTECT can block deletion of a manager with reports or an employee with sheets. These are ORM deletion policies. User accounts, sessions and permissions are managed by Django.
+
+## SignInAttempt / portal_signinattempt (Sprint 1 fix, added December 2026, migration 0019)
+
+The statement at the top that the dictionary covers three tables describes the baseline before this fix. Migration `0019_sign_in_attempts` adds one more table. It has no foreign key. `user_key` is plain text so that an ID that does not exist can be counted too.
+
+| Field -> column | Django / SQLite | Max | PK | FK target | Null | Unique | Default | Validation and purpose |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| id -> id | BigAutoField / INTEGER | - | Yes | - | No | Yes | Auto | Internal row identifier |
+| user_key -> user_key | CharField / varchar(150) | 150 | No | - | No | Yes | - | The typed user ID, stripped and lower-cased |
+| tries -> tries | PositiveSmallIntegerField / smallint | - | No | - | No | No | - | Tries since the count started, 1 to 5 |
+| last_try_at -> last_try_at | DateTimeField / datetime | - | No | - | No | No | - | Time of the newest recorded try |
+| locked_until -> locked_until | DateTimeField / datetime | - | No | - | Yes | No | - | Set when `tries` reaches 5. Empty before |
+
+Two check constraints protect the rows: `sign_in_tries_1_to_5` and `sign_in_lock_only_at_five_tries` (a lock exists exactly when `tries` is 5). Rows are short-lived. They are deleted after a successful sign-in, when a lock ends, and 15 minutes after the last try of an unlocked ID.

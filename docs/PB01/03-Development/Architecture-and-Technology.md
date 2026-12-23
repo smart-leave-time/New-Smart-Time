@@ -36,3 +36,7 @@ flowchart LR
 - `LANGUAGE_CODE` is `en-us`, `TIME_ZONE` is `UTC` and internationalization and timezone support are enabled. Password validators cover similarity, minimum length, common values and numeric-only values.
 
 See [implementation notes](Implementation-Notes.md) for routes and examples, and the [physical schema](Data-Dictionary.md) for the ER diagram.
+
+## Sign-in lockout (Sprint 1 fix)
+
+The count of wrong passwords is stored in the database table `portal_signinattempt`, not in Django's cache. The default cache lives inside one process, and a web host can run several processes, so each would count separately and an attacker would get five tries per process. The database is shared, and SQLite admits one writer at a time, which is what makes the numbering of tries safe. See the [implementation notes](Implementation-Notes.md#sign-in-lockout-sprint-1-fix).

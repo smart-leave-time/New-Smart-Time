@@ -47,3 +47,15 @@ python manage.py test --verbosity 2
 ## Evidence still needed
 
 No manual browser test was performed during Stage 07. The earlier Stage 06A guide describes developer browser checks. Those runs cannot certify the final published build. The [manual worksheet](https://github.com/smart-leave-time/New-Smart-Time/blob/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/PB01/04-Testing/QA-Checks.csv) remains open for independent setup, separate browser profiles, session history, restart, keyboard access, display widths and the other acceptance observations. Record the actual commit, browser version, tester, date and evidence. Keep any original defect and retest records.
+
+## Sprint 1 fix, added December 2026 (23 December 2026)
+
+Branch `fix/sign-in-lockout`, built from `origin/main` at `9b1da6f`. The earlier sections above are dated evidence of Sprint 1 and were not changed.
+
+| Run | Discovered | Passed | Failures | Errors | Time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `origin/main` before the change | 581 | 581 | 0 | 0 | 115 s |
+| New tests only, before the fix | 26 | 8 | 16 | 2 | 37 s |
+| Full suite after the fix | 607 | 607 | 0 | 0 | 148 s |
+
+The 8 new tests that passed before the fix guard behaviour that must not change, for example blank fields, the staff check at `/admin/login/` and the password check running outside a transaction. `portal/test_sign_in_lockout.py` holds all 26. Existing tests were not edited.

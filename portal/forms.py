@@ -3,8 +3,10 @@ from decimal import Decimal
 from uuid import uuid4
 
 from django import forms
+from django.contrib.admin.forms import AdminAuthenticationForm
 from django.contrib.auth.forms import AuthenticationForm, UsernameField
 
+from .lockout import LockoutFormMixin
 from .models import (
     DUPLICATE_PROJECT, WEEK_HOURS, CalendarMeeting, EmployeeProfile, JiraTaskActivity, Project,
     ProjectTask, WorkEnvironment, project_name_key, project_name_taken,
@@ -103,7 +105,7 @@ class ReviewDecisionForm(forms.Form):
         return cleaned
 
 
-class SignInForm(AuthenticationForm):
+class SignInForm(LockoutFormMixin, AuthenticationForm):
     username = UsernameField(
         label="User ID",
         widget=forms.TextInput(attrs={
@@ -127,6 +129,10 @@ class SignInForm(AuthenticationForm):
         self.role = portal_role(user)
         if self.role is None:
             raise self.get_invalid_login_error()
+
+
+class AdminSignInForm(LockoutFormMixin, AdminAuthenticationForm):
+    """The administration sign-in page. It keeps Django's staff check and shares the lock."""
 
 
 # PB-11 · Project setup forms
