@@ -37,6 +37,7 @@ Checks: [QA-Test-Cases-PB-01-Sign-in-and-dashboards.xlsx](../Test-Cases/QA-Test-
 | AC-05 Wrong or blank credentials show one error and start no session. | | |
 | AC-06 Saved records are the same after signing out and in again. | | |
 | AC-07 Signing out ends the session and Browser Back reveals nothing. | | |
+| AC-08 Sprint 1 fix, added December 2026. Five wrong passwords lock that user ID for 15 minutes, with the same message for any ID. | | |
 
 The leave data criterion of the old backlog is not part of this version. Record the BA answer in section 4.
 

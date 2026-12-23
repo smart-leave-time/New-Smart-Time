@@ -15,3 +15,5 @@ UC means use case, AD activity and SD sequence diagram. A name that ends in `-v2
 | [PB12](../PB12/README.md) | [UC](../PB12/Diagrams/Sprint-1-UC-PB-12-Activities-and-monitoring.png) | [AD](../PB12/Diagrams/Sprint-1-AD-PB-12-Activities-and-monitoring.png) | [SD](../PB12/Diagrams/Sprint-1-SD-PB-12-Activities-and-monitoring.png) | Viewing progress reads existing data. Collect activity is a separate action. Delayed uses the project end date and saved status, subject to BA confirmation. |
 
 More details are in [Consistency and review](../Sprint-1-Review/Consistency-and-Review.md). The older editable drawings were removed on 21 December 2026. They stay in the [Git history](https://github.com/smart-leave-time/New-Smart-Time/tree/5eebfa8c8d6f0cb1bbe3ed9019e9a38172f9890d/docs/Overall-Diagrams). They do not contain the corrections.
+
+The three PB01 diagrams show the Sprint 1 sign-in. They do not yet show the lockout (Sprint 1 fix, added December 2026): a locked check before the password check, the recorded tries and a locked outcome.

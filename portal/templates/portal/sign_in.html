@@ -5,7 +5,9 @@
     <p>Use your work account to continue.</p>
     <form method="post" novalidate>
         {% csrf_token %}
-        {% if form.errors %}
+        {% if form.refusal %}
+            <p id="sign-in-error" class="error" role="alert">{{ form.refusal }}</p>
+        {% elif form.errors %}
             <p id="sign-in-error" class="error" role="alert">Invalid user ID or password.</p>
         {% endif %}
         {{ form.username.label_tag }}

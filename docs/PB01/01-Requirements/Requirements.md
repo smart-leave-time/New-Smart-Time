@@ -22,6 +22,9 @@ As an employee or manager, I want to sign in with my own account so that I can s
 | AC-05 | A wrong password, unknown ID or blank field shows “Invalid user ID or password.” No session starts. |
 | AC-06 | After sign-out and another sign-in, the same saved records appear once each with unchanged hours and statuses. |
 | AC-07 | Signing out ends the session. Browser Back and saved links must not reveal private data. |
+| AC-08 | **Sprint 1 fix, added December 2026.** Five wrong passwords for one user ID lock sign-in for that ID for 15 minutes, at the sign-in page and at `/admin/login/`. During the lock even the correct password is refused. The message is the same for an ID that exists and one that does not: “Too many failed sign-in attempts. Try again in 15 minutes.” A successful sign-in, the end of a lock, or 15 minutes without a wrong password starts the count again. Tries during a lock do not extend it. Blank fields are not counted. |
+
+AC-01 to AC-07 are the original Sprint 1 criteria. AC-08 is a Sprint 1 fix that was added in December 2026. The Sprint 1 diagrams do not show it yet. Where AC-05 describes a wrong password, it applies until the ID is locked.
 
 ## Data and scope
 

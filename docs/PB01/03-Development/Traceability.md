@@ -1,6 +1,6 @@
 # PB-01 requirements traceability
 
-[Requirements.md](../01-Requirements/Requirements.md) defines seven acceptance criteria (AC). The ten rules below come from the final Sprint 1 review. Paths are relative to `portal/` unless marked otherwise. Test names were checked against the source. See the [test report](../04-Testing/Developer-Test-Report.md) for the executed suite. [The test sheet](../Test-Cases/QA-Test-Cases-PB-01-Sign-in-and-dashboards.xlsx) is a separate record for independent observations.
+[Requirements.md](../01-Requirements/Requirements.md) defines seven Sprint 1 acceptance criteria (AC-01 to AC-07). AC-08 is a Sprint 1 fix added in December 2026, see the end of this file. The ten rules below come from the final Sprint 1 review. Paths are relative to `portal/` unless marked otherwise. Test names were checked against the source. See the [test report](../04-Testing/Developer-Test-Report.md) for the executed suite. [The test sheet](../Test-Cases/QA-Test-Cases-PB-01-Sign-in-and-dashboards.xlsx) is a separate record for independent observations.
 
 | Rule | Acceptance link | Implementation | Automated evidence | Manual check |
 | --- | --- | --- | --- | --- |
@@ -32,3 +32,11 @@ The complete matrix for all features is [Requirements-Traceability.xlsx](../../S
 - **AC-05**. The exact visible text is **Invalid user ID or password.** No authenticated session starts. The earlier worksheet and Word report used “account ID”. The latest requirement, rules PDF, sign-in template and test assertion agree.
 - **AC-06 and AC-07**. A test client can compare saved rows after switching accounts. A server restart, a browser history restore and a visual check for brief exposure require additional observations.
 - QA-18 and QA-24 to QA-28 supplement the criteria with keyboard and responsive checks. Admin provisioning is a project rule. AC-01 itself describes sign-in. The centralized database is specified under Data and scope rather than a separate eighth criterion.
+
+## Sprint 1 fix, added December 2026 (23 December 2026)
+
+| Rule | Criterion | Implementation | Automated evidence | Manual check |
+| --- | --- | --- | --- | --- |
+| R13 Lock sign-in after five wrong passwords | AC-08 | `lockout.py` LockoutFormMixin, reserve_try and clear_tries, `forms.py` SignInForm and AdminSignInForm, `admin.py` admin.site.login_form, `models.py` SignInAttempt, `migrations/0019_sign_in_attempts.py`, `templates/portal/sign_in.html` | `test_sign_in_lockout.py` SignInLockoutTests, AdminSignInLockoutTests and SimultaneousSignInTests | Not yet in the QA workbook. See [Review-and-demo](../04-Testing/Review-and-demo.md) |
+
+- **AC-08**. The exact lock text is **Too many failed sign-in attempts. Try again in 15 minutes.** It is identical for an existing and an unknown ID (`test_locked_page_is_identical_for_a_real_and_an_unknown_id`). AC-05 is unchanged for a wrong password before the lock.
