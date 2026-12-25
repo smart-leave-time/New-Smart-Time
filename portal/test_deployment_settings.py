@@ -5,6 +5,7 @@ Each case starts a new interpreter, because settings are read once when Python s
 import os
 import subprocess
 import sys
+from unittest.mock import patch
 
 from django.conf import settings
 from django.test import SimpleTestCase
@@ -64,3 +65,17 @@ class DeploymentSettingsTests(SimpleTestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(" True True True ('HTTP_X_FORWARDED_PROTO', 'https') ", result.stdout)
+
+    def test_password_reset_by_email_needs_a_mail_server_online(self):
+        show = "from django.conf import settings as s; print(s.PASSWORD_RESET_BY_EMAIL, s.EMAIL_BACKEND, s.EMAIL_HOST)"
+        online = {"DJANGO_DEBUG": "0", "DJANGO_SECRET_KEY": "a-long-private-value-for-this-test-only"}
+        for variables, expected in (
+            ({}, "True portal.console_email.EmailBackend localhost"),
+            (online, "False django.core.mail.backends.dummy.EmailBackend localhost"),
+            ({**online, "DJANGO_EMAIL_HOST": "smtp.example.com"},
+             "True django.core.mail.backends.smtp.EmailBackend smtp.example.com"),
+        ):
+            with self.subTest(variables=variables), patch(f"{__name__}.PRINT_SETTINGS", show):
+                result = read_settings(**variables)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.strip(), expected)

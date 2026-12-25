@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import passwords, views
 
 app_name = "portal"
 
@@ -55,4 +55,12 @@ urlpatterns = [
     path("manager/projects/<str:project_id>/progress/", views.project_progress, name="project_progress"),
     path("manager/projects/<str:project_id>/progress/collect/", views.project_collect, name="project_collect"),
     path("sign-out/", views.sign_out, name="sign_out"),
+    path("password/change/", passwords.ChangePassword.as_view(), name="password_change"),
+    path("password/reset/", passwords.ForgottenPassword.as_view(), name="password_reset"),
+    path("password/reset/sent/", passwords.reset_page, {"state": "sent"}, name="password_reset_sent"),
+    path("password/reset/done/", passwords.reset_page, {"state": "done"}, name="password_reset_done"),
+    path(
+        "password/reset/<uidb64>/<token>/",
+        passwords.SetForgottenPassword.as_view(), name="password_reset_confirm",
+    ),
 ]

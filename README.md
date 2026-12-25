@@ -14,9 +14,9 @@ This is a university project, built with Django. **The meetings, Jira work, comm
 
 | Story | What it does | State |
 | --- | --- | --- |
-| [PB01 Sign-in and accounts](docs/PB01/README.md) | One sign-in page. Employees see only their own records, managers only their team's sent weeks | In `main`. Sprint 1 fix, added December 2026: five wrong passwords lock a user ID for 15 minutes. It needs `migrate` |
+| [PB01 Sign-in and accounts](docs/PB01/README.md) | One sign-in page. Employees see only their own records, managers only their team's sent weeks | In `main`. Sprint 1 fix, added December 2026: five wrong passwords lock a user ID for 15 minutes. Users can change their password or reset a forgotten one by email. It needs `migrate` |
 | [PB02 Timesheet suggestions](docs/PB02/README.md) | Suggests work for a week from calendar meetings and Jira | In `main` |
-| [PB03 Edit and add hours](docs/PB03/README.md) | Confirm, edit or reject a suggestion, and add missing work | In `main` |
+| [PB03 Edit and add hours](docs/PB03/README.md) | Confirm, edit or reject a suggestion, and add missing work. A draft can be corrected until it is sent, and one day holds at most 24 hours (BA to confirm). It needs `migrate` | In `main` |
 | [PB04 Submit timesheet](docs/PB04/README.md) | Check the week and send it. It shows Pending review and is locked | In `main` |
 | [PB11 Project setup and assignments](docs/PB11/README.md) | Projects, tool links, team, tasks and a weekly capacity warning | In `main` |
 | [PB12 Project progress](docs/PB12/README.md) | Collects project activity and shows tasks, completion, recent work and Delayed | In `main` |
@@ -54,6 +54,8 @@ The sample accounts have no password. Choose one for each account you want to us
 ```
 
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) and stop the server with Ctrl+C. For the [admin pages](http://127.0.0.1:8000/admin/) create an administrator with `manage.py createsuperuser` first.
+
+**Forgot your password?** sends a link to the email address of the account. The sample accounts have none, so add one in the admin pages first. On a local computer the email is printed in the terminal.
 
 ## Update a copy that already has data
 
@@ -117,6 +119,7 @@ See the [PB05 developer test report](docs/PB05/04-Testing/Developer-Test-Report.
 | `portal/suggestions.py` | PB02: which meetings and Jira work become suggestions |
 | `portal/entries.py` | PB03: decisions, manual entries and totals |
 | `portal/submission.py` | PB04: checks and sends a week |
+| `portal/lockout.py`, `portal/passwords.py` | PB01: sign-in lock, changing and resetting a password |
 | `portal/projects.py` | PB11: project IDs, team, capacity and Jira tasks |
 | `portal/activities.py`, `portal/progress.py` | PB12: collecting activity and calculating the figures |
 | `portal/templates/`, `portal/static/` | HTML, CSS and a little JavaScript |

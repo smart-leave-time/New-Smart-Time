@@ -25,7 +25,7 @@ An online copy of the portal for QA (Nusaiba) and the BA to test in a browser. I
 
 ## 3. Get the code (Bash console on PythonAnywhere)
 
-The repository is private. Give the copy a read-only key instead of your own password:
+The repository is public on 25 December 2026, so `git clone https://github.com/smart-leave-time/New-Smart-Time.git` works without a key. If it becomes private, give the copy a read-only key instead of your own password:
 
 ```bash
 ssh-keygen -t ed25519 -C "pythonanywhere-qa" -f ~/.ssh/qa_deploy -N ""
@@ -77,6 +77,18 @@ export DJANGO_ALLOWED_HOSTS='YOURUSER.pythonanywhere.com'
 export DJANGO_CSRF_TRUSTED_ORIGINS='https://YOURUSER.pythonanywhere.com'
 ```
 
+To let users reset a forgotten password, add a mail server to this file and to the WSGI file in section 7. Without it the reset page asks the user to contact the administrator. Check on the site which mail servers your account may reach.
+
+```bash
+export DJANGO_EMAIL_HOST='smtp.example.com'
+export DJANGO_EMAIL_PORT=587
+export DJANGO_EMAIL_USER='the-mail-account'
+export DJANGO_EMAIL_PASSWORD='the-mail-password'
+export DJANGO_EMAIL_FROM='the-sender-address'
+```
+
+Each account also needs an email address, which an administrator enters in the admin pages.
+
 Load it in every console session with `source ~/qa-env.sh`. With `DJANGO_DEBUG=0` the portal refuses to start without its own secret key, and it turns on secure cookies. Without any variable the settings are the local development settings, exactly as before.
 
 **The redirect from `http://` to `https://` is done by PythonAnywhere** (the Force HTTPS switch in section 7), not by the portal. Do not add `DJANGO_SSL_REDIRECT=1` unless you have a reason. It makes Django redirect too, and it trusts the `X-Forwarded-Proto` header of the host. This guide could not confirm in PythonAnywhere's own documentation that the host sends that header. If it does not, every request looks like plain HTTP to Django and the browser reports "too many redirects". Without the variable that loop cannot happen. Sign-in still works over HTTPS, because the secure cookies and `DJANGO_CSRF_TRUSTED_ORIGINS` do not depend on the header.
@@ -96,7 +108,7 @@ python manage.py collectstatic --noinput
 python manage.py migrate --check; echo "migrate exit: $?"
 ```
 
-Expected: `check` finds no issues, `migrate` applies 0001 to 0018, the loaders create 9, 16, 12, 11 and 21 records, `check_records` reports "No differences found" and `migrate --check` exits with 0. The sample users have **no password**. Set one for each account the testers need:
+Expected: `check` finds no issues, `migrate` applies 0001 to 0020, the loaders create 9, 16, 12, 11 and 21 records, `check_records` reports "No differences found" and `migrate --check` exits with 0. The sample users have **no password**. Set one for each account the testers need:
 
 ```bash
 python manage.py changepassword E01

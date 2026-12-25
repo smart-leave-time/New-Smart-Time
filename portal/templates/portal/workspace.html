@@ -26,7 +26,8 @@
             {% if name %}
                 <div class="identity">
                     <span class="avatar" aria-hidden="true">{{ name|first|upper }}</span>
-                    <div><strong>{{ name }}</strong><small>{{ role|capfirst }} &middot; {{ code }}</small></div>
+                    <div><strong>{{ name }}</strong><small>{{ role|capfirst }} &middot; {{ code }}</small>
+                        <a class="password-link" href="{% url 'portal:password_change' %}"{% if request.resolver_match.url_name == "password_change" %} aria-current="page"{% endif %}>Change password</a></div>
                 </div>
             {% endif %}
             <form method="post" action="{% url 'portal:sign_out' %}">

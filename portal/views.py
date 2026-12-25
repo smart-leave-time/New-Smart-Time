@@ -21,7 +21,7 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from .activities import SampleFileError, collect_activities, failure_text
 from .entries import (
-    correct_manual, correction_version, returned_editable, save_entry, source_version,
+    correct_manual, correction_version, editable, save_entry, source_version,
 )
 from .forms import (
     AssignmentForm, EntryForm, EnvironmentForm, ManualEntryForm, ProjectForm, SignInForm, TaskForm,
@@ -342,12 +342,14 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
                 return redirect(week_link(monday))
         else:
             sheet = context["sheet"] = visible_timesheets(user).filter(week_start=monday).first()
-            if sheet and (sheet.status == TimesheetStatus.DRAFT or returned_editable(sheet)):
+            if sheet and editable(sheet):
                 context["editable"] = True
-                context["correction_token"] = correction_version(sheet) if sheet.status == TimesheetStatus.REJECTED else None
+                context["correction_token"] = correction_version(sheet)
                 context.update(draft_context(sheet, request.GET, entry_form, edit_id))
                 # PB-04: offer Send only when it is possible. Otherwise say why not.
-                context["send_problems"] = send_problems(context["calculated_total"], sheet.total_hours)
+                context["send_problems"] = send_problems(
+                    context["calculated_total"], sheet.total_hours, context["days"],
+                )
                 if entry_form is not None:
                     context["week_path"] = reverse("portal:my_timesheet")
             elif sheet:
@@ -406,7 +408,7 @@ def correct_manual_entry(request, reference, entry_id):
     if entry_id > 2**63 - 1:
         return week_denied(request)
     sheet = visible_timesheets(request.user).filter(timesheet_id=reference).first()
-    if sheet is None or not returned_editable(sheet):
+    if sheet is None or not editable(sheet):
         return week_denied(request)
     entry = sheet.manual_entries.filter(pk=entry_id).first()
     if entry is None:
@@ -783,7 +785,7 @@ def review_page(request, reference):
     ).first()
     if sheet is None:
         return week_denied(request)
-    if sheet.status != TimesheetStatus.DRAFT and not returned_editable(sheet):
+    if not editable(sheet):
         messages.info(request, locked_message(sheet))
         return redirect(week_link(sheet.week_start))
     review = submission_review(sheet)

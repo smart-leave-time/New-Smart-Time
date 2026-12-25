@@ -38,5 +38,7 @@ The complete matrix for all features is [Requirements-Traceability.xlsx](../../S
 | Rule | Criterion | Implementation | Automated evidence | Manual check |
 | --- | --- | --- | --- | --- |
 | R13 Lock sign-in after five wrong passwords | AC-08 | `lockout.py` LockoutFormMixin, reserve_try and clear_tries, `forms.py` SignInForm and AdminSignInForm, `admin.py` admin.site.login_form, `models.py` SignInAttempt, `migrations/0019_sign_in_attempts.py`, `templates/portal/sign_in.html` | `test_sign_in_lockout.py` SignInLockoutTests, AdminSignInLockoutTests and SimultaneousSignInTests | Not yet in the QA workbook. See [Review-and-demo](../04-Testing/Review-and-demo.md) |
+| R14 Change your own password | AC-09 | `passwords.py` ChangePassword and ChangePasswordForm, `templates/portal/password_change.html` | `test_passwords.py` ChangePasswordTests | Not run |
+| R15 Reset a forgotten password | AC-10 | `passwords.py` ForgottenPassword and SetForgottenPassword, `config/settings.py` email settings, `console_email.py`, `templates/portal/password_reset*` | `test_passwords.py` ResetPasswordTests | Not run |
 
 - **AC-08**. The exact lock text is **Too many failed sign-in attempts. Try again in 15 minutes.** It is identical for an existing and an unknown ID (`test_locked_page_is_identical_for_a_real_and_an_unknown_id`). AC-05 is unchanged for a wrong password before the lock.
