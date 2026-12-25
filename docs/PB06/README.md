@@ -13,7 +13,7 @@
 - [Sequence diagram](Diagrams/Sprint-2-SD-PB-06-Request-leave.png) · [SVG source](Diagrams/Source/Sprint-2-SD-PB-06-Request-leave.svg).
 - [Use case diagram](Diagrams/Sprint-2-UC-PB-06-Request-leave.png) · [SVG source](Diagrams/Source/Sprint-2-UC-PB-06-Request-leave.svg).
 
-The three diagrams are simplified for the project report and presentation, and follow the v0.3 rules. Access checks, the second date check on Send, submission IDs and transaction protection (BR-01, BR-08, BR-09, BR-12) are described in the business rules, not drawn.
+The three diagrams are simplified for the project report and presentation, and follow the v0.3 rules. After Send they show the BR-09 order: access and confirmed details, then a matching saved submission, then dates and overlap. Submission IDs and transaction protection (BR-08, BR-09, BR-12) appear only as plain wording and notes; the business rules hold the detail.
 
 ## PB-06 business flow
 
