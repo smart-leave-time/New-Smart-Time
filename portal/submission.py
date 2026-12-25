@@ -8,6 +8,7 @@ Business rules approved for PB-04 (G05):
 - Fewer recorded hours than scheduled: a warning, but the week can be sent.
 - Daily warnings are shown before sending and do not stop it. The manager reviews
   them in PB-05.
+- A day above 24 recorded hours cannot be sent (D2, assumed until the BA decides).
 - Opening hours count like other recorded hours.
 - Unconfirmed suggestions are not counted. A warning says how many remain.
 The stored total must also match its entries (audit D01 and G09). A difference stops
@@ -21,8 +22,8 @@ from django.core.exceptions import PermissionDenied
 from django.db import DatabaseError, ProgrammingError, transaction
 from django.utils import timezone
 
-from .entries import hours_breakdown
-from .models import Timesheet, TimesheetStatus, TimesheetSubmission
+from .entries import editable, hours_breakdown
+from .models import DAY_HOURS, Timesheet, TimesheetStatus, TimesheetSubmission
 from .permissions import visible_timesheets
 from .projects import write_lock
 from .suggestions import week_summary
@@ -51,13 +52,16 @@ class SubmissionUncertain(Exception):
         self.week_start = week_start
 
 
-def send_problems(calculated, stored):
+def send_problems(calculated, stored, days):
     """Reasons the week cannot be sent. An empty list means it can be sent."""
     if calculated != stored:
         return [TOTAL_DIFFERS]
     if calculated == 0:
         return [EMPTY_WEEK]
-    return []
+    # Entries saved before the daily limit existed can still be above it.
+    return [f"{day_text(day['date'])} has {hours_text(day['recorded'])} recorded hours. "
+            f"One day cannot have more than {DAY_HOURS}. Correct it first."
+            for day in days if day["recorded"] > DAY_HOURS]
 
 
 def hours_text(value):
@@ -119,7 +123,7 @@ def submission_review(sheet):
         "scheduled_total": scheduled,
         "unconfirmed_count": summary["unconfirmed_count"],
         "required_count": summary["required_count"],
-        "problems": send_problems(recorded, sheet.total_hours),
+        "problems": send_problems(recorded, sheet.total_hours, days),
         "warnings": [{"kind": kind, "text": text} for kind, text in warnings],
     }
 
@@ -188,8 +192,7 @@ def send_week(user, reference, version):
                      .select_related("employee__manager__user").filter(timesheet_id=reference).first())
             if sheet is None or sheet.employee.user_id != user.pk:
                 raise PermissionDenied
-            from .entries import returned_editable
-            if sheet.status != TimesheetStatus.DRAFT and not returned_editable(sheet):
+            if not editable(sheet):
                 return sheet, "locked", locked_message(sheet)
             review = submission_review(sheet)
             if review["problems"]:

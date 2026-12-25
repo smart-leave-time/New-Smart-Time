@@ -1,21 +1,21 @@
 {% extends "portal/workspace.html" %}
-{% block title %}Correct manual entry{% endblock %}
+{% block title %}{% if sheet.status == "rejected" %}Correct{% else %}Edit{% endif %} manual entry{% endblock %}
 {% block page %}
 <section class="panel send-section">
-    <h1>Correct manual entry</h1>
-    <p>{{ sheet.timesheet_id }} &middot; Needs correction. Changes affect the current entries; earlier submission snapshots remain available.</p>
+    <h1>{% if sheet.status == "rejected" %}Correct{% else %}Edit{% endif %} manual entry</h1>
+    <p>{{ sheet.timesheet_id }} &middot; {% if sheet.status == "rejected" %}Needs correction. Changes affect the current entries; earlier submission snapshots remain available.{% else %}Draft. You can change or delete this entry until you send the week.{% endif %}</p>
     <form method="post" class="work-save review-form" novalidate>
         {% csrf_token %}{{ form.save_id }}
         <input type="hidden" name="correction_version" value="{{ correction_token }}">
         {% if form.errors %}<div class="error" role="alert">Check this entry.{{ form.non_field_errors }}{{ form.save_id.errors }}</div>{% endif %}
         {% for field in form.visible_fields %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
-        <button class="primary" type="submit" name="operation" value="edit">Save correction</button>
+        <button class="primary" type="submit" name="operation" value="edit">Save changes</button>
         <a href="{{ week_url }}">Cancel</a>
     </form>
     <form method="post" class="work-save correction-action">
         {% csrf_token %}<input type="hidden" name="correction_version" value="{{ correction_token }}">
-        <p>Remove {{ entry.hours|floatformat:2 }} h for {{ entry.project_name }} on {{ entry.activity_date|date:"j M Y" }}?</p>
-        <button class="back" type="submit" name="operation" value="delete">Remove this entry</button>
+        <p>Delete {{ entry.hours|floatformat:2 }} h for {{ entry.project_name }} on {{ entry.activity_date|date:"j M Y" }}?</p>
+        <button class="back" type="submit" name="operation" value="delete">Delete this entry</button>
     </form>
 </section>
 {% endblock %}

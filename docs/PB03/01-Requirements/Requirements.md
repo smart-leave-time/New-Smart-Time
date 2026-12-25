@@ -4,6 +4,12 @@
 
 > **Update of 20 December 2026.** The current *Product Backlog.xlsx* uses these numbers: submission is PB-04, approval and return are PB-05, and reports are not part of the MVP. The text below was written before that. Submission, decision D5, was built as PB-04 on 18 December 2026. D2, D3 and D4 still have no recorded decision of the BA. The portal follows the MVP instructions below.
 
+> **Update of 25 December 2026.** Sanjay asked for these two changes. They are built as working assumptions until the BA confirms them.
+> - **D3:** in their own draft an employee can edit or delete a manual entry, and reopen a confirmed or rejected suggestion. A sent or approved week stays locked.
+> - **D2:** one day holds at most 24 recorded hours, confirmed suggestions and manual entries together. Opening hours have no date, so they count only for the week.
+>
+> Where the text below says something else, this note is newer.
+
 **Stage 01 baseline for review.** The original proposal and questions below preserve the preparation record. Read the implementation instructions here first. Formal BA review and independent QA are still pending.
 
 ### MVP instructions received on 15 December 2026

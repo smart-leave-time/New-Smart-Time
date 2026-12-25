@@ -52,7 +52,7 @@
                 <strong>{{ entry.activity_date|date:"D j M" }}</strong>
                 <span>{{ entry.project_name }}</span>
                 <strong>{{ entry.hours|floatformat:2 }} h</strong>
-                {% if correction_token %}<a href="{% url 'portal:correct_manual' sheet.timesheet_id entry.pk %}">Correct or remove</a>{% endif %}
+                {% if correction_token %}<a href="{% url 'portal:correct_manual' sheet.timesheet_id entry.pk %}">Edit or delete</a>{% endif %}
             </div>
         {% endfor %}
     {% endfor %}

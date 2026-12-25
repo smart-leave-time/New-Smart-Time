@@ -148,6 +148,29 @@ USE_I18N = True
 USE_TZ = True
 
 
+# Passwords
+# A reset link works once, and for one hour.
+PASSWORD_RESET_TIMEOUT = 60 * 60
+
+# Email is used only for password reset links. On a local computer the email is printed in the
+# terminal. An online copy needs a mail server. Without one the reset page asks the user to
+# contact the administrator, and no link is written to a log.
+EMAIL_HOST = os.environ.get('DJANGO_EMAIL_HOST') or 'localhost'
+EMAIL_PORT = int(os.environ.get('DJANGO_EMAIL_PORT') or 587)
+EMAIL_HOST_USER = os.environ.get('DJANGO_EMAIL_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('DJANGO_EMAIL_PASSWORD', '')
+EMAIL_USE_TLS = os.environ.get('DJANGO_EMAIL_TLS', '1') != '0'
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get('DJANGO_EMAIL_FROM') or EMAIL_HOST_USER or 'smart-time@localhost'
+if os.environ.get('DJANGO_EMAIL_HOST'):
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+elif DEBUG:
+    EMAIL_BACKEND = 'portal.console_email.EmailBackend'
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.dummy.EmailBackend'
+PASSWORD_RESET_BY_EMAIL = DEBUG or bool(os.environ.get('DJANGO_EMAIL_HOST'))
+
+
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 

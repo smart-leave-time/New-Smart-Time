@@ -90,21 +90,27 @@ class ManualTests(WeekCase):
         self.total("0")
         self.assertFalse(self.sheet.manual_entries.exists())
 
-    def test_week_edges_capacity_and_no_unapproved_daily_limit(self):
-        self.add(activity_date="2026-12-07", hours="25")
+    def test_week_edges_capacity_and_daily_limit(self):
+        self.add(activity_date="2026-12-07", hours="24")
+        refused = self.add(activity_date="2026-12-07", hours="0.01", save_id=uuid4())
+        self.assertIn("hours", refused.context["entry_form"].errors)
         page = self.add(activity_date="2026-12-13", hours="0.50", save_id=uuid4())
-        self.total("25.50")
-        self.assertEqual(page.context["days"][0]["recorded_excess"], 17)
+        self.total("24.50")
+        self.assertEqual(page.context["days"][0]["recorded_excess"], 16)
         self.assertEqual(page.context["days"][6]["recorded_excess"], Decimal("0.50"))
 
     def test_weekly_limit_includes_prior_work_and_allows_exact_retry(self):
-        self.act(self.task)
-        self.add(hours="165")
-        self.add(hours="165")
-        page = self.add(hours="0.01", save_id=uuid4())
+        # A lower weekly limit keeps this test about the week. Each day stays under 24 hours.
+        with patch("portal.entries.WEEK_HOURS", 30):
+            self.act(self.task)
+            self.add(activity_date="2026-12-09", hours="24", save_id=uuid4())
+            for _ in range(2):
+                self.add(hours="3")
+            page = self.add(hours="0.01", save_id=uuid4())
         self.assertIn("hours", page.context["entry_form"].errors)
-        self.total("168")
-        self.assertEqual(self.sheet.manual_entries.count(), 1)
+        self.assertIn("weekly limit", str(page.context["entry_form"].errors["hours"]))
+        self.total("30")
+        self.assertEqual(self.sheet.manual_entries.count(), 2)
 
     def test_old_draft_with_no_suggestions(self):
         url = reverse("portal:manual_entry", args=["TS04"])

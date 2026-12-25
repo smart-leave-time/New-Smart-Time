@@ -1,5 +1,6 @@
 import unicodedata
 from datetime import date, time
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -14,6 +15,8 @@ SRI_LANKA = ZoneInfo("Asia/Colombo")
 
 # A week has 24 x 7 hours, so no weekly total or plan can be higher.
 WEEK_HOURS = 168
+# The same reasoning for one day. Assumed until the BA decides D2; migration 0020 repeats it.
+DAY_HOURS = 24
 
 
 class Profile(models.Model):
@@ -248,6 +251,29 @@ def validate_draft_day(timesheet_id, activity_date):
     return sheet
 
 
+def day_hours(timesheet_id, day, skip=None):
+    """Recorded hours of one day: confirmed suggestions and manual entries, without `skip`."""
+    total = Decimal("0.00")
+    for model, field, only in (
+        (TimesheetSuggestion, "final_hours", {"confirmation_status": ConfirmationStatus.CONFIRMED}),
+        (ManualTimesheetEntry, "hours", {}),
+    ):
+        rows = model.objects.filter(timesheet_id=timesheet_id, activity_date=day, **only)
+        if isinstance(skip, model):
+            rows = rows.exclude(pk=skip.pk)
+        total += sum(rows.values_list(field, flat=True), Decimal("0.00"))
+    return total
+
+
+def fits_day(timesheet_id, day, hours, skip=None):
+    if not isinstance(hours, Decimal) or not hours.is_finite():
+        return True  # Field validation reports missing or invalid values.
+    return day_hours(timesheet_id, day, skip) + hours <= DAY_HOURS
+
+
+DAY_LIMIT = f"One day cannot have more than {DAY_HOURS} hours in total."
+
+
 class TimesheetSuggestion(ValidatedRecord):
     timesheet = models.ForeignKey(Timesheet, on_delete=models.CASCADE, related_name="suggestions")
     activity_date = models.DateField()
@@ -265,6 +291,9 @@ class TimesheetSuggestion(ValidatedRecord):
         max_digits=5, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)]
     )
     final_project_name = models.CharField(max_length=100, blank=True)
+
+    # Set only by the employee's Reopen action, so an old copy of a row cannot erase a decision.
+    reopening = False
 
     class Meta:
         constraints = [
@@ -321,18 +350,21 @@ class TimesheetSuggestion(ValidatedRecord):
             original = TimesheetSuggestion.objects.filter(pk=self.pk).first()
             if original is None:
                 raise ValidationError("This suggestion is no longer available.")
-            if (unconfirmed and original.confirmation_status != ConfirmationStatus.UNCONFIRMED
-                    and sheet.status != TimesheetStatus.REJECTED):
+            reopened = unconfirmed and original.confirmation_status != ConfirmationStatus.UNCONFIRMED
+            if reopened and not self.reopening and sheet.status != TimesheetStatus.REJECTED:
                 raise ValidationError("This suggestion has already been reviewed.")
             fixed = ["timesheet_id", "activity_date", "source_type", "source_reference_id"]
             # PB-02 can refresh source details only while the row is untouched.
-            if not unconfirmed or sheet.status == TimesheetStatus.REJECTED:
+            if not unconfirmed or reopened or sheet.status == TimesheetStatus.REJECTED:
                 fixed.extend([
                     "activity_name", "project_name", "suggested_hours",
                     "suggestion_label", "warning_message",
                 ])
             if any(getattr(self, field) != getattr(original, field) for field in fixed):
                 raise ValidationError("Keep the original suggestion and edit the final values.")
+            if (self.confirmation_status == ConfirmationStatus.CONFIRMED and not fits_day(
+                    self.timesheet_id, self.activity_date, self.final_hours, self)):
+                raise ValidationError({"final_hours": DAY_LIMIT})
 
         # A reference alone cannot identify the employee or the day of a Jira log.
         if self.source_type == SourceType.CALENDAR:
@@ -375,7 +407,11 @@ class ManualTimesheetEntry(ValidatedRecord):
 
     def clean(self):
         super().clean()
-        validate_draft_day(self.timesheet_id, self.activity_date)
+        sheet = validate_draft_day(self.timesheet_id, self.activity_date)
+        if sheet and not fits_day(
+            self.timesheet_id, self.activity_date, self.hours, self,
+        ):
+            raise ValidationError({"hours": DAY_LIMIT})
         if not self._state.adding and self.pk is not None:
             original = ManualTimesheetEntry.objects.filter(pk=self.pk).first()
             if original is None:

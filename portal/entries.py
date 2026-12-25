@@ -7,7 +7,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 
 from .forms import EntryForm, ManualEntryForm
-from .models import WEEK_HOURS, ConfirmationStatus, TimesheetStatus
+from .models import DAY_LIMIT, WEEK_HOURS, ConfirmationStatus, TimesheetStatus, fits_day
 from .permissions import visible_timesheets
 from .projects import write_lock
 
@@ -43,8 +43,13 @@ def recorded_hours(sheet):
     return hours_breakdown(sheet)["calculated"]
 
 
-def fits_week(form):
-    if form.sheet.total_hours + form.cleaned_data["hours"] > WEEK_HOURS:
+def fits_limits(form, day, entry=None):
+    """Check the daily and weekly maximum. An entry that is being edited is counted once."""
+    hours = form.cleaned_data["hours"]
+    if not fits_day(form.sheet.pk, day, hours, entry):
+        form.add_error("hours", DAY_LIMIT)
+        return False
+    if form.sheet.total_hours - (entry.hours if entry else 0) + hours > WEEK_HOURS:
         form.add_error("hours", f"This would exceed the weekly limit of {WEEK_HOURS} hours.")
         return False
     return True
@@ -57,8 +62,13 @@ def returned_editable(sheet):
             and event.review.decision == TimesheetStatus.REJECTED)
 
 
+def editable(sheet):
+    """The owner may correct a draft, or a week that the manager really returned."""
+    return sheet.status == TimesheetStatus.DRAFT or returned_editable(sheet)
+
+
 def correction_version(sheet):
-    """Bind a correction form to the returned cycle and current saved entries."""
+    """Bind a correction form to the current cycle and the current saved entries."""
     facts = (sheet.pk, sheet.submissions.order_by("-pk").values_list("pk", flat=True).first(),
              sheet.updated_at, sheet.total_hours,
              tuple(sheet.suggestions.order_by("pk").values_list(
@@ -69,7 +79,7 @@ def correction_version(sheet):
 
 
 def validate_correction(sheet, data):
-    if not returned_editable(sheet):
+    if not editable(sheet):
         raise PermissionDenied
     if data.get("correction_version") != correction_version(sheet):
         raise ValidationError("This correction form is outdated. Reload the week before saving.")
@@ -86,7 +96,7 @@ def add_manual(sheet, data):
             form.add_error(None, "This form was already saved. Choose Add work for a new entry.")
             return form
         return "This manual entry was already saved."
-    if not fits_week(form):
+    if not fits_limits(form, values["activity_date"]):
         return form
     sheet.manual_entries.create(**values)
     return "Manual entry saved."
@@ -96,10 +106,11 @@ def decide(sheet, row_id, data):
     row = sheet.suggestions.select_for_update().filter(pk=row_id).first()
     if row is None:
         raise PermissionDenied
-    if data.get("action") == "reopen" and sheet.status == TimesheetStatus.REJECTED:
+    if data.get("action") == "reopen":
         if (row.confirmation_status == ConfirmationStatus.UNCONFIRMED
                 or data.get("version") != source_version(row)):
             raise ValidationError("The suggestion changed. Reload the week before reopening it.")
+        row.reopening = True
         row.confirmation_status = ConfirmationStatus.UNCONFIRMED
         row.final_hours = None
         row.final_project_name = ""
@@ -123,7 +134,7 @@ def decide(sheet, row_id, data):
         else:
             raise PermissionDenied
         form = EntryForm(sheet, values)
-        if not form.is_valid() or not fits_week(form):
+        if not form.is_valid() or not fits_limits(form, row.activity_date):
             return form
         row.final_hours = form.cleaned_data["hours"]
         row.final_project_name = form.cleaned_data["project_name"]
@@ -142,7 +153,7 @@ def save_entry(user, reference, row_id, data):
     ).first()
     if sheet is None:
         raise PermissionDenied
-    if sheet.status == TimesheetStatus.REJECTED:
+    if sheet.status == TimesheetStatus.REJECTED or data.get("action") == "reopen":
         validate_correction(sheet, data)
     if recorded_hours(sheet) != sheet.total_hours:
         raise ValidationError("The stored total differs from the entries. Please ask for a review.")
@@ -182,8 +193,7 @@ def correct_manual(user, reference, entry_id, data):
             return sheet, form
         if form.cleaned_data["save_id"] != entry.save_id:
             raise ValidationError("Keep the original entry save identifier.")
-        if sheet.total_hours - entry.hours + form.cleaned_data["hours"] > WEEK_HOURS:
-            form.add_error("hours", f"This would exceed the weekly limit of {WEEK_HOURS} hours.")
+        if not fits_limits(form, form.cleaned_data["activity_date"], entry):
             return sheet, form
         for field in ("activity_date", "project_name", "hours"):
             setattr(entry, field, form.cleaned_data[field])

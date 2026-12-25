@@ -66,7 +66,8 @@ class EntryStorageTests(TestCase):
         with self.assertRaises(ValidationError):
             self.task.save()
         with self.assertRaises(IntegrityError), transaction.atomic():
-            saved.update(confirmation_status="unconfirmed")
+            # Reopening a draft is allowed since 0020, but never together with other source values.
+            saved.update(confirmation_status="unconfirmed", suggested_hours=9)
         self.assertEqual(saved.get().confirmation_status, "rejected")
 
     def test_corrected_values_keep_the_source_and_only_count_one_row(self):
@@ -164,9 +165,9 @@ class EntryStorageTests(TestCase):
             with self.assertRaises(ValidationError):
                 self.manual(hours=hours).save()
 
-    def test_storage_does_not_decide_the_pending_hours_policy(self):
-        # Zero and >24 are representable. The BA has not set business limits.
-        for hours in (Decimal("0.00"), Decimal("25.00")):
+    def test_storage_accepts_zero_and_a_full_day(self):
+        # The forms ask for more than zero. The storage limit is 24 hours for the whole day.
+        for hours in (Decimal("0.00"), Decimal("12.00")):
             entry = self.manual(hours=hours)
             entry.save()
             entry.refresh_from_db()

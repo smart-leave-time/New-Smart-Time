@@ -5,7 +5,7 @@
 - A migration-time snapshot is explicitly labeled as a later capture of locked PB04 data. Earlier unavailable timestamps/names are not invented.
 - History preserves submitted versions, not every intermediate unsent correction. Manual rows removed during correction remain in earlier snapshots.
 - Manager detail access remains pending-only, including after their own decision. The current team aggregate includes approved hours without granting detail access.
-- Calendar/Jira integrations remain sample data. Existing unresolved Sprint 1 BA questions remain open; no daily cap or new ordinary draft editor is added.
+- Calendar/Jira integrations remain sample data. Existing unresolved Sprint 1 BA questions remain open; PB05 added no daily cap or ordinary draft editor. Both were added on 25 December 2026, see [PB03](../../PB03/01-Requirements/Requirements.md).
 - SQLite supports one writer. Bounded retries and real competing-connection tests verify correctness, not production load capacity. Browser checks use headless Chrome/Edge; Firefox/Safari and independent accessibility review are unverified.
 - An external program that disables foreign keys/recursive triggers or drops guards is outside the portal integrity boundary.
 - PB07 stays draft and separate; its migration needs future reconciliation.

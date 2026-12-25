@@ -29,8 +29,8 @@ These questions cannot be answered from the code or from the approved documents.
 
 | # | Question | What the portal does today |
 | --- | --- | --- |
-| D2 | A daily or per-entry limit for hours | None. Only the weekly maximum of 168 hours exists. A 25-hour example can pass with a warning |
-| D3 | May an employee reopen a decision or change or remove a manual entry? | No. There is no reopening, no change and no removal. The diagram shows "Reopen if D3 applies", which is not built. PB-05 needs an answer, because a returned week must be fixed |
+| D2 | A daily or per-entry limit for hours | **Changed 25 December 2026, assumption to confirm.** One day holds at most 24 hours, one week 168. The number is `DAY_HOURS` in `portal/models.py` and the triggers of migration 0020 |
+| D3 | May an employee reopen a decision or change or remove a manual entry? | **Changed 25 December 2026, assumption to confirm.** Yes, in their own draft and in a returned week. Never in a sent or approved week |
 | D4 | Duplicate manual entries | A save ID stops a repeated submit of the same form. A second entry saved on purpose is allowed |
 | D5 | Where do the project choices come from, and should entries store a project ID? | Choices come from the employee's own Calendar and Jira names. Entries store the project name as text, so an old entry keeps the old name after a rename |
 | D7 | The opening hours of the sample weeks TS01 to TS04 (6, 4, 7 and 2 hours) | They are kept and counted once. A new week never starts with opening hours |
