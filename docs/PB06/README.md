@@ -9,9 +9,11 @@
 - [Business rules and use case](01-Requirements/PB06-Business-Rules.docx): BR-01–BR-12, Q1–Q12 and review sign-off.
 - [Sample data and expected checks](01-Requirements/PB06-Sample-Data.xlsx): date parsing examples and 21 flow checks; expectations, not executed test results.
 - [UI wireframe](02-Design/PB06-UI-Wireframe.pdf): four screens, shared confirmation and saved result.
-- [Activity diagram](Diagrams/Sprint-2-AD-PB-06-Request-leave.png) · [SVG](Diagrams/Source/Sprint-2-AD-PB-06-Request-leave.svg) · [DOT](Diagrams/Source/Sprint-2-AD-PB-06-Request-leave.dot).
-- [Sequence diagram](Diagrams/Sprint-2-SD-PB-06-Request-leave.png) · [SVG](Diagrams/Source/Sprint-2-SD-PB-06-Request-leave.svg).
-- [Use case diagram](Diagrams/Sprint-2-UC-PB-06-Request-leave.png) · [SVG](Diagrams/Source/Sprint-2-UC-PB-06-Request-leave.svg) · [DOT](Diagrams/Source/Sprint-2-UC-PB-06-Request-leave.dot).
+- [Activity diagram](Diagrams/Sprint-2-AD-PB-06-Request-leave.png) · [PlantUML source](Diagrams/Source/Sprint-2-AD-PB-06-Request-leave.puml).
+- [Sequence diagram](Diagrams/Sprint-2-SD-PB-06-Request-leave.png) · [PlantUML source](Diagrams/Source/Sprint-2-SD-PB-06-Request-leave.puml).
+- [Use case diagram](Diagrams/Sprint-2-UC-PB-06-Request-leave.png) · [PlantUML source](Diagrams/Source/Sprint-2-UC-PB-06-Request-leave.puml).
+
+The three diagrams were simplified after v0.3 for the project report. They follow the same v0.3 rules. Access checks, the second date check on Send, submission IDs and transaction protection (BR-01, BR-08, BR-09, BR-12) are described in the business rules, not drawn. In the activity diagram, the circles marked A are connectors: the flow continues at the A before Validate dates.
 
 ## PB-06 business flow
 

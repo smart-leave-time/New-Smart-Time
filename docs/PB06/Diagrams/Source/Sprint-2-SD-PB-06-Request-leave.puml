@@ -1,0 +1,90 @@
+@startuml Sprint-2-SD-PB-06-Request-leave
+title PB-06 Request Leave: Sequence Diagram
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam actorBackgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam sequenceGroupBackgroundColor white
+skinparam participantBackgroundColor white
+skinparam sequenceLifeLineBackgroundColor white
+skinparam responseMessageBelowArrow false
+hide footbox
+
+actor "Employee" as E
+participant "Leave Request\nInterface" as UI
+participant "Leave Request\nSystem" as S
+participant "Database" as DB
+
+E -> UI ++ : Open Request Leave
+UI --> E -- : Show request form
+
+alt everyday words
+  E -> UI ++ : Enter leave request
+  UI -> S ++ : Send request
+  S -> S : Interpret dates
+  opt request is unclear
+    S --> UI -- : Follow-up question
+    UI --> E -- : Ask question
+    E -> UI ++ : Answer question
+    UI -> S ++ : Send answer
+    S -> S : Interpret answer
+  end
+  opt still unclear
+    S --> UI -- : Date picker needed
+    UI --> E -- : Show date picker
+    E -> UI ++ : Select dates
+    UI -> S ++ : Send dates
+  end
+else date picker
+  E -> UI : Select dates
+  UI -> S : Send dates
+end
+
+S -> S : Validate dates
+loop until employee confirms or cancels
+  loop while dates are invalid
+    S --> UI -- : Date error
+    UI --> E -- : Show error
+    E -> UI ++ : Select new dates
+    UI -> S ++ : Send dates
+    S -> S : Validate dates
+  end
+  S --> UI -- : Valid dates
+  UI --> E -- : Ask for full or half day
+  E -> UI ++ : Select duration
+  UI --> E -- : Show request summary
+  opt employee changes dates
+    E -> UI ++ : Select new dates
+    UI -> S ++ : Send dates
+    S -> S : Validate dates
+    S --> UI -- : Date check result
+    deactivate UI
+  end
+end
+
+break employee cancels
+  E -> UI ++ : Cancel request
+  UI --> E -- : Close request, nothing saved
+end
+
+E -> UI ++ : Confirm request
+UI -> S ++ : Submit confirmed request
+S -> DB ++ : Check existing requests
+DB --> S -- : Matching requests
+
+alt new request
+  S -> DB ++ : Save as Pending validation
+  DB --> S -- : Request saved
+  S --> UI : Submission result
+  UI --> E : Show confirmation
+else already submitted
+  S --> UI : Existing result
+  UI --> E : Show existing result
+else conflicts with existing leave
+  S --> UI -- : Conflict error
+  UI --> E -- : Show error, ask for new dates
+end
+@enduml

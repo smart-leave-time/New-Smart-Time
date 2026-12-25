@@ -1,0 +1,43 @@
+@startuml Sprint-2-UC-PB-06-Request-leave
+title PB-06 Request Leave: Use Case Diagram
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam actorBackgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam usecaseBackgroundColor white
+skinparam rectangleBackgroundColor white
+left to right direction
+
+actor Employee
+
+rectangle "Smart Time and Leave Assistance — PB-06 Request Leave" {
+  usecase "Request Leave" as Request
+  usecase "Enter Leave Request" as Enter
+  usecase "Select Leave Dates" as Dates
+  usecase "Clarify Request" as Clarify
+  usecase "Validate Leave Dates" as Validate
+  usecase "Select Leave Duration" as Duration
+  usecase "Review and Confirm Request" as Review
+  usecase "Submit Leave Request" as Submit
+  usecase "Change Request Details" as Change
+  usecase "Cancel Request" as Cancel
+}
+
+Employee -- Request
+
+' Mandatory behaviour
+Request ..> Validate : <<include>>
+Request ..> Duration : <<include>>
+Request ..> Review : <<include>>
+Request ..> Submit : <<include>>
+
+' Optional or conditional behaviour (arrow points to the base use case)
+Request <.. Enter : «extend»\n[everyday words used]
+Request <.. Dates : «extend»\n[date picker used]
+Enter <.. Clarify : «extend»\n[request unclear]
+Review <.. Change : «extend»\n[details need changing]
+Review <.. Cancel : «extend»\n[employee cancels]
+@enduml
