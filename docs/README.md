@@ -59,6 +59,8 @@ All 158 cases were run on 21 December 2026 in Google Chrome on a local test copy
 
 The proposal moves the leave data (job type, leave balance, leave rules and holidays) to PB-07 in Sprint 2. Until the BA and the Product Owner confirm this, the code for it is kept on the branch `feature/pb07-leave-data` and is not part of the Sprint 1 baseline. Daily working hours stay in Sprint 1 because PB-02 needs them.
 
+[PB06 Request leave](PB06/README.md) has draft BA documents. They wait for the BA's answers and approval.
+
 ## How a feature folder is organised
 
 | Folder | Contents |
