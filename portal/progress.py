@@ -14,6 +14,7 @@ from django.utils import timezone
 from .activities import last_runs
 from .models import (
     ACTIVITY_TYPES, SRI_LANKA, ActivityType, MeetingResponse, ProjectActivity, TaskStatus,
+    project_name_key,
 )
 
 RECENT_LIMIT = 10
@@ -52,7 +53,21 @@ def task_progress(project):
     }
 
 
-def same_project(link, project):
+def current_names(project):
+    """The names of the project's linked PB-02 records that mean the project's name today.
+
+    Collection compares names with project_name_key, which also folds accented capitals and
+    ignores surrounding spaces. SQLite's iexact only folds ASCII letters, so the comparison is
+    made here, on the few different names that are saved, and the query gets exact names.
+    """
+    key = project_name_key(project.name)
+    saved = ProjectActivity.objects.filter(environment__project=project).values_list(
+        "meeting__project_name", "jira_work__project_name",
+    ).distinct()
+    return {project.name} | {name for pair in saved for name in pair if name and project_name_key(name) == key}
+
+
+def same_project(link, project, names):
     """The linked PB-02 record still belongs to this project.
 
     Its ID must fit. Its name must be the one it had when it was linked, so renaming the project
@@ -60,7 +75,7 @@ def same_project(link, project):
     """
     name = f"{link}__project_name"
     return Q(**{f"{link}__project_code": project.project_id}) & (
-        Q(**{name: F("source_project_name")}) | Q(**{f"{name}__iexact": project.name})
+        Q(**{name: F("source_project_name")}) | Q(**{f"{name}__in": names})
     )
 
 
@@ -77,10 +92,12 @@ def visible_activity(project, now):
     Meetings and Jira work show the current PB-02 record. It no longer counts if the meeting was
     cancelled or moved to a later end, if the work was removed, or if it belongs to another project.
     """
+    names = current_names(project)
     return ProjectActivity.objects.filter(environment__project=project).filter(
         Q(meeting__isnull=True)
-        | Q(meeting__response_status=MeetingResponse.ACCEPTED) & finished(now) & same_project("meeting", project),
-        Q(jira_work__isnull=True) | same_project("jira_work", project),
+        | Q(meeting__response_status=MeetingResponse.ACCEPTED) & finished(now)
+        & same_project("meeting", project, names),
+        Q(jira_work__isnull=True) | same_project("jira_work", project, names),
         Q(jira_work__isnull=True) | Q(jira_work__logged_hours__gt=0) | Q(jira_work__has_activity=True),
     ).annotate(
         day=Coalesce(
