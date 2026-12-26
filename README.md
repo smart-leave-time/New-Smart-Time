@@ -21,7 +21,8 @@ This is a university project, built with Django. **The meetings, Jira work, comm
 | [PB11 Project setup and assignments](docs/PB11/README.md) | Projects, tool links, team, tasks and a weekly capacity warning | In `main` |
 | [PB12 Project progress](docs/PB12/README.md) | Collects project activity and shows tasks, completion, recent work and Delayed | In `main` |
 | [PB05 Approve or return](docs/PB05/README.md) | Manager review, return reasons, owner correction/resubmission, immutable history and approved totals | In `main` (pull request 18); manual testing complete, sign-off pending |
-| PB06 to PB10 Leave | Leave requests and decisions (the [Sprint 2 proposal](docs/Planning/Sprint-Backlog.md) awaits BA and Product Owner review) | Sprint 2 |
+| [PB06 Request leave](docs/PB06/README.md) | Ask for leave in everyday words or by choosing dates, check it, and send it once. It shows Pending validation | **Provisional, not BA-approved.** Built on the draft v0.3 rules. It needs `migrate` |
+| PB07 to PB10 Leave | Leave rules, warnings, decisions and calendar (the [Sprint 2 proposal](docs/Planning/Sprint-Backlog.md) awaits BA and Product Owner review) | Sprint 2 |
 
 [Diagrams, test cases and evidence of each feature](docs/README.md#the-features) · [Test results](docs/README.md#test-results) · [Sprint 1 diagrams](docs/Overall-Diagrams/README.md) · [Sprint 1 review](docs/Sprint-1-Review/Overall-Development-Review.md)
 
@@ -118,6 +119,7 @@ See the [PB05 developer test report](docs/PB05/04-Testing/Developer-Test-Report.
 | `portal/entries.py` | PB03: decisions, manual entries and totals |
 | `portal/submission.py` | PB04: checks and sends a week |
 | `portal/projects.py` | PB11: project IDs, team, capacity and Jira tasks |
+| `portal/leave_dates.py`, `portal/leave.py` | PB06: reading everyday dates, and checking and sending a leave request |
 | `portal/activities.py`, `portal/progress.py` | PB12: collecting activity and calculating the figures |
 | `portal/templates/`, `portal/static/` | HTML, CSS and a little JavaScript |
 | `portal/test*.py` | Automated tests |
