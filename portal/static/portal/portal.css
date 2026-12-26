@@ -173,7 +173,7 @@ nav { align-self: stretch; display: flex; margin-right: auto; }
 .metric .symbol { position: absolute; right: 16px; top: 16px; }
 .file, .people { color: #5445bb; background: #efedff; }
 .draft { color: var(--muted); background: #eef2f7; }
-.pending, .pending_review { color: var(--amber); background: #fff4d6; }
+.pending, .pending_review, .pending_validation { color: var(--amber); background: #fff4d6; }
 .approved { color: #166534; background: #dcfce7; }
 .rejected, .badge.delayed { color: #b91c1c; background: #fee2e2; }
 
@@ -650,3 +650,18 @@ td a:hover { text-decoration: underline; }
     .completion { padding-inline: 16px; }
     .activity-totals { margin-inline: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* PB-06 · Request leave */
+.leave-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 18px; align-items: start; }
+.leave-form input[type="text"], .leave-form input[type="date"] { width: 100%; min-height: 46px; margin: 6px 0 14px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); font: inherit; }
+.leave-form h2 { margin-bottom: 14px; }
+.leave-summary.fields { margin: 0; border-top: 0; padding-top: 0; }
+.leave-form small { display: block; color: var(--muted); font-size: .84rem; margin: -8px 0 14px; }
+.leave-form fieldset { border: 0; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.leave-form legend { font-weight: 600; font-size: .94rem; padding: 0; margin-bottom: 8px; }
+.leave-choice { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 9px; background: white; cursor: pointer; }
+.leave-choice input { width: auto; min-height: 0; margin: 0; }
+.leave-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px; margin-top: 20px; }
+.leave-actions .primary { width: auto; min-height: 46px; margin: 0; padding: 10px 24px; }
+.leave-actions button:not(.primary), .leave-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: transparent; color: var(--action); font-weight: 600; text-decoration: none; }
+.leave-actions button:not(.primary):hover, .leave-actions a:hover { text-decoration: underline; }

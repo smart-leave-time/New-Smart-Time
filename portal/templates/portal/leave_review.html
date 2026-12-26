@@ -1,0 +1,43 @@
+{% extends "portal/workspace.html" %}
+{% block title %}Check your request{% endblock %}
+{% block page %}
+<h1>Check your request</h1>
+{% if error %}<p class="feedback error" role="alert">{{ error }}</p>{% endif %}
+<section class="panel send-section" aria-label="Your leave request">
+    <dl class="fields leave-summary">
+        {% if words %}<div><dt>You wrote</dt><dd>"{{ words }}"</dd></div>{% endif %}
+        {% if start == end %}
+            <div><dt>Date</dt><dd>{{ start|date:"l j F Y" }}</dd></div>
+        {% else %}
+            <div><dt>From</dt><dd>{{ start|date:"l j F Y" }}</dd></div>
+            <div><dt>To</dt><dd>{{ end|date:"l j F Y" }}</dd></div>
+        {% endif %}
+    </dl>
+    <form method="post" class="leave-form work-save" action="{% url 'portal:leave_send' %}">
+        {% csrf_token %}
+        <input type="hidden" name="token" value="{{ token }}">
+        <input type="hidden" name="start" value="{{ start_value }}">
+        <input type="hidden" name="end" value="{{ end_value }}">
+        {% if start == end %}
+            <fieldset>
+                <legend>How much of the day?</legend>
+                <label class="leave-choice"><input type="radio" name="duration" value="full" {% if duration == "full" %}checked{% endif %}> Full day</label>
+                <label class="leave-choice"><input type="radio" name="duration" value="half" {% if duration == "half" %}checked{% endif %}> Half day</label>
+            </fieldset>
+            <fieldset>
+                <legend>Which half? (half day only)</legend>
+                <label class="leave-choice"><input type="radio" name="half" value="morning" {% if half == "morning" %}checked{% endif %}> Morning</label>
+                <label class="leave-choice"><input type="radio" name="half" value="afternoon" {% if half == "afternoon" %}checked{% endif %}> Afternoon</label>
+            </fieldset>
+        {% else %}
+            <input type="hidden" name="duration" value="full">
+            <p><strong>Full days.</strong> For a half day, request one date.</p>
+        {% endif %}
+        <div class="leave-actions">
+            <button class="primary" type="submit" name="action" value="send">Send request</button>
+            <button type="submit" name="action" value="change">Change dates</button>
+            <button type="submit" name="action" value="cancel">Cancel</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

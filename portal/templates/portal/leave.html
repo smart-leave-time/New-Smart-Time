@@ -1,0 +1,32 @@
+{% extends "portal/workspace.html" %}
+{% block title %}Request leave{% endblock %}
+{% block page %}
+<h1>Request leave</h1>
+<p>Say it in your own words, or choose the dates. Nothing is sent until you have checked your request.</p>
+{% include "portal/messages.html" %}
+{% if error %}<p class="feedback error" role="alert">{{ error }}</p>{% endif %}
+<div class="leave-inputs">
+    <section class="panel send-section" aria-labelledby="words-title">
+        <h2 id="words-title">Say it in your own words</h2>
+        <form method="post" class="leave-form" action="{% url 'portal:leave' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="words">
+            <label for="leave-text">When do you want leave?</label>
+            <input type="text" id="leave-text" name="text" maxlength="200" value="{{ words }}" autocomplete="off" aria-describedby="leave-examples">
+            <small id="leave-examples">Examples: "next Friday off", "tomorrow morning", "11 to 13 January"</small>
+            <div class="leave-actions"><button class="primary" type="submit">Continue</button></div>
+        </form>
+    </section>
+    <section class="panel send-section" aria-labelledby="dates-title">
+        <h2 id="dates-title">Or choose the dates</h2>
+        <form method="post" class="leave-form" action="{% url 'portal:leave' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="dates">
+            {{ dates_form.start.label_tag }}{{ dates_form.start }}
+            {{ dates_form.end.label_tag }}{{ dates_form.end }}
+            <small>For one day, choose the same date twice.</small>
+            <div class="leave-actions"><button class="primary" type="submit">Continue</button></div>
+        </form>
+    </section>
+</div>
+{% endblock %}

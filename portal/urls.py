@@ -54,5 +54,8 @@ urlpatterns = [
     ),
     path("manager/projects/<str:project_id>/progress/", views.project_progress, name="project_progress"),
     path("manager/projects/<str:project_id>/progress/collect/", views.project_collect, name="project_collect"),
+    path("employee/leave/", views.leave, name="leave"),
+    path("employee/leave/send/", views.leave_send, name="leave_send"),
+    path("employee/leave/<str:reference>/", views.leave_result, name="leave_result"),
     path("sign-out/", views.sign_out, name="sign_out"),
 ]

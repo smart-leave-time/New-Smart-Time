@@ -1,0 +1,29 @@
+{% extends "portal/workspace.html" %}
+{% block title %}Request leave{% endblock %}
+{% block page %}
+<h1>Request leave</h1>
+<section class="panel send-section" aria-labelledby="question-title">
+    <p>You wrote: "{{ words }}"</p>
+    <h2 id="question-title">{{ reading.message }}</h2>
+    <form method="post" class="leave-form" action="{% url 'portal:leave' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="answer">
+        <input type="hidden" name="context" value="{{ context }}">
+        {% if reading.choices %}
+            <fieldset>
+                <legend class="visually-hidden">{{ reading.message }}</legend>
+                {% for value, label in reading.choices %}
+                    <label class="leave-choice"><input type="radio" name="answer" value="{{ value }}" required> {{ label }}</label>
+                {% endfor %}
+            </fieldset>
+        {% else %}
+            <label for="leave-answer">Your answer</label>
+            <input type="text" id="leave-answer" name="answer" maxlength="200" autocomplete="off" required>
+        {% endif %}
+        <div class="leave-actions">
+            <button class="primary" type="submit">Continue</button>
+            <a href="{% url 'portal:leave' %}">Choose dates instead</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

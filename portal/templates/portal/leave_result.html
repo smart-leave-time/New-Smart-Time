@@ -1,0 +1,28 @@
+{% extends "portal/workspace.html" %}
+{% block title %}Leave request {{ leave.reference }}{% endblock %}
+{% block page %}
+{% include "portal/messages.html" %}
+<section class="panel detail" aria-labelledby="leave-title">
+    <div class="detail-title">
+        <div>
+            <p>{{ leave.reference }}</p>
+            <h1 id="leave-title">Your leave request</h1>
+        </div>
+        <span class="badge {{ leave.status }}">{{ leave.get_status_display }}</span>
+    </div>
+    <dl class="fields">
+        {% if leave.start_date == leave.end_date %}
+            <div><dt>Date</dt><dd>{{ leave.start_date|date:"l j F Y" }}</dd></div>
+        {% else %}
+            <div><dt>From</dt><dd>{{ leave.start_date|date:"l j F Y" }}</dd></div>
+            <div><dt>To</dt><dd>{{ leave.end_date|date:"l j F Y" }}</dd></div>
+        {% endif %}
+        <div><dt>Length</dt><dd>{{ leave.length }}</dd></div>
+        <div><dt>Saved</dt><dd>{% load tz %}{% with saved=leave.created_at|timezone:"Asia/Colombo" %}{{ saved|date:"j F Y" }}, {{ saved|time:"H:i" }} (Sri Lanka time){% endwith %}</dd></div>
+    </dl>
+    {% if leave.status == "pending_validation" %}
+        <p>This leave is not approved. It has not been checked against the leave rules or sent to your manager.</p>
+    {% endif %}
+    <p><a class="back" href="{% url 'portal:leave' %}">Request more leave</a></p>
+</section>
+{% endblock %}

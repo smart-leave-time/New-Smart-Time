@@ -27,6 +27,12 @@ def portal_role(user):
     return "employee" if employee else "manager"
 
 
+class LeaveDatesForm(forms.Form):
+    """PB-06: the date picker. The date rules are checked in portal/leave.py."""
+    start = forms.DateField(label="Start date", input_formats=["%Y-%m-%d"], widget=date_input())
+    end = forms.DateField(label="End date", input_formats=["%Y-%m-%d"], widget=date_input())
+
+
 class WeekSelectionForm(forms.Form):
     date = forms.DateField(
         label="Choose a date",

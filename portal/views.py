@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DatabaseError, IntegrityError, OperationalError, ProgrammingError, transaction
 from django.db.models import Count, Prefetch, Q
@@ -24,11 +25,13 @@ from .entries import (
     correct_manual, correction_version, returned_editable, save_entry, source_version,
 )
 from .forms import (
-    AssignmentForm, EntryForm, EnvironmentForm, ManualEntryForm, ProjectForm, SignInForm, TaskForm,
-    ReviewDecisionForm, WeekSelectionForm, portal_role,
+    AssignmentForm, EntryForm, EnvironmentForm, LeaveDatesForm, ManualEntryForm, ProjectForm, SignInForm,
+    TaskForm, ReviewDecisionForm, WeekSelectionForm, portal_role,
 )
+from . import leave as leave_requests
+from .leave_dates import Reading, answer, interpret
 from .models import (
-    READ_ONLY_PROJECT, SRI_LANKA, Project, ProjectAssignment, ProjectTask, RunTrigger, TaskStatus,
+    READ_ONLY_PROJECT, SRI_LANKA, LeaveRequest, Project, ProjectAssignment, ProjectTask, RunTrigger, TaskStatus,
     Timesheet, TimesheetStatus, WorkEnvironment,
 )
 from .permissions import managed_project, visible_projects, visible_timesheets
@@ -797,6 +800,145 @@ def review_page(request, reference):
         "manager": sheet.employee.manager,
         "version": review_version(sheet, review),
     })
+
+
+# PB-06 · Request leave
+
+QUESTION_SALT = "portal.leave-question"
+START_AGAIN = "That question has expired. Please start again."
+PICK_DATES = "Choose a real start date and end date."
+
+
+def leave_page(request, error="", start="", end="", words=""):
+    """The start page: everyday words on one side, the date picker on the other."""
+    return render(request, "portal/leave.html", {
+        **workspace_identity(request.user), "error": error, "words": words,
+        "dates_form": LeaveDatesForm(initial={"start": start, "end": end}, label_suffix=""),
+    })
+
+
+def leave_review_page(request, token, review, duration="", half="", error=""):
+    start, end = date.fromisoformat(review["start"]), date.fromisoformat(review["end"])
+    return render(request, "portal/leave_review.html", {
+        **workspace_identity(request.user), "token": token, "words": review["words"],
+        "start": start, "end": end, "start_value": review["start"], "end_value": review["end"],
+        "duration": duration, "half": half, "error": error,
+    })
+
+
+def show_reading(request, reading, words):
+    """What the words mean decides the next page. Nothing is saved on any of them."""
+    if reading.kind == "question":
+        return render(request, "portal/leave_question.html", {
+            **workspace_identity(request.user), "words": words, "reading": reading,
+            "context": signing.dumps(reading.context, salt=QUESTION_SALT),
+        })
+    if reading.kind == "invalid":
+        return leave_page(request, reading.message, words=words)
+    token = leave_requests.new_review(request.user.employeeprofile, reading.start, reading.end, words)
+    review = leave_requests.open_review(token, request.user.employeeprofile)
+    return leave_review_page(request, token, review, reading.duration, reading.half)
+
+
+@role_required("employee")
+@require_http_methods(["GET", "POST"])
+def leave(request):
+    if request.method == "GET":
+        return leave_page(request)
+    action = request.POST.get("action")
+    if action == "words":
+        text = request.POST.get("text", "")[:200]
+        return show_reading(request, interpret(text, leave_requests.today()), text)
+    if action == "answer":
+        try:
+            context = signing.loads(request.POST.get("context", ""), salt=QUESTION_SALT)
+        except signing.BadSignature:
+            return leave_page(request, START_AGAIN)
+        reply = request.POST.get("answer", "")[:200]
+        return show_reading(request, answer(reply, leave_requests.today(), context), context["text"])
+    form = LeaveDatesForm(request.POST)
+    if not form.is_valid():
+        return leave_page(request, PICK_DATES)
+    start, end = form.cleaned_data["start"], form.cleaned_data["end"]
+    problem = leave_requests.date_problem(start, end, leave_requests.today())
+    if problem:
+        return leave_page(request, problem, start, end)
+    return show_reading(request, Reading("dates", start=start, end=end), "")
+
+
+@role_required("employee")
+@require_POST
+def leave_send(request):
+    """Send, Change dates and Cancel on the review page."""
+    employee = request.user.employeeprofile
+    action = request.POST.get("action")
+    token = request.POST.get("token", "")
+    review = leave_requests.open_review(token, employee)
+    if review is None or (review["start"], review["end"]) != (
+        request.POST.get("start"), request.POST.get("end"),
+    ):
+        messages.error(request, leave_requests.ALTERED)
+        return redirect("portal:leave")
+
+    withdrawn = request.session.get("leave_withdrawn", [])
+    if action in ("cancel", "change"):
+        saved = leave_requests.saved_request(employee, review["submission"])
+        if saved:
+            messages.info(request, "This request was already saved.")
+            return redirect("portal:leave_result", saved.reference)
+        # An old copy of this review, for example after Back, must not be sent later.
+        request.session["leave_withdrawn"] = [*withdrawn, review["submission"]][-50:]
+        if action == "change":
+            return leave_page(request, start=review["start"], end=review["end"])
+        messages.info(request, "Request cancelled. Nothing was saved.")
+        return redirect("portal:leave")
+
+    start, end = date.fromisoformat(review["start"]), date.fromisoformat(review["end"])
+    duration = request.POST.get("duration", "")
+    # The browser keeps a Morning or Afternoon choice after the employee switches to Full day.
+    half = "" if duration == "full" else request.POST.get("half", "")
+    for attempt in range(DATABASE_ATTEMPTS):
+        try:
+            outcome, result = leave_requests.send_leave(
+                request.user, review, start, end, duration, half, withdrawn,
+            )
+        except ProgrammingError:
+            raise
+        except (ValidationError, DatabaseError) as error:
+            locked = is_locked(error)
+            if locked and attempt + 1 < DATABASE_ATTEMPTS:
+                wait_to_retry(attempt)
+                continue
+            logger.warning("PB06 rolled back after %d attempt(s) (%s)", attempt + 1, type(error).__name__)
+            return leave_review_page(
+                request, token, review, duration, half,
+                leave_requests.BUSY if locked else leave_requests.FAILED,
+            )
+        break
+
+    if outcome == "length":
+        return leave_review_page(request, token, review, duration, half, result)
+    if outcome == "dates":
+        return leave_page(request, result, start, end)
+    if outcome == "rejected":
+        messages.error(request, result)
+        return redirect("portal:leave")
+    if outcome == "saved":
+        messages.success(request, "Your leave request was saved.")
+    else:
+        messages.info(request, "This request was already saved. It was not saved again.")
+    return redirect("portal:leave_result", result.reference)
+
+
+@role_required("employee")
+@require_safe
+def leave_result(request, reference):
+    saved = LeaveRequest.objects.filter(
+        employee=request.user.employeeprofile, reference=reference,
+    ).first()
+    if saved is None:
+        return week_denied(request)
+    return render(request, "portal/leave_result.html", {**workspace_identity(request.user), "leave": saved})
 
 
 @never_cache

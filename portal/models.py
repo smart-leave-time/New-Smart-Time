@@ -959,3 +959,76 @@ class SignInAttempt(models.Model):
 
     def __str__(self):
         return f"{self.user_key}: {self.tries}"
+
+
+# PB-06 · Leave requests. PB-06 only creates Pending validation. The later statuses are listed
+# now because the overlap rule (BR-12) has to know which of them block new requests.
+
+class LeaveDuration(models.TextChoices):
+    FULL = "full", "Full day"
+    HALF = "half", "Half day"
+
+
+class LeaveHalf(models.TextChoices):
+    MORNING = "morning", "Morning"
+    AFTERNOON = "afternoon", "Afternoon"
+
+
+class LeaveStatus(models.TextChoices):
+    PENDING_VALIDATION = "pending_validation", "Pending validation"
+    PENDING_APPROVAL = "pending_approval", "Pending approval"
+    APPROVED = "approved", "Approved"
+    REFUSED = "refused", "Refused"
+    REJECTED = "rejected", "Rejected"
+    CANCELLED = "cancelled", "Cancelled"
+
+
+BLOCKING_LEAVE = [LeaveStatus.PENDING_VALIDATION, LeaveStatus.PENDING_APPROVAL, LeaveStatus.APPROVED]
+
+
+class LeaveRequest(ValidatedRecord):
+    """One continuous period of leave. SQLite triggers (migration 0020) also refuse overlaps."""
+    reference = models.CharField(max_length=16, unique=True)
+    employee = models.ForeignKey(
+        EmployeeProfile, on_delete=models.PROTECT, related_name="leave_requests"
+    )
+    # Made when the request is reviewed, so sending the same review twice saves it once.
+    submission_id = models.UUIDField(editable=False)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    duration = models.CharField(max_length=4, choices=LeaveDuration)
+    half = models.CharField(max_length=9, choices=LeaveHalf, blank=True)
+    status = models.CharField(
+        max_length=20, choices=LeaveStatus, default=LeaveStatus.PENDING_VALIDATION
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["employee", "submission_id"], name="unique_leave_submission"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(end_date__gte=models.F("start_date")), name="leave_ends_after_start"
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(duration=LeaveDuration.FULL, half="")
+                    | models.Q(duration=LeaveDuration.HALF, half__in=LeaveHalf.values,
+                               end_date=models.F("start_date"))
+                ),
+                name="valid_leave_length",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status__in=LeaveStatus.values), name="valid_leave_status"
+            ),
+        ]
+
+    @property
+    def length(self):
+        if self.duration == LeaveDuration.HALF:
+            return f"Half day, {self.get_half_display().lower()}"
+        return "Full day" if self.start_date == self.end_date else "Full days"
+
+    def __str__(self):
+        return self.reference
