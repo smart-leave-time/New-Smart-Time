@@ -2,7 +2,7 @@
 
 25 December 2026 · Sprint 2 · Smart Time and Leave Assistance
 
-**Status:** revised draft for BA/PO review, not approved. This pack supersedes earlier PB-06 drafts. The user story and AC-1–AC-3 in [Jira MPMT-12](https://surge-global-team.atlassian.net/browse/MPMT-12) remain unchanged. [PR #28](https://github.com/smart-leave-time/New-Smart-Time/pull/28) contains the documentation changes.
+**Status:** draft v0.3, provisionally accepted for development, not yet confirmed by the BA or Product Owner. On 29 December 2026 Claude (AI), acting for the BA at Sanjay Raja's request while the BA is unavailable, accepted the suggested answers to Q1–Q12 unchanged. This pack supersedes earlier PB-06 drafts. The user story and AC-1–AC-3 in [Jira MPMT-12](https://surge-global-team.atlassian.net/browse/MPMT-12) remain unchanged. [PR #28](https://github.com/smart-leave-time/New-Smart-Time/pull/28) contains the documentation changes.
 
 ## Current artifacts
 
@@ -33,4 +33,4 @@ PB-06 does not approve leave, deduct balance, expose a request to the manager qu
 
 ## Review and handoff
 
-Confirm Q1–Q12 and the proposed rules with the actual BA/PO before treating this draft as an approved implementation baseline. No BA decisions are represented as approved. If a proposed rule changes, align the six artifacts and Jira before development. Keep AC-1–AC-3 and backlog scope unchanged.
+The stand-in answers and review are in sections 5 and 6 of the business rules (Part A). Part B is left empty for the BA, with two points to confirm: the wording of Change dates in main flow step 5, and how BR-03 treats a recent date typed without a year. The stand-in review is not BA approval. If the BA changes an answer, align the six artifacts, Jira and any PB-06 code. Keep AC-1–AC-3 and backlog scope unchanged.
