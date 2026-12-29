@@ -1,0 +1,49 @@
+{% extends "portal/workspace.html" %}
+{% block title %}Check your leave request{% endblock %}
+{% block page %}
+<h1>Check your request</h1>
+{% if problem %}<p class="feedback leave-problem" role="alert">{{ problem }}</p>{% endif %}
+<section class="panel leave-card leave-single">
+    <form method="post" action="{% url 'portal:leave_send' %}" class="work-save leave-check" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="review" value="{{ token }}">
+        <input type="hidden" name="words" value="{{ words }}">
+        <input type="hidden" name="answer" value="{{ answer }}">
+        <dl class="leave-facts">
+            {% if words %}<div><dt>You wrote</dt><dd>“{{ words }}”{% if answer %}, then “{{ answer }}”{% endif %}</dd></div>{% endif %}
+            {% if one_date %}
+            <div><dt>Date</dt><dd>{{ start|date:"l j F Y" }}</dd></div>
+            {% else %}
+            <div><dt>From</dt><dd>{{ start|date:"l j F Y" }}</dd></div>
+            <div><dt>To</dt><dd>{{ end|date:"l j F Y" }}</dd></div>
+            {% endif %}
+        </dl>
+        {% if one_date %}
+        <fieldset class="leave-options">
+            <legend>How much of the day?</legend>
+            <label><input type="radio" name="duration" value="full"{% if duration == "full" %} checked{% endif %}> Full day</label>
+            <label><input type="radio" name="duration" value="half"{% if duration == "half" %} checked{% endif %}> Half day</label>
+        </fieldset>
+        <fieldset class="leave-options which-half">
+            <legend>Which half?</legend>
+            <label><input type="radio" name="half" value="morning"{% if half == "morning" %} checked{% endif %}> Morning</label>
+            <label><input type="radio" name="half" value="afternoon"{% if half == "afternoon" %} checked{% endif %}> Afternoon</label>
+        </fieldset>
+        {% else %}
+        <fieldset class="leave-options">
+            <legend>How much of each day?</legend>
+            <label><input type="radio" name="duration" value="full" checked> Full days</label>
+        </fieldset>
+        <p class="leave-hint">For a half day, request one date.</p>
+        {% endif %}
+        <div class="leave-buttons">
+            <button class="primary" type="submit">Send request</button>
+            <button class="secondary" type="submit" form="change-dates">Change dates</button>
+            <a href="{% url 'portal:leave' %}">Cancel</a>
+        </div>
+    </form>
+    <form method="post" action="{% url 'portal:leave' %}" id="change-dates">
+        {% csrf_token %}<input type="hidden" name="step" value="change"><input type="hidden" name="review" value="{{ token }}">
+    </form>
+</section>
+{% endblock %}

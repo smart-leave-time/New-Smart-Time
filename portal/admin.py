@@ -4,7 +4,7 @@ from django.template.loader import render_to_string
 from .entries import hours_breakdown
 from .forms import AdminSignInForm
 from .models import (
-    CollectionRun, EmployeeProfile, ManagerProfile, Project, ProjectActivity,
+    CollectionRun, EmployeeProfile, LeaveRequest, ManagerProfile, Project, ProjectActivity,
     ProjectAssignment, ProjectStatus, ProjectTask, SubmissionSnapshot, Timesheet, TimesheetReview,
     TimesheetSubmission, WorkEnvironment,
 )
@@ -251,3 +251,12 @@ class CollectionRunAdmin(ViewOnlyAdmin):
     )
     list_filter = ("outcome", "trigger", "project")
     list_select_related = ("project",)
+
+
+@admin.register(LeaveRequest)
+class LeaveRequestAdmin(ViewOnlyAdmin):
+    """Staff read requests here. Employees send them, and PB-07 and PB-09 decide them."""
+    list_display = ("request_id", "employee", "start_date", "end_date", "portion", "status", "created_at")
+    list_filter = ("status", "portion", "employee__manager")
+    list_select_related = ("employee",)
+    search_fields = ("request_id", "employee__employee_id", "employee__user__username")

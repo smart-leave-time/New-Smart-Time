@@ -1,0 +1,1 @@
+{% load tz %}{% with saved=leave.created_at|timezone:"Asia/Colombo" %}{{ saved|date:"j M Y" }} at {{ saved|time:"H:i" }} (Sri Lanka time){% endwith %}

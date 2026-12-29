@@ -24,14 +24,19 @@ from .entries import (
     correct_manual, correction_version, editable, save_entry, source_version,
 )
 from .forms import (
-    AssignmentForm, EntryForm, EnvironmentForm, ManualEntryForm, ProjectForm, SignInForm, TaskForm,
-    ReviewDecisionForm, WeekSelectionForm, portal_role,
+    AssignmentForm, EntryForm, EnvironmentForm, LeaveDatesForm, LeaveWordsForm, ManualEntryForm,
+    ProjectForm, SignInForm, TaskForm, ReviewDecisionForm, WeekSelectionForm, portal_role,
 )
+from .leave import (
+    NOT_CONFIRMED, REVIEW_AGAIN, DatesRefused, ReviewAgain, leave_today, review_token,
+    reviewed_details, save_request,
+)
+from .leave_words import Dates, Question, date_problem, understand, understand_answer
 from .models import (
     READ_ONLY_PROJECT, SRI_LANKA, Project, ProjectAssignment, ProjectTask, RunTrigger, TaskStatus,
     Timesheet, TimesheetStatus, WorkEnvironment,
 )
-from .permissions import managed_project, visible_projects, visible_timesheets
+from .permissions import managed_project, visible_leave, visible_projects, visible_timesheets
 from .progress import progress_figures
 from .projects import (
     PROJECT_BUSY, capacity_status, capacity_warning, load_jira_tasks, next_project_id,
@@ -799,6 +804,137 @@ def review_page(request, reference):
         "manager": sheet.employee.manager,
         "version": review_version(sheet, review),
     })
+
+
+# PB-06 · Request leave
+
+def leave_page(request, *, words_form=None, dates_form=None, problem="", choose=False, words=""):
+    """The first page: words or dates. With choose=True it shows only the date picker."""
+    return render(request, "portal/leave.html", {
+        **workspace_identity(request.user),
+        "words_form": words_form or LeaveWordsForm(),
+        "dates_form": dates_form or LeaveDatesForm(leave_today()),
+        "problem": problem, "choose": choose, "words": words,
+        "leave_requests": visible_leave(request.user).order_by("-start_date", "-pk"),
+    })
+
+
+def leave_picker(request, start=None, end=None, **details):
+    form = LeaveDatesForm(leave_today(), initial={"start_date": start, "end_date": end})
+    return leave_page(request, dates_form=form, choose=True, **details)
+
+
+def leave_review(request, start, end, *, token, duration="", half="", words="", answer="", problem=""):
+    return render(request, "portal/leave_check.html", {
+        **workspace_identity(request.user),
+        "start": start, "end": end, "one_date": start == end, "token": token,
+        "duration": duration, "half": half, "words": words, "answer": answer, "problem": problem,
+    })
+
+
+def leave_result(request, found, *, words="", answer=""):
+    """Dates open the review. Anything else opens the date picker with the reason."""
+    if isinstance(found, Dates):
+        return leave_review(
+            request, found.start, found.end, duration=found.duration, half=found.half,
+            token=review_token(request.user.employeeprofile, found.start, found.end),
+            words=words, answer=answer,
+        )
+    problem = found.text if not isinstance(found, Question) else (
+        f"We could not work out the dates from “{answer or words}”. Please choose them here.")
+    return leave_picker(request, problem=problem, words=words)
+
+
+@role_required("employee")
+@require_http_methods(["GET", "POST"])
+def request_leave(request):
+    """Words or dates in, a question or the review out. This view never saves (BR-08)."""
+    step = request.POST.get("step")
+    today = leave_today()
+    if step in ("words", "answer"):
+        form = LeaveWordsForm(request.POST)
+        if not form.is_valid():
+            return leave_page(request, words_form=form)
+        words = form.cleaned_data["words"]
+        found = understand(words, today)
+        if not isinstance(found, Question):
+            return leave_result(request, found, words=words)
+        answer = request.POST.get("answer", "").strip()[:200] or request.POST.get("option", "")
+        if step == "answer" and answer:
+            found = understand_answer(found, answer, today)
+            shown = request.POST.get("answer", "").strip()[:200]
+            return leave_result(request, found, words=words, answer=shown)
+        return render(request, "portal/leave_question.html", {
+            **workspace_identity(request.user), "question": found, "words": words,
+            "problem": "Answer the question, or choose the dates." if step == "answer" else "",
+        })
+    if step == "dates":
+        form = LeaveDatesForm(today, request.POST)
+        if not form.is_valid():
+            return leave_page(request, dates_form=form, choose=True)
+        start, end = form.cleaned_data["start_date"], form.cleaned_data["end_date"]
+        if problem := date_problem(start, end, today):
+            return leave_page(request, dates_form=form, choose=True, problem=problem)
+        return leave_result(request, Dates(start, end, "" if start == end else "full"))
+    if step == "choose":
+        return leave_picker(request)
+    if step == "change":
+        try:
+            _, start, end = reviewed_details(request.POST.get("review", ""), request.user.employeeprofile)
+        except ReviewAgain:
+            return leave_picker(request)
+        return leave_picker(request, start, end)
+    return leave_page(request)
+
+
+@role_required("employee")
+@require_POST
+def send_leave(request):
+    token = request.POST.get("review", "")
+    duration, half = request.POST.get("duration", ""), request.POST.get("half", "")
+
+    def review_again(problem):
+        # The same signed review, so sending it again cannot save a second request.
+        _, start, end = reviewed_details(token, request.user.employeeprofile)
+        return leave_review(
+            request, start, end, token=token, duration=duration, half=half, problem=problem,
+            words=request.POST.get("words", "")[:200], answer=request.POST.get("answer", "")[:200],
+        )
+
+    for attempt in range(DATABASE_ATTEMPTS):
+        try:
+            saved = save_request(request.user, token, duration, half)
+        except PermissionDenied:
+            return HttpResponseForbidden("Access denied.", content_type="text/plain")
+        except ReviewAgain:
+            return leave_page(request, problem=REVIEW_AGAIN)
+        except DatesRefused as refused:
+            _, start, end = reviewed_details(token, request.user.employeeprofile)
+            return leave_picker(request, start, end, problem=str(refused))
+        except ValidationError as error:
+            return review_again(" ".join(error.messages))
+        except ProgrammingError:
+            raise
+        except DatabaseError as error:
+            if is_locked(error) and attempt + 1 < DATABASE_ATTEMPTS:
+                wait_to_retry(attempt)
+                continue
+            logger.warning("PB06 not confirmed after %d attempt(s) (%s)", attempt + 1, type(error).__name__)
+            return review_again(NOT_CONFIRMED)
+        return redirect("portal:leave_saved", request_id=saved.request_id)
+
+
+@role_required("employee")
+@require_safe
+def leave_saved(request, request_id):
+    # A missing reference and another employee's reference get the same response.
+    leave = visible_leave(request.user).filter(request_id=request_id).first()
+    if leave is None:
+        return render(request, "portal/access_denied.html", {
+            **workspace_identity(request.user),
+            "denied_message": "This leave request is unavailable to your account.",
+        }, status=403)
+    return render(request, "portal/leave_saved.html", {**workspace_identity(request.user), "leave": leave})
 
 
 @never_cache

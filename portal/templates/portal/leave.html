@@ -1,0 +1,56 @@
+{% extends "portal/workspace.html" %}
+{% block title %}Request leave{% endblock %}
+{% block page %}
+<h1>Request leave</h1>
+{% if problem %}<p class="feedback leave-problem" role="alert">{{ problem }}</p>{% endif %}
+<div class="leave-ways">
+    {% if not choose %}
+    <section class="panel leave-card" aria-labelledby="words-title">
+        <h2 id="words-title">Say it in your own words</h2>
+        <form method="post" action="{% url 'portal:leave' %}" novalidate>
+            {% csrf_token %}<input type="hidden" name="step" value="words">
+            {{ words_form.words.label_tag }}{{ words_form.words }}{{ words_form.words.errors }}
+            <p class="leave-hint">Examples: “tomorrow morning”, “11 to 13 January”</p>
+            <button class="primary" type="submit">Continue</button>
+        </form>
+    </section>
+    {% endif %}
+    <section class="panel leave-card" aria-labelledby="dates-title">
+        <h2 id="dates-title">{% if choose %}Choose the dates{% else %}Or choose the dates{% endif %}</h2>
+        {% if words %}<p>You wrote “{{ words }}”</p>{% endif %}
+        <form method="post" action="{% url 'portal:leave' %}" novalidate>
+            {% csrf_token %}<input type="hidden" name="step" value="dates">
+            <div class="leave-dates">
+                {% for field in dates_form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+            </div>
+            <p class="leave-hint">For one day, choose the same date twice.</p>
+            <div class="leave-buttons">
+                <button class="primary" type="submit">Continue</button>
+                {% if choose %}<a href="{% url 'portal:leave' %}">Start again</a>{% endif %}
+            </div>
+        </form>
+    </section>
+</div>
+{% if leave_requests and not choose %}
+<section class="panel" aria-labelledby="mine-title">
+    <h2 id="mine-title">My leave requests</h2>
+    <table aria-labelledby="mine-title">
+        <thead><tr>
+            <th scope="col">Request</th><th scope="col">Dates</th><th scope="col">Length</th>
+            <th scope="col">Status</th><th scope="col">Action</th>
+        </tr></thead>
+        <tbody>
+            {% for leave in leave_requests %}
+            <tr>
+                <th scope="row">{{ leave.request_id }}</th>
+                <td data-label="Dates">{{ leave.start_date|date:"j M Y" }}{% if not leave.one_date %} &ndash; {{ leave.end_date|date:"j M Y" }}{% endif %}</td>
+                <td data-label="Length">{{ leave.length_text }}</td>
+                <td data-label="Status">{% include "portal/status.html" with sheet=leave %}</td>
+                <td><a href="{% url 'portal:leave_saved' leave.request_id %}" aria-label="View {{ leave.request_id }}">View {% include "portal/icon.html" with icon="next" %}</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+{% endblock %}

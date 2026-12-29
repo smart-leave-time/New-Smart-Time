@@ -995,3 +995,97 @@ class SignInAttempt(models.Model):
 
     def __str__(self):
         return f"{self.user_key}: {self.tries}"
+
+
+# PB-06 · Leave requests
+
+class LeaveStatus(models.TextChoices):
+    # PB-06 saves only Pending validation. PB-07 and PB-09 move a request to the others.
+    PENDING_VALIDATION = "pending_validation", "Pending validation"
+    PENDING_APPROVAL = "pending_approval", "Pending approval"
+    APPROVED = "approved", "Approved"
+    REFUSED = "refused", "Refused"
+    REJECTED = "rejected", "Rejected"
+    CANCELLED = "cancelled", "Cancelled"
+
+
+# These requests keep their dates taken (BR-12). Migration 0021 repeats the list.
+OPEN_LEAVE = (LeaveStatus.PENDING_VALIDATION, LeaveStatus.PENDING_APPROVAL, LeaveStatus.APPROVED)
+
+LEAVE_OVERLAP = "This overlaps existing pending or approved leave. Choose other dates."
+
+
+class LeavePortion(models.TextChoices):
+    FULL = "full", "Full day"
+    MORNING = "morning", "Half day, morning"
+    AFTERNOON = "afternoon", "Half day, afternoon"
+
+
+class LeaveRequest(ValidatedRecord):
+    """PB-06 · Dates one employee confirmed and sent. They never change after sending."""
+
+    request_id = models.CharField(max_length=16, unique=True)
+    employee = models.ForeignKey(EmployeeProfile, on_delete=models.PROTECT, related_name="leave_requests")
+    submission_id = models.UUIDField(
+        unique=True, help_text="Sending the same review again returns this request.",
+    )
+    start_date = models.DateField()
+    end_date = models.DateField()
+    portion = models.CharField(max_length=10, choices=LeavePortion)
+    status = models.CharField(
+        max_length=20, choices=LeaveStatus, default=LeaveStatus.PENDING_VALIDATION,
+    )
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    FIXED = ("request_id", "employee_id", "submission_id", "start_date", "end_date", "portion", "created_at")
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(end_date__gte=models.F("start_date")), name="leave_ends_later",
+                violation_error_message="The end date is before the start date.",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(portion="full")
+                | models.Q(portion__in=("morning", "afternoon"), start_date=models.F("end_date")),
+                name="half_leave_one_date",
+                violation_error_message="A half day is for one date.",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(status__in=LeaveStatus.values), name="valid_leave_status",
+            ),
+        ]
+
+    def overlapping(self):
+        """Open requests of this employee on the same dates. A morning and an afternoon can share one."""
+        rows = LeaveRequest.objects.filter(
+            employee_id=self.employee_id, status__in=OPEN_LEAVE,
+            start_date__lte=self.end_date, end_date__gte=self.start_date,
+        ).exclude(pk=self.pk)
+        if self.portion == LeavePortion.FULL:
+            return rows
+        return rows.filter(portion__in=(LeavePortion.FULL, self.portion))
+
+    def clean(self):
+        super().clean()
+        if self._state.adding:
+            if self.status != LeaveStatus.PENDING_VALIDATION:
+                raise ValidationError({"status": "A new request starts as Pending validation."})
+        else:
+            original = LeaveRequest.objects.filter(pk=self.pk).first()
+            if original is None or any(getattr(self, name) != getattr(original, name) for name in self.FIXED):
+                raise ValidationError("A sent leave request keeps its dates.")
+        if (isinstance(self.start_date, date) and isinstance(self.end_date, date)
+                and self.status in OPEN_LEAVE and self.overlapping().exists()):
+            raise ValidationError(LEAVE_OVERLAP)
+
+    @property
+    def one_date(self):
+        return self.start_date == self.end_date
+
+    @property
+    def length_text(self):
+        return self.get_portion_display() if self.one_date else "Full days"
+
+    def __str__(self):
+        return self.request_id

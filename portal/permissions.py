@@ -1,5 +1,5 @@
 from .forms import portal_role
-from .models import Project, Timesheet, TimesheetStatus
+from .models import LeaveRequest, Project, Timesheet, TimesheetStatus
 
 
 def visible_timesheets(user):
@@ -16,6 +16,13 @@ def visible_timesheets(user):
             status=TimesheetStatus.PENDING,
         )
     return Timesheet.objects.none()
+
+
+def visible_leave(user):
+    """Only the employee's own requests. PB-06 has no manager view (BR-10)."""
+    if user.is_authenticated and user.is_active and portal_role(user) == "employee":
+        return LeaveRequest.objects.filter(employee=user.employeeprofile)
+    return LeaveRequest.objects.none()
 
 
 def visible_projects(user):

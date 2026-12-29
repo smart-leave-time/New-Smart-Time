@@ -24,6 +24,9 @@ urlpatterns = [
         "employee/my-timesheet/<str:reference>/manual/<int:entry_id>/",
         views.correct_manual_entry, name="correct_manual",
     ),
+    path("employee/leave/", views.request_leave, name="leave"),
+    path("employee/leave/send/", views.send_leave, name="leave_send"),
+    path("employee/leave/<str:request_id>/", views.leave_saved, name="leave_saved"),
     path("manager/timesheets/<str:reference>/review/", views.review_timesheet, name="review_timesheet"),
     path("manager/", views.dashboard, {"role": "manager"}, name="manager"),
     path(

@@ -16,6 +16,9 @@
                 <a href="{% url 'portal:my_projects' %}" {% if request.resolver_match.url_name == "my_projects" %}aria-current="page"{% endif %}>
                     {% include "portal/icon.html" with icon="folder" %} My Projects
                 </a>
+                <a href="{% url 'portal:leave' %}" {% if "leave" in request.resolver_match.url_name %}aria-current="page"{% endif %}>
+                    {% include "portal/icon.html" with icon="leave" %} Leave
+                </a>
             {% elif role == "manager" %}
                 <a href="{% url 'portal:projects' %}" {% if "project" in request.resolver_match.url_name %}aria-current="page"{% endif %}>
                     {% include "portal/icon.html" with icon="folder" %} Projects

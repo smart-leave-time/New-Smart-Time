@@ -1,0 +1,26 @@
+{% extends "portal/workspace.html" %}
+{% block title %}Request leave{% endblock %}
+{% block page %}
+<h1>Request leave</h1>
+{% if problem %}<p class="feedback leave-problem" role="alert">{{ problem }}</p>{% endif %}
+<section class="panel leave-card leave-single">
+    <p>You wrote “{{ words }}”</p>
+    <h2 id="question">{{ question.text }}</h2>
+    <form method="post" action="{% url 'portal:leave' %}" novalidate>
+        {% csrf_token %}<input type="hidden" name="words" value="{{ words }}">
+        {% if question.options %}
+        <fieldset class="leave-options" aria-labelledby="question">
+            {% for day in question.options %}
+            <label><input type="radio" name="option" value="{{ day.isoformat }}"> {{ day|date:"D j M Y" }}</label>
+            {% endfor %}
+        </fieldset>
+        {% endif %}
+        <label for="answer">{% if question.options %}Or type your answer{% else %}Your answer{% endif %}</label>
+        <input type="text" id="answer" name="answer" maxlength="200" autocomplete="off">
+        <div class="leave-buttons">
+            <button class="primary" type="submit" name="step" value="answer">Continue</button>
+            <button class="secondary" type="submit" name="step" value="choose">Choose dates instead</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "portal/workspace.html" %}
+{% block title %}Leave request {{ leave.request_id }}{% endblock %}
+{% block page %}
+<div class="week-title">
+    <h1>{% if leave.status == "pending_validation" %}Your leave request was saved{% else %}Leave request {{ leave.request_id }}{% endif %}</h1>
+    {% include "portal/status.html" with sheet=leave %}
+</div>
+<section class="panel leave-card leave-single">
+    <dl class="leave-facts">
+        <div><dt>Request</dt><dd>{{ leave.request_id }}</dd></div>
+        {% if leave.one_date %}
+        <div><dt>Date</dt><dd>{{ leave.start_date|date:"l j F Y" }}</dd></div>
+        {% else %}
+        <div><dt>From</dt><dd>{{ leave.start_date|date:"l j F Y" }}</dd></div>
+        <div><dt>To</dt><dd>{{ leave.end_date|date:"l j F Y" }}</dd></div>
+        {% endif %}
+        <div><dt>Length</dt><dd>{{ leave.length_text }}</dd></div>
+        <div><dt>Saved</dt><dd>{% include "portal/leave_time.html" %}</dd></div>
+    </dl>
+    <div class="leave-buttons"><a class="back" href="{% url 'portal:leave' %}">Request more leave</a></div>
+</section>
+{% endblock %}

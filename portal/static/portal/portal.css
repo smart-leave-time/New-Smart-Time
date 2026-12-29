@@ -660,3 +660,40 @@ td a:hover { text-decoration: underline; }
 .password-panel form { margin-top: 18px; }
 .password-help { margin: -8px 0 20px; font-size: .88rem; color: var(--muted); }
 .password-help ul, .error ul { margin: 0; padding-left: 18px; }
+
+/* PB-06 · Request leave */
+.leave-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 18px; margin: 22px 0; align-items: start; }
+.leave-card { padding: 22px 26px; }
+.leave-card h2 { padding: 0; margin-bottom: 14px; }
+.leave-single { max-width: 720px; margin-top: 20px; }
+.leave-single > p { margin: 0 0 6px; }
+.leave-card input:not([type="radio"]) { margin-bottom: 8px; }
+.leave-card .errorlist { color: #922236; list-style: none; padding: 0; margin: 0 0 8px; }
+.leave-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 0 16px; }
+.leave-card .leave-hint { margin: 4px 0 0; font-size: .9rem; }
+.workspace .leave-problem { color: var(--amber); background: #fff2d7; margin-top: 18px; }
+.leave-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 18px; }
+.leave-card .primary, .secondary { width: auto; min-height: 46px; margin: 0; padding: 10px 24px; }
+.leave-card > form > .primary { margin-top: 18px; }
+.secondary { background: white; color: var(--blue); border: 1px solid var(--blue); }
+.secondary:hover { background: #eaf2ff; }
+.leave-buttons a:not(.back) { display: inline-flex; align-items: center; min-height: 44px; color: var(--action); font-weight: 600; text-decoration: none; }
+.leave-facts { margin: 0; }
+.leave-facts div { display: grid; grid-template-columns: 8rem 1fr; gap: 12px; padding: 6px 0; }
+.leave-facts dt { color: var(--muted); font-weight: 500; }
+.leave-facts dd { margin: 0; font-weight: 600; }
+.leave-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 10px; border: 0; margin: 16px 0 0; padding: 0; }
+.leave-options legend { font-weight: 600; font-size: .94rem; margin-bottom: 8px; padding: 0; }
+.leave-options label { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 9px; cursor: pointer; }
+.leave-options input { width: auto; min-height: 0; margin: 0; }
+.leave-options label:has(:checked) { border-color: var(--blue); background: #eaf2ff; }
+.leave-options + label { margin-top: 18px; }
+/* The halves appear after Half day. A browser without :has() always shows them. */
+.leave-check:not(:has([value="half"]:checked)) .which-half { display: none; }
+.pending_validation, .pending_approval { color: var(--amber); background: #fff4d6; }
+.refused { color: #b91c1c; background: #fee2e2; }
+.cancelled { color: var(--muted); background: #eef2f7; }
+@media (max-width: 680px) {
+    .leave-card { padding: 18px 16px; }
+    .leave-facts div { grid-template-columns: 1fr; gap: 0; }
+}

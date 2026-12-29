@@ -105,6 +105,32 @@ class ReviewDecisionForm(forms.Form):
         return cleaned
 
 
+class LeaveWordsForm(forms.Form):
+    """PB-06 · The request in everyday words."""
+    words = forms.CharField(
+        label="When do you want leave?", max_length=200,
+        widget=forms.TextInput(attrs={"autocomplete": "off", "placeholder": "next Friday off"}),
+        error_messages={"required": "Type when you want leave, or choose the dates."},
+    )
+
+
+class LeaveDatesForm(forms.Form):
+    """PB-06 · The request with chosen dates. The view checks their order and that they have not passed."""
+    start_date = forms.DateField(
+        label="Start date", input_formats=["%Y-%m-%d"], widget=date_input(),
+        error_messages={"required": "Choose a start date."},
+    )
+    end_date = forms.DateField(
+        label="End date", input_formats=["%Y-%m-%d"], widget=date_input(),
+        error_messages={"required": "Choose an end date."},
+    )
+
+    def __init__(self, today, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs["min"] = today.isoformat()
+
+
 class SignInForm(LockoutFormMixin, AuthenticationForm):
     username = UsernameField(
         label="User ID",
