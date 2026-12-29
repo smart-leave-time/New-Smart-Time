@@ -63,7 +63,8 @@ class Unclear(Exception):
 
 def normalise(text):
     text = text.lower().replace("’", "'").replace("–", " to ").replace("—", " to ")
-    text = re.sub(r"[^a-z0-9/' ]", " ", text)
+    # Letters of every script stay, so a word the reader does not know is never dropped.
+    text = re.sub(r"[^\w/' ]|_", " ", text)
     return " ".join(text.split())
 
 
@@ -144,13 +145,23 @@ def resolve(parsed, today, on_or_after):
     return found
 
 
+def resolve_end(last, start, today):
+    """An end date without a year is in the start's year. Only December to January crosses it."""
+    kind, value = last
+    if kind == "date" and value[2] is None:
+        day, month, _ = value
+        year = start.year + 1 if start.month == 12 and month == 1 else start.year
+        last = kind, (day, month, year)
+    return resolve(last, today, start)
+
+
 def resolve_range(first, last, today):
     if first is None or last is None:
         raise Unclear
     if first[0] == "date" and last[0] == "date":
         return resolve_two_dates(first[1], last[1], today)
     start = resolve(first, today, today)
-    return start, resolve(last, today, start)
+    return start, resolve_end(last, start, today)
 
 
 def resolve_two_dates(first, last, today):
@@ -162,14 +173,12 @@ def resolve_two_dates(first, last, today):
     start = resolve(("date", (day1, month1, year1)), today, today)
     if year1 is None:
         # "11 to 13 January" typed on 12 January could mean the rest of this one or all of
-        # the next one. That is a guess, so ask.
-        this_end = real_date(day2, month2, today.year)
-        this_start = real_date(day1, month1, today.year)
-        if this_start and this_end and this_start < today <= this_end:
+        # the next one. That is a guess, so ask. The same for a range over the year end.
+        earlier_start = real_date(day1, month1, start.year - 1)
+        earlier_end = real_date(day2, month2, start.year if new_year else start.year - 1)
+        if earlier_start and earlier_end and earlier_start < today <= earlier_end:
             raise Unclear
-    if year2 is None:
-        year2 = start.year + 1 if new_year else start.year
-    return start, resolve(("date", (day2, month2, year2)), today, today)
+    return start, resolve_end(("date", last), start, today)
 
 
 def checked(start, end, today, duration, half):
@@ -294,7 +303,7 @@ def answer(reply, today, context):
             parsed = parse_day(words)
             if not parsed:
                 return give_up
-            end = resolve(parsed, today, start)
+            end = resolve_end(parsed, start, today)
             reading = checked(start, end, today, duration, half)
             return give_up if duration == HALF and start != end else reading
         if kind == "month" and re.fullmatch(rf"{ORDINAL}(?: to {ORDINAL})?", words):

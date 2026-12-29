@@ -141,3 +141,57 @@ class FollowUpAnswerTests(SimpleTestCase):
         reading = self.reply("a few days off from Monday", "1 January 2027")
         self.assertEqual(reading.kind, "invalid")
         self.assertIn("before the start date", reading.message)
+
+
+class RangeEndTests(SimpleTestCase):
+    """The end date never jumps a year unless the range runs from December to January."""
+
+    def test_an_end_before_a_weekday_start_is_refused(self):
+        for text in ("Monday to 2 January", "next Monday to 2 January", "from Monday to 1 January"):
+            with self.subTest(text=text):
+                reading = interpret(text, TODAY)
+                self.assertEqual(reading.kind, "invalid")
+                self.assertIn("before the start date", reading.message)
+
+    def test_an_answer_before_the_start_is_refused(self):
+        question = interpret("a few days off from Monday", TODAY)
+        reading = answer("2 January", TODAY, question.context)
+        self.assertEqual(reading.kind, "invalid")
+        self.assertIn("before the start date", reading.message)
+
+    def test_ends_that_are_clear_still_work(self):
+        for text, start, end in (
+            ("Monday to 8 January", d(1, 4), d(1, 8)),
+            ("tomorrow to 2 January", d(12, 31, 2026), d(1, 2)),
+            ("today to 1 January", TODAY, d(1, 1)),
+            ("Monday to 5 February", d(1, 4), d(2, 5)),
+        ):
+            with self.subTest(text=text):
+                reading = interpret(text, TODAY)
+                self.assertEqual((reading.kind, reading.start, reading.end), ("dates", start, end))
+        question = interpret("a few days off from tomorrow", TODAY)
+        reading = answer("2 January", TODAY, question.context)
+        self.assertEqual((reading.start, reading.end), (d(12, 31, 2026), d(1, 2)))
+
+    def test_a_range_that_already_started_gets_a_question(self):
+        for text, today in (
+            ("31 December to 2 January", d(1, 1)),
+            ("31 December to 2 January", d(1, 2)),
+            ("29 December to 2 January", TODAY),
+            ("11 to 13 January", d(1, 12)),
+        ):
+            with self.subTest(text=text, today=today):
+                self.assertEqual(interpret(text, today).kind, "question")
+        reading = interpret("31 December to 2 January", d(1, 3))  # It has ended, so the next one.
+        self.assertEqual((reading.start, reading.end), (d(12, 31), d(1, 2, 2028)))
+
+
+class OtherScriptTests(SimpleTestCase):
+    def test_words_in_other_scripts_are_never_dropped(self):  # BR-05
+        for text in ("නොවේ Friday", "Friday සඳුදා", "வேண்டாம் Friday", "Friday é", "не Friday"):
+            with self.subTest(text=text):
+                self.assertEqual(interpret(text, TODAY).kind, "question")
+
+    def test_an_answer_with_an_unknown_word_opens_the_date_picker(self):
+        question = interpret("I need some time off", TODAY)
+        self.assertEqual(answer("නොවේ Friday", TODAY, question.context).kind, "invalid")
