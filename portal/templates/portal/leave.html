@@ -3,6 +3,15 @@
 {% block page %}
 <h1>Request leave</h1>
 <p>Say it in your own words, or choose the dates. Nothing is sent until you have checked your request.</p>
+{% if balance %}
+<dl class="send-totals leave-balance" aria-label="Leave balance">
+    <div><dt>Leave balance</dt><dd>{{ balance.balance }}</dd></div>
+    <div><dt>Waiting for approval</dt><dd>{{ balance.waiting }}</dd></div>
+    <div class="send-total"><dt>Available</dt><dd>{{ balance.available }}</dd></div>
+</dl>
+{% else %}
+<p class="leave-balance">Your leave balance is not recorded yet.</p>
+{% endif %}
 {% include "portal/messages.html" %}
 {% if error %}<p class="feedback error" role="alert">{{ error }}</p>{% endif %}
 <div class="leave-inputs">
@@ -29,4 +38,26 @@
         </form>
     </section>
 </div>
+{% if leave_requests %}
+<section class="panel" aria-labelledby="mine-title">
+    <h2 id="mine-title">My leave requests</h2>
+    <table aria-labelledby="mine-title">
+        <thead><tr>
+            <th scope="col">Request</th><th scope="col">Dates</th><th scope="col">Length</th>
+            <th scope="col">Status</th><th scope="col">Action</th>
+        </tr></thead>
+        <tbody>
+            {% for leave in leave_requests %}
+            <tr>
+                <th scope="row">{{ leave.reference }}</th>
+                <td data-label="Dates">{{ leave.start_date|date:"j M Y" }}{% if leave.start_date != leave.end_date %} &ndash; {{ leave.end_date|date:"j M Y" }}{% endif %}</td>
+                <td data-label="Length">{{ leave.length }}</td>
+                <td data-label="Status">{% include "portal/status.html" with sheet=leave %}</td>
+                <td><a href="{% url 'portal:leave_result' leave.reference %}" aria-label="View details for {{ leave.reference }}">View details {% include "portal/icon.html" with icon="next" %}</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
 {% endblock %}

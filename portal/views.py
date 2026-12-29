@@ -29,9 +29,11 @@ from .forms import (
     TaskForm, ReviewDecisionForm, WeekSelectionForm, portal_role,
 )
 from . import leave as leave_requests
+from .leave_check import balance_summary, result_details
 from .leave_dates import Reading, answer, interpret
 from .models import (
-    READ_ONLY_PROJECT, SRI_LANKA, LeaveRequest, Project, ProjectAssignment, ProjectTask, RunTrigger, TaskStatus,
+    READ_ONLY_PROJECT, SRI_LANKA, LeaveRequest, LeaveStatus, Project, ProjectAssignment, ProjectTask,
+    RunTrigger, TaskStatus,
     Timesheet, TimesheetStatus, WorkEnvironment,
 )
 from .permissions import managed_project, visible_projects, visible_timesheets
@@ -813,6 +815,9 @@ def leave_page(request, error="", start="", end="", words=""):
     """The start page: everyday words on one side, the date picker on the other."""
     return render(request, "portal/leave.html", {
         **workspace_identity(request.user), "error": error, "words": words,
+        "balance": balance_summary(request.user.employeeprofile),
+        "leave_requests": LeaveRequest.objects.filter(
+            employee=request.user.employeeprofile).order_by("-created_at", "-pk"),
         "dates_form": LeaveDatesForm(initial={"start": start, "end": end}, label_suffix=""),
     })
 
@@ -924,7 +929,10 @@ def leave_send(request):
         messages.error(request, result)
         return redirect("portal:leave")
     if outcome == "saved":
-        messages.success(request, "Your leave request was saved.")
+        if result.status == LeaveStatus.REFUSED:
+            messages.error(request, "Your leave request is not allowed. The reason is below.")
+        else:
+            messages.success(request, "Your leave request was saved.")
     else:
         messages.info(request, "This request was already saved. It was not saved again.")
     return redirect("portal:leave_result", result.reference)
@@ -938,7 +946,29 @@ def leave_result(request, reference):
     ).first()
     if saved is None:
         return week_denied(request)
-    return render(request, "portal/leave_result.html", {**workspace_identity(request.user), "leave": saved})
+    return render(request, "portal/leave_result.html", {
+        **workspace_identity(request.user), "leave": saved, **result_details(saved),
+    })
+
+
+@role_required("employee")
+@require_POST
+def leave_check_again(request, reference):
+    """PB-07: a request that could not be checked before."""
+    for attempt in range(DATABASE_ATTEMPTS):
+        try:
+            leave_requests.check_again(request.user, reference)
+        except PermissionDenied:
+            return week_denied(request)
+        except OperationalError as error:
+            if not is_locked(error):
+                raise
+            if attempt + 1 < DATABASE_ATTEMPTS:
+                wait_to_retry(attempt)
+                continue
+            messages.error(request, leave_requests.CHECK_BUSY)
+        break
+    return redirect("portal:leave_result", reference)
 
 
 @never_cache

@@ -57,5 +57,6 @@ urlpatterns = [
     path("employee/leave/", views.leave, name="leave"),
     path("employee/leave/send/", views.leave_send, name="leave_send"),
     path("employee/leave/<str:reference>/", views.leave_result, name="leave_result"),
+    path("employee/leave/<str:reference>/check/", views.leave_check_again, name="leave_check_again"),
     path("sign-out/", views.sign_out, name="sign_out"),
 ]
