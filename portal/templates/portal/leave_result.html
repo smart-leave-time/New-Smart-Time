@@ -19,9 +19,22 @@
         {% endif %}
         <div><dt>Length</dt><dd>{{ leave.length }}</dd></div>
         <div><dt>Saved</dt><dd>{% load tz %}{% with saved=leave.created_at|timezone:"Asia/Colombo" %}{{ saved|date:"j F Y" }}, {{ saved|time:"H:i" }} (Sri Lanka time){% endwith %}</dd></div>
+        {% if days_used %}<div><dt>Working days counted</dt><dd>{{ days_used }}</dd></div>{% endif %}
     </dl>
-    {% if leave.status == "pending_validation" %}
-        <p>This leave is not approved. It has not been checked against the leave rules or sent to your manager.</p>
+    {% if leave.status == "refused" %}
+        <div class="feedback error leave-reasons" role="alert">
+            <strong>This request is not allowed.</strong>
+            <ul>{% for reason in reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+        </div>
+        <p>Your leave balance has not changed.</p>
+    {% elif leave.status == "pending_validation" %}
+        <p>This leave is not approved. {% if missing %}It could not be checked, because {{ missing }} is not recorded. Ask your manager to have it added, then check again.{% else %}It has not been checked against the leave rules yet.{% endif %}</p>
+        <form method="post" class="work-save" action="{% url 'portal:leave_check_again' leave.reference %}">
+            {% csrf_token %}<button class="back" type="submit">Check again</button>
+        </form>
+    {% elif leave.status == "pending_approval" %}
+        {% for holiday in free_holidays %}<p>{{ holiday.holiday_date|date:"l j F Y" }} is a public holiday ({{ holiday.name }}) and uses no leave.</p>{% endfor %}
+        <p>This request follows the leave rules and waits for approval. Your balance changes only when it is approved.</p>
     {% endif %}
     <p><a class="back" href="{% url 'portal:leave' %}">Request more leave</a></p>
 </section>

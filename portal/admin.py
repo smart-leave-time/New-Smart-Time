@@ -4,9 +4,9 @@ from django.template.loader import render_to_string
 from .entries import hours_breakdown
 from .forms import AdminSignInForm
 from .models import (
-    CollectionRun, EmployeeProfile, ManagerProfile, Project, ProjectActivity,
-    ProjectAssignment, ProjectStatus, ProjectTask, SubmissionSnapshot, Timesheet, TimesheetReview,
-    TimesheetSubmission, WorkEnvironment,
+    CollectionRun, EmployeeProfile, Holiday, LeaveAccount, LeaveCheck, LeaveRequest, LeaveRule,
+    ManagerProfile, Project, ProjectActivity, ProjectAssignment, ProjectStatus, ProjectTask, SubmissionSnapshot, Timesheet,
+    TimesheetReview, TimesheetSubmission, WorkEnvironment,
 )
 from .submission import latest_submission
 
@@ -74,6 +74,39 @@ class EmployeeAdmin(ProfileAdmin):
                 f"{obj.employee_id} now reports to {obj.manager}, so their assignments on "
                 f"{', '.join(ended)} were marked inactive."
             ), messages.WARNING)
+
+
+# PB-07 leave rules and holidays. An HR screen to edit them is not part of the MVP (Product Backlog).
+
+@admin.register(LeaveAccount)
+class LeaveAccountAdmin(admin.ModelAdmin):
+    """Staff add the job type and the balance here. The employee of a record stays the same."""
+    list_display = ("employee", "employee_type", "leave_balance")
+    list_filter = ("employee_type",)
+    list_select_related = ("employee",)
+    search_fields = ("employee__employee_id", "employee__user__username")
+    autocomplete_fields = ("employee",)
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("employee",) if obj else ()
+
+
+class SampleValueAdmin(ViewOnlyAdmin):
+    @admin.display(description="Status", ordering="is_confirmed")
+    def policy_status(self, obj):
+        return "Confirmed" if obj.is_confirmed else "Sample value, to confirm"
+
+
+@admin.register(LeaveRule)
+class LeaveRuleAdmin(SampleValueAdmin):
+    list_display = ("rule_id", "employee_type", "name", "value", "unit", "policy_status")
+    list_filter = ("employee_type", "is_confirmed")
+
+
+@admin.register(Holiday)
+class HolidayAdmin(SampleValueAdmin):
+    list_display = ("holiday_id", "holiday_date", "name", "policy_status")
+    list_filter = ("is_confirmed",)
 
 
 @admin.register(Timesheet)
@@ -251,3 +284,20 @@ class CollectionRunAdmin(ViewOnlyAdmin):
     )
     list_filter = ("outcome", "trigger", "project")
     list_select_related = ("project",)
+
+
+# PB-06 and PB-07: requests and check results are evidence, so staff can only read them.
+
+@admin.register(LeaveRequest)
+class LeaveRequestAdmin(ViewOnlyAdmin):
+    list_display = ("reference", "employee", "start_date", "end_date", "length", "status", "created_at")
+    list_filter = ("status", "employee__manager")
+    list_select_related = ("employee",)
+    search_fields = ("reference", "employee__employee_id", "employee__user__username")
+
+
+@admin.register(LeaveCheck)
+class LeaveCheckAdmin(ViewOnlyAdmin):
+    list_display = ("request", "days", "balance", "waiting_days", "reasons", "checked_at")
+    list_select_related = ("request",)
+    search_fields = ("request__reference", "request__employee__employee_id")

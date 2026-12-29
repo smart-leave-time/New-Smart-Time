@@ -1032,3 +1032,110 @@ class LeaveRequest(ValidatedRecord):
 
     def __str__(self):
         return self.reference
+
+
+class EmployeeType(models.TextChoices):
+    """The job types in the PB-02 sample workbook."""
+    PERMANENT = "permanent", "Permanent"
+    CONSULTANT = "consultant", "Consultant"
+    PROJECT_BASED = "project_based", "Project-based"
+    OTHER = "other", "Other"
+
+
+# PB-07 · Leave rules and holidays. A sample value is not company policy, so each record says
+# whether the stakeholder has confirmed it.
+
+MAXIMUM_LEAVE = "Maximum leave per request"
+
+
+class LeaveAccount(ValidatedRecord):
+    """PB-07 · One employee's job type and leave balance. An empty value means "not known yet"."""
+    employee = models.OneToOneField(EmployeeProfile, on_delete=models.CASCADE, related_name="leave_account")
+    employee_type = models.CharField(
+        "Job type", max_length=16, choices=EmployeeType, null=True, blank=True,
+    )
+    leave_balance = models.DecimalField(
+        "Leave balance (days)", max_digits=5, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(0)], help_text="Leave days the employee still has.",
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(employee_type__isnull=True) | models.Q(employee_type__in=EmployeeType.values),
+                name="valid_job_type",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(leave_balance__isnull=True) | models.Q(leave_balance__gte=0),
+                name="valid_leave_balance",
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.employee)
+
+
+class LeaveRule(ValidatedRecord):
+    """One leave rule for one job type, such as "Maximum leave per request: 5 working days"."""
+    rule_id = models.CharField("Rule ID", max_length=16, unique=True)
+    employee_type = models.CharField("Job type", max_length=16, choices=EmployeeType)
+    name = models.CharField("Rule", max_length=100)
+    value = models.DecimalField(max_digits=5, decimal_places=2, validators=[MinValueValidator(0)])
+    unit = models.CharField(max_length=32)
+    is_confirmed = models.BooleanField("Confirmed as policy", default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["employee_type", "name"], name="unique_leave_rule"),
+            models.CheckConstraint(
+                condition=models.Q(employee_type__in=EmployeeType.values), name="valid_leave_rule_type",
+            ),
+            models.CheckConstraint(condition=models.Q(value__gte=0), name="valid_leave_rule_value"),
+        ]
+
+    def __str__(self):
+        return f"{self.rule_id} {self.get_employee_type_display()}: {self.name}"
+
+
+class Holiday(ValidatedRecord):
+    holiday_id = models.CharField("Holiday ID", max_length=16, unique=True)
+    holiday_date = models.DateField("Date", unique=True)
+    name = models.CharField(max_length=100)
+    is_confirmed = models.BooleanField("Confirmed for the real calendar", default=False)
+
+    def __str__(self):
+        return f"{self.holiday_date:%Y-%m-%d} {self.name}"
+
+
+class LeaveCheck(ValidatedRecord):
+    """PB-07 · The result of checking one request against the leave rules, with the figures used.
+
+    It is written once, together with the new status of the request. A request without a result
+    is still Pending validation. The balance itself never changes here: PB-09 deducts it.
+    """
+    request = models.OneToOneField(LeaveRequest, on_delete=models.PROTECT, related_name="check_result")
+    days = models.DecimalField(
+        max_digits=9, decimal_places=2, help_text="Working days without holidays. Half a day is 0.5.",
+    )
+    balance = models.DecimalField(max_digits=5, decimal_places=2)
+    waiting_days = models.DecimalField(
+        max_digits=9, decimal_places=2, help_text="Days of other requests waiting for approval.",
+    )
+    reasons = models.TextField(blank=True, help_text="Why the request was refused, one reason per line.")
+    checked_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(days__gte=0, balance__gte=0, waiting_days__gte=0),
+                name="valid_leave_check_days",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if not self._state.adding:
+            raise ValidationError("A leave check result cannot be changed.")
+
+    def __str__(self):
+        return f"{self.request}: {'refused' if self.reasons else 'allowed'}"

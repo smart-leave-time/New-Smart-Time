@@ -173,9 +173,9 @@ nav { align-self: stretch; display: flex; margin-right: auto; }
 .metric .symbol { position: absolute; right: 16px; top: 16px; }
 .file, .people { color: #5445bb; background: #efedff; }
 .draft { color: var(--muted); background: #eef2f7; }
-.pending, .pending_review, .pending_validation { color: var(--amber); background: #fff4d6; }
+.pending, .pending_review, .pending_validation, .pending_approval { color: var(--amber); background: #fff4d6; }
 .approved { color: #166534; background: #dcfce7; }
-.rejected, .badge.delayed { color: #b91c1c; background: #fee2e2; }
+.rejected, .refused, .badge.delayed { color: #b91c1c; background: #fee2e2; }
 
 /* Timesheet table */
 .panel h2 { font-size: 1.2rem; margin: 0; padding: 22px 26px; }
@@ -665,3 +665,8 @@ td a:hover { text-decoration: underline; }
 .leave-actions .primary { width: auto; min-height: 46px; margin: 0; padding: 10px 24px; }
 .leave-actions button:not(.primary), .leave-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: transparent; color: var(--action); font-weight: 600; text-decoration: none; }
 .leave-actions button:not(.primary):hover, .leave-actions a:hover { text-decoration: underline; }
+
+/* PB-07 · Leave rule check */
+.workspace .leave-balance { margin: 16px 0 18px; }
+.leave-reasons ul { margin: 6px 0 0; padding-left: 20px; }
+.cancelled { color: var(--muted); background: #eef2f7; }

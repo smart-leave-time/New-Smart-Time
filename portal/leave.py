@@ -13,6 +13,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from .forms import portal_role
+from .leave_check import check_request
 from .leave_dates import END_BEFORE_START, passed_message
 from .models import BLOCKING_LEAVE, SRI_LANKA, LeaveDuration, LeaveHalf, LeaveRequest
 from .projects import write_lock
@@ -31,6 +32,7 @@ REUSED = (
     "Please review a new request."
 )
 BUSY = "Nothing was saved because the database is busy. Please try again."
+CHECK_BUSY = "The database is busy. Please check the request again."
 FAILED = "The request could not be saved. Send it again: the same request is never saved twice."
 
 
@@ -118,7 +120,20 @@ def send_leave(user, review, start, end, duration, half, withdrawn):
             problem = OVERLAP
         if problem:
             return "dates", problem
-        return "saved", LeaveRequest.objects.create(
+        saved = LeaveRequest.objects.create(
             reference=next_reference(), employee=employee, submission_id=review["submission"],
             start_date=start, end_date=end, duration=duration, half=half,
         )
+        check_request(saved)  # PB-07: the employee sees the result straight away.
+        return "saved", saved
+
+
+def check_again(user, reference):
+    """Check a request that is still Pending validation, for example after HR added the job type."""
+    with transaction.atomic():
+        write_lock()
+        saved = LeaveRequest.objects.filter(employee__user=user, reference=reference).first()
+        if saved is None or not user.is_active or portal_role(user) != "employee":
+            raise PermissionDenied
+        check_request(saved)
+        return saved

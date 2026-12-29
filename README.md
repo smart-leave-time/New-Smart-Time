@@ -22,11 +22,12 @@ This is a university project, built with Django. **The meetings, Jira work, comm
 | [PB12 Project progress](docs/PB12/README.md) | Collects project activity and shows tasks, completion, recent work and Delayed | In `main` |
 | [PB05 Approve or return](docs/PB05/README.md) | Manager review, return reasons, owner correction/resubmission, immutable history and approved totals | In `main` (pull request 18); manual testing complete, sign-off pending |
 | [PB06 Request leave](docs/PB06/README.md) | Ask for leave in everyday words or by choosing dates, check it, and send it once. It shows Pending validation | **Provisional, not BA-approved.** Built on the draft v0.3 rules. It needs `migrate` |
-| PB07 to PB10 Leave | Leave rules, warnings, decisions and calendar (the [Sprint 2 proposal](docs/Planning/Sprint-Backlog.md) awaits BA and Product Owner review) | Sprint 2 |
+| [PB07 Leave rule check](docs/PB07/README.md) | Checks a request against the job type, balance, leave rules and holidays, and explains a refusal. Valid requests show Pending approval | **Provisional, not BA-approved.** It needs `migrate` and `load_pb07_data` |
+| PB08 to PB10 Leave | Warnings, decisions and calendar (the [Sprint 2 proposal](docs/Planning/Sprint-Backlog.md) awaits BA and Product Owner review) | Sprint 2 |
 
 [Diagrams, test cases and evidence of each feature](docs/README.md#the-features) · [Test results](docs/README.md#test-results) · [Sprint 1 diagrams](docs/Overall-Diagrams/README.md) · [Sprint 1 review](docs/Sprint-1-Review/Overall-Development-Review.md)
 
-`main` includes the Sprint 1 corrections and PB05. Job type, leave balance, leave rules and holidays remain separate on `feature/pb07-leave-data` (draft pull request 16). Formal BA acceptance and QA sign-off remain open. New migrations must not be applied to a preserved original database without a backup and separate approval.
+`main` includes the Sprint 1 corrections and PB05. Job type, leave balance, leave rules and holidays come with PB07, which replaces draft pull request 16. Formal BA acceptance and QA sign-off remain open. New migrations must not be applied to a preserved original database without a backup and separate approval.
 
 An online copy for QA can be hosted on PythonAnywhere. See the [PythonAnywhere QA environment guide](docs/Deployment/PythonAnywhere-QA-Environment.md).
 
@@ -42,9 +43,10 @@ py -3.14 -m venv .venv
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py load_demo_data
 .\.venv\Scripts\python.exe manage.py load_pb02_data
+.\.venv\Scripts\python.exe manage.py load_pb07_data
 ```
 
-Run the two load commands in this order. The first creates the accounts, timesheets and projects. The second adds the meetings, the Jira work and the working hours per weekday. Both can run again safely: they add only what is missing and keep your changes.
+Run the three load commands in this order. The first creates the accounts, timesheets and projects. The second adds the meetings, the Jira work and the working hours per weekday. The third adds job types, leave balances, leave rules and holidays. All can run again safely: they add only what is missing and keep your changes.
 
 The sample accounts have no password. Choose one for each account you want to use, then start the portal:
 
@@ -68,6 +70,7 @@ Copy-Item -LiteralPath db.sqlite3 -Destination "backups\db-before-update-$(Get-D
 .\.venv\Scripts\python.exe manage.py migrate
 .\.venv\Scripts\python.exe manage.py load_demo_data
 .\.venv\Scripts\python.exe manage.py load_pb02_data
+.\.venv\Scripts\python.exe manage.py load_pb07_data
 .\.venv\Scripts\python.exe manage.py check_records
 ```
 
@@ -100,7 +103,7 @@ To see that records are private, open `/timesheets/TS04/` as M01. The portal ans
 | --- | --- |
 | `test` | Runs all automated tests in a separate test database |
 | `check`, `makemigrations --check --dry-run`, `migrate --check` | Find wrong settings, missing migration files and migrations that are not applied |
-| `load_demo_data`, `load_pb02_data` | Add missing sample data |
+| `load_demo_data`, `load_pb02_data`, `load_pb07_data` | Add missing sample data |
 | `check_records` | Compares totals and project records. Reads only |
 | `collect_project_activities` | Collects project activity once. Add `--project PR001` for one project |
 
@@ -120,6 +123,7 @@ See the [PB05 developer test report](docs/PB05/04-Testing/Developer-Test-Report.
 | `portal/submission.py` | PB04: checks and sends a week |
 | `portal/projects.py` | PB11: project IDs, team, capacity and Jira tasks |
 | `portal/leave_dates.py`, `portal/leave.py` | PB06: reading everyday dates, and checking and sending a leave request |
+| `portal/leave_check.py` | PB07: checking a leave request against rules, holidays and balance |
 | `portal/activities.py`, `portal/progress.py` | PB12: collecting activity and calculating the figures |
 | `portal/templates/`, `portal/static/` | HTML, CSS and a little JavaScript |
 | `portal/test*.py` | Automated tests |
