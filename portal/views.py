@@ -938,6 +938,34 @@ def leave_send(request):
 
 
 @role_required("employee")
+@require_POST
+def leave_check_again(request, reference):
+    """PB-07: Check again, for a request that is still Pending validation."""
+    for attempt in range(DATABASE_ATTEMPTS):
+        try:
+            saved, already = leave_requests.check_again(request.user, reference)
+        except ProgrammingError:
+            raise
+        except (ValidationError, DatabaseError) as error:
+            locked = is_locked(error)
+            if locked and attempt + 1 < DATABASE_ATTEMPTS:
+                wait_to_retry(attempt)
+                continue
+            logger.warning("PB07 rolled back after %d attempt(s) (%s)", attempt + 1, type(error).__name__)
+            messages.error(
+                request, leave_requests.CHECK_BUSY if locked else leave_requests.CHECK_FAILED,
+            )
+            return redirect("portal:leave_result", reference)
+        break
+
+    if saved is None:
+        return week_denied(request)
+    if already:
+        messages.info(request, leave_requests.ALREADY_CHECKED)
+    return redirect("portal:leave_result", saved.reference)
+
+
+@role_required("employee")
 @require_safe
 def leave_result(request, reference):
     saved = LeaveRequest.objects.filter(

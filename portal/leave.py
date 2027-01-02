@@ -1,4 +1,4 @@
-"""PB-06 · Review a leave request and send it once.
+"""PB-06 · Review a leave request and send it once. PB-07 · Check it while saving it.
 
 Nothing is stored before Send. The reviewed dates travel in a signed value, so the browser
 cannot change them. Send then runs in one transaction that takes SQLite's write lock first,
@@ -13,8 +13,9 @@ from django.db import transaction
 from django.utils import timezone
 
 from .forms import portal_role
+from .leave_check import check_request
 from .leave_dates import END_BEFORE_START, passed_message
-from .models import BLOCKING_LEAVE, SRI_LANKA, LeaveDuration, LeaveHalf, LeaveRequest
+from .models import BLOCKING_LEAVE, SRI_LANKA, LeaveDuration, LeaveHalf, LeaveRequest, LeaveStatus
 from .projects import write_lock
 
 REVIEW_SALT = "portal.leave-review"
@@ -32,6 +33,9 @@ REUSED = (
 )
 BUSY = "Nothing was saved because the database is busy. Please try again."
 FAILED = "The request could not be saved. Send it again: the same request is never saved twice."
+CHECK_BUSY = "The request could not be checked because the database is busy. Please try again."
+CHECK_FAILED = "The request could not be checked. Nothing was changed. Please try again."
+ALREADY_CHECKED = "This request has already been checked."
 
 
 def today():
@@ -118,7 +122,29 @@ def send_leave(user, review, start, end, duration, half, withdrawn):
             problem = OVERLAP
         if problem:
             return "dates", problem
-        return "saved", LeaveRequest.objects.create(
+        saved = LeaveRequest.objects.create(
             reference=next_reference(), employee=employee, submission_id=review["submission"],
             start_date=start, end_date=end, duration=duration, half=half,
         )
+        # PB-07: the request and its result are saved together or not at all (BR-13).
+        check_request(saved)
+        return "saved", saved
+
+
+def check_again(user, reference):
+    """PB-07: check a Pending validation request once more, also after its date (Q14).
+
+    Return the employee's request, or None when it is not theirs, and whether it was
+    already checked.
+    """
+    if not user.is_active or portal_role(user) != "employee":
+        raise PermissionDenied
+    with transaction.atomic():
+        write_lock()
+        saved = LeaveRequest.objects.filter(employee=user.employeeprofile, reference=reference).first()
+        if saved is None:
+            return None, False
+        if saved.status != LeaveStatus.PENDING_VALIDATION:
+            return saved, True
+        check_request(saved)
+        return saved, False
