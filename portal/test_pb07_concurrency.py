@@ -1,7 +1,7 @@
 """PB-07 · C13 and BR-13: two checks at the same moment cannot use the same available days."""
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timezone as dt_timezone
+from datetime import datetime, timezone as dt_timezone
 from decimal import Decimal
 from threading import Barrier
 from unittest.mock import patch

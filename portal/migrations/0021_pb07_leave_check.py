@@ -52,7 +52,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('job_type', models.CharField(choices=[('permanent', 'Permanent'), ('consultant', 'Consultant'), ('project_based', 'Project-based'), ('other', 'Other')], max_length=20)),
-                ('days', models.DecimalField(decimal_places=1, max_digits=7, verbose_name='working days counted')),
+                ('days', models.DecimalField(decimal_places=1, max_digits=8, verbose_name='working days counted')),
                 ('limit_days', models.DecimalField(decimal_places=1, max_digits=4, verbose_name='most days per request')),
                 ('balance_days', models.DecimalField(decimal_places=1, max_digits=5, verbose_name='leave balance (days)')),
                 ('waiting_days', models.DecimalField(decimal_places=1, max_digits=7, verbose_name='waiting for approval (days)')),

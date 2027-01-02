@@ -1034,6 +1034,7 @@ class LeaveRequest(ValidatedRecord):
     def __str__(self):
         return self.reference
 
+
 # PB-07 · Leave rule check. These are new tables; no existing table is changed. The sample
 # limits, balances and holidays are demo values, not company policy.
 
@@ -1105,7 +1106,7 @@ class LeaveCheck(ValidatedRecord):
         LeaveRequest, on_delete=models.PROTECT, related_name="rule_check"
     )
     job_type = models.CharField(max_length=20, choices=JobType)
-    days = models.DecimalField("working days counted", max_digits=7, decimal_places=1)
+    days = models.DecimalField("working days counted", max_digits=8, decimal_places=1)
     limit_days = models.DecimalField("most days per request", max_digits=4, decimal_places=1)
     balance_days = models.DecimalField("leave balance (days)", max_digits=5, decimal_places=1)
     waiting_days = models.DecimalField("waiting for approval (days)", max_digits=7, decimal_places=1)

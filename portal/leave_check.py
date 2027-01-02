@@ -4,7 +4,6 @@ The order is: missing details, count the working days, no working day, job type 
 available balance, save the result. Every rule of the check is in this file.
 """
 
-from datetime import timedelta
 from decimal import Decimal
 
 from django.db.models import Sum
@@ -50,9 +49,16 @@ def check_request(leave):
     leave.save(update_fields=["status"])  # the balance is not touched (BR-10)
 
 
-def dates_of(leave):
-    length = (leave.end_date - leave.start_date).days + 1
-    return [leave.start_date + timedelta(days=number) for number in range(length)]
+def weekday_counts(leave):
+    """How many times each weekday (Monday = 0) falls inside the dates, if it does.
+
+    It counts whole weeks, so a very long request takes no longer than a short one.
+    """
+    total = (leave.end_date - leave.start_date).days + 1
+    weeks, extra = divmod(total, 7)
+    first = leave.start_date.weekday()
+    # Each weekday is in every whole week. The first `extra` weekdays are there once more.
+    return {(first + step) % 7: weeks + (1 if step < extra else 0) for step in range(min(total, 7))}
 
 
 def find_details(leave):
@@ -73,7 +79,7 @@ def find_details(leave):
     if balance is None:
         missing.append("your leave balance")
     # Only the weekdays inside the dates are needed. No entry is not the same as 0 hours.
-    if any(day.weekday() not in hours for day in dates_of(leave)):
+    if any(weekday not in hours for weekday in weekday_counts(leave)):
         missing.append("your working hours")
     return rule, balance, hours, missing
 
@@ -87,12 +93,11 @@ def count_days(leave, hours):
     holidays = dict(PublicHoliday.objects.filter(
         date__range=(leave.start_date, leave.end_date),
     ).values_list("date", "name"))
+    working = sum(count for weekday, count in weekday_counts(leave).items() if hours[weekday] > 0)
+    # A holiday on a working day is not counted. On a rest day it was never counted.
+    working -= sum(1 for day in holidays if hours[day.weekday()] > 0)
     one_day = HALF_DAY if leave.duration == LeaveDuration.HALF else FULL_DAY
-    days = NOTHING
-    for day in dates_of(leave):
-        if day not in holidays and hours[day.weekday()] > 0:
-            days += one_day
-    return days, holidays
+    return working * one_day, holidays
 
 
 def waiting_days(employee):
@@ -160,11 +165,13 @@ def date_text(day):
 
 def missing_message(missing):
     """BR-09: what the employee reads when the request could not be checked."""
-    if len(missing) == 1:
-        names = missing[0]
-    else:
-        names = f"{', '.join(missing[:-1])} and {missing[-1]}"
-    plural = len(missing) > 1 or names == "your working hours"
+    first, *others = missing
+    names = first
+    if others:
+        if first.startswith("your "):  # "your job type and leave balance", with "your" once
+            others = [name.removeprefix("your ") for name in others]
+        names = f"{', '.join([first, *others[:-1]])} and {others[-1]}"
+    plural = others or first == "your working hours"
     verb, them = ("are", "them") if plural else ("is", "it")
     return (
         f"This leave is not approved. It could not be checked, because {names} {verb} not recorded. "

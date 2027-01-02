@@ -4,8 +4,9 @@ and C numbers are its other checks. C18 needs PB-09 and C19 needs PB-08, so they
 The clock is fixed at the workbook's Wednesday 30 December 2026, 10:00 in Sri Lanka.
 """
 
-from datetime import date, datetime, timezone as dt_timezone
+from datetime import date, datetime, timedelta, timezone as dt_timezone
 from decimal import Decimal
+from time import perf_counter
 from unittest.mock import patch
 
 from django.db import connection
@@ -15,7 +16,7 @@ from django.urls import reverse
 from . import leave_check
 from .models import (
     EmployeeLeaveDetail, EmployeeProfile, EmployeeWorkingHours, JobTypeLeaveRule, LeaveCheck,
-    LeaveRequest, LeaveStatus,
+    LeaveDuration, LeaveRequest, LeaveStatus, PublicHoliday,
 )
 from .test_pb06_leave import LeaveCase
 from .test_pb07_data import load_sample
@@ -191,8 +192,8 @@ class MissingDetailTests(SampleCase):
         self.assert_missing(saved, "your job type", "your leave balance")
         self.assertEqual(
             leave_check.missing_message(leave_check.missing_details(saved)),
-            "This leave is not approved. It could not be checked, because your job type and your "
-            "leave balance are not recorded. Ask your manager to have them added, then check again.",
+            "This leave is not approved. It could not be checked, because your job type and leave "
+            "balance are not recorded. Ask your manager to have them added, then check again.",
         )
 
     def test_three_missing_details_are_listed_in_one_sentence(self):
@@ -200,8 +201,14 @@ class MissingDetailTests(SampleCase):
         self.remove_hours("E03")
         saved = self.ask("E03", FEB_26)
         self.assertIn(
-            "because your job type, your leave balance and your working hours are not recorded.",
+            "because your job type, leave balance and working hours are not recorded.",
             leave_check.missing_message(leave_check.missing_details(saved)),
+        )
+
+    def test_a_missing_rule_and_balance_keep_both_words_your(self):
+        self.assertIn(
+            "because the leave rule for your job type and your leave balance are not recorded.",
+            leave_check.missing_message(["the leave rule for your job type", "your leave balance"]),
         )
 
     def test_the_balance_is_not_shown_as_0_when_it_is_not_recorded(self):
@@ -404,6 +411,43 @@ class FailedCheckTests(SampleCase):
         self.assertIn("could not be checked", self.messages_of(response))
         saved.refresh_from_db()
         self.assertEqual((saved.status, LeaveCheck.objects.count()), (WAITING_FOR_DETAIL, 0))
+
+
+class CountingTests(SampleCase):
+    def test_the_count_matches_counting_day_by_day(self):  # BR-04
+        hours = {0: 0, 1: 8, 2: 8, 3: 0, 4: 4, 5: 6, 6: 0}  # a mixed week
+        monday = date(2027, 1, 11)  # the sample holiday of 15 January falls inside
+        holidays = set(PublicHoliday.objects.values_list("date", flat=True))
+        for first in range(7):
+            for length in range(1, 24):
+                start = monday + timedelta(days=first)
+                days = [start + timedelta(days=number) for number in range(length)]
+                expected = sum(1 for day in days if day not in holidays and hours[day.weekday()] > 0)
+                leave = LeaveRequest(
+                    start_date=start, end_date=days[-1], duration=LeaveDuration.FULL,
+                )
+                with self.subTest(start=start, length=length):
+                    self.assertEqual(leave_check.count_days(leave, hours)[0], expected)
+
+    def test_a_very_long_request_is_refused_with_the_normal_reasons(self):
+        self.sign_in("E01")
+        reviewed = self.review(date(2027, 3, 1), date(9999, 12, 31))
+        began = perf_counter()
+        self.send(reviewed)
+        seconds = perf_counter() - began
+        saved = LeaveRequest.objects.get()
+        # 2080015 is the Monday to Friday count of those dates, made day by day.
+        self.assertEqual(self.days_and_reasons(saved), (REFUSED, Decimal("2080015"), [
+            "This request uses 2080015 days. Your job type (Permanent) allows at most 5 days per request.",
+            "This request uses 2080015 days, but you have 8 days available.",
+        ]))
+        self.assertLess(seconds, 2, "the write lock is held while the days are counted")
+
+    def test_the_longest_possible_count_can_be_saved(self):
+        EmployeeWorkingHours.objects.filter(employee=self.people["E01"]).update(working_hours=8)
+        saved = self.ask("E01", date(2027, 3, 1), date(9999, 12, 31))
+        expected = (date(9999, 12, 31) - date(2027, 3, 1)).days + 1
+        self.assertEqual(self.days_and_reasons(saved)[:2], (REFUSED, Decimal(expected)))
 
 
 class WordingTests(SampleCase):
