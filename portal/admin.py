@@ -4,9 +4,10 @@ from django.template.loader import render_to_string
 from .entries import hours_breakdown
 from .forms import AdminSignInForm
 from .models import (
-    CollectionRun, EmployeeProfile, ManagerProfile, Project, ProjectActivity,
-    ProjectAssignment, ProjectStatus, ProjectTask, SubmissionSnapshot, Timesheet, TimesheetReview,
-    TimesheetSubmission, WorkEnvironment,
+    CollectionRun, EmployeeLeaveDetail, EmployeeProfile, JobTypeLeaveRule, LeaveCheck, LeaveRequest,
+    ManagerProfile, Project, ProjectActivity, ProjectAssignment, ProjectStatus, ProjectTask,
+    PublicHoliday, SubmissionSnapshot, Timesheet, TimesheetReview, TimesheetSubmission,
+    WorkEnvironment,
 )
 from .submission import latest_submission
 
@@ -251,3 +252,43 @@ class CollectionRunAdmin(ViewOnlyAdmin):
     )
     list_filter = ("outcome", "trigger", "project")
     list_select_related = ("project",)
+
+
+# PB-07 · The portal administrator records job types and balances (Q9). Leave rules, holidays,
+# leave requests and check results can only be read here.
+
+
+@admin.register(EmployeeLeaveDetail)
+class EmployeeLeaveDetailAdmin(admin.ModelAdmin):
+    list_display = ("employee", "job_type", "balance_days")
+    list_filter = ("job_type",)
+    search_fields = ("employee__employee_id", "employee__user__first_name", "employee__user__last_name")
+    list_select_related = ("employee",)
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("employee",) if obj else ()
+
+
+@admin.register(JobTypeLeaveRule)
+class JobTypeLeaveRuleAdmin(ViewOnlyAdmin):
+    list_display = ("job_type", "max_days", "note")
+
+
+@admin.register(PublicHoliday)
+class PublicHolidayAdmin(ViewOnlyAdmin):
+    list_display = ("date", "name", "note")
+    ordering = ("date",)
+
+
+@admin.register(LeaveRequest)
+class LeaveRequestAdmin(ViewOnlyAdmin):
+    list_display = ("reference", "employee", "start_date", "end_date", "status")
+    list_filter = ("status",)
+    search_fields = ("reference", "employee__employee_id")
+    list_select_related = ("employee",)
+
+
+@admin.register(LeaveCheck)
+class LeaveCheckAdmin(ViewOnlyAdmin):
+    list_display = ("leave_request", "days", "balance_days", "waiting_days", "checked_at")
+    list_select_related = ("leave_request",)

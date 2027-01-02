@@ -1033,3 +1033,91 @@ class LeaveRequest(ValidatedRecord):
 
     def __str__(self):
         return self.reference
+
+# PB-07 · Leave rule check. These are new tables; no existing table is changed. The sample
+# limits, balances and holidays are demo values, not company policy.
+
+class JobType(models.TextChoices):
+    PERMANENT = "permanent", "Permanent"
+    CONSULTANT = "consultant", "Consultant"
+    PROJECT_BASED = "project_based", "Project-based"
+    OTHER = "other", "Other"
+
+
+class EmployeeLeaveDetail(ValidatedRecord):
+    """One employee's job type and leave balance. A blank value is not recorded (BR-09)."""
+    employee = models.OneToOneField(
+        EmployeeProfile, on_delete=models.PROTECT, related_name="leave_detail"
+    )
+    job_type = models.CharField(max_length=20, choices=JobType, blank=True)
+    balance_days = models.DecimalField(
+        "leave balance (days)", max_digits=5, decimal_places=1, null=True, blank=True
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(balance_days__gte=0), name="leave_balance_not_negative"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(job_type__in=["", *JobType.values]), name="valid_leave_job_type"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.employee} leave details"
+
+
+class JobTypeLeaveRule(ValidatedRecord):
+    """BR-02: the most working days one request can use, for one job type."""
+    job_type = models.CharField(max_length=20, choices=JobType, unique=True)
+    max_days = models.DecimalField("most days per request", max_digits=4, decimal_places=1)
+    note = models.CharField(max_length=100, blank=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(max_days__gt=0), name="leave_limit_above_zero"),
+            models.CheckConstraint(
+                condition=models.Q(job_type__in=JobType.values), name="valid_rule_job_type"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_job_type_display()} leave rule"
+
+
+class PublicHoliday(ValidatedRecord):
+    date = models.DateField(unique=True)
+    name = models.CharField(max_length=100)
+    note = models.CharField(max_length=100, blank=True)
+
+    def __str__(self):
+        return f"{self.name} ({self.date})"
+
+
+class LeaveCheck(ValidatedRecord):
+    """The finished check of one request, with the figures it used (BR-13).
+
+    It is saved once and never changed, so the result stays the same if a balance changes
+    later. SQLite triggers (migration 0021) also refuse an update or a delete.
+    """
+    leave_request = models.OneToOneField(
+        LeaveRequest, on_delete=models.PROTECT, related_name="rule_check"
+    )
+    job_type = models.CharField(max_length=20, choices=JobType)
+    days = models.DecimalField("working days counted", max_digits=7, decimal_places=1)
+    limit_days = models.DecimalField("most days per request", max_digits=4, decimal_places=1)
+    balance_days = models.DecimalField("leave balance (days)", max_digits=5, decimal_places=1)
+    waiting_days = models.DecimalField("waiting for approval (days)", max_digits=7, decimal_places=1)
+    # Empty reasons mean the request was allowed.
+    reasons = models.JSONField(default=list, blank=True)
+    holiday_notes = models.JSONField(default=list, blank=True)
+    checked_at = models.DateTimeField(auto_now_add=True)
+
+    def clean(self):
+        super().clean()
+        if not self._state.adding:
+            raise ValidationError("A saved leave check cannot be changed.")
+
+    def __str__(self):
+        return f"Check of {self.leave_request}"
