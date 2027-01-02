@@ -236,7 +236,8 @@ td a:hover { text-decoration: underline; }
     }
     .brand { grid-area: brand; }
     .identity { grid-area: identity; justify-self: end; max-width: 100%; }
-    .topbar nav { grid-area: links; }
+    /* A menu that does not fit moves to a second line. It never slides under Sign out. */
+    .topbar nav { grid-area: links; flex-wrap: wrap; }
     .topbar form { grid-area: logout; margin-block: 6px; }
     .metric { padding: 16px; }
     .metric .symbol { width: 32px; height: 32px; }
@@ -438,8 +439,11 @@ td a:hover { text-decoration: underline; }
     .topbar nav a { flex: 1 1 0; padding-inline: 3px; }
     .topbar nav svg { display: none; }
 }
-@media (max-width: 360px) {
+/* Phones: the Sign out icon gives its space to the menu. */
+@media (max-width: 420px) {
     .topbar button svg { display: none; }
+}
+@media (max-width: 360px) {
     #week-form button, #week-form input { flex-basis: 100%; }
     .week-metrics { grid-template-columns: 1fr; }
     .suggestion { grid-template-columns: 1fr; grid-template-areas: "activity" "hours" "source" "project" "label" "warning" "status" "actions"; }
