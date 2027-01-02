@@ -22,7 +22,7 @@
 | R11 Same page for every refused timesheet action | AC-04 | `views.py` week_denied, used by record_work and send_for_review | `test_sprint1_views.py` DeniedEntryTests | QA-09 |
 | R12 Dates in Sri Lanka time | Supports AC-06 | `timesheet_detail.html` shows Created and Last updated in Asia/Colombo | `test_sprint1_dates.py` DetailDateTests and `test_dashboard.py` | QA-11 |
 
-Job type, leave balance, leave rules and holidays (the third backlog criterion) are not part of this baseline. They were moved to Sprint 2 (PB-07), provisionally, and the work is kept on `feature/pb07-leave-data`.
+Job type, leave balance, leave rules and holidays (the third backlog criterion) are not part of this baseline. The BA confirmed on 2 January 2027 that they belong to PB-07 in Sprint 2. The work is kept on `feature/pb07-leave-data`.
 
 The complete matrix for all features is [Requirements-Traceability.xlsx](../../Sprint-1-Review/Requirements-Traceability.xlsx).
 

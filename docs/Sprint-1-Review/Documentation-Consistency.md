@@ -24,7 +24,7 @@ Sprint 1 review · 20 December 2026 · branch `docs/sprint1-corrections`, built 
 | Created and updated dates shown in UTC | PB01 Requirements, Implementation notes | Now Sri Lanka time, in the code and in the notes |
 | Opening hours in a weekly total were unexplained | PB03 Requirements, Known limitations, the recorded-work page | Explained in the recorded-work page and in the documents |
 | The two loaders (`load_demo_data`, `load_pb02_data`) could attach sample IDs to other data | PB01, PB11 and PB12 notes | The fix of the independent session and the fix of this review are both kept. Notes updated |
-| A promised "stored leave data" in PB01 that the code did not have | PB01 Requirements, Data dictionary, Traceability | The claim is removed from the Sprint 1 documents. A note says the leave data is a Sprint 2 change on `feature/pb07-leave-data`, waiting for the BA |
+| A promised "stored leave data" in PB01 that the code did not have | PB01 Requirements, Data dictionary, Traceability | The claim is removed from the Sprint 1 documents. A note says the leave data is a Sprint 2 change on `feature/pb07-leave-data`. The BA confirmed this on 2 January 2027 |
 | "Study guide" mentions in READMEs where PR #13 deletes the guide | PB01 to PB04, PB11, PB12, root README, docs README | Mentions changed to plain text or removed. 75 links to deleted guides became plain text |
 | Root README: branch names, the old folder layout, the status of PB05 and Sprint 2 | `README.md` | Rewritten for the new layout |
 | `docs/README.md` had the old layout | `docs/README.md` | Written for PR #12 |
