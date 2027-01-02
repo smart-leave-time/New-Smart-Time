@@ -43,6 +43,7 @@
     {% if review_warnings %}<h3>Submission warnings</h3><ul>{% for warning in review_warnings %}<li>{{ warning.text }}</li>{% endfor %}</ul>{% endif %}
     {% if decision_form %}
     <p>Check the entries and warnings. Approval locks this week; returning it lets its owner correct and resubmit it.</p>
+    {% for problem in approval_problems %}<p class="feedback error">{{ problem }}</p>{% endfor %}
     <form method="post" class="work-save review-form" action="{% url 'portal:review_timesheet' sheet.timesheet_id %}" novalidate>
         {% csrf_token %}{{ decision_form.submission_id }}
         {% if decision_form.errors %}<div class="error" role="alert">Check your decision.{{ decision_form.non_field_errors }}{{ decision_form.submission_id.errors }}</div>{% endif %}

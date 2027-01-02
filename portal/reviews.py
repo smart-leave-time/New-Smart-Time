@@ -9,8 +9,10 @@ from .forms import portal_role
 from .models import TimesheetReview, TimesheetStatus
 from .permissions import visible_timesheets
 from .projects import write_lock
-from .submission import latest_submission
+from .submission import daily_limit_problems, latest_submission
+from .suggestions import week_summary
 
+APPROVAL_BLOCKED = "This week cannot be approved. Return it for correction."
 LEGACY_REVIEW = "This imported pending timesheet has no submission evidence and cannot be approved or returned."
 STALE_REVIEW = "This submission has already changed or been reviewed. Reload the pending list before deciding."
 REVIEW_FAILED = "The decision could not be confirmed. Check the pending list before trying again."
@@ -31,6 +33,15 @@ def review_problems(sheet, event):
     if hasattr(event, "review") or not hasattr(event, "snapshot"):
         return [STALE_REVIEW]
     return []
+
+
+def approval_problems(sheet):
+    """Reasons a pending week cannot be approved. It can still be returned for correction.
+
+    Kept apart from review_problems, which stops both decisions.
+    """
+    problems = daily_limit_problems(week_summary(sheet)["days"])
+    return [*problems, APPROVAL_BLOCKED] if problems else []
 
 
 @transaction.atomic
@@ -58,6 +69,10 @@ def decide_submission(user, reference, submission_id, decision, reason=""):
         raise ValidationError("Choose approve or return for correction.")
     if decision == TimesheetStatus.REJECTED and (not reason or len(reason) > 2000 or "\x00" in reason):
         raise ValidationError("Enter a correction reason between 1 and 2,000 characters.")
+    if decision == TimesheetStatus.APPROVED:
+        problems = approval_problems(sheet)
+        if problems:
+            raise ValidationError(problems)
     review = TimesheetReview.objects.create(
         submission=event, reviewed_by=user, reviewed_at=timezone.now(),
         decision=decision, reason=reason if decision == TimesheetStatus.REJECTED else "",

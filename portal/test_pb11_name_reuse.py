@@ -51,6 +51,17 @@ class ReusedProjectNameTests(ProjectCase):
         self.client.force_login(self.e1.user)
         self.assertNotContains(self.client.get(reverse("portal:my_projects")), "Build sign-in form")
 
+    def test_load_warns_when_the_id_matches_but_the_name_does_not(self):
+        self.client.force_login(self.m1.user)
+        url = reverse("portal:project_load_jira", args=["PR001"])
+        page = self.client.post(url, follow=True)
+        self.assertContains(page, "7 Jira tasks not loaded: the project ID is PR001")
+        self.assertEqual(self.task_keys(self.portal), [])
+        self.rename(self.portal, "Portal")
+        page = self.client.post(url, follow=True)
+        self.assertNotContains(page, "not loaded: the project ID")
+        self.assertEqual(self.task_keys(self.portal), PORTAL_TASKS)
+
     def test_own_records_are_loaded_but_records_without_an_id_are_not(self):
         """Sprint 1 review: a name cannot prove whose record it is, so it needs the project ID."""
         self.rename(self.portal, "Portal")

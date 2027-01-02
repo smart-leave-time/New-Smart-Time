@@ -4,7 +4,7 @@ PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
 Review owner: Warun, Business Analyst · v2.7 · 20 December 2026
 
-> **Status: built, waiting for BA review.** Decision numbers refer to section 22 of [Requirements](Requirements.md). Rules marked **not confirmed** are built with the proposed answer.
+> **Status: built, and accepted by the BA for the MVP on 2 January 2027.** Decision numbers refer to section 22 of [Requirements](Requirements.md).
 
 ## Collecting activity
 
@@ -25,8 +25,8 @@ Review owner: Warun, Business Analyst · v2.7 · 20 December 2026
 | Rule | What the system does | Basis |
 | --- | --- | --- |
 | PB12-BR-07 Employee | Matches the employee ID exactly, also capitals and spaces. An ID that does not match is unmatched. The employee must also be on the project team. Names are never used. | Brief |
-| PB12-BR-08 Project | **Commits and test runs** match project ID + tool type + environment name. **Meetings and Jira work** match the project ID in the PB02 record. A project name is never enough, because a name can be changed and used again. If the ID is missing, or the name belongs to another project today, the record is unmatched. Renaming a project changes nothing. If a linked record is later corrected to another project, the old project no longer shows it. | Checkpoint 01 and independent review. D-09 and D-10 not confirmed |
-| PB12-BR-09 Duplicates | A commit or test run is unique by **environment + activity ID**. Each PB02 record can be linked only once, to only one project. A shared meeting has one record for each participant and counts as one meeting. | Backlog. D-07 not confirmed |
+| PB12-BR-08 Project | **Commits and test runs** match project ID + tool type + environment name. **Meetings and Jira work** match the project ID in the PB02 record. A project name is never enough, because a name can be changed and used again. If the ID is missing, or the name belongs to another project today, the record is unmatched. Renaming a project changes nothing. If a linked record is later corrected to another project, the old project no longer shows it. | Checkpoint 01 and independent review. D-09 and D-10 accepted by the BA for the MVP on 2 January 2027 |
+| PB12-BR-09 Duplicates | A commit or test run is unique by **environment + activity ID**. Each PB02 record can be linked only once, to only one project. A shared meeting has one record for each participant and counts as one meeting. | Backlog. D-07 accepted by the BA for the MVP on 2 January 2027 |
 | PB12-BR-10 Left-out records | Counts each record read exactly once, in one of the five groups below. One bad record never stops the others. A file without the expected structure stops the run, and nothing is saved. | Brief |
 | PB12-BR-21 Inactive or moved employee | Keeps everything already collected. Collects nothing new while the assignment is inactive. PB11 marks the assignment inactive when the employee changes manager. | D-03, approved |
 | PB12-BR-19 Completed project | Keep history readable. Refuse new, changed or deleted activity. Migration 0014 also blocks `INSERT OR REPLACE` on saved activity and on its linked environment, meeting or Jira record. Since 20 December 2026 the two other SQL commands of findings R04 and R05 are blocked as well, see the [Implementation notes](../03-Development/Implementation-Notes.md), section 10. | Brief |
@@ -55,13 +55,13 @@ The portal knows when an assignment was created and whether it is active now. It
 
 | Rule | What the system does | Basis |
 | --- | --- | --- |
-| PB12-BR-11 Completion | Done tasks ÷ all tasks × 100. One decimal place, rounded half up. With no tasks it shows "No tasks yet". | Checkpoint 01. D-06 not confirmed |
+| PB12-BR-11 Completion | Done tasks ÷ all tasks × 100. One decimal place, rounded half up. With no tasks it shows "No tasks yet". | Checkpoint 01. D-06 accepted by the BA for the MVP on 2 January 2027 |
 | PB12-BR-12 Task status | Counts tasks as To do, In progress and Done, the three PB11 statuses. | Backlog |
 | PB12-BR-13 Commits | Counts each saved commit once. | Backlog |
 | PB12-BR-14 Test results | Pass rate = passed ÷ (passed + failed) × 100. Without any test run the page shows "No test runs yet". If runs exist but executed no tests, the rate is "Not available". | Backlog |
-| PB12-BR-15 Recent activity | Shows the 10 newest activities, newest first. A Jira record has a date but no time, so it comes after the timed activities of that day. | D-08 not confirmed |
+| PB12-BR-15 Recent activity | Shows the 10 newest activities, newest first. A Jira record has a date but no time, so it comes after the timed activities of that day. | D-08 accepted by the BA for the MVP on 2 January 2027 |
 | PB12-BR-22 Hours | Keeps three kinds of hours apart: **estimated** project hours, hours **logged in Jira**, and **timesheet** hours, which PB12 never shows. | Brief |
-| PB12-BR-26 Delayed | Show **Delayed** beside Planned, Active or On hold if the project end date is before today in Sri Lanka. Managers see it in the project list, on the project page and on the progress page. Employees do not. Hide it for Completed and for a blank, current or future end date. Keep the saved status even with zero tasks or 100% done. No task deadlines or new status. | AC03, D-12 **not confirmed** |
+| PB12-BR-26 Delayed | Show **Delayed** beside Planned, Active or On hold if the project end date is before today in Sri Lanka. Managers see it in the project list, on the project page and on the progress page. Employees do not. Hide it for Completed and for a blank, current or future end date. Keep the saved status even with zero tasks or 100% done. No task deadlines or new status. | AC03, D-12 **decided by the BA** on 2 January 2027 |
 | PB12-BR-23 Meaning | Only task status decides completion. Commits, meetings and tests are supporting information. Nobody is ranked, scored or called productive. | Brief |
 
 ## Access and privacy

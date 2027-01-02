@@ -7,7 +7,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 
 from .forms import EntryForm, ManualEntryForm
-from .models import WEEK_HOURS, ConfirmationStatus, TimesheetStatus
+from .models import DAY_HOURS, WEEK_HOURS, ConfirmationStatus, TimesheetStatus
 from .permissions import visible_timesheets
 from .projects import write_lock
 
@@ -43,11 +43,26 @@ def recorded_hours(sheet):
     return hours_breakdown(sheet)["calculated"]
 
 
-def fits_week(form):
-    if form.sheet.total_hours + form.cleaned_data["hours"] > WEEK_HOURS:
+def fits_limits(form, day, replaced=None):
+    """Allow at most 24 recorded hours in a day and 168 in a week.
+
+    `replaced` is the manual entry that is being corrected, so its old hours do not count.
+    Opening hours have no date. They count for the week only.
+    """
+    sheet, hours = form.sheet, form.cleaned_data["hours"]
+    confirmed = sheet.suggestions.filter(activity_date=day, confirmation_status=ConfirmationStatus.CONFIRMED)
+    manual = sheet.manual_entries.filter(activity_date=day)
+    week_total = sheet.total_hours + hours
+    if replaced is not None:
+        manual = manual.exclude(pk=replaced.pk)
+        week_total -= replaced.hours
+    day_total = (hours + sum(confirmed.values_list("final_hours", flat=True))
+                 + sum(manual.values_list("hours", flat=True)))
+    if week_total > WEEK_HOURS:
         form.add_error("hours", f"This would exceed the weekly limit of {WEEK_HOURS} hours.")
-        return False
-    return True
+    elif day_total > DAY_HOURS:
+        form.add_error("hours", f"This would exceed the daily limit of {DAY_HOURS} hours.")
+    return form.is_valid()
 
 
 def returned_editable(sheet):
@@ -86,7 +101,7 @@ def add_manual(sheet, data):
             form.add_error(None, "This form was already saved. Choose Add work for a new entry.")
             return form
         return "This manual entry was already saved."
-    if not fits_week(form):
+    if not fits_limits(form, values["activity_date"]):
         return form
     sheet.manual_entries.create(**values)
     return "Manual entry saved."
@@ -123,7 +138,7 @@ def decide(sheet, row_id, data):
         else:
             raise PermissionDenied
         form = EntryForm(sheet, values)
-        if not form.is_valid() or not fits_week(form):
+        if not form.is_valid() or not fits_limits(form, row.activity_date):
             return form
         row.final_hours = form.cleaned_data["hours"]
         row.final_project_name = form.cleaned_data["project_name"]
@@ -182,8 +197,7 @@ def correct_manual(user, reference, entry_id, data):
             return sheet, form
         if form.cleaned_data["save_id"] != entry.save_id:
             raise ValidationError("Keep the original entry save identifier.")
-        if sheet.total_hours - entry.hours + form.cleaned_data["hours"] > WEEK_HOURS:
-            form.add_error("hours", f"This would exceed the weekly limit of {WEEK_HOURS} hours.")
+        if not fits_limits(form, form.cleaned_data["activity_date"], replaced=entry):
             return sheet, form
         for field in ("activity_date", "project_name", "hours"):
             setattr(entry, field, form.cleaned_data[field])
