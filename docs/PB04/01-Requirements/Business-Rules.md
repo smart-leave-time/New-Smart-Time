@@ -7,7 +7,7 @@ The current completion brief is the working baseline. T codes identify test meth
 | Rule | Purpose | Decision | PB04 check numbers | Evidence |
 | --- | --- | --- | --- | --- |
 | BR01 | Owner employee only | An employee submits only a personally owned week. | 01 02 | T49 B15 |
-| BR02 | Draft only | Pending, rejected and approved weeks cannot be submitted again. | 03 13 | T40 T42 |
+| BR02 | Draft or returned only | Pending and approved weeks cannot be submitted again. A returned week can be corrected and submitted again (PB-05). | 03 13 | T40 T42 |
 | BR03 | No empty week | 0.00 remains Draft even on a direct request. | 06 | T31 B16 |
 | BR04 | Short weeks | Warn about the shortfall and allow a positive week. | 07 | T34 B02 |
 | BR05 | Daily warnings | Name the date, load and capacity before confirmation. Advisory only. | 08 | T30 B02 |
