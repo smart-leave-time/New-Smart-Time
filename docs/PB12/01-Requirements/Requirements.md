@@ -2,9 +2,9 @@
 
 PB12 · Collect work activities and monitor project progress · Jira MPMT-57 · Epic E1 · Sprint 1 · Medium priority
 
-Review owner: Warun, Business Analyst · v2.7 · 20 December 2026
+Review owner: Warun, Business Analyst · v2.8 · 2 January 2027
 
-> **Status: built, waiting for BA and QA review.** Sanjay approved decisions D-02, D-03 and D-05 with changes at Checkpoint 01. Decision D-04 waits for BA confirmation and is not built. Section 22 lists every decision. Seven more (D-06 to D-12) are built as proposed but not confirmed, and D-01 needs a yes for its new sample file. Version 2.1 contains the corrections after the independent review of 19 December 2026.
+> **Status: built, and accepted by the BA for the MVP on 2 January 2027.** QA sign-off is separate. Sanjay approved decisions D-02, D-03 and D-05 with changes at Checkpoint 01. Warun decided D-02 (button, no automatic schedule), D-04 (no status change on the progress page) and D-12 (Delayed), and wrote that the PB-12 requirements are acceptable for the MVP. Section 22 lists every decision. Version 2.1 contains the corrections after the independent review of 19 December 2026.
 
 ## 1. Feature overview
 
@@ -191,28 +191,30 @@ PB01 supplies accounts, roles and reporting lines. PB02 supplies meetings and Ji
 
 | ID | Question | Answer | Status |
 | --- | --- | --- | --- |
-| D-01 | Where does the activity come from? | Meetings and Jira work: the existing PB02 tables, through links. Commits and test runs: the new file `pb12_data.json`, because no table held them. This replaces the first proposal, which would have copied PB02 records. | Follows the "single source" instruction. **The new file still needs a yes** |
-| D-02 | When is activity collected? | Every 15 minutes by a schedule, by command, or with the manager's button. Opening the page only reads. | **Approved** 19 December, with changes |
+| D-01 | Where does the activity come from? | Meetings and Jira work: the existing PB02 tables, through links. Commits and test runs: the new file `pb12_data.json`, because no table held them. This replaces the first proposal, which would have copied PB02 records. | Follows the "single source" instruction. Accepted for the MVP, 2 January 2027 |
+| D-02 | When is activity collected? | With the manager's button or by command. No automatic schedule in the MVP. Opening the page only reads. | **Approved** 19 December, with changes. **BA decided** 2 January 2027 |
 | D-03 | What happens when an employee becomes inactive or changes manager? | Keep collected activity. Collect nothing new while the assignment is inactive. | **Approved** 19 December |
-| D-04 | How does a task become Done? | See the proposal below. | **Waiting for BA confirmation. Not built** |
+| D-04 | How does a task become Done? | The manager chooses the status when creating the task. The progress page does not change it. Staff can change it in the Django admin site, except on a completed project. | **BA decided** 2 January 2027 |
 | D-05 | Which parts of UI mockup 9 are left out? | Approved hours, the weekly commit chart, the month filter and the In review status. | **Approved** 19 December |
-| D-06 | How are percentages rounded? | One decimal place, half up, without a trailing .0: 60%, 33.3%. | **Not confirmed.** Built as proposed |
-| D-07 | What if a saved commit or test run changes later in the source? | Keep the first version. Meetings and Jira work show the current PB02 record, as long as it still belongs to the project. | **Not confirmed.** Built as proposed |
-| D-08 | How many recent activities are shown? | 10 for the project, and the latest one of each team member. | **Not confirmed.** Built as proposed |
-| D-09 | PB02 records do not say which board or calendar they came from. Which environment is recorded? | The first connected one of that type. The project comes from the project ID. | **New, not confirmed.** Built as proposed |
-| D-10 | What happens to new meetings and Jira work after a project is renamed? | They still reach the project, because its ID never changes. If the ID is missing, or the name belongs to another project today, the record is unmatched. The first version matched by name, and the independent review showed that this could give old work to another manager. | **Changed** after the review, on Sanjay's instruction. BA confirmation open |
-| D-11 | How long is the run history kept? | No automatic clean-up. The schedule adds about 96 short rows a day. | **New, not confirmed.** Built as proposed |
-| D-12 | What is overdue in AC03? | AC03 says *items*. Tasks have no due date, so only the whole project is flagged (finding R01). Use the project end date and saved status. Show Delayed only after the local end date if the project is still incomplete, even if all tasks are Done. | **BA confirmation pending.** Implemented for review |
+| D-06 | How are percentages rounded? | One decimal place, half up, without a trailing .0: 60%, 33.3%. | **Accepted for the MVP**, 2 January 2027. Built as proposed |
+| D-07 | What if a saved commit or test run changes later in the source? | Keep the first version. Meetings and Jira work show the current PB02 record, as long as it still belongs to the project. | **Accepted for the MVP**, 2 January 2027. Built as proposed |
+| D-08 | How many recent activities are shown? | 10 for the project, and the latest one of each team member. | **Accepted for the MVP**, 2 January 2027. Built as proposed |
+| D-09 | PB02 records do not say which board or calendar they came from. Which environment is recorded? | The first connected one of that type. The project comes from the project ID. | **Accepted for the MVP**, 2 January 2027. Built as proposed |
+| D-10 | What happens to new meetings and Jira work after a project is renamed? | They still reach the project, because its ID never changes. If the ID is missing, or the name belongs to another project today, the record is unmatched. The first version matched by name, and the independent review showed that this could give old work to another manager. | **Changed** after the review, on Sanjay's instruction. Accepted for the MVP, 2 January 2027 |
+| D-11 | How long is the run history kept? | No automatic clean-up. The schedule adds about 96 short rows a day. | **Accepted for the MVP**, 2 January 2027. Built as proposed |
+| D-12 | What is overdue in AC03? | Delayed means the end date has passed in Sri Lanka and the status is not Completed, even if all tasks are Done. Only the whole project is flagged, because tasks have no due date (finding R01). | **BA decided** 2 January 2027 |
 
 D-12 is a display rule. A change to it does not require migrating project or task records.
 
-### D-04: proposed PB11 supporting enhancement, for Warun to confirm
+### D-04: proposed PB11 supporting enhancement, not part of the MVP
+
+**BA decision, 2 January 2027.** The manager chooses a task's status when creating it. The progress page does not change it. The condition was that another way to update it must exist: the Django admin site, for staff accounts. The proposal below is kept as the record of what was asked.
 
 **The gap.** A manager can choose a status only when adding a task. Load Jira tasks creates To do or In progress, never Done. Today an existing task can only be changed in Django admin, so completion stays low in normal use.
 
 **The proposal.** Add a small status selector for each task on the existing project page. It would reuse `ProjectTask`, allow only the responsible manager, refuse completed projects, check the value on the server and use POST with a CSRF token. Load Jira tasks already skips tasks that exist, so it would never overwrite the manager's choice. Commits, meetings and tests would never complete a task.
 
-**What we need from the BA.** A yes or no, and whether it belongs to PB11 or a new backlog item. Until then, demonstrations use tasks added with the status Done.
+**Result.** The selector is not built. Demonstrations use tasks added with the status Done.
 
 ## Sources and evidence
 

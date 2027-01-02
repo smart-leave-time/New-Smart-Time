@@ -208,6 +208,16 @@ class ReturnAndCorrectionTests(ReviewCase):
             self.total("4.25")
         self.assertEqual(self.sheet.manual_entries.get().hours, Decimal("1.25"))
 
+    def test_manual_correction_keeps_the_daily_limit(self):
+        self.returned()
+        entry = self.sheet.manual_entries.get()  # 1.25 hours on 8 December.
+        page = self.manual_correction(entry, hours="24.01")
+        self.assertContains(page, "This would exceed the daily limit of 24 hours.")
+        self.total("4.25")
+        page = self.manual_correction(entry, hours="24")
+        self.assertContains(page, "Manual entry corrected")
+        self.total("27")
+
     def test_manual_save_identifier_cannot_be_changed(self):
         self.returned()
         self.manual_correction(self.sheet.manual_entries.get(), save_id=uuid4(), hours="2")

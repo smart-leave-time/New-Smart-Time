@@ -90,21 +90,43 @@ class ManualTests(WeekCase):
         self.total("0")
         self.assertFalse(self.sheet.manual_entries.exists())
 
-    def test_week_edges_capacity_and_no_unapproved_daily_limit(self):
-        self.add(activity_date="2026-12-07", hours="25")
+    def test_week_edges_capacity_and_daily_limit(self):
+        self.add(activity_date="2026-12-07", hours="24")
+        page = self.add(activity_date="2026-12-07", hours="0.01", save_id=uuid4())
+        self.assertIn("This would exceed the daily limit of 24 hours.",
+                      page.context["entry_form"].errors["hours"])
         page = self.add(activity_date="2026-12-13", hours="0.50", save_id=uuid4())
-        self.total("25.50")
-        self.assertEqual(page.context["days"][0]["recorded_excess"], 17)
+        self.total("24.50")
+        self.assertEqual(page.context["days"][0]["recorded_excess"], 16)
         self.assertEqual(page.context["days"][6]["recorded_excess"], Decimal("0.50"))
 
+    def test_daily_limit_counts_confirmed_and_manual_hours_together(self):
+        self.act(self.task)  # JT01: 3.00 hours on 7 December.
+        page = self.add(activity_date="2026-12-07", hours="21.01")
+        self.assertIn("This would exceed the daily limit of 24 hours.",
+                      page.context["entry_form"].errors["hours"])
+        self.total("3")
+        self.add(activity_date="2026-12-07", hours="21")
+        self.total("24")
+        meeting = self.row("MT01")
+        page = self.act(meeting)
+        self.assertContains(page, "This would exceed the daily limit of 24 hours.")
+        meeting.refresh_from_db()
+        self.assertEqual(meeting.confirmation_status, "unconfirmed")
+        self.total("24")
+
     def test_weekly_limit_includes_prior_work_and_allows_exact_retry(self):
-        self.act(self.task)
-        self.add(hours="165")
-        self.add(hours="165")
-        page = self.add(hours="0.01", save_id=uuid4())
-        self.assertIn("hours", page.context["entry_form"].errors)
+        self.act(self.task)  # 3.00 hours on Monday, so Monday has room for 21 more.
+        for offset, hours in enumerate(("21",) + ("24",) * 6):
+            last = {"activity_date": f"2026-12-{7 + offset:02d}", "hours": hours, "save_id": uuid4()}
+            self.add(**last)
         self.total("168")
-        self.assertEqual(self.sheet.manual_entries.count(), 1)
+        self.assertContains(self.add(**last), "This manual entry was already saved.")
+        page = self.add(hours="0.01", save_id=uuid4())
+        self.assertIn("This would exceed the weekly limit of 168 hours.",
+                      page.context["entry_form"].errors["hours"])
+        self.total("168")
+        self.assertEqual(self.sheet.manual_entries.count(), 7)
 
     def test_old_draft_with_no_suggestions(self):
         url = reverse("portal:manual_entry", args=["TS04"])

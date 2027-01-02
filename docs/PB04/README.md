@@ -1,6 +1,6 @@
 # PB04 · Submit timesheet
 
-Smart Time and Leave Assistance · MPMT-10 · Sprint 1 · High priority · Updated 20 December 2026
+Smart Time and Leave Assistance · MPMT-10 · Sprint 1 · High priority · Updated 2 January 2027
 
 An employee checks the week and sends it to the manager. The week then shows **Pending review** and is locked. The manager sees it in the approval list. Approving or returning a week is [PB05](../PB05/README.md).
 
@@ -12,7 +12,7 @@ An employee checks the week and sends it to the manager. The week then shows **P
 | GitHub | Merged into `main` with pull request 6 on 18 December 2026 |
 | Manual QA | **Nusaiba (QA)** manually tested all 15 [test cases](Test-Cases/QA-Test-Cases-PB-04-Submit-timesheet.xlsx) for this feature. See the [Sprint 1 manual results](../README.md#manual-qa). [Browser run evidence](Evidence/README.md). |
 | Automated tests | See the [regression test report](../Sprint-1-Review/Regression-Test-Report.md) |
-| Questions for the BA | Five rules are still open, see [Remaining BA decisions](../Sprint-1-Review/Remaining-BA-Decisions.md) |
+| Questions for the BA | Decided or accepted on 2 January 2027. A week can be sent before it ends, and the employee's current manager approves. See [Remaining BA decisions](../Sprint-1-Review/Remaining-BA-Decisions.md) |
 
 ## The backlog criteria in the code
 
