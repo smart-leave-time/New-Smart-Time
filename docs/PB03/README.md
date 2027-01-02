@@ -1,6 +1,6 @@
 # PB03 · Edit and add hours
 
-Smart Time and Leave Assistance · Sprint 1 · High priority · Updated 20 December 2026
+Smart Time and Leave Assistance · Sprint 1 · High priority · Updated 2 January 2027
 
 PB02 suggests work. In PB03 the employee decides what counts: confirm, correct or reject a suggestion, and add missing work by hand. This is only possible in the employee's own Draft week, or in a week that the manager returned (PB05).
 
@@ -11,7 +11,7 @@ PB02 suggests work. In PB03 the employee decides what counts: confirm, correct o
 | Backlog criteria | All three are built, see the table below |
 | Manual QA | **Nusaiba (QA)** manually tested all 16 [test cases](Test-Cases/QA-Test-Cases-PB-03-Confirm-or-add-hours.xlsx) for this feature. See the [Sprint 1 manual results](../README.md#manual-qa). [Browser run evidence](Evidence/README.md). [PR #23](https://github.com/smart-leave-time/New-Smart-Time/pull/23) fixed the duplicate save seen in the browser run (TC-13). |
 | Automated tests | See the [regression test report](../Sprint-1-Review/Regression-Test-Report.md) |
-| Questions for the BA | D2 to D4 are still open, see [Remaining BA decisions](../Sprint-1-Review/Remaining-BA-Decisions.md) |
+| Questions for the BA | Decided or accepted on 2 January 2027. The portal allows at most 24 recorded hours a day and 168 a week. See [Remaining BA decisions](../Sprint-1-Review/Remaining-BA-Decisions.md) |
 
 ## The backlog criteria in the code
 

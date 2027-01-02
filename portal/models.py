@@ -13,6 +13,7 @@ from django.utils import timezone
 SRI_LANKA = ZoneInfo("Asia/Colombo")
 
 # A week has 24 x 7 hours, so no weekly total or plan can be higher.
+DAY_HOURS = 24
 WEEK_HOURS = 168
 
 

@@ -233,10 +233,11 @@ class ApprovedRuleTests(SendCase):
         self.assertEqual((self.sheet.status, self.sheet.total_hours), (PENDING, Decimal("1.25")))
 
     def test_daily_warnings_are_shown_and_do_not_block(self):
-        self.manual("40", day="2026-12-07")
+        self.manual("24", day="2026-12-07")
+        self.manual("16", day="2026-12-08")
         warnings = self.warnings(self.review())
         self.assertFalse([text for text in warnings if text.startswith("Short week")])
-        self.assertIn("Monday 7 December: 40.00 recorded hours against 8.00 scheduled (32.00 h over).", warnings)
+        self.assertIn("Monday 7 December: 24.00 recorded hours against 8.00 scheduled (16.00 h over).", warnings)
         self.assertIn("Wednesday 9 December: 9.00 suggested hours against 8.00 scheduled (1.00 h over).", warnings)
         self.send()
         self.sheet.refresh_from_db()

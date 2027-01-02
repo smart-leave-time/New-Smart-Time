@@ -2,9 +2,11 @@
 
 **Smart Time and Leave Assistance · Sprint 1 · Stage 01 · 15 December 2026**
 
-> **Update of 20 December 2026.** The current *Product Backlog.xlsx* uses these numbers: submission is PB-04, approval and return are PB-05, and reports are not part of the MVP. The text below was written before that. Submission, decision D5, was built as PB-04 on 18 December 2026. D2, D3 and D4 still have no recorded decision of the BA. The portal follows the MVP instructions below.
+> **Update of 2 January 2027.** Warun, the Business Analyst, decided D2: at most 24 recorded hours a day and 168 a week. Extra hours above the schedule give a warning. The portal now refuses hours over either limit. D3 and D4 are recorded in [Remaining BA decisions](../../Sprint-1-Review/Remaining-BA-Decisions.md).
 
-**Stage 01 baseline for review.** The original proposal and questions below preserve the preparation record. Read the implementation instructions here first. Formal BA review and independent QA are still pending.
+> **Update of 20 December 2026.** The current *Product Backlog.xlsx* uses these numbers: submission is PB-04, approval and return are PB-05, and reports are not part of the MVP. The text below was written before that. Submission, decision D5, was built as PB-04 on 18 December 2026. On that day D2, D3 and D4 had no recorded decision of the BA. The portal follows the MVP instructions below.
+
+**Stage 01 baseline for review.** The original proposal and questions below preserve the preparation record. Read the implementation instructions here first. The BA accepted the PB-03 requirements for the MVP on 2 January 2027. Independent QA is still pending.
 
 ### MVP instructions received on 15 December 2026
 
@@ -71,17 +73,17 @@ Use an isolated E01 draft for **7–13 December 2026** with zero opening hours. 
 
 Friday’s JT01 stays Unconfirmed at 1.50. If D3 permits reopening, Q17 removes Monday’s 2.50 contribution to give 1.75. Confirming it again at 2.00 gives 3.75. Separately, Q06 needs a second permitted project before QA can know which choice to use. Do not reset the shared database to match these examples.
 
-## Business decisions still open
+## Business decisions
 
-Warun is the business analyst (BA) named in the pack. Sanjay and Nusaiba are the named reviewers. The table records proposed defaults for discussion. No reviewer decision or decision date was supplied.
+Warun is the business analyst (BA) named in the pack. Sanjay and Nusaiba are the named reviewers. The table records the proposed defaults and the result for each. On 2 January 2027 Warun decided D2 and, for returned weeks, D3. Warun also accepted the Draft-week part of D3 and D4 as built, and the PB-03 requirements for the MVP.
 
 | ID | Question and proposed default | What depends on it | Decision / reviewer / date |
 | --- | --- | --- | --- |
-| D1 | Does saving an edit confirm it? The draft proposes **Save and confirm**. Cancel does nothing. If saving and confirming are separate, define the saved but unconfirmed state and how it survives refresh. | R02–R03 · Q03, Q06, Q16 | Open / — / — |
-| D2 | Which hours are valid? Proposed range is greater than 0 up to 24 per entry, at most two decimal places and at most 24 recorded hours per day. Warn above schedule. Never pad time. | R01, R05–R07 · Q07, Q08, Q18 | Open / — / — |
-| D3 | Can an employee reopen a decision? Proposed only while Draft. Remove the previous contribution before counting a replacement. | R04, R07–R08 · Q14, Q17 | Open / — / — |
-| D4 | What is the same work? Proposed one effect per save, separate intentional manual entries may share date and project, and a repeated Jira ID on a different date is distinct. | R05, R09 · Q03, Q05, Q10, Q14 | Open / — / — |
-| D5 | How will a draft reach manager review? The proposed PB-03 scope ends at saving a draft. Name the submission owner and define readiness and locking before PB-04. | R10 · Q12, Q13. Add submission cases if included. | Open / — / — |
+| D1 | Does saving an edit confirm it? The draft proposes **Save and confirm**. Cancel does nothing. If saving and confirming are separate, define the saved but unconfirmed state and how it survives refresh. | R02–R03 · Q03, Q06, Q16 | The PB-03 requirements were accepted for the MVP on 2 January 2027, with no separate decision / Warun (BA) / 2 January 2027 |
+| D2 | Which hours are valid? Proposed range is greater than 0 up to 24 per entry, at most two decimal places and at most 24 recorded hours per day. Warn above schedule. Never pad time. | R01, R05–R07 · Q07, Q08, Q18 | **Decided:** at most 24 recorded hours a day and 168 a week. Extra hours above the schedule give a warning / Warun (BA) / 2 January 2027 |
+| D3 | Can an employee reopen a decision? Proposed only while Draft. Remove the previous contribution before counting a replacement. | R04, R07–R08 · Q14, Q17 | **Decided:** returned weeks can be corrected (decision 3). No reopening of Draft weeks is accepted for the MVP as built / Warun (BA) / 2 January 2027 |
+| D4 | What is the same work? Proposed one effect per save, separate intentional manual entries may share date and project, and a repeated Jira ID on a different date is distinct. | R05, R09 · Q03, Q05, Q10, Q14 | **Accepted for the MVP as built** / Warun (BA) / 2 January 2027 |
+| D5 | How will a draft reach manager review? The proposed PB-03 scope ends at saving a draft. Name the submission owner and define readiness and locking before PB-04. | R10 · Q12, Q13. Add submission cases if included. | The PB-03 requirements were accepted for the MVP on 2 January 2027, with no separate decision / Warun (BA) / 2 January 2027 |
 
 ### Other answers needed for testable rules
 

@@ -7,7 +7,7 @@ The current completion brief is the working baseline. T codes identify test meth
 | Rule | Purpose | Decision | PB04 check numbers | Evidence |
 | --- | --- | --- | --- | --- |
 | BR01 | Owner employee only | An employee submits only a personally owned week. | 01 02 | T49 B15 |
-| BR02 | Draft only | Pending, rejected and approved weeks cannot be submitted again. | 03 13 | T40 T42 |
+| BR02 | Draft or returned only | Pending and approved weeks cannot be submitted again. A returned week can be corrected and submitted again (PB-05). | 03 13 | T40 T42 |
 | BR03 | No empty week | 0.00 remains Draft even on a direct request. | 06 | T31 B16 |
 | BR04 | Short weeks | Warn about the shortfall and allow a positive week. | 07 | T34 B02 |
 | BR05 | Daily warnings | Name the date, load and capacity before confirmation. Advisory only. | 08 | T30 B02 |
@@ -36,5 +36,5 @@ Opening work plus confirmed final amounts plus manual entries yields the recorde
 | Missing schedules | Warn and allow otherwise valid work. Name missing weekdays with activity if a schedule is partial. | T29 T32 |
 | Current week | A positive draft can be sent before Sunday. | Controlled example with 4.00 hours. No cutoff rule was introduced. |
 | Future week | A future draft can be sent if positive and consistent. | Isolated 11 January 2027 week at 2.00. Verify with M14. |
-| Manager changes after submission | The pending queue follows the current reporting line. History stores sender, time and total. | Do not infer a snapshot of the original reviewer. M13 needs a business decision. |
+| Manager changes after submission | The pending queue follows the current reporting line. History stores sender, time and total. | Do not infer a snapshot of the original reviewer. The BA decided on 2 January 2027 that the current manager approves (M13). |
 | Historical exceptions | Legacy weeks have no invented event. Discrepancies are reported and require authorised investigation. | No self-service override, repair or reopening procedure was introduced. |
