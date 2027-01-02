@@ -12,6 +12,7 @@ Rules used here. They are assumptions until the BA confirms them:
 A valid request becomes Pending approval. Only PB-09 changes the balance.
 """
 
+from datetime import timedelta
 from decimal import Decimal
 
 from django.utils import timezone
@@ -33,9 +34,23 @@ def date_text(day):
     return f"{day:%A} {day.day} {day:%B %Y}"
 
 
-def working_weekdays(employee):
+def weekday_hours(employee):
+    """Working hours per weekday. A weekday without a record counts 8 h from Monday to Friday."""
     recorded = dict(EmployeeWorkingHours.objects.filter(employee=employee).values_list("weekday", "working_hours"))
-    return {day for day in range(7) if recorded.get(day, 8 if day < 5 else 0) > 0}
+    return {day: recorded.get(day, Decimal(8 if day < 5 else 0)) for day in range(7)}
+
+
+def working_weekdays(employee):
+    return {day for day, hours in weekday_hours(employee).items() if hours > 0}
+
+
+def working_dates(employee, start, end):
+    """The dates that use leave: the employee's working days, without public holidays."""
+    working = working_weekdays(employee)
+    holidays = set(Holiday.objects.filter(
+        holiday_date__range=(start, end)).values_list("holiday_date", flat=True))
+    dates = (start + timedelta(days=number) for number in range((end - start).days + 1))
+    return [day for day in dates if day.weekday() in working and day not in holidays]
 
 
 def leave_days(request):

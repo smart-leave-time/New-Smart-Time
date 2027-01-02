@@ -1,0 +1,12 @@
+{# PB-08. Expects "warnings" from portal/leave_warnings.py. The same part is used for both roles. #}
+<section class="leave-warnings" aria-labelledby="leave-warnings-title">
+    <h2 id="leave-warnings-title">Workload, team and deadlines <span class="badge level-{{ warnings.level|lower }}">{{ warnings.level }}</span></h2>
+    {% if warnings.reasons %}
+        <ul>
+            {% for reason in warnings.reasons %}<li class="level-{{ reason.level|lower }}"><strong>{{ reason.level }}</strong> <span>{{ reason.text }}</span></li>{% endfor %}
+        </ul>
+        <p>{% if role == "manager" %}This is advice. You can still approve the request.{% else %}This is advice. You can still send the request, and your manager decides.{% endif %}</p>
+    {% else %}
+        <p>No problems found with planned hours, team absences or project deadlines.</p>
+    {% endif %}
+</section>

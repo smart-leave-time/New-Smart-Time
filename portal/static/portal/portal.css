@@ -670,3 +670,13 @@ td a:hover { text-decoration: underline; }
 .workspace .leave-balance { margin: 16px 0 18px; }
 .leave-reasons ul { margin: 6px 0 0; padding-left: 20px; }
 .cancelled { color: var(--muted); background: #eef2f7; }
+
+/* PB-08 · Workload, team and deadline warnings */
+.leave-warnings { margin: 20px 0; padding: 16px 18px; border: 1px solid var(--border); border-radius: 10px; }
+.workspace .leave-warnings h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 0; font-size: 1.05rem; }
+.leave-warnings ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.leave-warnings li { padding: 10px 14px; border-radius: 9px; font-size: .94rem; }
+.level-ok { color: #166534; background: #dcfce7; }
+.level-warning { color: var(--amber); background: #fff4d6; }
+.level-blocked { color: #b91c1c; background: #fee2e2; }
+.workspace .leave-note { font-size: .88rem; }

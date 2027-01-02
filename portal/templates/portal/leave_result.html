@@ -35,6 +35,7 @@
     {% elif leave.status == "pending_approval" %}
         {% for holiday in free_holidays %}<p>{{ holiday.holiday_date|date:"l j F Y" }} is a public holiday ({{ holiday.name }}) and uses no leave.</p>{% endfor %}
         <p>This request follows the leave rules and waits for approval. Your balance changes only when it is approved.</p>
+        {% include "portal/leave_warnings.html" %}
     {% endif %}
     <p><a class="back" href="{% url 'portal:leave' %}">Request more leave</a></p>
 </section>

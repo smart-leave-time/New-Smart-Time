@@ -31,8 +31,9 @@ from .forms import (
 from . import leave as leave_requests
 from .leave_check import balance_summary, result_details
 from .leave_dates import Reading, answer, interpret
+from .leave_warnings import leave_warnings
 from .models import (
-    READ_ONLY_PROJECT, SRI_LANKA, LeaveRequest, LeaveStatus, Project, ProjectAssignment, ProjectTask,
+    READ_ONLY_PROJECT, SRI_LANKA, LeaveDuration, LeaveHalf, LeaveRequest, LeaveStatus, Project, ProjectAssignment, ProjectTask,
     RunTrigger, TaskStatus,
     Timesheet, TimesheetStatus, WorkEnvironment,
 )
@@ -824,7 +825,15 @@ def leave_page(request, error="", start="", end="", words=""):
 
 def leave_review_page(request, token, review, duration="", half="", error=""):
     start, end = date.fromisoformat(review["start"]), date.fromisoformat(review["end"])
+    # PB-08: the warnings before sending. This request is never saved. Until the employee chooses
+    # a half day, it is checked as full days.
+    is_half = duration == LeaveDuration.HALF and half in LeaveHalf.values and start == end
+    asked = LeaveRequest(
+        employee=request.user.employeeprofile, start_date=start, end_date=end,
+        duration=LeaveDuration.HALF if is_half else LeaveDuration.FULL, half=half if is_half else "",
+    )
     return render(request, "portal/leave_review.html", {
+        "warnings": leave_warnings(asked), "half_checked": is_half,
         **workspace_identity(request.user), "token": token, "words": review["words"],
         "start": start, "end": end, "start_value": review["start"], "end_value": review["end"],
         "duration": duration, "half": half, "error": error,
@@ -948,6 +957,7 @@ def leave_result(request, reference):
         return week_denied(request)
     return render(request, "portal/leave_result.html", {
         **workspace_identity(request.user), "leave": saved, **result_details(saved),
+        "warnings": leave_warnings(saved) if saved.status == LeaveStatus.PENDING_APPROVAL else None,
     })
 
 

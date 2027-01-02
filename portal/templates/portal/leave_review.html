@@ -13,6 +13,8 @@
             <div><dt>To</dt><dd>{{ end|date:"l j F Y" }}</dd></div>
         {% endif %}
     </dl>
+    {% include "portal/leave_warnings.html" %}
+    {% if start == end and not half_checked %}<p class="leave-note">This result is for a full day. If you choose a half day, you see its result after sending.</p>{% endif %}
     <form method="post" class="leave-form work-save" action="{% url 'portal:leave_send' %}">
         {% csrf_token %}
         <input type="hidden" name="token" value="{{ token }}">
