@@ -34,26 +34,26 @@ About decision 9: the Django admin site is for staff accounts. A task of a compl
 | --- | --- | --- |
 | PB-03 | A weekly limit alone allows more than 24 hours in a day | The portal now refuses this |
 | PB-11 | A Jira project rename can stop tasks loading | The matching rule stays, and Load Jira tasks now warns about a mismatch |
-| PB-12 | Task status must be updatable somewhere | Jira does not update an existing task in the MVP. Staff can change it in the Django admin site, except on a completed project |
+| PB-12 | Task status must be updatable somewhere | Jira does not update an existing task in the MVP. Staff can change it in the Django admin site, except on a completed project. Accepted by the BA on 2 January 2027 |
 
 ## 1. Scope decision: leave data
 
 | # | Question | What the portal does today | Who decides |
 | --- | --- | --- | --- |
-| S1 | The old backlog lists "Stores job type, leave balance, daily hours, leave rules and holidays" under PB-01. The revised backlog proposal moves the leave-specific data to PB-07 in Sprint 2. Which one is final? | Sprint 1 stores **daily working hours** only (PB-02 needs them). Job type, leave balance, leave rules and holidays are kept on the branch `feature/pb07-leave-data` and are **not** in the Sprint 1 baseline | BA and Product Owner |
-| S2 | Which sample set is right for the leave data? The workbook in the repository (`PB02-Sample-Data.xlsx`) marks the rules "Demo only, to confirm" and has no balances. A newer BA pack has balances 12, 5 and 7, a Friday of 6 hours for E02 and holidays on 8 and 15 December, marked "Illustrative values only" | The Sprint 2 branch uses the workbook in the repository and saves every rule and holiday as "not confirmed" | BA |
-| S3 | Do leave rules and holidays ever become company policy, and who may edit them? | They are view-only in the admin site. No screen edits them (HR screens are "Not in MVP") | BA, Product Owner |
-| S4 | Do managers also have a job type and a leave balance? Should an employee see their balance before PB-07? | Only employees have these fields. Nobody sees the balance in the portal | BA |
+| S1 | The old backlog lists "Stores job type, leave balance, daily hours, leave rules and holidays" under PB-01. The revised backlog proposal moves the leave-specific data to PB-07 in Sprint 2. Which one is final? | Sprint 1 stores **daily working hours** only (PB-02 needs them). Job type, leave balance, leave rules and holidays are kept on the branch `feature/pb07-leave-data` and are **not** in the Sprint 1 baseline | **Decided 2 January 2027** by Warun (BA): this data belongs to PB-07 in Sprint 2, not PB-01 |
+| S2 | Which sample set is right for the leave data? The workbook in the repository (`PB02-Sample-Data.xlsx`) marks the rules "Demo only, to confirm" and has no balances. A newer BA pack has balances 12, 5 and 7, a Friday of 6 hours for E02 and holidays on 8 and 15 December, marked "Illustrative values only" | The Sprint 2 branch uses the workbook in the repository and saves every rule and holiday as "not confirmed". The repository workbook is used for the Sprint 1 demonstration (P2-5) | BA. Sprint 2, with PB-07, not decided |
+| S3 | Do leave rules and holidays ever become company policy, and who may edit them? | They are view-only in the admin site. No screen edits them (HR screens are "Not in MVP") | BA, Product Owner. Sprint 2, with PB-07, not decided |
+| S4 | Do managers also have a job type and a leave balance? Should an employee see their balance before PB-07? | Only employees have these fields. Nobody sees the balance in the portal | BA. Sprint 2, with PB-07, not decided |
 
-## 2. PB02 (decisions for Warun, still unticked in the requirements)
+## 2. PB02 (decided by Warun, 2 January 2027)
 
-| # | Question | What the portal does today |
-| --- | --- | --- |
-| P2-1 | Keep active Jira tasks that have no worklog visible, with blank hours? | Built as proposed: the row is shown with blank hours and says **Hours required** |
-| P2-2 | Overlapping meetings: mark both and leave both hours blank? Meetings that only touch do not overlap | Built as proposed |
-| P2-3 | Compare known hours with the schedule of the weekday and warn only above capacity? Never cut or pad hours | Built as proposed |
-| P2-4 | The proposal says "flag invalid intervals". A meeting that ends before it starts cannot be saved at all, so there is nothing to flag. Is that acceptable? | Such a meeting is refused when it is saved |
-| P2-5 | Which sample data set is final for the demonstration? (also S2 above) | The workbook in the repository |
+| # | Question | What the portal does today | BA decision |
+| --- | --- | --- | --- |
+| P2-1 | Keep active Jira tasks that have no worklog visible, with blank hours? | Built as proposed: the row is shown with blank hours and says **Hours required** | Accepted for the MVP, 2 January 2027 |
+| P2-2 | Overlapping meetings: mark both and leave both hours blank? Meetings that only touch do not overlap | Built as proposed | Accepted for the MVP, 2 January 2027 |
+| P2-3 | Compare known hours with the schedule of the weekday and warn only above capacity? Never cut or pad hours | Built as proposed | Accepted for the MVP, 2 January 2027 |
+| P2-4 | The proposal says "flag invalid intervals". A meeting that ends before it starts cannot be saved at all, so there is nothing to flag. Is that acceptable? | Such a meeting is refused when it is saved | Accepted for the MVP, 2 January 2027 |
+| P2-5 | Which sample data set is final for the demonstration? (also S2 above) | The workbook in the repository | Accepted for the MVP, 2 January 2027 |
 
 ## 3. PB03
 
