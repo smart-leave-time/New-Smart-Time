@@ -36,6 +36,7 @@ FAILED = "The request could not be saved. Send it again: the same request is nev
 CHECK_BUSY = "The request could not be checked because the database is busy. Please try again."
 CHECK_FAILED = "The request could not be checked. Nothing was changed. Please try again."
 ALREADY_CHECKED = "This request has already been checked."
+STILL_MISSING = "The request was checked again, but a detail is still missing."
 
 
 def today():

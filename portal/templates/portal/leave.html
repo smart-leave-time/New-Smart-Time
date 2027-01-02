@@ -2,9 +2,15 @@
 {% block title %}Request leave{% endblock %}
 {% block page %}
 <h1>Request leave</h1>
-<p>Say it in your own words, or choose the dates. Nothing is sent until you have checked your request.</p>
 {% include "portal/messages.html" %}
 {% if error %}<p class="feedback error" role="alert">{{ error }}</p>{% endif %}
+{% if totals.balance is None %}<p class="feedback warning">Your leave balance is not recorded yet.</p>{% endif %}
+<dl class="metrics leave-totals">
+    {% if totals.balance %}<div class="metric"><dt>Leave balance</dt><dd>{{ totals.balance }}</dd></div>{% endif %}
+    <div class="metric"><dt>Waiting for approval</dt><dd>{{ totals.waiting }}</dd></div>
+    {% if totals.available %}<div class="metric available"><dt>Available</dt><dd>{{ totals.available }}</dd></div>{% endif %}
+</dl>
+<p>Say it in your own words, or choose the dates. Nothing is sent until you have checked your request.</p>
 <div class="leave-inputs">
     <section class="panel send-section" aria-labelledby="words-title">
         <h2 id="words-title">Say it in your own words</h2>
@@ -29,4 +35,33 @@
         </form>
     </section>
 </div>
+<section class="panel" aria-labelledby="requests-title">
+    <h2 id="requests-title">My leave requests</h2>
+    {% if requests %}
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Request</th>
+                    <th scope="col">Dates</th>
+                    <th scope="col">Length</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Details</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for leave in requests %}
+                    <tr>
+                        <th scope="row">{{ leave.reference }}</th>
+                        <td data-label="Dates">{{ leave.start_date|date:"j M Y" }}{% if leave.end_date != leave.start_date %} – {{ leave.end_date|date:"j M Y" }}{% endif %}</td>
+                        <td data-label="Length">{{ leave.length }}</td>
+                        <td data-label="Status"><span class="badge {{ leave.status }}">{{ leave.get_status_display }}</span></td>
+                        <td><a href="{% url 'portal:leave_result' leave.reference %}">View details<span class="visually-hidden"> of {{ leave.reference }}</span> <span aria-hidden="true">&rsaquo;</span></a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty"><p>You have no leave requests yet.</p></div>
+    {% endif %}
+</section>
 {% endblock %}

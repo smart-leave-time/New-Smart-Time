@@ -17,6 +17,7 @@ from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
@@ -29,10 +30,11 @@ from .forms import (
     TaskForm, ReviewDecisionForm, WeekSelectionForm, portal_role,
 )
 from . import leave as leave_requests
+from . import leave_check
 from .leave_dates import Reading, answer, interpret
 from .models import (
-    READ_ONLY_PROJECT, SRI_LANKA, LeaveRequest, Project, ProjectAssignment, ProjectTask, RunTrigger, TaskStatus,
-    Timesheet, TimesheetStatus, WorkEnvironment,
+    READ_ONLY_PROJECT, SRI_LANKA, LeaveCheck, LeaveRequest, LeaveStatus, Project, ProjectAssignment, ProjectTask,
+    RunTrigger, TaskStatus, Timesheet, TimesheetStatus, WorkEnvironment,
 )
 from .permissions import managed_project, visible_projects, visible_timesheets
 from .progress import progress_figures
@@ -816,11 +818,32 @@ START_AGAIN = "That question has expired. Please start again."
 PICK_DATES = "Choose a real start date and end date."
 
 
+def date_range(start, end):
+    """Monday 25 to Wednesday 27 January 2027. A matching month and year are written once."""
+    last = date_format(end, "l j F Y")
+    if start == end:
+        return last
+    if (start.year, start.month) == (end.year, end.month):
+        first = date_format(start, "l j")
+    elif start.year == end.year:
+        first = date_format(start, "l j F")
+    else:
+        first = date_format(start, "l j F Y")
+    return f"{first} to {last}"
+
+
 def leave_page(request, error="", start="", end="", words=""):
-    """The start page: everyday words on one side, the date picker on the other."""
+    """The start page: the leave totals, the two ways to ask, and the employee's own requests."""
+    employee = request.user.employeeprofile
+    totals = {
+        name: None if value is None else leave_check.days_text(value)
+        for name, value in leave_check.balance_summary(employee).items()
+    }
     return render(request, "portal/leave.html", {
         **workspace_identity(request.user), "error": error, "words": words,
         "dates_form": LeaveDatesForm(initial={"start": start, "end": end}, label_suffix=""),
+        "totals": totals,
+        "requests": LeaveRequest.objects.filter(employee=employee).order_by("-pk"),
     })
 
 
@@ -931,7 +954,9 @@ def leave_send(request):
         messages.error(request, result)
         return redirect("portal:leave")
     if outcome == "saved":
-        messages.success(request, "Your leave request was saved.")
+        # PB-07: a refused request is explained on its page, not with a success message.
+        if result.status != LeaveStatus.REFUSED:
+            messages.success(request, "Your leave request was saved.")
     else:
         messages.info(request, "This request was already saved. It was not saved again.")
     return redirect("portal:leave_result", result.reference)
@@ -962,6 +987,8 @@ def leave_check_again(request, reference):
         return week_denied(request)
     if already:
         messages.info(request, leave_requests.ALREADY_CHECKED)
+    elif saved.status == LeaveStatus.PENDING_VALIDATION:
+        messages.info(request, leave_requests.STILL_MISSING)
     return redirect("portal:leave_result", saved.reference)
 
 
@@ -973,7 +1000,17 @@ def leave_result(request, reference):
     ).first()
     if saved is None:
         return week_denied(request)
-    return render(request, "portal/leave_result.html", {**workspace_identity(request.user), "leave": saved})
+    context = {
+        **workspace_identity(request.user), "leave": saved,
+        "dates": date_range(saved.start_date, saved.end_date),
+    }
+    check = LeaveCheck.objects.filter(leave_request=saved).first()
+    if check:
+        context.update(check=check, days=leave_check.days_text(check.days))
+    if saved.status == LeaveStatus.PENDING_VALIDATION:
+        names = leave_check.missing_details(saved)
+        context["missing"] = leave_check.missing_message(names) if names else ""
+    return render(request, "portal/leave_result.html", context)
 
 
 @never_cache

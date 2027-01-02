@@ -10,19 +10,46 @@
         </div>
         <span class="badge {{ leave.status }}">{{ leave.get_status_display }}</span>
     </div>
-    <dl class="fields">
-        {% if leave.start_date == leave.end_date %}
-            <div><dt>Date</dt><dd>{{ leave.start_date|date:"l j F Y" }}</dd></div>
-        {% else %}
-            <div><dt>From</dt><dd>{{ leave.start_date|date:"l j F Y" }}</dd></div>
-            <div><dt>To</dt><dd>{{ leave.end_date|date:"l j F Y" }}</dd></div>
+    {% if leave.status == "refused" %}
+        <p>{{ dates }} · {{ leave.length }}{% if days %} · {{ days }}{% endif %}</p>
+        {% if check %}
+            <div class="leave-box refused">
+                <h2>This request is not allowed.</h2>
+                <ul class="leave-reason-list">
+                    {% for reason in check.reasons %}<li>{{ reason }}</li>{% endfor %}
+                </ul>
+            </div>
         {% endif %}
-        <div><dt>Length</dt><dd>{{ leave.length }}</dd></div>
-        <div><dt>Saved</dt><dd>{% load tz %}{% with saved=leave.created_at|timezone:"Asia/Colombo" %}{{ saved|date:"j F Y" }}, {{ saved|time:"H:i" }} (Sri Lanka time){% endwith %}</dd></div>
-    </dl>
-    {% if leave.status == "pending_validation" %}
-        <p>This leave is not approved. It has not been checked against the leave rules or sent to your manager.</p>
+    {% else %}
+        <dl class="fields">
+            {% if leave.start_date == leave.end_date %}
+                <div><dt>Date</dt><dd>{{ leave.start_date|date:"l j F Y" }}</dd></div>
+            {% else %}
+                <div><dt>From</dt><dd>{{ leave.start_date|date:"l j F Y" }}</dd></div>
+                <div><dt>To</dt><dd>{{ leave.end_date|date:"l j F Y" }}</dd></div>
+            {% endif %}
+            <div><dt>Length</dt><dd>{{ leave.length }}</dd></div>
+            {% if days %}<div><dt>Working days counted</dt><dd>{{ days }}</dd></div>{% endif %}
+            <div><dt>Saved</dt><dd>{% load tz %}{% with saved=leave.created_at|timezone:"Asia/Colombo" %}{{ saved|date:"j F Y" }}, {{ saved|time:"H:i" }} (Sri Lanka time){% endwith %}</dd></div>
+        </dl>
     {% endif %}
-    <p><a class="back" href="{% url 'portal:leave' %}">Request more leave</a></p>
+    {% if leave.status == "pending_approval" %}
+        {% for note in check.holiday_notes %}<p>{{ note }}</p>{% endfor %}
+        <p>This request follows the leave rules and waits for approval. Your balance changes only when it is approved.</p>
+    {% elif leave.status == "pending_validation" %}
+        <div class="leave-box pending_validation">
+            <p>{% if missing %}{{ missing }}{% else %}This leave is not approved. It has not been checked yet. Select Check again to check it now.{% endif %}</p>
+        </div>
+    {% endif %}
+    <div class="leave-actions">
+        {% if leave.status == "pending_validation" %}
+            <form method="post" action="{% url 'portal:leave_check_again' leave.reference %}">
+                {% csrf_token %}
+                <button class="primary" type="submit">Check again</button>
+            </form>
+        {% endif %}
+        <a class="outline" href="{% url 'portal:leave' %}">Request more leave</a>
+        {% if leave.status == "refused" %}<span>Your leave balance has not changed.</span>{% endif %}
+    </div>
 </section>
 {% endblock %}

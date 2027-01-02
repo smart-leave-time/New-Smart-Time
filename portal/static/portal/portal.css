@@ -665,3 +665,20 @@ td a:hover { text-decoration: underline; }
 .leave-actions .primary { width: auto; min-height: 46px; margin: 0; padding: 10px 24px; }
 .leave-actions button:not(.primary), .leave-actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: transparent; color: var(--action); font-weight: 600; text-decoration: none; }
 .leave-actions button:not(.primary):hover, .leave-actions a:hover { text-decoration: underline; }
+
+/* PB-07 · Leave rule check */
+.pending_approval { color: var(--blue); background: #eaf2ff; }
+.refused { color: #b91c1c; background: #fee2e2; }
+.leave-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 22px 0; }
+.leave-totals .available { border-color: var(--blue); }
+.leave-box { margin-top: 18px; padding: 14px 18px; border-radius: 10px; }
+.workspace .leave-box p { margin: 0; color: inherit; }
+.leave-box h2 { margin: 0; padding: 0; font-size: 1rem; }
+.leave-reason-list { margin: 8px 0 0; padding-left: 20px; }
+.leave-actions a.outline { padding: 0 18px; border: 1px solid var(--blue); border-radius: 9px; color: var(--blue); }
+.leave-actions a.outline:hover { background: #eaf2ff; text-decoration: none; }
+@media (max-width: 680px) {
+    .leave-totals { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .leave-totals .metric { flex-direction: row; justify-content: space-between; align-items: center; gap: 10px; }
+    .leave-totals dd { margin: 0; padding: 0; text-align: right; }
+}
