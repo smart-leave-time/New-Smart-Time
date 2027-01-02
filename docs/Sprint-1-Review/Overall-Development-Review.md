@@ -25,7 +25,7 @@ Written for the team: the BA, the Developer, QA and the Scrum Master. It is the 
 | Story | In the code | Criteria checked | Open |
 | --- | --- | --- | --- |
 | PB01 Sign-in and accounts | Complete. Sign-in, roles, own-record access, dashboards, view-only admin | Fully met, except the leave data criterion (Sprint 2) | S1 to S4 |
-| PB02 Timesheet suggestions | Complete. Meetings and Jira work become suggestions with warnings | Fully met | Five rules the BA has not ticked (P2-1 to P2-5), built as proposed |
+| PB02 Timesheet suggestions | Complete. Meetings and Jira work become suggestions with warnings | Fully met | None, decided 2 January 2027 |
 | PB03 Edit and add hours | Complete. Confirm, edit, reject, manual hours, recorded total | Fully met | None, decided 2 January 2027 |
 | PB04 Submit timesheet | Complete. Check, send, lock, history, manager's pending list | Fully met | None, decided 2 January 2027 |
 | PB11 Project setup and assignments | Complete, with a stricter rule for inactive members | The other criteria are met. AC3, AC4 and AC10 keep their approved wording; the code follows a stricter reading (D1 to D3). The BA decided these points on 2 January 2027 | None, decided 2 January 2027 |

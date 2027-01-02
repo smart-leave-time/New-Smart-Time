@@ -1,6 +1,6 @@
 # PB-02 · Automatic timesheet suggestions
 
-Sprint 1 · E2 Timesheet entry · High priority · Developer Sanjay · BA review pending
+Sprint 1 · E2 Timesheet entry · High priority · Developer Sanjay · Accepted by the BA for the MVP, 2 January 2027
 
 As an employee, I want the portal to suggest my weekly entries from my meetings and tasks so that I do not fill my timesheet from memory.
 
@@ -42,11 +42,11 @@ Open points for the BA are in [Remaining BA decisions](../../Sprint-1-Review/Rem
 
 ## Decisions for Warun
 
-- [ ] Keep active Jira tasks with no worklog visible with blank hours.
-- [ ] Mark both overlapping meetings and leave both durations blank. Touching endpoints do not overlap.
-- [ ] Compare known hours against the employee’s weekday schedule. Warn only above capacity. Never cap logged hours or pad the day.
+- [x] Keep active Jira tasks with no worklog visible with blank hours.
+- [x] Mark both overlapping meetings and leave both durations blank. Touching endpoints do not overlap.
+- [x] Compare known hours against the employee’s weekday schedule. Warn only above capacity. Never cap logged hours or pad the day.
 
-Record approval or revisions on page 3 of [Business rules](PB02-Business-Rules.pdf).
+Warun accepted all three on 2 January 2027. The decisions are recorded in [Remaining BA decisions](../../Sprint-1-Review/Remaining-BA-Decisions.md).
 
 ## Development and verification
 
