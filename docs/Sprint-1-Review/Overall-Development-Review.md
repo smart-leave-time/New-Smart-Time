@@ -13,10 +13,10 @@ Written for the team: the BA, the Developer, QA and the Scrum Master. It is the 
 
 | Question | Answer |
 | --- | --- |
-| Does Sprint 1 work as described? | Yes, with the corrections of this review. 85 acceptance criteria were checked one by one against the code and the tests (`Requirements-Traceability.xlsx`): 80 are fully met, 5 depend on a BA decision |
+| Does Sprint 1 work as described? | Yes, with the corrections of this review. 85 acceptance criteria were checked one by one against the code and the tests (`Requirements-Traceability.xlsx`): on 20 December 2026, 80 were fully met and 5 depended on a BA decision. The BA decided or accepted those points on 2 January 2027 |
 | What did the review find? | Seven defects in the existing code (section 3). None is known to have lost data in normal use. All are corrected on the branch `fix/sprint1-corrections`, each with tests that fail on the old code |
 | Did the project keep its rules? | Yes. Every rule is still checked in the form, in the model and in the database, and no check was removed (18 rules were removed one at a time to prove that the tests notice, see `Regression-Test-Report.md`) |
-| What is not finished? | PB05 (approve or return) is not built, and the questions in `Remaining-BA-Decisions.md` are open |
+| What is not finished? | All Sprint 1 stories are built, including PB05. The BA decisions of 2 January 2027 are in `Remaining-BA-Decisions.md`, together with the questions that are still open |
 | What moved to Sprint 2? | Job type, leave balance, leave rules and holidays (backlog criterion of PB-01). The work is kept on `feature/pb07-leave-data` until the BA and the Product Owner decide |
 | Is the database safe to update? | The two new migrations, 0015 and 0016, were run on copies of the real database: all 262 old rows unchanged, and going back to 0014 restores the old state exactly. The real database was not touched |
 
@@ -26,13 +26,13 @@ Written for the team: the BA, the Developer, QA and the Scrum Master. It is the 
 | --- | --- | --- | --- |
 | PB01 Sign-in and accounts | Complete. Sign-in, roles, own-record access, dashboards, view-only admin | Fully met, except the leave data criterion (Sprint 2) | S1 to S4 |
 | PB02 Timesheet suggestions | Complete. Meetings and Jira work become suggestions with warnings | Fully met | Five rules the BA has not ticked (P2-1 to P2-5), built as proposed |
-| PB03 Edit and add hours | Complete. Confirm, edit, reject, manual hours, recorded total | Fully met | D2, D3, D4, D5, D7 |
-| PB04 Submit timesheet | Complete. Check, send, lock, history, manager's pending list | Fully met | P4-1 to P4-4 |
-| PB11 Project setup and assignments | Complete, with a stricter rule for inactive members | The other criteria are met. AC3, AC4 and AC10 keep their approved wording; the code follows a stricter reading that the BA must confirm (D1 to D3) | D1 to D3, P11-2 to P11-4 |
-| PB12 Project progress | Complete, with fixed linked IDs. Task completion (D-04) is not built | AC03 (Delayed) needs the BA | D-01 to D-12, P12-1, P12-2, schedule |
-| PB05 Approve or return | **Not built** | Not applicable | P5-1 to P5-4 |
+| PB03 Edit and add hours | Complete. Confirm, edit, reject, manual hours, recorded total | Fully met | None, decided 2 January 2027 |
+| PB04 Submit timesheet | Complete. Check, send, lock, history, manager's pending list | Fully met | None, decided 2 January 2027 |
+| PB11 Project setup and assignments | Complete, with a stricter rule for inactive members | The other criteria are met. AC3, AC4 and AC10 keep their approved wording; the code follows a stricter reading (D1 to D3). The BA decided these points on 2 January 2027 | None, decided 2 January 2027 |
+| PB12 Project progress | Complete, with fixed linked IDs. Task completion (D-04) is not built | AC03 (Delayed): the BA decided this on 2 January 2027 | None, decided 2 January 2027 |
+| PB05 Approve or return | Built after this review, now in `main` | 25 of 25 test cases passed | None |
 
-The backlog has 27 criteria. 16 are fully met, 8 are outside the sprint scope, 1 is only partly met (PB-01 leave data), 1 is a documentation mismatch (PB-05), and 1 depends on the BA (PB-12 Delayed).
+The backlog has 27 criteria. 16 are fully met, 8 are outside the sprint scope, 1 is only partly met (PB-01 leave data), 1 is a documentation mismatch (PB-05), and 1 depended on the BA (PB-12 Delayed). The BA decided that point on 2 January 2027.
 
 ## 3. Defects found and corrected
 
@@ -62,14 +62,11 @@ Two other items are changes of scope, not defects: the leave data (section 1) an
 
 | Risk | Effect | What to do |
 | --- | --- | --- |
-| The BA has not confirmed the wording of PB11 AC3, AC4 and AC10 | The code may have to be relaxed to the approved reading | Ask the BA (D1 to D3 in `Remaining-BA-Decisions.md`) |
 | The leave data scope is not decided | The Sprint 2 branch cannot be merged | Ask the BA and the Product Owner (S1 to S4) |
 | No QA sign-off exists | The sprint cannot be called accepted | QA records the failed case and reviews the results for sign-off |
 | Study materials leave the repository with PR #13 | They exist only in the archive outside the repository | Keep the archive (see `File-Cleanup-Report.md`) |
-| PB05 needs a second submission event per week | Migration 0008 allows one | PB05 needs its own migration and BA answers P5-1 to P5-4 |
-| The 15-minute collection is a command, not a scheduled task | Nothing collects automatically | Decide and approve before registering one |
 | The local `main` is behind `origin/main` | A wrong branch could be used as a base | Create new branches from the merged remote `main` |
 
-## 6. Readiness for PB05
+## 6. PB05
 
-PB05 can start after the Sprint 1 branches are merged and the four PB05 questions are answered. The code that PB05 needs exists: the submission event, the pending list of the manager, the sender and total history. What is missing is the decision events, the return of a week with a reason, and the correction cycle. A new branch `feature/pb05-timesheet-approval` will be made from the merged `main` at that time. **No PB05 work has been started.**
+PB05 is built and is in `main` (pull request 18, merged on 20 December 2026). It added the decision events, the return of a week with a reason and the correction cycle. The BA decided the four PB05 questions on 2 January 2027, see `Remaining-BA-Decisions.md`.

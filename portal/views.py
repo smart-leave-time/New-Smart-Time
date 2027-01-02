@@ -34,8 +34,8 @@ from .models import (
 from .permissions import managed_project, visible_projects, visible_timesheets
 from .progress import progress_figures
 from .projects import (
-    PROJECT_BUSY, capacity_status, capacity_warning, load_jira_tasks, next_project_id,
-    renamed_activity_warning, save_assignment, write_lock,
+    PROJECT_BUSY, capacity_status, capacity_warning, load_jira_tasks, mismatched_jira_warning,
+    next_project_id, renamed_activity_warning, save_assignment, write_lock,
 )
 from .submission import (
     SEND_BUSY, SEND_FAILED, SEND_UNCERTAIN, SubmissionUncertain,
@@ -655,6 +655,8 @@ def project_load_jira(request, project_id):
                              extra_tags="tasks")
         else:
             messages.info(request, f"No new Jira tasks found for {project.name}.", extra_tags="tasks")
+        if warning := mismatched_jira_warning(project):
+            messages.warning(request, warning, extra_tags="tasks")
     return detail_redirect(project, "#tasks")
 
 

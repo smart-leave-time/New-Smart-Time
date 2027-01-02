@@ -1,10 +1,40 @@
 # Remaining decisions for the Business Analyst and the Product Owner
 
-Sprint 1 review · 20 December 2026
+Sprint 1 review · 20 December 2026 · Updated 2 January 2027
 
-These questions cannot be answered from the code or from the approved documents. The developer did not guess. For each one the portal does something safe today, and the table says what that is. Nothing here is approved yet.
+These questions cannot be answered from the code or from the approved documents. The developer did not guess. For each one the portal does something safe, and the table says what that is.
 
-> **Note, 21 December 2026:** PB05 is now built and in `main`. Rows D3 and P5-1 to P5-4 describe the state before it. The page shows **Needs correction**. A returned week can be corrected and sent again as often as needed: decisions can be reopened, and manual entries changed or removed. The formal BA confirmation is still open.
+Warun, the Business Analyst (BA), decided many of these questions on 2 January 2027. See the decision record below. A row that is not marked as decided or accepted is still open.
+
+> **Note, 21 December 2026:** PB05 is now built and in `main`. The page shows **Needs correction**. A returned week can be corrected and sent again as often as needed: decisions can be reopened, and manual entries changed or removed. The BA decided these points on 2 January 2027.
+
+## Decision record, 2 January 2027
+
+Decisions of Warun, Business Analyst.
+
+| # | Story | Decision |
+| --- | --- | --- |
+| 1 | PB03 | At most 24 recorded hours a day and 168 a week. Extra hours above the schedule give a warning |
+| 2 | PB04 | A week can be sent before it ends |
+| 3 | PB05 | A returned week has the status **Needs correction**. The employee can correct and resubmit it, with no limit on attempts |
+| 4 | PB05 | The employee's current manager approves, also for weeks already waiting |
+| 5 | PB11 | Inactive members get no new tasks. Existing tasks and history stay |
+| 6 | PB11 | Jira tasks load only when the project ID and name both match |
+| 7 | PB12 | **Delayed** means the end date has passed and the status is not Completed |
+| 8 | PB12 | The manager collects activity with a button. No automatic schedule in the MVP |
+| 9 | PB12 | The manager chooses a task's status when creating it. The progress page does not change it. Condition: another way to update it must exist. It does: the Django admin site |
+
+The BA also wrote that the requirements for PB-03, PB-04, PB-05, PB-11 and PB-12 are acceptable for the MVP.
+
+About decision 9: the Django admin site is for staff accounts. A task of a completed project is read-only there.
+
+## BA concerns, 2 January 2027
+
+| Story | Concern | What was done |
+| --- | --- | --- |
+| PB-03 | A weekly limit alone allows more than 24 hours in a day | The portal now refuses this |
+| PB-11 | A Jira project rename can stop tasks loading | The matching rule stays, and Load Jira tasks now warns about a mismatch |
+| PB-12 | Task status must be updatable somewhere | Jira does not update an existing task in the MVP. Staff can change it in the Django admin site, except on a completed project |
 
 ## 1. Scope decision: leave data
 
@@ -27,37 +57,39 @@ These questions cannot be answered from the code or from the approved documents.
 
 ## 3. PB03
 
-| # | Question | What the portal does today |
-| --- | --- | --- |
-| D2 | A daily or per-entry limit for hours | None. Only the weekly maximum of 168 hours exists. A 25-hour example can pass with a warning |
-| D3 | May an employee reopen a decision or change or remove a manual entry? | No. There is no reopening, no change and no removal. The diagram shows "Reopen if D3 applies", which is not built. PB-05 needs an answer, because a returned week must be fixed |
-| D4 | Duplicate manual entries | A save ID stops a repeated submit of the same form. A second entry saved on purpose is allowed |
-| D5 | Where do the project choices come from, and should entries store a project ID? | Choices come from the employee's own Calendar and Jira names. Entries store the project name as text, so an old entry keeps the old name after a rename |
-| D7 | The opening hours of the sample weeks TS01 to TS04 (6, 4, 7 and 2 hours) | They are kept and counted once. A new week never starts with opening hours |
+| # | Question | What the portal does today | BA decision |
+| --- | --- | --- | --- |
+| D2 | A daily or per-entry limit for hours | At most 24 recorded hours a day and 168 a week. Hours above the schedule give a warning | **Decided 2 January 2027** (decision 1) |
+| D3 | May an employee reopen a decision or change or remove a manual entry? | Returned weeks can be corrected: decisions can be reopened, and manual entries changed or removed. Draft weeks have no reopening | **Decided 2 January 2027**: returned weeks can be corrected (decision 3). No reopening of Draft weeks is accepted for the MVP as built |
+| D4 | Duplicate manual entries | A save ID stops a repeated submit of the same form. A second entry saved on purpose is allowed | Accepted for the MVP as built, 2 January 2027 |
+| D5 | Where do the project choices come from, and should entries store a project ID? | Choices come from the employee's own Calendar and Jira names. Entries store the project name as text, so an old entry keeps the old name after a rename | Accepted for the MVP as built, 2 January 2027 |
+| D7 | The opening hours of the sample weeks TS01 to TS04 (6, 4, 7 and 2 hours) | They are kept and counted once. A new week never starts with opening hours | Accepted for the MVP as built, 2 January 2027 |
 
 ## 4. PB04
 
-| # | Question | What the portal does today |
-| --- | --- | --- |
-| P4-1 | Missing working schedules | Warn, and allow otherwise valid work. Name the missing weekdays that have activity |
-| P4-2 | Sending before Sunday, or sending a future week | A positive, consistent draft can be sent. There is no cutoff rule |
-| P4-3 | The manager of an employee changes after sending (M13) | The pending list follows the current reporting line. The history stores sender, time and total |
-| P4-4 | Exceptions for historical weeks | Legacy weeks get no invented event. Differences are reported by `check_records`. There is no override or repair |
+| # | Question | What the portal does today | BA decision |
+| --- | --- | --- | --- |
+| P4-1 | Missing working schedules | Warn, and allow otherwise valid work. Name the missing weekdays that have activity | Accepted for the MVP as built, 2 January 2027 |
+| P4-2 | Sending before Sunday, or sending a future week | A positive, consistent draft can be sent. There is no cutoff rule | **Decided 2 January 2027**: a week can be sent before it ends (decision 2) |
+| P4-3 | The manager of an employee changes after sending (M13) | The pending list follows the current reporting line. The history stores sender, time and total | **Decided 2 January 2027**: the current manager approves (decision 4) |
+| P4-4 | Exceptions for historical weeks | Legacy weeks get no invented event. Differences are reported by `check_records`. There is no override or repair | Accepted for the MVP as built, 2 January 2027 |
 
 ## 5. PB11
 
-| # | Question | What the portal does today |
-| --- | --- | --- |
-| P11-1 | AC3, AC4 and AC10: the approved wording is unchanged, but the code follows a stricter reading. See the three decisions below. **Provisional team decision A for each, not yet approved by the BA** | See D1, D2 and D3 |
-| P11-2 | The environment "reference" in the BA diagram | Not stored |
-| P11-3 | May an employee whose account is deactivated still be assigned to a project? | They are offered for the team |
-| P11-4 | After a rename, should matching use the project ID alone? | ID and name must both match |
+| # | Question | What the portal does today | BA decision |
+| --- | --- | --- | --- |
+| P11-1 | AC3, AC4 and AC10: the approved wording is unchanged, but the code follows a stricter reading. See the three decisions below. Option A of each is built | See D1, D2 and D3 | **Decided 2 January 2027** (decisions 5 and 6) |
+| P11-2 | The environment "reference" in the BA diagram | Not stored | Accepted for the MVP as built, 2 January 2027 |
+| P11-3 | May an employee whose account is deactivated still be assigned to a project? | They are offered for the team | Accepted for the MVP as built, 2 January 2027 |
+| P11-4 | After a rename, should matching use the project ID alone? | ID and name must both match | **Decided 2 January 2027**: ID and name must both match (decision 6) |
 
 ### The three PB11 decisions (D1 to D3)
 
-The approved wording of AC3, AC4 and AC10 was **not** changed in the documents. The code of pull request 14 follows the stricter reading in the options marked "built". The BA decides each point; the developer recommends the first option each time.
+The approved wording of AC3, AC4 and AC10 was **not** changed in the documents. The code of pull request 14 follows the stricter reading in the options marked "built". The developer recommended the first option each time.
 
-**Decision record, 20 December 2026.** The developer confirmed option A of D1, D2 and D3 as the team's provisional technical implementation decision, so that the Sprint 1 code could be merged. This is **not** a BA approval. The approved wording of AC3, AC4 and AC10 is unchanged, and the BA's formal decision is still open. If the BA chooses another option, the code is changed in a later pull request.
+**Decided 2 January 2027.** The BA chose what is built: option A of D1 and D2 (decision 5) and option A of D3 (decision 6).
+
+**Decision record, 20 December 2026.** The developer confirmed option A of D1, D2 and D3 as the team's provisional technical implementation decision, so that the Sprint 1 code could be merged. That record was **not** a BA approval. The BA's decision followed on 2 January 2027. The approved wording of AC3, AC4 and AC10 is unchanged.
 
 **D1 · AC3: can an inactive member receive a new task?**
 Approved: "Assignments can be marked inactive."
@@ -89,25 +121,27 @@ Tests: `UnidentifiedJiraWorkTests` and `JiraWorkOfAnotherProjectTests` (a name u
 
 ## 6. PB12
 
-| # | Question | What the portal does today |
-| --- | --- | --- |
-| D-01 | Where does activity come from? | Meetings and Jira work come from the PB02 tables through links. Commits and test runs come from the file `pb12_data.json` |
-| D-04 | How does a task become Done? | **Not built.** Waiting for the BA |
-| D-06 to D-11 | Rounding (one decimal, half up) and the other items of section 22 of the requirements | Built as proposed. Not confirmed |
-| D-12, R01 | What does "overdue items" mean: projects, or tasks? Tasks have no due date | A project is **Delayed** when its end date has passed in Sri Lanka and it is not Completed |
-| P12-1 | An upper limit for a test count | 1,000,000 |
-| P12-2 | An "inactive since" date for assignments | Not stored |
-| Schedule | Collection every 15 minutes | Documented and tested as a command. **No operating-system task is registered** (needs separate approval) |
+| # | Question | What the portal does today | BA decision |
+| --- | --- | --- | --- |
+| D-01 | Where does activity come from? | Meetings and Jira work come from the PB02 tables through links. Commits and test runs come from the file `pb12_data.json` | Accepted for the MVP as built, 2 January 2027 |
+| D-04 | How does a task become Done? | The manager chooses the status when creating a task. The progress page does not change it. Staff can change it in the Django admin site, except on a completed project | **Decided 2 January 2027** (decision 9) |
+| D-06 to D-11 | Rounding (one decimal, half up) and the other items of section 22 of the requirements | Built as proposed | Accepted for the MVP as built, 2 January 2027 |
+| D-12, R01 | What does "overdue items" mean: projects, or tasks? Tasks have no due date | A project is **Delayed** when its end date has passed in Sri Lanka and it is not Completed | **Decided 2 January 2027** (decision 7) |
+| P12-1 | An upper limit for a test count | 1,000,000 | Accepted for the MVP as built, 2 January 2027 |
+| P12-2 | An "inactive since" date for assignments | Not stored | Accepted for the MVP as built, 2 January 2027 |
+| Schedule | Collection every 15 minutes | The manager collects with a button. The command exists. No operating-system task is registered | **Decided 2 January 2027**: no automatic schedule in the MVP (decision 8) |
 
 ## 7. Readiness for PB05
 
-| # | Question | Why it matters |
-| --- | --- | --- |
-| P5-1 | The backlog says **Needs correction**. The code says **Rejected** | One word for the status, the page and the documents |
-| P5-2 | Can the employee correct a returned week and send it again? How many times? | Only one pending cycle exists today. Migration 0008 allows one submission event for a week, so PB-05 needs its own migration |
-| P5-3 | May the hours of a returned week be changed? Decisions are final and manual entries cannot be changed today | PB-03 rules must allow it for a returned week only |
-| P5-4 | Who may approve when the manager of the employee changes? | Same question as P4-3 (M13) |
+The questions and reasons below are those of 20 December 2026, before PB05 was built.
+
+| # | Question | Why it matters | BA decision |
+| --- | --- | --- | --- |
+| P5-1 | The backlog says **Needs correction**. The code says **Rejected** | One word for the status, the page and the documents | **Decided 2 January 2027**: **Needs correction** (decision 3) |
+| P5-2 | Can the employee correct a returned week and send it again? How many times? | Only one pending cycle exists today. Migration 0008 allows one submission event for a week, so PB-05 needs its own migration | **Decided 2 January 2027**: correct and resubmit, with no limit on attempts (decision 3) |
+| P5-3 | May the hours of a returned week be changed? Decisions are final and manual entries cannot be changed today | PB-03 rules must allow it for a returned week only | **Decided 2 January 2027**: a returned week can be corrected (decision 3) |
+| P5-4 | Who may approve when the manager of the employee changes? | Same question as P4-3 (M13) | **Decided 2 January 2027**: the current manager approves (decision 4) |
 
 ## Approvals that do not exist
 
-No document in this repository carries a BA approval or a QA sign-off for the current version. The manual QA workbooks show "Not run", "Pending" or empty cells. Nobody has filled in a QA sign-off form. This review does not replace them.
+The BA decisions of 2 January 2027 are recorded above. No document in this repository carries a QA sign-off for the current version. The manual QA workbooks show "Not run", "Pending" or empty cells. Nobody has filled in a QA sign-off form. This review does not replace them.
