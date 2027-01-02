@@ -75,13 +75,13 @@ Friday’s JT01 stays Unconfirmed at 1.50. If D3 permits reopening, Q17 removes 
 
 ## Business decisions
 
-Warun is the business analyst (BA) named in the pack. Sanjay and Nusaiba are the named reviewers. The table records the proposed defaults and the result for each. On 2 January 2027 Warun decided D2 and D3, accepted D4 as built and accepted the PB-03 requirements for the MVP.
+Warun is the business analyst (BA) named in the pack. Sanjay and Nusaiba are the named reviewers. The table records the proposed defaults and the result for each. On 2 January 2027 Warun decided D2 and, for returned weeks, D3. Warun also accepted the Draft-week part of D3 and D4 as built, and the PB-03 requirements for the MVP.
 
 | ID | Question and proposed default | What depends on it | Decision / reviewer / date |
 | --- | --- | --- | --- |
 | D1 | Does saving an edit confirm it? The draft proposes **Save and confirm**. Cancel does nothing. If saving and confirming are separate, define the saved but unconfirmed state and how it survives refresh. | R02–R03 · Q03, Q06, Q16 | The PB-03 requirements were accepted for the MVP on 2 January 2027, with no separate decision / Warun (BA) / 2 January 2027 |
 | D2 | Which hours are valid? Proposed range is greater than 0 up to 24 per entry, at most two decimal places and at most 24 recorded hours per day. Warn above schedule. Never pad time. | R01, R05–R07 · Q07, Q08, Q18 | **Decided:** at most 24 recorded hours a day and 168 a week. Extra hours above the schedule give a warning / Warun (BA) / 2 January 2027 |
-| D3 | Can an employee reopen a decision? Proposed only while Draft. Remove the previous contribution before counting a replacement. | R04, R07–R08 · Q14, Q17 | **Decided:** returned weeks can be corrected and Draft weeks have no reopening / Warun (BA) / 2 January 2027 |
+| D3 | Can an employee reopen a decision? Proposed only while Draft. Remove the previous contribution before counting a replacement. | R04, R07–R08 · Q14, Q17 | **Decided:** returned weeks can be corrected (decision 3). No reopening of Draft weeks is accepted for the MVP as built / Warun (BA) / 2 January 2027 |
 | D4 | What is the same work? Proposed one effect per save, separate intentional manual entries may share date and project, and a repeated Jira ID on a different date is distinct. | R05, R09 · Q03, Q05, Q10, Q14 | **Accepted for the MVP as built** / Warun (BA) / 2 January 2027 |
 | D5 | How will a draft reach manager review? The proposed PB-03 scope ends at saving a draft. Name the submission owner and define readiness and locking before PB-04. | R10 · Q12, Q13. Add submission cases if included. | The PB-03 requirements were accepted for the MVP on 2 January 2027, with no separate decision / Warun (BA) / 2 January 2027 |
 

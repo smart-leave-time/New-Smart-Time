@@ -28,6 +28,14 @@ The BA also wrote that the requirements for PB-03, PB-04, PB-05, PB-11 and PB-12
 
 About decision 9: the Django admin site is for staff accounts. A task of a completed project is read-only there.
 
+## BA concerns, 2 January 2027
+
+| Story | Concern | What was done |
+| --- | --- | --- |
+| PB-03 | A weekly limit alone allows more than 24 hours in a day | The portal now refuses this |
+| PB-11 | A Jira project rename can stop tasks loading | The matching rule stays, and Load Jira tasks now warns about a mismatch |
+| PB-12 | Task status must be updatable somewhere | Jira does not update an existing task in the MVP. Staff can change it in the Django admin site, except on a completed project |
+
 ## 1. Scope decision: leave data
 
 | # | Question | What the portal does today | Who decides |
@@ -52,7 +60,7 @@ About decision 9: the Django admin site is for staff accounts. A task of a compl
 | # | Question | What the portal does today | BA decision |
 | --- | --- | --- | --- |
 | D2 | A daily or per-entry limit for hours | At most 24 recorded hours a day and 168 a week. Hours above the schedule give a warning | **Decided 2 January 2027** (decision 1) |
-| D3 | May an employee reopen a decision or change or remove a manual entry? | Returned weeks can be corrected: decisions can be reopened, and manual entries changed or removed. Draft weeks have no reopening | **Decided 2 January 2027**: returned weeks can be corrected and Draft weeks have no reopening |
+| D3 | May an employee reopen a decision or change or remove a manual entry? | Returned weeks can be corrected: decisions can be reopened, and manual entries changed or removed. Draft weeks have no reopening | **Decided 2 January 2027**: returned weeks can be corrected (decision 3). No reopening of Draft weeks is accepted for the MVP as built |
 | D4 | Duplicate manual entries | A save ID stops a repeated submit of the same form. A second entry saved on purpose is allowed | Accepted for the MVP as built, 2 January 2027 |
 | D5 | Where do the project choices come from, and should entries store a project ID? | Choices come from the employee's own Calendar and Jira names. Entries store the project name as text, so an old entry keeps the old name after a rename | Accepted for the MVP as built, 2 January 2027 |
 | D7 | The opening hours of the sample weeks TS01 to TS04 (6, 4, 7 and 2 hours) | They are kept and counted once. A new week never starts with opening hours | Accepted for the MVP as built, 2 January 2027 |

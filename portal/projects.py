@@ -54,6 +54,22 @@ def renamed_activity_warning(project, old_name):
     )
 
 
+def mismatched_jira_warning(project):
+    """Warn when Jira work has this project ID but another project name, so it was not loaded."""
+    own = JiraTaskActivity.objects.filter(project_code=project.project_id)
+    matched = matching_jira_work(project, project.name)
+    left_out = set(own.exclude(pk__in=matched.values("pk")).values_list("task_id", flat=True))
+    left_out -= set(matched.values_list("task_id", flat=True))
+    left_out -= set(project.tasks.values_list("task_key", flat=True))
+    if not left_out:
+        return ""
+    count = len(left_out)
+    return (
+        f"{count} Jira task{'s' if count != 1 else ''} not loaded: the project ID is "
+        f"{project.project_id}, but the project name in Jira is different. Check the project name."
+    )
+
+
 def next_project_id():
     numbers = [
         int(match.group(1))

@@ -14,6 +14,8 @@ The wording of AC3, AC4 and AC10 below is the approved wording and has **not** b
 
 **Decision record, 20 December 2026.** The developer confirmed option A of D1, D2 and D3 as the team's provisional technical implementation decision, so that the Sprint 1 code could be merged. That record was **not** a BA approval. The BA's decision followed on 2 January 2027 and keeps what is built. The approved wording of AC3, AC4 and AC10 is unchanged.
 
+Since 2 January 2027, **Load Jira tasks** also shows a warning when Jira work has this project ID but another project name, so it was not loaded.
+
 | # | Approved text | What it left open | What the code does now | BA decision, 2 January 2027 |
 | --- | --- | --- | --- | --- |
 | D1 (AC3) | "Assignments can be marked inactive." | Can an inactive member still receive a new task? | No. They are not offered, and the form, the model and the database refuse it. Tasks they already have stay | **Inactive members get no new tasks** |
