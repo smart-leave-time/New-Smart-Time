@@ -32,7 +32,7 @@ PB12 collects commits, Jira work, meetings and test runs from sample data. Each 
 
 | You are | Read first | Then |
 | --- | --- | --- |
-| Warun, Business Analyst | [Requirements](01-Requirements/Requirements.pdf), section 22 | [Business rules](01-Requirements/Business-Rules.pdf), [Activity diagram](Diagrams/Sprint-1-AD-PB-12-Activities-and-monitoring.png) |
+| Warun, Business Analyst | [Requirements](01-Requirements/Requirements.md), section 22 | [Business rules](01-Requirements/Business-Rules.md), [Activity diagram](Diagrams/Sprint-1-AD-PB-12-Activities-and-monitoring.png) |
 | Sanjay, Developer | [Implementation notes](03-Development/Implementation-Notes.md) | [Developer test report](04-Testing/Developer-Test-Report.md) |
 | Nusaiba, QA | [QA handover](04-Testing/QA-Handover.pdf) | [Test cases](Test-Cases/QA-Test-Cases-PB-12-Activities-and-monitoring.xlsx) |
 | Miyashi, Scrum Master | [Definition of Done](01-Requirements/04-Scrum-Master/Definition-of-Done.pdf) | [Risk and impediment register](01-Requirements/04-Scrum-Master/Risk-and-Impediment-Register.xlsx) |

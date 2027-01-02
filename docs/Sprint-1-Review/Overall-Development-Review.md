@@ -13,7 +13,7 @@ Written for the team: the BA, the Developer, QA and the Scrum Master. It is the 
 
 | Question | Answer |
 | --- | --- |
-| Does Sprint 1 work as described? | Yes, with the corrections of this review. 85 acceptance criteria were checked one by one against the code and the tests (`Requirements-Traceability.xlsx`): 80 are fully met, 5 depend on a BA decision |
+| Does Sprint 1 work as described? | Yes, with the corrections of this review. 85 acceptance criteria were checked one by one against the code and the tests (`Requirements-Traceability.xlsx`): on 20 December 2026, 80 were fully met and 5 depended on a BA decision. The BA decided or accepted those points on 2 January 2027 |
 | What did the review find? | Seven defects in the existing code (section 3). None is known to have lost data in normal use. All are corrected on the branch `fix/sprint1-corrections`, each with tests that fail on the old code |
 | Did the project keep its rules? | Yes. Every rule is still checked in the form, in the model and in the database, and no check was removed (18 rules were removed one at a time to prove that the tests notice, see `Regression-Test-Report.md`) |
 | What is not finished? | All Sprint 1 stories are built, including PB05. The BA decisions of 2 January 2027 are in `Remaining-BA-Decisions.md`, together with the questions that are still open |
@@ -28,11 +28,11 @@ Written for the team: the BA, the Developer, QA and the Scrum Master. It is the 
 | PB02 Timesheet suggestions | Complete. Meetings and Jira work become suggestions with warnings | Fully met | Five rules the BA has not ticked (P2-1 to P2-5), built as proposed |
 | PB03 Edit and add hours | Complete. Confirm, edit, reject, manual hours, recorded total | Fully met | None, decided 2 January 2027 |
 | PB04 Submit timesheet | Complete. Check, send, lock, history, manager's pending list | Fully met | None, decided 2 January 2027 |
-| PB11 Project setup and assignments | Complete, with a stricter rule for inactive members | The other criteria are met. AC3, AC4 and AC10 keep their approved wording; the code follows a stricter reading that the BA must confirm (D1 to D3) | None, decided 2 January 2027 |
-| PB12 Project progress | Complete, with fixed linked IDs. Task completion (D-04) is not built | AC03 (Delayed) needs the BA | None, decided 2 January 2027 |
+| PB11 Project setup and assignments | Complete, with a stricter rule for inactive members | The other criteria are met. AC3, AC4 and AC10 keep their approved wording; the code follows a stricter reading (D1 to D3). The BA decided these points on 2 January 2027 | None, decided 2 January 2027 |
+| PB12 Project progress | Complete, with fixed linked IDs. Task completion (D-04) is not built | AC03 (Delayed): the BA decided this on 2 January 2027 | None, decided 2 January 2027 |
 | PB05 Approve or return | Built after this review, now in `main` | 25 of 25 test cases passed | None |
 
-The backlog has 27 criteria. 16 are fully met, 8 are outside the sprint scope, 1 is only partly met (PB-01 leave data), 1 is a documentation mismatch (PB-05), and 1 depends on the BA (PB-12 Delayed).
+The backlog has 27 criteria. 16 are fully met, 8 are outside the sprint scope, 1 is only partly met (PB-01 leave data), 1 is a documentation mismatch (PB-05), and 1 depended on the BA (PB-12 Delayed). The BA decided that point on 2 January 2027.
 
 ## 3. Defects found and corrected
 
@@ -62,7 +62,6 @@ Two other items are changes of scope, not defects: the leave data (section 1) an
 
 | Risk | Effect | What to do |
 | --- | --- | --- |
-| The BA has not confirmed the wording of PB11 AC3, AC4 and AC10 | The code may have to be relaxed to the approved reading | Ask the BA (D1 to D3 in `Remaining-BA-Decisions.md`) |
 | The leave data scope is not decided | The Sprint 2 branch cannot be merged | Ask the BA and the Product Owner (S1 to S4) |
 | No QA sign-off exists | The sprint cannot be called accepted | QA records the failed case and reviews the results for sign-off |
 | Study materials leave the repository with PR #13 | They exist only in the archive outside the repository | Keep the archive (see `File-Cleanup-Report.md`) |

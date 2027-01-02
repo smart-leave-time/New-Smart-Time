@@ -73,7 +73,7 @@ Use an isolated E01 draft for **7–13 December 2026** with zero opening hours. 
 
 Friday’s JT01 stays Unconfirmed at 1.50. If D3 permits reopening, Q17 removes Monday’s 2.50 contribution to give 1.75. Confirming it again at 2.00 gives 3.75. Separately, Q06 needs a second permitted project before QA can know which choice to use. Do not reset the shared database to match these examples.
 
-## Business decisions still open
+## Business decisions
 
 Warun is the business analyst (BA) named in the pack. Sanjay and Nusaiba are the named reviewers. The table records proposed defaults for discussion. No reviewer decision or decision date was supplied.
 

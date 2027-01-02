@@ -12,7 +12,7 @@ PB12 collects commits, Jira work, meetings and test runs from the sample data of
 
 ## 2. Business problem
 
-Managers need an explicit warning when work runs past a deadline. *Product Backlog.xlsx* requires “Delayed” but leaves “items” undefined. [PB11](../../PB11/01-Requirements/Requirements.md) gives the project an optional end date and a Completed status. Its tasks have no due dates. D-12 uses the project as the item, pending BA confirmation.
+Managers need an explicit warning when work runs past a deadline. *Product Backlog.xlsx* requires “Delayed” but leaves “items” undefined. [PB11](../../PB11/01-Requirements/Requirements.md) gives the project an optional end date and a Completed status. Its tasks have no due dates. D-12 uses the project as the item. The BA decided this on 2 January 2027.
 
 ## 3. Business objective
 
@@ -68,7 +68,7 @@ For a meeting or Jira record PB12 stores a link and the project name at that tim
 - Productivity scores or rankings.
 - Turning activity into timesheet hours, or showing timesheet hours on the progress page.
 - Approved hours, weekly commit chart, month filter and an In review status (D-05).
-- Changing the status of an existing task (D-04, waiting for the BA).
+- Changing the status of an existing task (D-04: the BA decided on 2 January 2027 that the progress page does not change it).
 - Approving timesheets (PB05) and leave features.
 
 ## 8. User stories
@@ -172,7 +172,7 @@ After a successful collection, each new activity is saved once and the run is re
 | Employee ID | Compared exactly, also capitals and spaces |
 | Project of a meeting or Jira record | The project ID in the PB02 record. Without it the record is unmatched |
 | Project name of a meeting or Jira record | Required, readable and at most 100 characters. Otherwise the record is invalid |
-| Passed and failed tests | Whole numbers from 0 to 1,000,000. Both can be 0. The upper limit was added after the independent review. The BA has not confirmed it |
+| Passed and failed tests | Whole numbers from 0 to 1,000,000. Both can be 0. The upper limit was added after the independent review. The BA accepted it for the MVP on 2 January 2027 |
 | Meeting times and logged hours | Already checked by the PB02 tables. PB12 does not store them again |
 
 ## 20. Dependencies

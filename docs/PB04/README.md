@@ -29,7 +29,7 @@ The reports and the evidence describe the version of 18 December 2026 with 314 t
 
 | Reader | Read first | Supporting evidence |
 | --- | --- | --- |
-| Product owner | [Requirements](01-Requirements/Requirements.md) · [18 rules](01-Requirements/Business-Rules.md) · [Permissions](01-Requirements/Access-Rules.md) | [Acceptance criteria](04-Testing/QA-Handover/Acceptance-Criteria.md) · [Decisions still open](03-Development/Known-Limitations.md) |
+| Product owner | [Requirements](01-Requirements/Requirements.md) · [18 rules](01-Requirements/Business-Rules.md) · [Permissions](01-Requirements/Access-Rules.md) | [Acceptance criteria](04-Testing/QA-Handover/Acceptance-Criteria.md) · [Known limitations](03-Development/Known-Limitations.md) |
 | Code reviewer | [Overview](03-Development/Technical-Overview.md) · [Implementation](03-Development/Implementation-Notes.md) | [Logic](03-Development/Business-Logic.md) · [Validation](03-Development/Validation-and-Access-Rules.md) · [Traceability](01-Requirements/Requirements-Traceability.md) · [Excel](01-Requirements/Requirements-Traceability.xlsx) |
 | Database reviewer | [Design](02-Design/Database-Design.md) · [Dictionary](03-Development/Data-Dictionary.md) | [Migrations](03-Development/Database-Changes.md) · [Migration results](04-Testing/Evidence/migration-verification.txt) |
 | QA | [Setup](04-Testing/QA-Handover/Test-Environment-Setup.md) · [Test cases](Test-Cases/QA-Test-Cases-PB-04-Submit-timesheet.xlsx) · [Evidence](Evidence/README.md) | [Defect log](04-Testing/QA-Handover/Defect-Report-Template.xlsx) · [Sign-off](04-Testing/QA-Handover/QA-Sign-Off-Template.md) |

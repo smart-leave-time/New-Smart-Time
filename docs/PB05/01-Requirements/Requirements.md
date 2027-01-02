@@ -31,7 +31,7 @@ Imported final-status records remain historical imports. They are not retroactiv
 
 ## Boundaries and dependencies
 
-PB01 supplies authentication and reporting relationships, PB02 suggestions/schedules, PB03 recorded work, PB04 submission validation/history. PB11/PB12 integrity rules stay intact. No leave feature, report filter, daily cap, ordinary draft deletion UI or real Calendar/Jira integration is introduced.
+PB01 supplies authentication and reporting relationships, PB02 suggestions/schedules, PB03 recorded work, PB04 submission validation/history. PB11/PB12 integrity rules stay intact. No leave feature, report filter, ordinary draft deletion UI or real Calendar/Jira integration is introduced. The 24-hour daily limit was added on 2 January 2027.
 
 **BA acceptance, 2 January 2027.** Warun, the Business Analyst, wrote that the PB-05 requirements are acceptable for the MVP. A returned week has the status **Needs correction** and can be corrected and resubmitted with no limit on attempts. The employee's current manager approves, also for weeks already waiting. See [Remaining BA decisions](../../Sprint-1-Review/Remaining-BA-Decisions.md).
 

@@ -22,7 +22,7 @@ The **schedule** has no account. It runs as a command on the computer, never thr
 | Information | Shown | Reason |
 | --- | --- | --- |
 | Tasks, completion and test results of own projects | Yes | AC02 |
-| **Delayed** for own projects past their end date | Yes. In the project list, on the project page and on the progress page | AC03, D-12 not confirmed |
+| **Delayed** for own projects past their end date | Yes. In the project list, on the project page and on the progress page | AC03, D-12 decided by the BA on 2 January 2027 |
 | Commits, Jira work, meetings and test runs of own projects | Yes | AC01 and AC02 |
 | Work of the same employee on another manager's project | No | BR-16 |
 | Meetings and Jira work without a certain project | No | They may be personal, or belong to another manager |
