@@ -36,5 +36,5 @@ Opening work plus confirmed final amounts plus manual entries yields the recorde
 | Missing schedules | Warn and allow otherwise valid work. Name missing weekdays with activity if a schedule is partial. | T29 T32 |
 | Current week | A positive draft can be sent before Sunday. | Controlled example with 4.00 hours. No cutoff rule was introduced. |
 | Future week | A future draft can be sent if positive and consistent. | Isolated 11 January 2027 week at 2.00. Verify with M14. |
-| Manager changes after submission | The pending queue follows the current reporting line. History stores sender, time and total. | Do not infer a snapshot of the original reviewer. M13 needs a business decision. |
+| Manager changes after submission | The pending queue follows the current reporting line. History stores sender, time and total. | Do not infer a snapshot of the original reviewer. The BA decided on 2 January 2027 that the current manager approves (M13). |
 | Historical exceptions | Legacy weeks have no invented event. Discrepancies are reported and require authorised investigation. | No self-service override, repair or reopening procedure was introduced. |

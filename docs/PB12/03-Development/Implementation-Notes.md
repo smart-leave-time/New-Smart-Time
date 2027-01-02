@@ -198,6 +198,6 @@ The loader compares all supplied fields before completing an older row. The serv
 
 The tests are in `portal/test_sprint1_linked_records.py`. To check them, each corrected rule was removed once in a copy of the code. Every time at least one test failed.
 
-**Still open from the last review:** R01, the meaning of “overdue items”. Warun decides (D-12).
+**From the last review:** R01, the meaning of “overdue items”. Warun decided D-12 on 2 January 2027: Delayed means the end date has passed and the status is not Completed.
 
 This review was again made with an AI tool. It does not replace an independent review or manual QA.

@@ -65,8 +65,6 @@ Two other items are changes of scope, not defects: the leave data (section 1) an
 | The leave data scope is not decided | The Sprint 2 branch cannot be merged | Ask the BA and the Product Owner (S1 to S4) |
 | No QA sign-off exists | The sprint cannot be called accepted | QA records the failed case and reviews the results for sign-off |
 | Study materials leave the repository with PR #13 | They exist only in the archive outside the repository | Keep the archive (see `File-Cleanup-Report.md`) |
-| PB05 needs a second submission event per week | Migration 0008 allows one | PB05 needs its own migration and BA answers P5-1 to P5-4 |
-| The 15-minute collection is a command, not a scheduled task | Nothing collects automatically | Decide and approve before registering one |
 | The local `main` is behind `origin/main` | A wrong branch could be used as a base | Create new branches from the merged remote `main` |
 
 ## 6. PB05

@@ -4,7 +4,7 @@ PB12 · Collect work activities and monitor project progress · Jira MPMT-57
 
 Review owner: Warun, Business Analyst · v2.6 · 19 December 2026
 
-> **Status: built, waiting for BA review.** PB12 reuses the PB01 roles and the PB11 project ownership check. It adds no new role.
+> **Status: built, and accepted by the BA for the MVP on 2 January 2027.** PB12 reuses the PB01 roles and the PB11 project ownership check. It adds no new role.
 
 ## Who can do what
 
