@@ -221,13 +221,14 @@ class ConcurrentApprovalTests(TransactionTestCase):
             tab.force_login(manager.user)
 
     def tearDown(self):
-        # Test-only cleanup: a decision cannot be deleted while its guard exists.
+        # Test-only cleanup: decisions and leave days cannot be deleted while their guards exist.
         with transaction.atomic(), connection.cursor() as cursor:
-            cursor.execute("SELECT sql FROM sqlite_master WHERE name = 'pb09_decision_kept'")
-            guard = cursor.fetchone()[0]
-            cursor.execute("DROP TRIGGER pb09_decision_kept")
-            cursor.execute("DELETE FROM portal_leavedecision")
-            cursor.execute(guard)
+            for name, table in (("pb10_day_kept", "portal_leaveday"), ("pb09_decision_kept", "portal_leavedecision")):
+                cursor.execute("SELECT sql FROM sqlite_master WHERE name = %s", [name])
+                guard = cursor.fetchone()[0]
+                cursor.execute(f"DROP TRIGGER {name}")
+                cursor.execute(f"DELETE FROM {table}")
+                cursor.execute(guard)
         super().tearDown()
 
     def together(self, decisions):

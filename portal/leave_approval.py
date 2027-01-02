@@ -1,6 +1,6 @@
 """PB-09 · The manager approves or rejects a leave request, once.
 
-An approval saves the decision, the new status and the new balance in one transaction that holds
+An approval saves the decision, the new status, the new balance and the leave days in one transaction that holds
 SQLite's write lock. A rejection needs a reason and leaves the balance as it is. Before deciding,
 the manager sees the days, the balance, the hours, the PB-08 warnings and the team's absences.
 
@@ -14,6 +14,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from .forms import portal_role
+from .leave_calendar import add_leave_days
 from .leave_check import account_of, days_text, leave_days, missing_details, refusal_reasons
 from .leave_warnings import leave_between, leave_warnings, teammates
 from .models import BLOCKING_LEAVE, LeaveDecision, LeaveRequest, LeaveStatus
@@ -94,4 +95,5 @@ def decide_leave(user, reference, decision, reason, version):
     if approved:
         account.leave_balance = details["after"]
         account.save(update_fields=["leave_balance"])
+        add_leave_days(leave)  # PB-10: the timesheet and the calendar show it from now on.
     return saved

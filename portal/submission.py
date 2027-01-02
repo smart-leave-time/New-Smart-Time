@@ -79,7 +79,9 @@ def submission_review(sheet):
     summary = week_summary(sheet)
     hours = hours_breakdown(sheet)
     days = summary["days"]
-    capacities = [day["capacity"] for day in days if day["capacity"] is not None]
+    # PB-10: approved leave is not missing work, so it lowers the hours expected this week.
+    capacities = [max(day["capacity"] - day["leave"], Decimal("0.00"))
+                  for day in days if day["capacity"] is not None]
     scheduled = sum(capacities, Decimal("0.00")) if capacities else None
     recorded = hours["calculated"]
 
@@ -113,7 +115,10 @@ def submission_review(sheet):
                                       f"{hours_text(day['capacity'])} scheduled "
                                       f"({hours_text(day['excess'])} h over)."))
 
+    warnings.extend(("leave", line["check"]) for line in summary["leave_lines"] if line["check"])
+
     return {
+        "leave_lines": summary["leave_lines"],
         "hours": hours,
         "days": days,
         "scheduled_total": scheduled,
@@ -143,6 +148,7 @@ def review_version(sheet, review):
             "pk", "activity_date", "project_name", "hours",
         )),
         tuple(day["capacity"] for day in review["days"]),
+        tuple((line["reference"], line["date"], line["hours"]) for line in review["leave_lines"]),
         tuple(review["problems"]),
         tuple(warning["text"] for warning in review["warnings"]),
     )

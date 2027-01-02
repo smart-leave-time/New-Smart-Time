@@ -27,6 +27,11 @@
                     {% include "portal/icon.html" with icon="pending" %} Leave requests
                 </a>
             {% endif %}
+            {% if role %}
+                <a href="{% url 'portal:team_calendar' %}" {% if request.resolver_match.url_name == "team_calendar" %}aria-current="page"{% endif %}>
+                    {% include "portal/icon.html" with icon="people" %} Team Calendar
+                </a>
+            {% endif %}
         </nav>
         {% if role %}
             {% if name %}

@@ -1195,3 +1195,28 @@ class LeaveDecision(ValidatedRecord):
 
     def __str__(self):
         return f"{self.request}: {self.get_decision_display()}"
+
+
+# PB-10 · Approved leave on the timesheet and the team calendar.
+
+class LeaveDay(ValidatedRecord):
+    """One working day of an approved request. Both the timesheet and the calendar read it.
+
+    The days are saved with the approval and never change, so they always match the deducted days.
+    They are kept apart from the timesheet entries: leave is not worked time.
+    """
+    request = models.ForeignKey(LeaveRequest, on_delete=models.PROTECT, related_name="leave_days")
+    leave_date = models.DateField("Date")
+    hours = models.DecimalField(
+        max_digits=4, decimal_places=2, validators=[MinValueValidator(0), MaxValueValidator(24)],
+        help_text="Scheduled hours of that day, or half of them for a half day.",
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["request", "leave_date"], name="unique_leave_day"),
+            models.CheckConstraint(condition=models.Q(hours__range=(0, 24)), name="valid_leave_hours"),
+        ]
+
+    def __str__(self):
+        return f"{self.request} {self.leave_date:%Y-%m-%d}"

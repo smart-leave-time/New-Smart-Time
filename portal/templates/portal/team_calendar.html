@@ -1,0 +1,42 @@
+{% extends "portal/workspace.html" %}
+{% block title %}Team calendar{% endblock %}
+{% block page %}
+<h1>Team calendar</h1>
+<p>Who is available, with approved leave and public holidays.</p>
+<section class="panel week-picker" aria-label="Week selection">
+    <div class="week-range">
+        {% url 'portal:team_calendar' as calendar_url %}
+        {% if previous_week %}<a href="{{ calendar_url }}?date={{ previous_week.isoformat }}"><span aria-hidden="true">&larr;</span> Previous Week</a>{% endif %}
+        <strong>{{ week_start|date:"j M Y" }} &ndash; {{ week_end|date:"j M Y" }}</strong>
+        {% if next_week %}<a href="{{ calendar_url }}?date={{ next_week.isoformat }}">Next Week <span aria-hidden="true">&rarr;</span></a>{% endif %}
+    </div>
+    <form id="week-form" method="get" action="{{ calendar_url }}">
+        {{ form.date.label_tag }}{{ form.date }}
+        <button class="primary" type="submit">Show Week</button>
+    </form>
+    <span class="visually-hidden" id="week-progress" role="status"></span>
+    {% if form.errors %}<div class="error" role="alert">{{ form.date.errors }}</div>{% endif %}
+</section>
+{% if rows %}
+<section class="panel team-calendar" aria-label="Availability by day">
+    <table>
+        <thead><tr>
+            <th scope="col">Team member</th>
+            {% for day in days %}<th scope="col" {% if day.date == today %}aria-current="date"{% endif %}>{{ day.date|date:"D j M" }}{% if day.holiday %}<small>{{ day.holiday }}</small>{% endif %}</th>{% endfor %}
+        </tr></thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                <th scope="row"><div>{{ row.member.user.get_full_name|default:row.member.employee_id }}<small>{{ row.member.employee_id }}</small></div></th>
+                {% for cell in row.cells %}<td data-label="{{ cell.day|date:"D j M" }}"><span class="day-state {{ cell.kind }}">{{ cell.text }}</span></td>{% endfor %}
+            </tr>
+            {% endfor %}
+            <tr class="team-total">
+                <th scope="row">Available</th>
+                {% for total in totals %}<td data-label="{{ total.day|date:"D j M" }}">{{ total.text }}</td>{% endfor %}
+            </tr>
+        </tbody>
+    </table>
+</section>
+{% else %}<section class="panel empty"><p>There is nobody in this team yet.</p></section>{% endif %}
+{% endblock %}

@@ -34,6 +34,7 @@
 
 {% include "portal/messages.html" %}
 {% if sheet.status == "rejected" %}{% include "portal/review_history.html" %}{% endif %}
+{% include "portal/leave_lines.html" %}
 {% if editable %}
     <dl class="metrics employee week-metrics" aria-label="Weekly timesheet summary">
         {% include "portal/metric.html" with label="Unconfirmed suggestions" value=unconfirmed_count icon="file" %}

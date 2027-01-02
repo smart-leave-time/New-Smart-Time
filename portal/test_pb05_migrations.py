@@ -29,6 +29,9 @@ from io import StringIO
 from portal.models import Timesheet, TimesheetReview
 from portal.reviews import decide_submission
 from portal.submission import send_week, review_version, submission_review
+# These databases stop at migration 0017 or 0018, before the PB-10 leave table exists.
+import portal.suggestions
+portal.suggestions.leave_lines = lambda *args: []
 call_command('migrate', 'auth', verbosity=0, stdout=StringIO())
 def migrate(target):
     call_command('migrate', 'portal', target, verbosity=0, stdout=StringIO())

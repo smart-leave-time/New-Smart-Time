@@ -19,7 +19,7 @@
         <div><dt>Manual entries</dt><dd>{{ hours.manual|floatformat:2 }} h</dd></div>
         {% if hours.opening %}<div><dt>Earlier work without daily dates</dt><dd>{{ hours.opening|floatformat:2 }} h</dd></div>{% endif %}
         <div class="send-total"><dt>Total to send</dt><dd>{{ hours.calculated|floatformat:2 }} h</dd></div>
-        <div><dt>Scheduled this week</dt><dd>{% if scheduled_total == None %}No schedule{% else %}{{ scheduled_total|floatformat:2 }} h{% endif %}</dd></div>
+        <div><dt>Scheduled this week{% if leave_lines %}, without leave{% endif %}</dt><dd>{% if scheduled_total == None %}No schedule{% else %}{{ scheduled_total|floatformat:2 }} h{% endif %}</dd></div>
     </dl>
     <h3>Recorded by day</h3>
     <dl class="day-totals">
@@ -44,6 +44,7 @@
     {% endif %}
 </section>
 
+{% include "portal/leave_lines.html" %}
 {% if problems %}
     <section class="panel send-section send-blocked" aria-labelledby="blocked-title">
         <h2 id="blocked-title">This week cannot be sent</h2>

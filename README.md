@@ -23,7 +23,9 @@ This is a university project, built with Django. **The meetings, Jira work, comm
 | [PB05 Approve or return](docs/PB05/README.md) | Manager review, return reasons, owner correction/resubmission, immutable history and approved totals | In `main` (pull request 18); manual testing complete, sign-off pending |
 | [PB06 Request leave](docs/PB06/README.md) | Ask for leave in everyday words or by choosing dates, check it, and send it once. It shows Pending validation | **Provisional, not BA-approved.** Built on the draft v0.3 rules. It needs `migrate` |
 | [PB07 Leave rule check](docs/PB07/README.md) | Checks a request against the job type, balance, leave rules and holidays, and explains a refusal. Valid requests show Pending approval | **Provisional, not BA-approved.** It needs `migrate` and `load_pb07_data` |
-| PB08 to PB10 Leave | Warnings, decisions and calendar (the [Sprint 2 proposal](docs/Planning/Sprint-Backlog.md) awaits BA and Product Owner review) | Sprint 2 |
+| [PB08 Leave warnings](docs/PB08/README.md) | Shows OK, Warning or Blocked for workload, team absences and project deadlines. It is advice only | **Provisional, not BA-approved** |
+| [PB09 Leave approval](docs/PB09/README.md) | The manager approves or rejects a request. Approval deducts the days once, and rejection needs a reason | **Provisional, not BA-approved.** It needs `migrate` |
+| [PB10 Calendar and timesheet sync](docs/PB10/README.md) | Approved leave appears on the timesheet and the team calendar, and existing hours on that day are flagged | **Provisional, not BA-approved.** It needs `migrate` |
 
 [Diagrams, test cases and evidence of each feature](docs/README.md#the-features) · [Test results](docs/README.md#test-results) · [Sprint 1 diagrams](docs/Overall-Diagrams/README.md) · [Sprint 1 review](docs/Sprint-1-Review/Overall-Development-Review.md)
 
@@ -124,6 +126,9 @@ See the [PB05 developer test report](docs/PB05/04-Testing/Developer-Test-Report.
 | `portal/projects.py` | PB11: project IDs, team, capacity and Jira tasks |
 | `portal/leave_dates.py`, `portal/leave.py` | PB06: reading everyday dates, and checking and sending a leave request |
 | `portal/leave_check.py` | PB07: checking a leave request against rules, holidays and balance |
+| `portal/leave_warnings.py` | PB08: workload, team and deadline warnings |
+| `portal/leave_approval.py` | PB09: approving or rejecting leave and deducting the balance |
+| `portal/leave_calendar.py` | PB10: leave on the timesheet and the team calendar |
 | `portal/activities.py`, `portal/progress.py` | PB12: collecting activity and calculating the figures |
 | `portal/templates/`, `portal/static/` | HTML, CSS and a little JavaScript |
 | `portal/test*.py` | Automated tests |

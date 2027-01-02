@@ -1,0 +1,15 @@
+{# PB-10. Approved leave of the shown week. Expects "leave_lines" from portal/leave_calendar.py. #}
+{% if leave_lines %}
+<section class="panel send-section week-leave" aria-labelledby="week-leave-title">
+    <h2 id="week-leave-title">Approved leave this week</h2>
+    <p>Added automatically. Do not enter it as work. It is not part of the recorded hours.</p>
+    <ul class="send-lines">
+        {% for line in leave_lines %}
+            <li><span>{{ line.date|date:"D j M" }}</span><span>{{ line.length }} &middot; {{ line.reference }}</span><strong>{{ line.hours|floatformat:2 }} h</strong></li>
+        {% endfor %}
+    </ul>
+    {% for line in leave_lines %}{% if line.check %}
+        <p class="capacity-warning">{% include "portal/icon.html" with icon="warning" %}<span>{{ line.check }}</span></p>
+    {% endif %}{% endfor %}
+</section>
+{% endif %}

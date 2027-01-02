@@ -30,6 +30,7 @@ from .forms import (
 )
 from . import leave as leave_requests
 from . import leave_approval
+from .leave_calendar import leave_lines, team_week
 from .leave_check import balance_summary, days_text, result_details
 from .leave_dates import Reading, answer, interpret
 from .leave_warnings import leave_warnings
@@ -94,12 +95,12 @@ def workspace_identity(user):
     }
 
 
-def role_required(role):
+def role_required(*roles):
     """Signed-out users go to sign-in. Every other role gets the PB-01 403 response."""
     def decorator(view):
         @wraps(view)
         def wrapped(request, *args, **kwargs):
-            if portal_role(request.user) != role:
+            if portal_role(request.user) not in roles:
                 return HttpResponseForbidden("Access denied.", content_type="text/plain")
             return view(request, *args, **kwargs)
         return never_cache(login_required(login_url="portal:sign_in", redirect_field_name=None)(wrapped))
@@ -364,6 +365,8 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
             if sheet:
                 context["history"] = review_history(sheet)
 
+        if "leave_lines" not in context:  # PB-10: also for a locked week or a week without a timesheet.
+            context["leave_lines"] = leave_lines(user.employeeprofile, monday, sunday)
         context.update(week_start=monday, week_end=sunday)
         if (monday - date.min).days >= 7:
             context["previous_week"] = monday - timedelta(days=7)
@@ -1036,6 +1039,10 @@ def team_leave_request(request, reference):
         else:
             if decision.decision == LeaveStatus.APPROVED:
                 messages.success(request, f"{reference} is approved. {days_text(decision.days)} deducted.")
+                saved = decision.request
+                for line in leave_lines(saved.employee, saved.start_date, saved.end_date, saved):
+                    if line["check"]:
+                        messages.warning(request, line["check"])
             else:
                 messages.success(request, f"{reference} is rejected. The balance has not changed.")
         break
@@ -1056,6 +1063,27 @@ def team_leave_page(request, reference, form):
             form = LeaveDecisionForm(initial={"version": version}, label_suffix="")
         context.update(details, form=form)
     return render(request, "portal/team_leave_request.html", context)
+
+
+# PB-10 · Team calendar
+
+@role_required("employee", "manager")
+@require_safe
+def team_calendar(request):
+    """One week of the team. Employees see the team of their own manager."""
+    form = WeekSelectionForm(request.GET if "date" in request.GET else None)
+    today = timezone.localdate(timezone=SRI_LANKA)
+    selected = form.cleaned_data["date"] if form.is_valid() else today
+    monday = selected - timedelta(days=selected.weekday())
+    sunday = monday + timedelta(days=6)
+    role = portal_role(request.user)
+    manager = request.user.managerprofile if role == "manager" else request.user.employeeprofile.manager
+    return render(request, "portal/team_calendar.html", {
+        **workspace_identity(request.user), **team_week(manager, monday), "form": form, "today": today,
+        "week_start": monday, "week_end": sunday,
+        "previous_week": monday - timedelta(days=7) if (monday - date.min).days >= 7 else None,
+        "next_week": monday + timedelta(days=7) if (date.max - sunday).days >= 7 else None,
+    })
 
 
 @never_cache

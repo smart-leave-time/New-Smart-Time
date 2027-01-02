@@ -1,9 +1,10 @@
 """PB-09: one final decision for each leave request. A new table and database guards only."""
 
+from importlib import import_module
+
 import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models
-from importlib import import_module
 
 guard = import_module("portal.migrations.0004_pb02_integrity").guard
 

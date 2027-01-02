@@ -36,6 +36,7 @@
     </ul>
     {% if unconfirmed_count %}<p>{{ unconfirmed_count }} unconfirmed suggestion{{ unconfirmed_count|pluralize }} excluded from recorded and approved hours.</p>{% endif %}
 </section>
+{% include "portal/leave_lines.html" %}
 {% if role == "manager" %}
 <section class="panel send-section" aria-labelledby="manager-review-title">
     <h2 id="manager-review-title">Manager review</h2>

@@ -9,6 +9,7 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
+from .leave_calendar import leave_lines
 from .models import (
     SRI_LANKA, CalendarMeeting, ConfirmationStatus, EmployeeWorkingHours, JiraTaskActivity,
     MeetingResponse, SourceType, SuggestionLabel, Timesheet, TimesheetStatus,
@@ -131,7 +132,7 @@ def week_summary(sheet):
         days[day] = {
             "date": day, "rows": [], "total": Decimal("0.00"),
             "capacity": schedule.get(weekday), "excess": None,
-            "reviewed": [], "manual": [], "recorded": Decimal("0.00"),
+            "reviewed": [], "manual": [], "recorded": Decimal("0.00"), "leave": Decimal("0.00"),
         }
 
     rows = sheet.suggestions.order_by(
@@ -163,7 +164,13 @@ def week_summary(sheet):
             day["excess"] = max(Decimal("0.00"), day["total"] - day["capacity"])
             day["recorded_excess"] = max(Decimal("0.00"), day["recorded"] - day["capacity"])
 
+    # PB-10: approved leave is shown beside the work and never counted as recorded hours.
+    leave = leave_lines(sheet.employee, sheet.week_start, sheet.week_start + timedelta(days=6))
+    for line in leave:
+        days[line["date"]]["leave"] += line["hours"]
+
     return {
+        "leave_lines": leave,
         "days": list(days.values()),
         "suggested_total": sum(day["total"] for day in days.values()),
         "unconfirmed_count": unconfirmed,

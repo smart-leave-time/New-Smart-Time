@@ -272,7 +272,7 @@ class SendTests(LeaveCase):
         self.send(reviewed)
         self.assertEqual(self.saved().count(), 1)
 
-    def test_F17_nothing_else_changes_and_the_manager_sees_nothing(self):
+    def test_F17_nothing_else_changes_and_the_manager_has_nothing_to_decide(self):
         sheet = Timesheet.objects.create(
             timesheet_id="TS90", employee=self.ravi, week_start=date(2027, 1, 4), total_hours=6,
         )
@@ -281,7 +281,8 @@ class SendTests(LeaveCase):
         self.assertEqual(Timesheet.objects.values().get(pk=sheet.pk), before)
         self.assertEqual(Timesheet.objects.count(), 1)
         self.client.force_login(self.manager.user)
-        self.assertNotContains(self.client.get(reverse("portal:manager")), "leave", status_code=200)
+        # Not checked by PB-07 yet, so PB-09 does not offer it for a decision.
+        self.assertNotContains(self.client.get(reverse("portal:manager")), "waiting for your decision", status_code=200)
 
 
 class OverlapTests(LeaveCase):
