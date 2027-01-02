@@ -43,7 +43,9 @@ from .submission import (
     send_week, submission_review,
 )
 from .suggestions import refresh_suggestions, week_summary
-from .reviews import REVIEW_FAILED, decide_submission, review_history, review_problems
+from .reviews import (
+    REVIEW_FAILED, approval_problems, decide_submission, review_history, review_problems,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -189,6 +191,7 @@ def timesheet_page(request, sheet, decision_form=None):
         "submission": event,
         "history": review_history(sheet),
         "review_problems": problems,
+        "approval_problems": approval_problems(sheet) if sheet.status == TimesheetStatus.PENDING else [],
         "review_warnings": submission_review(sheet)["warnings"],
         "decision_form": decision_form or (
             ReviewDecisionForm(initial={"submission_id": event.pk})
@@ -347,7 +350,9 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
                 context["correction_token"] = correction_version(sheet) if sheet.status == TimesheetStatus.REJECTED else None
                 context.update(draft_context(sheet, request.GET, entry_form, edit_id))
                 # PB-04: offer Send only when it is possible. Otherwise say why not.
-                context["send_problems"] = send_problems(context["calculated_total"], sheet.total_hours)
+                context["send_problems"] = send_problems(
+                    context["calculated_total"], sheet.total_hours, context["days"],
+                )
                 if entry_form is not None:
                     context["week_path"] = reverse("portal:my_timesheet")
             elif sheet:

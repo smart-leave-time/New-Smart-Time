@@ -6,10 +6,12 @@ transaction, changes Draft to Pending review exactly once and records who sent i
 Business rules approved for PB-04 (G05):
 - A week with 0.00 recorded hours cannot be sent.
 - Fewer recorded hours than scheduled: a warning, but the week can be sent.
-- Daily warnings are shown before sending and do not stop it. The manager reviews
-  them in PB-05.
+- Daily schedule warnings are shown before sending and do not stop it. The manager
+  reviews them in PB-05.
 - Opening hours count like other recorded hours.
 - Unconfirmed suggestions are not counted. A warning says how many remain.
+A day above 24 recorded hours cannot be sent (daily limit, BA decision D2 of
+2 January 2027). It is checked here too, for hours saved before the limit existed.
 The stored total must also match its entries (audit D01 and G09). A difference stops
 the send and is reported. It is never corrected here.
 """
@@ -22,7 +24,7 @@ from django.db import DatabaseError, ProgrammingError, transaction
 from django.utils import timezone
 
 from .entries import hours_breakdown
-from .models import Timesheet, TimesheetStatus, TimesheetSubmission
+from .models import DAY_HOURS, Timesheet, TimesheetStatus, TimesheetSubmission
 from .permissions import visible_timesheets
 from .projects import write_lock
 from .suggestions import week_summary
@@ -51,13 +53,22 @@ class SubmissionUncertain(Exception):
         self.week_start = week_start
 
 
-def send_problems(calculated, stored):
+def daily_limit_problems(days):
+    """One message for each day above the daily limit. `days` comes from week_summary."""
+    return [
+        f"{day_text(day['date'])} has {hours_text(day['recorded'])} recorded hours. "
+        f"The daily limit is {DAY_HOURS} hours."
+        for day in days if day["recorded"] > DAY_HOURS
+    ]
+
+
+def send_problems(calculated, stored, days):
     """Reasons the week cannot be sent. An empty list means it can be sent."""
     if calculated != stored:
         return [TOTAL_DIFFERS]
     if calculated == 0:
         return [EMPTY_WEEK]
-    return []
+    return daily_limit_problems(days)
 
 
 def hours_text(value):
@@ -119,7 +130,7 @@ def submission_review(sheet):
         "scheduled_total": scheduled,
         "unconfirmed_count": summary["unconfirmed_count"],
         "required_count": summary["required_count"],
-        "problems": send_problems(recorded, sheet.total_hours),
+        "problems": send_problems(recorded, sheet.total_hours, days),
         "warnings": [{"kind": kind, "text": text} for kind, text in warnings],
     }
 
