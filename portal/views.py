@@ -347,7 +347,9 @@ def week_page(request, form, *, load=False, entry_form=None, edit_id=None):
                 context["correction_token"] = correction_version(sheet) if sheet.status == TimesheetStatus.REJECTED else None
                 context.update(draft_context(sheet, request.GET, entry_form, edit_id))
                 # PB-04: offer Send only when it is possible. Otherwise say why not.
-                context["send_problems"] = send_problems(context["calculated_total"], sheet.total_hours)
+                context["send_problems"] = send_problems(
+                    context["calculated_total"], sheet.total_hours, context["days"],
+                )
                 if entry_form is not None:
                     context["week_path"] = reverse("portal:my_timesheet")
             elif sheet:

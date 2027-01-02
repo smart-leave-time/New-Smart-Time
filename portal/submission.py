@@ -22,7 +22,7 @@ from django.db import DatabaseError, ProgrammingError, transaction
 from django.utils import timezone
 
 from .entries import hours_breakdown
-from .models import Timesheet, TimesheetStatus, TimesheetSubmission
+from .models import DAY_HOURS, Timesheet, TimesheetStatus, TimesheetSubmission
 from .permissions import visible_timesheets
 from .projects import write_lock
 from .suggestions import week_summary
@@ -51,13 +51,22 @@ class SubmissionUncertain(Exception):
         self.week_start = week_start
 
 
-def send_problems(calculated, stored):
+def daily_limit_problems(days):
+    """One message for each day above the daily limit. `days` comes from week_summary."""
+    return [
+        f"{day_text(day['date'])} has {hours_text(day['recorded'])} recorded hours. "
+        f"The daily limit is {DAY_HOURS} hours."
+        for day in days if day["recorded"] > DAY_HOURS
+    ]
+
+
+def send_problems(calculated, stored, days):
     """Reasons the week cannot be sent. An empty list means it can be sent."""
     if calculated != stored:
         return [TOTAL_DIFFERS]
     if calculated == 0:
         return [EMPTY_WEEK]
-    return []
+    return daily_limit_problems(days)
 
 
 def hours_text(value):
@@ -119,7 +128,7 @@ def submission_review(sheet):
         "scheduled_total": scheduled,
         "unconfirmed_count": summary["unconfirmed_count"],
         "required_count": summary["required_count"],
-        "problems": send_problems(recorded, sheet.total_hours),
+        "problems": send_problems(recorded, sheet.total_hours, days),
         "warnings": [{"kind": kind, "text": text} for kind, text in warnings],
     }
 
