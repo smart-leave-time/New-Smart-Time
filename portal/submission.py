@@ -6,10 +6,12 @@ transaction, changes Draft to Pending review exactly once and records who sent i
 Business rules approved for PB-04 (G05):
 - A week with 0.00 recorded hours cannot be sent.
 - Fewer recorded hours than scheduled: a warning, but the week can be sent.
-- Daily warnings are shown before sending and do not stop it. The manager reviews
-  them in PB-05.
+- Daily schedule warnings are shown before sending and do not stop it. The manager
+  reviews them in PB-05.
 - Opening hours count like other recorded hours.
 - Unconfirmed suggestions are not counted. A warning says how many remain.
+A day above 24 recorded hours cannot be sent (daily limit, BA decision D2 of
+2 January 2027). It is checked here too, for hours saved before the limit existed.
 The stored total must also match its entries (audit D01 and G09). A difference stops
 the send and is reported. It is never corrected here.
 """

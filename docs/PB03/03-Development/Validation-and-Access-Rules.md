@@ -9,7 +9,7 @@
 | Missing CSRF token | 403. Both forms include the Django token. |
 | Unknown duration | Direct confirmation fails. Edit to supply hours or reject. |
 | Project | Required choice from the current employee’s own activities. No cross-employee names are added. |
-| Hours | Required positive decimal, at most two fractional digits, five total digits, at most 24 recorded hours a day and 168 a week. Confirmed and manual hours of one date count together. Opening hours have no date and count for the week only. The portal checks both limits when it saves; the database has no daily rule. Existing nonnegative storage remains. |
+| Hours | Required positive decimal, at most two fractional digits, five total digits, at most 24 recorded hours a day and 168 a week. Confirmed and manual hours of one date count together. Opening hours have no date and count for the week only. The portal checks both limits when it saves. It checks the daily limit again when a week is sent and when it is approved; such a week can still be returned. The database has no daily rule. Existing nonnegative storage remains. |
 | Work date | Required. Validate the local Monday through Sunday on both the server and the database. |
 | Stale row or reviewed decision | Refuse the write. A source signature is an additional freshness check. |
 | Duplicate UUID | Same saved values have one effect. Different values cause a conflict message. |
