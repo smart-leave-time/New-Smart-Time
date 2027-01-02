@@ -27,6 +27,7 @@
 </dl>
 <p class="approved-total"><strong>Approved hours: {{ approved_hours|floatformat:2 }}</strong>
     &middot; All weeks{% if role == "manager" %} &middot; Current team{% endif %}</p>
+{% if waiting_leave %}<p class="approved-total"><a class="text-link" href="{% url 'portal:team_leave' %}">{{ waiting_leave }} leave request{{ waiting_leave|pluralize }} waiting for your decision {% include "portal/icon.html" with icon="next" %}</a></p>{% endif %}
 <section class="panel" aria-labelledby="list-title">
     <h2 id="list-title">
         {% if role == "manager" %}Pending timesheets{% else %}My timesheets{% endif %}

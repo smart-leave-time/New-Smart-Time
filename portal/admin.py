@@ -4,8 +4,8 @@ from django.template.loader import render_to_string
 from .entries import hours_breakdown
 from .forms import AdminSignInForm
 from .models import (
-    CollectionRun, EmployeeProfile, Holiday, LeaveAccount, LeaveCheck, LeaveRequest, LeaveRule,
-    ManagerProfile, Project, ProjectActivity, ProjectAssignment, ProjectStatus, ProjectTask, SubmissionSnapshot, Timesheet,
+    CollectionRun, EmployeeProfile, Holiday, LeaveAccount, LeaveCheck, LeaveDecision, LeaveRequest,
+    LeaveRule, ManagerProfile, Project, ProjectActivity, ProjectAssignment, ProjectStatus, ProjectTask, SubmissionSnapshot, Timesheet,
     TimesheetReview, TimesheetSubmission, WorkEnvironment,
 )
 from .submission import latest_submission
@@ -300,4 +300,12 @@ class LeaveRequestAdmin(ViewOnlyAdmin):
 class LeaveCheckAdmin(ViewOnlyAdmin):
     list_display = ("request", "days", "balance", "waiting_days", "reasons", "checked_at")
     list_select_related = ("request",)
+    search_fields = ("request__reference", "request__employee__employee_id")
+
+
+@admin.register(LeaveDecision)
+class LeaveDecisionAdmin(ViewOnlyAdmin):
+    list_display = ("request", "decision", "days", "balance_before", "balance_after", "decided_by", "decided_at")
+    list_filter = ("decision",)
+    list_select_related = ("request", "decided_by")
     search_fields = ("request__reference", "request__employee__employee_id")

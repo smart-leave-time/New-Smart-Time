@@ -1,0 +1,58 @@
+{% extends "portal/workspace.html" %}
+{% block title %}Leave requests{% endblock %}
+{% block page %}
+<div class="intro">
+    <div>
+        <h1>Leave requests</h1>
+        <p>Requests from your direct reports.</p>
+    </div>
+</div>
+{% include "portal/messages.html" %}
+<section class="panel send-section leave-table" aria-labelledby="waiting-title">
+    <h2 id="waiting-title">Waiting for your decision</h2>
+    {% if waiting %}
+    <table aria-labelledby="waiting-title">
+        <thead><tr>
+            <th scope="col">Request</th><th scope="col">Employee</th><th scope="col">Dates</th><th scope="col">Length</th>
+            <th scope="col">Status</th><th scope="col">Warnings</th><th scope="col">Action</th>
+        </tr></thead>
+        <tbody>
+            {% for leave in waiting %}
+            <tr>
+                <th scope="row">{{ leave.reference }}</th>
+                <td data-label="Employee"><div>{{ leave.employee.user.get_full_name|default:"Name unavailable" }}<small>{{ leave.employee.employee_id }}</small></div></td>
+                <td data-label="Dates">{{ leave.start_date|date:"j M Y" }}{% if leave.start_date != leave.end_date %} &ndash; {{ leave.end_date|date:"j M Y" }}{% endif %}</td>
+                <td data-label="Length">{{ leave.length }}</td>
+                <td data-label="Status">{% include "portal/status.html" with sheet=leave %}</td>
+                <td data-label="Warnings"><span class="badge level-{{ leave.warning_level|lower }}">{{ leave.warning_level }}</span></td>
+                <td><a href="{% url 'portal:team_leave_request' leave.reference %}" aria-label="Open {{ leave.reference }}">Open {% include "portal/icon.html" with icon="next" %}</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}<p>No leave requests wait for your decision.</p>{% endif %}
+</section>
+{% if decided %}
+<section class="panel send-section leave-table" aria-labelledby="decided-title">
+    <h2 id="decided-title">Latest decisions</h2>
+    <table aria-labelledby="decided-title">
+        <thead><tr>
+            <th scope="col">Request</th><th scope="col">Employee</th><th scope="col">Dates</th><th scope="col">Length</th>
+            <th scope="col">Decision</th><th scope="col">Action</th>
+        </tr></thead>
+        <tbody>
+            {% for leave in decided %}
+            <tr>
+                <th scope="row">{{ leave.reference }}</th>
+                <td data-label="Employee"><div>{{ leave.employee.user.get_full_name|default:"Name unavailable" }}<small>{{ leave.employee.employee_id }}</small></div></td>
+                <td data-label="Dates">{{ leave.start_date|date:"j M Y" }}{% if leave.start_date != leave.end_date %} &ndash; {{ leave.end_date|date:"j M Y" }}{% endif %}</td>
+                <td data-label="Length">{{ leave.length }}</td>
+                <td data-label="Decision">{% include "portal/status.html" with sheet=leave %}</td>
+                <td><a href="{% url 'portal:team_leave_request' leave.reference %}" aria-label="Open {{ leave.reference }}">Open {% include "portal/icon.html" with icon="next" %}</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+{% endblock %}

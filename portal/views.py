@@ -25,15 +25,16 @@ from .entries import (
     correct_manual, correction_version, returned_editable, save_entry, source_version,
 )
 from .forms import (
-    AssignmentForm, EntryForm, EnvironmentForm, LeaveDatesForm, ManualEntryForm, ProjectForm, SignInForm,
+    AssignmentForm, EntryForm, EnvironmentForm, LeaveDatesForm, LeaveDecisionForm, ManualEntryForm, ProjectForm, SignInForm,
     TaskForm, ReviewDecisionForm, WeekSelectionForm, portal_role,
 )
 from . import leave as leave_requests
-from .leave_check import balance_summary, result_details
+from . import leave_approval
+from .leave_check import balance_summary, days_text, result_details
 from .leave_dates import Reading, answer, interpret
 from .leave_warnings import leave_warnings
 from .models import (
-    READ_ONLY_PROJECT, SRI_LANKA, LeaveDuration, LeaveHalf, LeaveRequest, LeaveStatus, Project, ProjectAssignment, ProjectTask,
+    READ_ONLY_PROJECT, SRI_LANKA, LeaveDecision, LeaveDuration, LeaveHalf, LeaveRequest, LeaveStatus, Project, ProjectAssignment, ProjectTask,
     RunTrigger, TaskStatus,
     Timesheet, TimesheetStatus, WorkEnvironment,
 )
@@ -163,6 +164,7 @@ def dashboard(request, role):
         "record_count": len(sheets),
         "total_hours": sum((sheet.total_hours for sheet in sheets), Decimal("0.00")),
         "approved_hours": sum(approved.values_list("total_hours", flat=True), Decimal("0.00")),
+        "waiting_leave": leave_approval.team_leave(request.user).filter(status=LeaveStatus.PENDING_APPROVAL).count(),
         **workspace_identity(request.user),
     })
 
@@ -947,6 +949,17 @@ def leave_send(request):
     return redirect("portal:leave_result", result.reference)
 
 
+def decision_details(saved):
+    decision = LeaveDecision.objects.select_related("decided_by").filter(request=saved).first()
+    if decision is None:
+        return {}
+    approved = decision.decision == LeaveStatus.APPROVED
+    return {
+        "decision": decision, "deducted": days_text(decision.days) if approved else "",
+        "new_balance": days_text(decision.balance_after) if approved else "",
+    }
+
+
 @role_required("employee")
 @require_safe
 def leave_result(request, reference):
@@ -956,7 +969,7 @@ def leave_result(request, reference):
     if saved is None:
         return week_denied(request)
     return render(request, "portal/leave_result.html", {
-        **workspace_identity(request.user), "leave": saved, **result_details(saved),
+        **workspace_identity(request.user), "leave": saved, **result_details(saved), **decision_details(saved),
         "warnings": leave_warnings(saved) if saved.status == LeaveStatus.PENDING_APPROVAL else None,
     })
 
@@ -979,6 +992,70 @@ def leave_check_again(request, reference):
             messages.error(request, leave_requests.CHECK_BUSY)
         break
     return redirect("portal:leave_result", reference)
+
+
+# PB-09 · Approve or reject leave
+
+@role_required("manager")
+@require_safe
+def team_leave(request):
+    requests = leave_approval.team_leave(request.user)
+    waiting = list(requests.filter(
+        status__in=[LeaveStatus.PENDING_APPROVAL, LeaveStatus.PENDING_VALIDATION],
+    ).order_by("start_date", "pk"))
+    for saved in waiting:
+        saved.warning_level = leave_warnings(saved)["level"]
+    return render(request, "portal/team_leave.html", {
+        **workspace_identity(request.user), "waiting": waiting,
+        "decided": requests.filter(decision__isnull=False).select_related(
+            "decision").order_by("-decision__decided_at", "-pk")[:20],
+    })
+
+
+@role_required("manager")
+@require_http_methods(["GET", "POST"])
+def team_leave_request(request, reference):
+    form = LeaveDecisionForm(request.POST) if request.method == "POST" else None
+    if form is None or not form.is_valid():
+        return team_leave_page(request, reference, form)
+    for attempt in range(DATABASE_ATTEMPTS):
+        try:
+            decision = leave_approval.decide_leave(
+                request.user, reference, form.cleaned_data["decision"], form.cleaned_data["reason"],
+                form.cleaned_data["version"],
+            )
+        except PermissionDenied:
+            return week_denied(request)
+        except ProgrammingError:
+            raise
+        except (ValidationError, DatabaseError) as error:
+            if is_locked(error) and attempt + 1 < DATABASE_ATTEMPTS:
+                wait_to_retry(attempt)
+                continue
+            messages.error(request, problem_text(error, leave_approval.DECISION_FAILED))
+        else:
+            if decision.decision == LeaveStatus.APPROVED:
+                messages.success(request, f"{reference} is approved. {days_text(decision.days)} deducted.")
+            else:
+                messages.success(request, f"{reference} is rejected. The balance has not changed.")
+        break
+    return redirect("portal:team_leave_request", reference)
+
+
+@transaction.atomic
+def team_leave_page(request, reference, form):
+    # The figures and the signed version must come from the same SQLite snapshot.
+    saved = leave_approval.team_leave(request.user).filter(reference=reference).first()
+    if saved is None:
+        return week_denied(request)
+    context = {**workspace_identity(request.user), "leave": saved, **decision_details(saved)}
+    if saved.status == LeaveStatus.PENDING_APPROVAL:
+        details = leave_approval.approval_details(saved)
+        version = leave_approval.approval_version(saved, details)
+        if form is None:
+            form = LeaveDecisionForm(initial={"version": version}, label_suffix="")
+        context.update(details, form=form)
+    return render(request, "portal/team_leave_request.html", context)
 
 
 @never_cache

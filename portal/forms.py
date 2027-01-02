@@ -111,6 +111,25 @@ class ReviewDecisionForm(forms.Form):
         return cleaned
 
 
+class LeaveDecisionForm(forms.Form):
+    """PB-09: approve or reject leave. A rejection needs a reason."""
+    version = forms.CharField(max_length=200, widget=forms.HiddenInput)
+    decision = forms.ChoiceField(choices=[
+        ("", "Choose a decision"), ("approved", "Approve"), ("rejected", "Reject"),
+    ])
+    reason = forms.CharField(
+        label="Reason for rejecting", required=False, max_length=2000,
+        widget=forms.Textarea(attrs={"rows": 3}),
+        help_text="Required when rejecting. The employee sees it. Maximum 2,000 characters.",
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("decision") == "rejected" and not cleaned.get("reason") and "reason" not in self.errors:
+            self.add_error("reason", "Enter a reason.")
+        return cleaned
+
+
 class SignInForm(LockoutFormMixin, AuthenticationForm):
     username = UsernameField(
         label="User ID",

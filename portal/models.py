@@ -1139,3 +1139,59 @@ class LeaveCheck(ValidatedRecord):
 
     def __str__(self):
         return f"{self.request}: {'refused' if self.reasons else 'allowed'}"
+
+
+# PB-09 · The manager's decision.
+
+class LeaveDecision(ValidatedRecord):
+    """One final decision for one request, with the figures and warnings the manager saw.
+
+    It is written together with the new status and, for an approval, the new balance. One request
+    can have only one decision, so leave is deducted once.
+    """
+    request = models.OneToOneField(LeaveRequest, on_delete=models.PROTECT, related_name="decision")
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="leave_decisions",
+    )
+    decided_at = models.DateTimeField()
+    decision = models.CharField(max_length=8, choices=[
+        (LeaveStatus.APPROVED, "Approved"), (LeaveStatus.REJECTED, "Rejected"),
+    ])
+    reason = models.TextField(blank=True, max_length=2000)
+    days = models.DecimalField("Days deducted", max_digits=9, decimal_places=2, default=0)
+    balance_before = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    balance_after = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    warning_level = models.CharField(max_length=8)
+    warnings = models.TextField(blank=True, help_text="PB-08 reasons at the decision, one per line.")
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(decision=LeaveStatus.APPROVED, reason="", days__gt=0,
+                             balance_before__isnull=False, balance_after__gte=0)
+                    | (models.Q(decision=LeaveStatus.REJECTED, reason__regex=r"\S", days=0,
+                                balance_before__isnull=True, balance_after__isnull=True)
+                       & ~models.Q(reason=""))
+                ),
+                name="valid_leave_decision",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if not self._state.adding:
+            raise ValidationError("A leave decision cannot be changed.")
+        if not self.request_id:
+            return
+        saved = LeaveRequest.objects.select_related("employee__manager").get(pk=self.request_id)
+        if saved.status != LeaveStatus.PENDING_APPROVAL:
+            raise ValidationError("Only a request that waits for approval can be decided.")
+        if self.decided_by_id != saved.employee.manager.user_id:
+            raise ValidationError("Only the employee's current manager can decide this request.")
+        if self.decision == LeaveStatus.APPROVED and None not in (self.balance_before, self.balance_after):
+            if self.balance_before - self.days != self.balance_after:
+                raise ValidationError("The new balance must be the old balance without the deducted days.")
+
+    def __str__(self):
+        return f"{self.request}: {self.get_decision_display()}"

@@ -680,3 +680,17 @@ td a:hover { text-decoration: underline; }
 .level-warning { color: var(--amber); background: #fff4d6; }
 .level-blocked { color: #b91c1c; background: #fee2e2; }
 .workspace .leave-note { font-size: .88rem; }
+
+/* PB-09 · Leave approval */
+.leave-table table { margin-top: 12px; }
+.leave-table tr > :first-child { padding-left: 0; }
+.leave-table tr > :last-child { padding-right: 0; }
+.leave-approval { max-width: 900px; }
+.workspace .leave-approval .leave-heading { padding: 0; margin: 26px 0 8px; font-size: 1.05rem; }
+.leave-absences li { margin-bottom: 8px; }
+.leave-approval > p .back, .leave-hours { margin-top: 12px; }
+.leave-decision { margin: 20px 0 10px; }
+@media (min-width: 921px) {
+    .leave-hours th, .leave-hours td { padding: 10px; }
+    .leave-hours tr > :first-child { padding-left: 0; }
+}

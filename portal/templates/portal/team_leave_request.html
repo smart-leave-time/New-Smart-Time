@@ -1,0 +1,61 @@
+{% extends "portal/workspace.html" %}
+{% block title %}Leave request {{ leave.reference }}{% endblock %}
+{% block page %}
+{% include "portal/messages.html" %}
+<section class="panel detail leave-approval" aria-labelledby="leave-title">
+    <div class="detail-title">
+        <div><p>{{ leave.reference }}</p><h1 id="leave-title">Leave for {{ leave.employee.user.get_full_name|default:leave.employee.employee_id }}</h1></div>
+        {% include "portal/status.html" with sheet=leave %}
+    </div>
+    <dl class="fields">
+        <div><dt>Employee ID</dt><dd>{{ leave.employee.employee_id }}</dd></div>
+        <div><dt>Length</dt><dd>{{ leave.length }}</dd></div>
+        {% if leave.start_date == leave.end_date %}
+            <div><dt>Date</dt><dd>{{ leave.start_date|date:"l j F Y" }}</dd></div>
+        {% else %}
+            <div><dt>From</dt><dd>{{ leave.start_date|date:"l j F Y" }}</dd></div>
+            <div><dt>To</dt><dd>{{ leave.end_date|date:"l j F Y" }}</dd></div>
+        {% endif %}
+        {% if form %}
+            <div><dt>Working days used</dt><dd>{{ days_used }}</dd></div>
+            <div><dt>Leave balance now</dt><dd>{{ balance_text|default:"Not recorded" }}</dd></div>
+            {% if after_text %}<div><dt>Balance after approval</dt><dd>{{ after_text }}</dd></div>{% endif %}
+        {% endif %}
+    </dl>
+    {% if decision %}
+        {% include "portal/leave_decision.html" %}
+        <h2 class="leave-heading">Warnings at the decision <span class="badge level-{{ decision.warning_level|lower }}">{{ decision.warning_level }}</span></h2>
+        {% if decision.warnings %}<ul>{% for text in decision.warnings.splitlines %}<li>{{ text }}</li>{% endfor %}</ul>{% else %}<p>None.</p>{% endif %}
+    {% elif form %}
+        {% include "portal/leave_warnings.html" %}
+        {% if warnings.weeks %}
+        <h2 class="leave-heading" id="hours-title">Hours</h2>
+        <table class="leave-hours" aria-labelledby="hours-title">
+            <thead><tr><th scope="col">Week of</th><th scope="col">Working hours</th><th scope="col">Other leave</th><th scope="col">This leave</th><th scope="col">Hours left</th><th scope="col">Planned on projects</th></tr></thead>
+            <tbody>{% for week in warnings.weeks %}<tr>
+                <th scope="row">{{ week.monday|date:"j M Y" }}</th><td data-label="Working hours">{{ week.working }}</td>
+                <td data-label="Other leave">{{ week.other_leave }}</td><td data-label="This leave">{{ week.this_leave }}</td>
+                <td data-label="Hours left">{{ week.left }}</td><td data-label="Planned on projects">{{ week.planned }}</td>
+            </tr>{% endfor %}</tbody>
+        </table>
+        {% endif %}
+        <h2 class="leave-heading">Team absences on these dates</h2>
+        {% if absences %}
+        <ul class="leave-absences">{% for other in absences %}<li>{{ other.employee.user.get_full_name|default:other.employee.employee_id }} ({{ other.employee.employee_id }}): {{ other.start_date|date:"j M Y" }}{% if other.start_date != other.end_date %} &ndash; {{ other.end_date|date:"j M Y" }}{% endif %}, {{ other.length|lower }} {% include "portal/status.html" with sheet=other %}</li>{% endfor %}</ul>
+        {% else %}<p>Nobody else in the team has leave or a waiting request.</p>{% endif %}
+        <h2 class="leave-heading">Your decision</h2>
+        {% for problem in problems %}<p class="feedback error">{{ problem }}</p>{% endfor %}
+        {% if problems %}<p>You can reject this request, but it cannot be approved now.</p>{% else %}<p>Approving deducts {{ days_used }} once. A decision cannot be changed later.</p>{% endif %}
+        <form method="post" class="work-save review-form" novalidate>
+            {% csrf_token %}{{ form.version }}
+            {% if form.errors %}<div class="error" role="alert">Check your decision.{{ form.version.errors }}</div>{% endif %}
+            {% for field in form.visible_fields %}<div>{{ field.label_tag }}{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
+            <button class="primary" type="submit">Save decision</button>
+        </form>
+    {% elif leave.status == "pending_validation" %}
+        <p>This request has not passed the leave check yet, so it cannot be decided. The job type, leave rule or balance of this employee is not recorded. After it is added, the employee selects Check again.</p>
+    {% elif leave.status == "refused" %}<p>The leave rules refused this request.</p>
+    {% endif %}
+    <p><a class="back" href="{% url 'portal:team_leave' %}">{% include "portal/icon.html" with icon="back" %} All leave requests</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{# PB-09. The saved decision, for both roles. #}
+{% load tz %}
+<div class="feedback {% if leave.status == "approved" %}success{% else %}error{% endif %} leave-decision">
+    <strong>{{ decision.get_decision_display }}</strong> by {{ decision.decided_by.get_full_name|default:decision.decided_by.username }} on {{ decision.decided_at|timezone:"Asia/Colombo"|date:"j F Y, H:i" }} (Sri Lanka time).
+    {% if leave.status == "approved" %}{{ deducted }} deducted. The balance was then {{ new_balance }}.
+    {% else %}<br>Reason: {{ decision.reason }}{% endif %}
+</div>
+{% if leave.status == "rejected" %}<p>The leave balance has not changed.</p>{% endif %}

@@ -23,6 +23,9 @@
                 <a href="{% url 'portal:projects' %}" {% if "project" in request.resolver_match.url_name %}aria-current="page"{% endif %}>
                     {% include "portal/icon.html" with icon="folder" %} Projects
                 </a>
+                <a href="{% url 'portal:team_leave' %}" {% if "leave" in request.resolver_match.url_name %}aria-current="page"{% endif %}>
+                    {% include "portal/icon.html" with icon="pending" %} Leave requests
+                </a>
             {% endif %}
         </nav>
         {% if role %}

@@ -119,7 +119,7 @@ class RuleTests(CheckCase):
         self.allowed(5, jan(4), jan(8))
         self.refused("Your balance is 8 days, and 5 days are in requests waiting for approval.", jan(18), jan(21))
         self.allowed(3, jan(18), jan(20))
-        LeaveRequest.objects.filter(status="pending_approval").update(status="rejected")
+        LeaveRequest.objects.filter(status="pending_approval").update(status="cancelled")
         self.allowed(5, jan(25), jan(29))
 
     def test_refused_leave_does_not_block_or_use_days(self):
