@@ -13,7 +13,7 @@ from django.urls import reverse
 
 from .activities import SampleFileError, collect_activities
 from .models import (
-    CalendarMeeting, CollectionRun, JiraTaskActivity, ManualTimesheetEntry, ProjectActivity,
+    CalendarMeeting, CollectionRun, JiraTaskActivity, ManualTimesheetEntry, Project, ProjectActivity,
     ProjectStatus, ProjectTask, RunOutcome, Timesheet, TimesheetSuggestion,
 )
 from .progress import percentage, progress_figures
@@ -178,6 +178,112 @@ class FigureTests(ProgressCase):
             self.client.get(url())
         self.assertEqual(len(large), len(small))
         self.assertLessEqual(len(large), 20)
+
+
+@patch("django.utils.timezone.now", return_value=NOW)
+class CorrectedNameTests(ProgressCase):
+    """C1: the page compares project names the way collection and PB-11 do (BR-08, AC-02).
+
+    A correction that only changes capitals, also of accented letters, still belongs to the
+    project. A correction to another name or another project ID does not.
+    """
+
+    def projects(self):
+        return Project.objects.get(pk=self.portal.pk)
+
+    def named(self, name):
+        """Rename PR001 and every PB-02 record of it, collect, and return what the page shows."""
+        Project.objects.filter(pk=self.portal.pk).update(name=name)
+        CalendarMeeting.objects.filter(project_code="PR001").update(project_name=name)
+        JiraTaskActivity.objects.filter(project_code="PR001").update(project_name=name)
+        self.collect(self.projects())
+        return self.shown()
+
+    def shown(self):
+        figures = progress_figures(self.projects())
+        activity = figures["activity"]
+        return (activity["worklogs"], activity["logged_hours"], activity["meetings"], len(figures["recent"]))
+
+    def correct(self, name, code="PR001"):
+        CalendarMeeting.objects.filter(project_code="PR001").update(project_name=name, project_code=code)
+        JiraTaskActivity.objects.filter(project_code="PR001").update(project_name=name, project_code=code)
+
+    def test_a_correction_of_capitals_keeps_worklogs_and_meetings(self, _now):
+        for old, new in (
+            ("Portal", "PORTAL"), ("Café", "CAFÉ"), ("CAFÉ", "café"), ("Straße", "STRASSE"),
+            ("Portal", " portal "),
+        ):
+            with self.subTest(old=old, new=new):
+                before = self.named(old)
+                self.assertGreater(before[0], 0)
+                self.assertGreater(before[2], 0)
+                self.correct(new)
+                self.assertEqual(self.shown(), before)
+
+    def test_a_correction_to_another_name_hides_worklogs_and_meetings(self, _now):
+        for old, new in (
+            ("Portal", "Mobile"), ("Portal", "Portals"), ("Café", "Cafe"), ("Café", "Café Two"),
+        ):
+            with self.subTest(old=old, new=new):
+                self.assertGreater(self.named(old)[0], 0)
+                self.correct(new)
+                self.assertEqual(self.shown()[:3], (0, Decimal("0.00"), 0))
+
+    def check_other_project_id(self, name):
+        self.assertGreater(self.named(name)[0], 0)
+        self.correct(name.upper(), code="PR002")  # Same wording, other project.
+        self.assertEqual(self.shown()[:3], (0, Decimal("0.00"), 0))
+
+    def test_a_correction_to_another_project_id_hides_worklogs_and_meetings(self, _now):
+        self.check_other_project_id("Portal")
+
+    def test_a_correction_to_another_project_id_hides_accented_names_too(self, _now):
+        self.check_other_project_id("Café")
+
+    def test_a_moved_record_does_not_appear_in_the_other_project(self, _now):
+        self.collect()
+        other_before = progress_figures(self.mobile)
+        self.named("Café")
+        self.correct("Mobile", code="PR002")
+        self.assertEqual(self.shown()[:3], (0, Decimal("0.00"), 0))
+        other_after = progress_figures(self.mobile)
+        for key in ("activity", "tests", "tasks"):
+            self.assertEqual(other_after[key], other_before[key])
+
+    def test_other_figures_do_not_change(self, _now):
+        self.add_tasks(self.portal, done=2, to_do=1)
+        self.portal.environments.create(
+            environment_type="tests", name="Portal test runs", url="https://ci.example.com/portal",
+        )
+        self.collect(groups=[
+            group([commit("c1")]),
+            group([suite_run("t1", passed=9, failed=1)], kind="tests", name="Portal test runs"),
+        ])
+        self.named("Café")
+        before = progress_figures(self.projects())
+        self.correct("CAFÉ")
+        after = progress_figures(self.projects())
+        for key in ("tasks", "tests", "assigned_count"):
+            self.assertEqual(after[key], before[key])
+        self.assertEqual(after["activity"], before["activity"])
+        self.assertEqual([row.pk for row in after["recent"]], [row.pk for row in before["recent"]])
+
+    def test_the_page_follows_the_same_rule(self, _now):
+        self.named("Café")
+        self.correct("CAFÉ")
+        page = self.client.get(url())
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page.context["activity"]["worklogs"], 5)
+
+    def test_extra_queries_do_not_grow_with_the_records(self, _now):
+        self.named("Café")
+        with CaptureQueriesContext(connection) as small:
+            progress_figures(self.projects())
+        self.portal.assignments.create(employee=self.e2, role="QA", planned_hours=4)
+        self.collect(groups=[group([commit(f"e1-{n}") for n in range(40)])])
+        with CaptureQueriesContext(connection) as large:
+            progress_figures(self.projects())
+        self.assertEqual(len(large), len(small))
 
 
 class ProgressPageTests(ProgressCase):
